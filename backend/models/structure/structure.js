@@ -21,6 +21,11 @@ module.exports = (sequelize, DataTypes) => {
                 as: "users",
             });
 
+            Structure.hasMany(models.Event, {
+                foreignKey: "structure_id",
+                as: "events",
+            });
+
             // One structure has many permission groups
             Structure.belongsToMany(models.PermissionGroup, {
                 through: models.StructurePermissionGroup,
@@ -78,4 +83,4 @@ module.exports = (sequelize, DataTypes) => {
     );
 
     return Structure;
-};
+};

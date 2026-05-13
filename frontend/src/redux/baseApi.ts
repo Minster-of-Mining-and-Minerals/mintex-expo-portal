@@ -26,6 +26,10 @@ export const baseApi = createApi({
     "Permissions",
     "PermissionGroups",
     "Structure",
+    "Events",
+    "Schedules",
+    "Participants",
+    "CheckInLogs",
   ],
   endpoints: () => ({}),
 });

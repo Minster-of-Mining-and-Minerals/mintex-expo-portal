@@ -1,0 +1,17 @@
+const express = require("express");
+const router = express.Router();
+const eventScheduleController = require("../../controllers/event/eventScheduleController");
+const { validateCreateSchedule, validateUpdateSchedule } = require("../../validators/event/eventScheduleValidator");
+const { authenticateToken } = require("../../middlewares/authMiddleware");
+
+// All schedule routes are protected
+router.use(authenticateToken);
+
+router.post("/", validateCreateSchedule, eventScheduleController.createSchedule);
+router.get("/", eventScheduleController.getSchedules);
+router.get("/:id", eventScheduleController.getScheduleById);
+router.put("/:id", validateUpdateSchedule, eventScheduleController.updateSchedule);
+router.delete("/:id", eventScheduleController.deleteSchedule);
+router.patch("/:id/status", eventScheduleController.updateScheduleStatus);
+
+module.exports = router;

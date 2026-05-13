@@ -1,0 +1,112 @@
+"use strict";
+const { Model } = require("sequelize");
+
+module.exports = (sequelize, DataTypes) => {
+    class EventSchedule extends Model {
+        static associate(models) {
+
+            EventSchedule.belongsTo(models.Event, {
+                foreignKey: "event_id",
+                as: "event",
+            });
+
+            EventSchedule.belongsToMany(models.User, {
+                through: models.EventParticipant,
+                foreignKey: "schedule_id",
+                otherKey: "user_id",
+                as: "attendees",
+            });
+
+            EventSchedule.hasMany(models.EventParticipant, {
+                foreignKey: "schedule_id",
+                as: "participants",
+            });
+        }
+    }
+
+    EventSchedule.init(
+        {
+            schedule_id: {
+                type: DataTypes.UUID,
+                defaultValue: DataTypes.UUIDV4,
+                primaryKey: true,
+            },
+
+            event_id: {
+                type: DataTypes.UUID,
+                allowNull: false,
+            },
+
+            title: {
+                type: DataTypes.STRING(255),
+                allowNull: true,
+            },
+
+            start_date: {
+                type: DataTypes.DATE,
+                allowNull: false,
+            },
+
+            end_date: {
+                type: DataTypes.DATE,
+                allowNull: false,
+            },
+
+            check_in_start: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
+
+            check_in_end: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
+
+            location: {
+                type: DataTypes.STRING(255),
+                allowNull: true,
+            },
+
+            status: {
+                type: DataTypes.ENUM(
+                    "UPCOMING",
+                    "ONGOING",
+                    "COMPLETED",
+                    "CANCELLED"
+                ),
+                defaultValue: "UPCOMING",
+            },
+
+            allow_late_check_in: {
+                type: DataTypes.BOOLEAN,
+                defaultValue: true,
+            },
+
+            late_after_minutes: {
+                type: DataTypes.INTEGER,
+                defaultValue: 15,
+            },
+
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW,
+            },
+
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW,
+            },
+        },
+        {
+            sequelize,
+            modelName: "EventSchedule",
+            tableName: "event_schedules",
+            timestamps: true,
+            createdAt: "created_at",
+            updatedAt: "updated_at",
+            underscored: true,
+        }
+    );
+
+    return EventSchedule;
+};

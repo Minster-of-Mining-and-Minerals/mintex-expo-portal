@@ -45,14 +45,38 @@ module.exports = {
       { resource: "structures", action: "update" },
       { resource: "structures", action: "delete" },
 
+      // Event Management
+      { resource: "events", action: "create" },
+      { resource: "events", action: "read" },
+      { resource: "events", action: "update" },
+      { resource: "events", action: "delete" },
+      { resource: "events", action: "toggle_status" },
 
+      // Event Schedule Management
+      { resource: "event_schedules", action: "create" },
+      { resource: "event_schedules", action: "read" },
+      { resource: "event_schedules", action: "update" },
+      { resource: "event_schedules", action: "delete" },
+      { resource: "event_schedules", action: "update_status" },
 
+      // Event Participant Management
+      { resource: "event_participants", action: "register" },
+      { resource: "event_participants", action: "read" },
+      { resource: "event_participants", action: "update_invitation" },
+      { resource: "event_participants", action: "remove" },
+      { resource: "event_participants", action: "view_qr" },
 
+      // Check-In Management
+      { resource: "check_in", action: "qr" },
+      { resource: "check_in", action: "manual" },
+      { resource: "check_in", action: "read_logs" },
+      { resource: "check_in", action: "read_status" },
+      { resource: "check_in", action: "read_stats" },
 
-
-
-
-
+      // Event Attendance (legacy)
+      { resource: "event_attendance", action: "create" },
+      { resource: "event_attendance", action: "read" },
+      { resource: "event_attendance", action: "update" },
     ];
 
     for (const perm of permissions) {

@@ -1,0 +1,69 @@
+import { baseApi } from "../baseApi";
+import { EventParticipant, RegisterParticipantsPayload } from "../types/event";
+
+export const eventParticipantApi = baseApi.injectEndpoints({
+    endpoints: (builder) => ({
+        registerParticipants: builder.mutation<{ registered: EventParticipant[]; errors: any[] }, RegisterParticipantsPayload>({
+            query: (body) => ({
+                url: "/event-participants/register",
+                method: "POST",
+                body,
+            }),
+            transformResponse: (response: any) => response.data,
+            invalidatesTags: ["Participants", "Schedules"],
+        }),
+
+        getScheduleParticipants: builder.query<EventParticipant[], { schedule_id: string; invitation_status?: string; attendance_status?: string; is_checked_in?: boolean }>({
+            query: ({ schedule_id, ...params }) => ({
+                url: `/event-participants/schedule/${schedule_id}`,
+                params,
+            }),
+            transformResponse: (response: any): EventParticipant[] => response.data ?? [],
+            providesTags: ["Participants"],
+        }),
+
+        getParticipantById: builder.query<EventParticipant, string>({
+            query: (id) => `/event-participants/${id}`,
+            transformResponse: (response: any): EventParticipant => response.data,
+            providesTags: (_r, _e, id) => [{ type: "Participants", id }],
+        }),
+
+        updateInvitationStatus: builder.mutation<EventParticipant, { id: string; invitation_status: string }>({
+            query: ({ id, invitation_status }) => ({
+                url: `/event-participants/${id}/invitation-status`,
+                method: "PATCH",
+                body: { invitation_status },
+            }),
+            transformResponse: (response: any): EventParticipant => response.data,
+            invalidatesTags: (_r, _e, { id }) => [{ type: "Participants", id }, "Participants"],
+        }),
+
+        getParticipantQRCode: builder.query<any, string>({
+            query: (id) => `/event-participants/${id}/qr-code`,
+            transformResponse: (response: any) => response.data,
+        }),
+        
+        getParticipantByToken: builder.query<EventParticipant, string>({
+            query: (token) => `/event-participants/token/${token}`,
+            transformResponse: (response: any): EventParticipant => response.data,
+        }),
+
+        removeParticipant: builder.mutation<{ message: string }, string>({
+            query: (id) => ({
+                url: `/event-participants/${id}`,
+                method: "DELETE",
+            }),
+            invalidatesTags: ["Participants", "Schedules"],
+        }),
+    }),
+});
+
+export const {
+    useRegisterParticipantsMutation,
+    useGetScheduleParticipantsQuery,
+    useGetParticipantByIdQuery,
+    useUpdateInvitationStatusMutation,
+    useGetParticipantQRCodeQuery,
+    useGetParticipantByTokenQuery,
+    useRemoveParticipantMutation,
+} = eventParticipantApi;

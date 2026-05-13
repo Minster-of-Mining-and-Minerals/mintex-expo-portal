@@ -13,6 +13,7 @@ export interface Role {
   description?: string;
   is_active: boolean;
   rolePermissions: RolePermission[];
+  permission_percentage?: number;
 }
 
 export interface CreateRolePayload {

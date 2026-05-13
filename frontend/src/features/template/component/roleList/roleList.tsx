@@ -34,6 +34,24 @@ export default function RoleList() {
       header: "Description",
     },
     {
+      accessorKey: "permission_percentage",
+      header: "Permission Coverage",
+      cell: ({ row }) => {
+        const percentage = row.getValue("permission_percentage") as number;
+        return (
+          <div className="flex items-center gap-2">
+            <div className="w-full bg-gray-200 rounded-full h-2 max-w-[100px]">
+              <div
+                className="bg-blue-600 h-2 rounded-full transition-all"
+                style={{ width: `${percentage}%` }}
+              ></div>
+            </div>
+            <span className="text-sm font-medium">{percentage}%</span>
+          </div>
+        );
+      },
+    },
+    {
       accessorKey: "is_active",
       header: "Status",
       cell: ({ row }) => {

@@ -1,0 +1,144 @@
+"use client";
+
+import React from "react";
+import { ColumnDef } from "@tanstack/react-table";
+import { EventSchedule } from "@/redux/types/event";
+import { DataTable } from "@/features/template/component/tableList/DataTable";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal, Edit, Trash, Calendar, Users } from "lucide-react";
+import Link from "next/link";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { format } from "date-fns";
+
+interface ScheduleTableProps {
+  data: EventSchedule[];
+  eventId: string;
+  onEdit: (schedule: EventSchedule) => void;
+  onDelete: (id: string) => void;
+  onUpdateStatus: (id: string, status: string) => void;
+  onManageParticipants: (id: string) => void;
+  currentIndex: number;
+  tablePageSize: number;
+  handlePagination: (index: number, pageSize: number) => void;
+}
+
+export const ScheduleTable: React.FC<ScheduleTableProps> = ({
+  data,
+  eventId,
+  onEdit,
+  onDelete,
+  onUpdateStatus,
+  onManageParticipants,
+  currentIndex,
+  tablePageSize,
+  handlePagination,
+}) => {
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "UPCOMING": return <Badge variant="secondary">Upcoming</Badge>;
+      case "ONGOING": return <Badge variant="default" className="bg-green-500">Ongoing</Badge>;
+      case "COMPLETED": return <Badge variant="outline">Completed</Badge>;
+      case "CANCELLED": return <Badge variant="destructive">Cancelled</Badge>;
+      default: return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const columns: ColumnDef<EventSchedule>[] = [
+    {
+      accessorKey: "title",
+      header: "Schedule Title",
+      cell: ({ row }) => (
+        <Link 
+          href={`/events/${eventId}/schedules/${row.original.schedule_id}`}
+          className="font-medium text-blue-600 hover:underline"
+        >
+          {row.getValue("title") || "General Schedule"}
+        </Link>
+      ),
+    },
+    {
+      accessorKey: "start_date",
+      header: "Start Date",
+      cell: ({ row }) => format(new Date(row.getValue("start_date")), "PPP p"),
+    },
+    {
+      accessorKey: "end_date",
+      header: "End Date",
+      cell: ({ row }) => format(new Date(row.getValue("end_date")), "PPP p"),
+    },
+    {
+      accessorKey: "location",
+      header: "Location",
+      cell: ({ row }) => row.getValue("location") || "N/A",
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => getStatusBadge(row.getValue("status")),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => {
+        const schedule = row.original;
+
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => onManageParticipants(schedule.schedule_id)}>
+                <Users className="mr-2 h-4 w-4" /> Manage Participants
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEdit(schedule)}>
+                <Edit className="mr-2 h-4 w-4" /> Edit
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-xs text-gray-500">Update Status</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => onUpdateStatus(schedule.schedule_id, "ONGOING")}>
+                Mark as Ongoing
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onUpdateStatus(schedule.schedule_id, "COMPLETED")}>
+                Mark as Completed
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onUpdateStatus(schedule.schedule_id, "CANCELLED")} className="text-red-500">
+                Cancel Schedule
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => onDelete(schedule.schedule_id)}
+                className="text-red-600 focus:text-red-600"
+              >
+                <Trash className="mr-2 h-4 w-4" /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+    },
+  ];
+
+  return (
+    <DataTable
+      columns={columns}
+      data={data}
+      currentIndex={currentIndex}
+      tablePageSize={tablePageSize}
+      handlePagination={handlePagination}
+      totalPageCount={Math.ceil(data.length / tablePageSize) || 1}
+    />
+  );
+};

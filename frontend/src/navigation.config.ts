@@ -32,6 +32,12 @@ export const NAVIGATION: NavItem[] = [
     anyPermissions: ["STRUCTURES:READ"],
   },
   {
+    title: "Events",
+    url: "/events",
+    icon: ListTree,
+    anyPermissions: ["EVENTS:READ"],
+  },
+  {
     title: "Users",
     url: "/users/list",
     icon: User2,

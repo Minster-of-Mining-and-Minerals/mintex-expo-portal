@@ -112,6 +112,11 @@ const getRoles = async (req, res) => {
   try {
     const { is_active } = req.query; // expecting query params
 
+    // 1. Get total number of active permissions
+    const totalPermissionsCount = await Permission.count({
+      where: { is_active: true },
+    });
+
     // Build dynamic where clause
     const whereClause = {};
 
@@ -124,6 +129,7 @@ const getRoles = async (req, res) => {
           model: RolePermission,
           as: "rolePermissions",
           required: false,
+          where: { is_active: true },
           include: [
             {
               model: Permission,
@@ -136,10 +142,20 @@ const getRoles = async (req, res) => {
       order: [["created_at", "DESC"]],
     });
 
+    // 2. Calculate percentage for each role
+    const rolesWithPercentage = roles.map((role) => {
+      const roleData = role.toJSON();
+      const assignedPermissionsCount = roleData.rolePermissions ? roleData.rolePermissions.length : 0;
+      roleData.permission_percentage = totalPermissionsCount > 0 
+        ? parseFloat(((assignedPermissionsCount / totalPermissionsCount) * 100).toFixed(2))
+        : 0;
+      return roleData;
+    });
+
     return res.status(200).json({
       success: true,
-      count: roles.length,
-      data: roles,
+      count: rolesWithPercentage.length,
+      data: rolesWithPercentage,
     });
   } catch (error) {
     console.error("Error fetching roles:", error);
@@ -156,6 +172,11 @@ const getRoleById = async (req, res) => {
   try {
     const { id } = req.params;
 
+    // 1. Get total number of active permissions
+    const totalPermissionsCount = await Permission.count({
+      where: { is_active: true },
+    });
+
     const role = await Role.findOne({
       where: {
         role_id: id,
@@ -166,6 +187,7 @@ const getRoleById = async (req, res) => {
           model: RolePermission,
           as: "rolePermissions",
           required: false,
+          where: { is_active: true },
           include: [
             {
               model: Permission,
@@ -184,9 +206,16 @@ const getRoleById = async (req, res) => {
       });
     }
 
+    // 2. Calculate percentage
+    const roleData = role.toJSON();
+    const assignedPermissionsCount = roleData.rolePermissions ? roleData.rolePermissions.length : 0;
+    roleData.permission_percentage = totalPermissionsCount > 0 
+      ? parseFloat(((assignedPermissionsCount / totalPermissionsCount) * 100).toFixed(2))
+      : 0;
+
     return res.status(200).json({
       success: true,
-      data: role,
+      data: roleData,
     });
   } catch (error) {
     console.error("Error fetching role:", error);

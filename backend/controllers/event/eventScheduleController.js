@@ -1,0 +1,364 @@
+const { EventSchedule, Event, User, sequelize } = require("../../models");
+const { v4: uuidv4, validate: isUuid } = require("uuid");
+const { Op } = require("sequelize");
+
+// Create schedule for an event
+const createSchedule = async (req, res) => {
+    const t = await sequelize.transaction();
+    try {
+        const {
+            event_id,
+            title,
+            start_date,
+            end_date,
+            check_in_start,
+            check_in_end,
+            location,
+            allow_late_check_in,
+            late_after_minutes,
+        } = req.body;
+
+        // Validate event exists
+        const event = await Event.findByPk(event_id, { transaction: t });
+        if (!event) {
+            await t.rollback();
+            return res.status(404).json({
+                success: false,
+                message: "Event not found",
+            });
+        }
+
+        // Validate dates
+        if (new Date(start_date) >= new Date(end_date)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Start date must be before end date",
+            });
+        }
+
+        const schedule = await EventSchedule.create(
+            {
+                schedule_id: uuidv4(),
+                event_id,
+                title: title || event.title,
+                start_date,
+                end_date,
+                check_in_start: check_in_start || start_date,
+                check_in_end: check_in_end || end_date,
+                location,
+                status: "UPCOMING",
+                allow_late_check_in: allow_late_check_in ?? true,
+                late_after_minutes: late_after_minutes || 15,
+                created_at: new Date(),
+                updated_at: new Date(),
+            },
+            { transaction: t }
+        );
+
+        await t.commit();
+
+        return res.status(201).json({
+            success: true,
+            message: "Event schedule created successfully",
+            data: schedule,
+        });
+    } catch (error) {
+        if (!t.finished) await t.rollback();
+        console.error("Error creating schedule:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to create schedule",
+            error: error.message,
+        });
+    }
+};
+
+// Get all schedules with filters
+const getSchedules = async (req, res) => {
+    try {
+        const { event_id, status, location, from_date, to_date } = req.query;
+        const whereClause = {};
+
+        if (event_id) whereClause.event_id = event_id;
+        if (status) whereClause.status = status;
+        if (location) whereClause.location = { [Op.like]: `%${location}%` };
+
+        if (from_date) {
+            whereClause.start_date = { [Op.gte]: new Date(from_date) };
+        }
+        if (to_date) {
+            whereClause.end_date = { ...whereClause.end_date, [Op.lte]: new Date(to_date) };
+        }
+
+        const schedules = await EventSchedule.findAll({
+            where: whereClause,
+            include: [
+                {
+                    model: Event,
+                    as: "event",
+                    attributes: ["event_id", "title", "description"],
+                },
+            ],
+            order: [["start_date", "ASC"]],
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Schedules fetched successfully",
+            data: schedules,
+        });
+    } catch (error) {
+        console.error("Error fetching schedules:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch schedules",
+            error: error.message,
+        });
+    }
+};
+
+// Get schedule by ID
+const getScheduleById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!isUuid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid schedule ID format",
+            });
+        }
+
+        const schedule = await EventSchedule.findByPk(id, {
+            include: [
+                {
+                    model: Event,
+                    as: "event",
+                },
+                {
+                    model: User,
+                    as: "attendees",
+                    through: { attributes: [] },
+                    attributes: ["user_id", "full_name", "email", "phone_number"],
+                },
+            ],
+        });
+
+        if (!schedule) {
+            return res.status(404).json({
+                success: false,
+                message: "Schedule not found",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Schedule fetched successfully",
+            data: schedule,
+        });
+    } catch (error) {
+        console.error("Error fetching schedule:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch schedule",
+            error: error.message,
+        });
+    }
+};
+
+// Update schedule
+const updateSchedule = async (req, res) => {
+    const t = await sequelize.transaction();
+    try {
+        const { id } = req.params;
+        const {
+            title,
+            start_date,
+            end_date,
+            check_in_start,
+            check_in_end,
+            location,
+            status,
+            allow_late_check_in,
+            late_after_minutes,
+        } = req.body;
+
+        if (!isUuid(id)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Invalid schedule ID format",
+            });
+        }
+
+        const schedule = await EventSchedule.findByPk(id, { transaction: t });
+        if (!schedule) {
+            await t.rollback();
+            return res.status(404).json({
+                success: false,
+                message: "Schedule not found",
+            });
+        }
+
+        // Validate dates if provided
+        if (start_date && end_date && new Date(start_date) >= new Date(end_date)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Start date must be before end date",
+            });
+        }
+
+        // Auto-update status based on dates if not manually set
+        let updatedStatus = status;
+        if (!status && start_date) {
+            const now = new Date();
+            const start = new Date(start_date || schedule.start_date);
+            const end = new Date(end_date || schedule.end_date);
+
+            if (now < start) updatedStatus = "UPCOMING";
+            else if (now >= start && now <= end) updatedStatus = "ONGOING";
+            else if (now > end) updatedStatus = "COMPLETED";
+        }
+
+        await schedule.update(
+            {
+                title: title ?? schedule.title,
+                start_date: start_date ?? schedule.start_date,
+                end_date: end_date ?? schedule.end_date,
+                check_in_start: check_in_start ?? schedule.check_in_start,
+                check_in_end: check_in_end ?? schedule.check_in_end,
+                location: location ?? schedule.location,
+                status: updatedStatus ?? schedule.status,
+                allow_late_check_in: allow_late_check_in ?? schedule.allow_late_check_in,
+                late_after_minutes: late_after_minutes ?? schedule.late_after_minutes,
+                updated_at: new Date(),
+            },
+            { transaction: t }
+        );
+
+        await t.commit();
+
+        return res.status(200).json({
+            success: true,
+            message: "Schedule updated successfully",
+            data: schedule,
+        });
+    } catch (error) {
+        if (!t.finished) await t.rollback();
+        console.error("Error updating schedule:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update schedule",
+            error: error.message,
+        });
+    }
+};
+
+// Delete schedule
+const deleteSchedule = async (req, res) => {
+    const t = await sequelize.transaction();
+    try {
+        const { id } = req.params;
+
+        if (!isUuid(id)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Invalid schedule ID format",
+            });
+        }
+
+        const schedule = await EventSchedule.findByPk(id, { transaction: t });
+        if (!schedule) {
+            await t.rollback();
+            return res.status(404).json({
+                success: false,
+                message: "Schedule not found",
+            });
+        }
+
+        await schedule.destroy({ transaction: t });
+
+        await t.commit();
+
+        return res.status(200).json({
+            success: true,
+            message: "Schedule deleted successfully",
+        });
+    } catch (error) {
+        if (!t.finished) await t.rollback();
+        console.error("Error deleting schedule:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete schedule",
+            error: error.message,
+        });
+    }
+};
+
+// Update schedule status automatically
+const updateScheduleStatus = async (req, res) => {
+    const t = await sequelize.transaction();
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+
+        if (!isUuid(id)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Invalid schedule ID format",
+            });
+        }
+
+        const validStatuses = ["UPCOMING", "ONGOING", "COMPLETED", "CANCELLED"];
+        if (!validStatuses.includes(status)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Invalid status value",
+            });
+        }
+
+        const schedule = await EventSchedule.findByPk(id, { transaction: t });
+        if (!schedule) {
+            await t.rollback();
+            return res.status(404).json({
+                success: false,
+                message: "Schedule not found",
+            });
+        }
+
+        await schedule.update(
+            { status, updated_at: new Date() },
+            { transaction: t }
+        );
+
+        await t.commit();
+
+        return res.status(200).json({
+            success: true,
+            message: "Schedule status updated successfully",
+            data: schedule,
+        });
+    } catch (error) {
+        if (!t.finished) await t.rollback();
+        console.error("Error updating schedule status:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update schedule status",
+            error: error.message,
+        });
+    }
+};
+
+module.exports = {
+    createSchedule,
+    getSchedules,
+    getScheduleById,
+    updateSchedule,
+    deleteSchedule,
+    updateScheduleStatus,
+};

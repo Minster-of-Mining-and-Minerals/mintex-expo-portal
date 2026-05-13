@@ -1,0 +1,67 @@
+import { baseApi } from "../baseApi";
+import { EventSchedule, CreateSchedulePayload, UpdateSchedulePayload } from "../types/event";
+
+export const eventScheduleApi = baseApi.injectEndpoints({
+    endpoints: (builder) => ({
+        getSchedules: builder.query<EventSchedule[], { event_id?: string; status?: string; location?: string; from_date?: string; to_date?: string } | void>({
+            query: (params) => ({
+                url: "/event-schedules",
+                params: params || {},
+            }),
+            transformResponse: (response: any): EventSchedule[] => response.data ?? [],
+            providesTags: ["Schedules"],
+        }),
+
+        getScheduleById: builder.query<EventSchedule, string>({
+            query: (id) => `/event-schedules/${id}`,
+            transformResponse: (response: any): EventSchedule => response.data,
+            providesTags: (_r, _e, id) => [{ type: "Schedules", id }],
+        }),
+
+        createSchedule: builder.mutation<EventSchedule, CreateSchedulePayload>({
+            query: (body) => ({
+                url: "/event-schedules",
+                method: "POST",
+                body,
+            }),
+            transformResponse: (response: any): EventSchedule => response.data,
+            invalidatesTags: ["Schedules", "Events"],
+        }),
+
+        updateSchedule: builder.mutation<EventSchedule, { id: string; data: UpdateSchedulePayload }>({
+            query: ({ id, data }) => ({
+                url: `/event-schedules/${id}`,
+                method: "PUT",
+                body: data,
+            }),
+            transformResponse: (response: any): EventSchedule => response.data,
+            invalidatesTags: (_r, _e, { id }) => [{ type: "Schedules", id }, "Schedules", "Events"],
+        }),
+
+        deleteSchedule: builder.mutation<{ message: string }, string>({
+            query: (id) => ({
+                url: `/event-schedules/${id}`,
+                method: "DELETE",
+            }),
+            invalidatesTags: ["Schedules", "Events"],
+        }),
+
+        updateScheduleStatus: builder.mutation<EventSchedule, { id: string; status: string }>({
+            query: ({ id, status }) => ({
+                url: `/event-schedules/${id}/status`,
+                method: "PATCH",
+                body: { status },
+            }),
+            invalidatesTags: (_r, _e, { id }) => [{ type: "Schedules", id }, "Schedules"],
+        }),
+    }),
+});
+
+export const {
+    useGetSchedulesQuery,
+    useGetScheduleByIdQuery,
+    useCreateScheduleMutation,
+    useUpdateScheduleMutation,
+    useDeleteScheduleMutation,
+    useUpdateScheduleStatusMutation,
+} = eventScheduleApi;

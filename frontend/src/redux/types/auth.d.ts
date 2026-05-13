@@ -14,6 +14,7 @@ export interface Role {
   name: string;
   is_active?: boolean;
   permissions: Permission[];
+  permission_percentage?: number;
 }
 
 export interface User {

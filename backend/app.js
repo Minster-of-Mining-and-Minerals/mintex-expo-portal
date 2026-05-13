@@ -30,6 +30,12 @@ const structureRoutes = require("./routers/structure/structureRoutes");
 // ================== Attachment Routes ==========================
 const attachmentRoute = require("./routers/attachment-routes/attachmentRoute");
 
+// Event Management Routes
+const eventRoute = require("./routers/event/eventRoutes");
+const eventScheduleRoute = require("./routers/event/eventScheduleRoutes");
+const eventParticipantRoute = require("./routers/event/eventParticipantRoutes");
+const checkInRoute = require("./routers/event/checkInRoutes");
+
 const app = express();
 const appServer = http.createServer(app);
 
@@ -122,6 +128,12 @@ app.use("/api/permission-groups", permissionGroupRoute);
 app.use("/api/structures", structureRoutes);
 
 
+
+// Event Management Routes
+app.use("/api/events", eventRoute);
+app.use("/api/event-schedules", eventScheduleRoute);
+app.use("/api/event-participants", eventParticipantRoute);
+app.use("/api/check-in", checkInRoute);
 
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);

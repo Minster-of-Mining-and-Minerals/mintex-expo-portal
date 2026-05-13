@@ -4,6 +4,7 @@ const bcrypt = require("bcrypt");
 
 const ADMIN_USER_ID = "00000000-0000-4000-8000-000000000001";
 const SUPER_ADMIN_ROLE_ID = "00000000-0000-4000-8000-000000000002";
+const USER_ROLE_ID = "00000000-0000-4000-8000-000000000003";
 
 module.exports = {
   async up(queryInterface, Sequelize) {
@@ -31,12 +32,20 @@ module.exports = {
       },
     ]);
 
-    // 3. Insert Super Admin Role
+    // 3. Insert Roles
     await queryInterface.bulkInsert("roles", [
       {
         role_id: SUPER_ADMIN_ROLE_ID,
         name: "Super Admin",
         description: "Full access to all system resources and actions.",
+        is_active: true,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        role_id: USER_ROLE_ID,
+        name: "User",
+        description: "Standard user role with limited access.",
         is_active: true,
         created_at: now,
         updated_at: now,
@@ -81,7 +90,7 @@ module.exports = {
     // Delete in reverse order of dependencies
     await queryInterface.bulkDelete("user_roles", { user_id: ADMIN_USER_ID }, {});
     await queryInterface.bulkDelete("role_permissions", { role_id: SUPER_ADMIN_ROLE_ID }, {});
-    await queryInterface.bulkDelete("roles", { role_id: SUPER_ADMIN_ROLE_ID }, {});
+    await queryInterface.bulkDelete("roles", { role_id: [SUPER_ADMIN_ROLE_ID, USER_ROLE_ID] }, {});
     await queryInterface.bulkDelete("users", { user_id: ADMIN_USER_ID }, {});
   },
 };
