@@ -22,6 +22,7 @@ const createRole = async (req, res) => {
     const role = await Role.create(
       {
         role_id: uuidv4(),
+        structure_id: req.user?.structure_id || null,
         name,
         description,
         is_active: true,
@@ -139,6 +140,24 @@ const getRoles = async (req, res) => {
 
     if (is_active !== undefined) whereClause.is_active = is_active === "true";
 
+    if (targetStructureId) {
+      // For users with a structure:
+      // 1. Show roles belonging to their structure
+      // 2. Show seeded roles (structure_id is null)
+      // 3. Exclude Admin roles
+      whereClause[Op.and] = [
+        {
+          [Op.or]: [
+            { structure_id: targetStructureId },
+            { structure_id: null }
+          ]
+        },
+        {
+          name: { [Op.notILike]: '%Admin%' }
+        }
+      ];
+    }
+
     const roles = await Role.findAll({
       where: whereClause,
       include: [
@@ -219,6 +238,16 @@ const getRoleById = async (req, res) => {
       where: {
         role_id: id,
         is_active: true,
+        ...(targetStructureId && {
+          [Op.and]: [
+            {
+              [Op.or]: [{ structure_id: targetStructureId }, { structure_id: null }],
+            },
+            {
+              name: { [Op.notILike]: "%Admin%" },
+            },
+          ],
+        }),
       },
       include: [
         {

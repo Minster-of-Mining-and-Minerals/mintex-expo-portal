@@ -11,6 +11,11 @@ module.exports = (sequelize, DataTypes) => {
         as: "rolePermissions",
       });
 
+      Role.belongsTo(models.Structure, {
+        foreignKey: "structure_id",
+        as: "structure",
+      });
+
       Role.belongsToMany(models.User, {
         through: models.UserRoles,
         foreignKey: "role_id",
@@ -26,6 +31,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
+      },
+      structure_id: {
+        type: DataTypes.UUID,
+        allowNull: true,
       },
       name: {
         type: DataTypes.STRING(100),
