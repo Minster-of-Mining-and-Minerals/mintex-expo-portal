@@ -43,6 +43,7 @@ const stripLocale = (pathname: string) => {
 
 export function AppSidebar() {
   const { permissions: userPermissions } = usePermissions();
+  console.log("userPermissions", userPermissions);
   const pathname = stripLocale(usePathname());
 
   const visibleNav = NAVIGATION.filter((item) =>

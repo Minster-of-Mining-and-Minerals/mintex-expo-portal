@@ -77,6 +77,20 @@ const checkInByQR = async (req, res) => {
         const checkInStart = new Date(schedule.check_in_start);
         const checkInEnd = new Date(schedule.check_in_end);
 
+        if (schedule.status !== "ONGOING") {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: `Check-in is only allowed for ongoing schedules. Current status: ${schedule.status}`,
+            });
+        }
+        
+        // Calculate absolute deadline
+        let checkInDeadline = checkInEnd;
+        if (schedule.allow_late_check_in) {
+            checkInDeadline = new Date(checkInEnd.getTime() + (schedule.late_after_minutes * 60000));
+        }
+
         if (now < checkInStart) {
             await t.rollback();
             return res.status(400).json({
@@ -85,20 +99,23 @@ const checkInByQR = async (req, res) => {
             });
         }
 
-        if (now > checkInEnd && !schedule.allow_late_check_in) {
+        if (now > checkInDeadline) {
             await t.rollback();
             return res.status(400).json({
                 success: false,
-                message: "Check-in period has ended",
+                message: schedule.allow_late_check_in 
+                    ? "Check-in period (including late window) has ended" 
+                    : "Check-in period has ended",
             });
         }
 
-        // Determine if late
+        // Determine attendance status
         let attendanceStatus = "PRESENT";
+        // If it's after the normal check-in end but before the deadline, it's LATE
+        // Or if it's after the event start date (if start_date is before check_in_end)
         const lateThreshold = new Date(schedule.start_date);
-        lateThreshold.setMinutes(lateThreshold.getMinutes() + schedule.late_after_minutes);
-
-        if (now > lateThreshold) {
+        
+        if (now > checkInEnd || now > lateThreshold) {
             attendanceStatus = "LATE";
         }
 
@@ -224,6 +241,20 @@ const checkInByCode = async (req, res) => {
         const checkInStart = new Date(schedule.check_in_start);
         const checkInEnd = new Date(schedule.check_in_end);
 
+        if (schedule.status !== "ONGOING") {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: `Check-in is only allowed for ongoing schedules. Current status: ${schedule.status}`,
+            });
+        }
+        
+        // Calculate absolute deadline
+        let checkInDeadline = checkInEnd;
+        if (schedule.allow_late_check_in) {
+            checkInDeadline = new Date(checkInEnd.getTime() + (schedule.late_after_minutes * 60000));
+        }
+
         if (now < checkInStart) {
             await t.rollback();
             return res.status(400).json({
@@ -232,20 +263,21 @@ const checkInByCode = async (req, res) => {
             });
         }
 
-        if (now > checkInEnd && !schedule.allow_late_check_in) {
+        if (now > checkInDeadline) {
             await t.rollback();
             return res.status(400).json({
                 success: false,
-                message: "Check-in period has ended",
+                message: schedule.allow_late_check_in 
+                    ? "Check-in period (including late window) has ended" 
+                    : "Check-in period has ended",
             });
         }
 
-        // Determine if late
+        // Determine attendance status
         let attendanceStatus = "PRESENT";
         const lateThreshold = new Date(schedule.start_date);
-        lateThreshold.setMinutes(lateThreshold.getMinutes() + schedule.late_after_minutes);
-
-        if (now > lateThreshold) {
+        
+        if (now > checkInEnd || now > lateThreshold) {
             attendanceStatus = "LATE";
         }
 

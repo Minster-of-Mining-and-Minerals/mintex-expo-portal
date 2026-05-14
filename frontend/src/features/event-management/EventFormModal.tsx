@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Event, CreateEventPayload, UpdateEventPayload } from "@/redux/types/event";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
+import { useAuth } from "@/hooks/use-auth";
 import {
   Select,
   SelectContent,
@@ -32,13 +33,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const eventSchema = z.object({
+const createEventSchema = (hasStructure: boolean) => z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   description: z.string().optional(),
-  structure_id: z.string().uuid("Please select a valid structure"),
+  structure_id: hasStructure ? z.string().optional() : z.string().uuid("Please select a valid structure"),
 });
 
-type EventFormValues = z.infer<typeof eventSchema>;
+type EventFormValues = z.infer<ReturnType<typeof createEventSchema>>;
 
 interface EventFormModalProps {
   isOpen: boolean;
@@ -55,14 +56,15 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
   initialData,
   loading,
 }) => {
+  const { user: currentUser } = useAuth();
   const { data: structures } = useGetStructuresQuery();
 
   const form = useForm<EventFormValues>({
-    resolver: zodResolver(eventSchema),
+    resolver: zodResolver(createEventSchema(!!currentUser?.structure?.structure_id)),
     defaultValues: {
       title: "",
       description: "",
-      structure_id: "",
+      structure_id: currentUser?.structure?.structure_id || "",
     },
   });
 
@@ -77,10 +79,10 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
       form.reset({
         title: "",
         description: "",
-        structure_id: "",
+        structure_id: currentUser?.structure?.structure_id || "",
       });
     }
-  }, [initialData, form, isOpen]);
+  }, [initialData, form, isOpen, currentUser]);
 
   const handleSubmit = (values: EventFormValues) => {
     onSubmit(values);
@@ -124,34 +126,36 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="structure_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Structure</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    value={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a structure" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {structures?.map((s) => (
-                        <SelectItem key={s.structure_id} value={s.structure_id}>
-                          {s.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {!currentUser?.structure?.structure_id && (
+              <FormField
+                control={form.control}
+                name="structure_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Structure</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a structure" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {structures?.map((s) => (
+                          <SelectItem key={s.structure_id} value={s.structure_id}>
+                            {s.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel

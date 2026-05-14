@@ -53,12 +53,22 @@ const createPermissionGroup = async (req, res) => {
  */
 const getPermissionGroups = async (req, res) => {
     try {
+        const { structure_id } = req.query;
+        const targetStructureId = structure_id || req.user?.structure_id;
+
+        const include = [
+            { model: Permission, as: "permissions" },
+            { model: User, as: "users" },
+            { 
+                model: Structure, 
+                as: "structures",
+                required: targetStructureId ? true : false,
+                ...(targetStructureId && { where: { structure_id: targetStructureId } })
+            },
+        ];
+
         const groups = await PermissionGroup.findAll({
-            include: [
-                { model: Permission, as: "permissions" },
-                { model: User, as: "users" },
-                { model: Structure, as: "structures" },
-            ],
+            include: include,
         });
 
         return res.json({ data: groups });

@@ -11,8 +11,10 @@ import { UserPlus, Trash, Mail, ExternalLink, CheckCircle2 } from "lucide-react"
 import { 
   useGetScheduleParticipantsQuery, 
   useRemoveParticipantMutation,
-  useUpdateInvitationStatusMutation 
+  useUpdateInvitationStatusMutation,
+  useBroadcastInvitationMutation
 } from "@/redux/api/eventParticipantApi";
+import { useGetScheduleByIdQuery } from "@/redux/api/eventScheduleApi";
 import { toast } from "sonner";
 import { ActionButton } from "@/types/tableLayout";
 import { AssignParticipantModal } from "./AssignParticipantModal";
@@ -33,14 +35,19 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
+  const { data: schedule } = useGetScheduleByIdQuery(scheduleId as string, { skip: !scheduleId });
+  const isScheduleInactive = schedule?.status === "CANCELLED" || schedule?.status === "COMPLETED";
+
   const { data: participants = [], isLoading, refetch } = useGetScheduleParticipantsQuery({
     schedule_id: scheduleId,
   }, { skip: !scheduleId });
 
   const [removeParticipant] = useRemoveParticipantMutation();
   const [updateStatus] = useUpdateInvitationStatusMutation();
+  const [broadcastInvitation, { isLoading: isBroadcasting }] = useBroadcastInvitationMutation();
 
   const handleRemove = async (id: string) => {
+    if (isScheduleInactive) return;
     if (window.confirm("Are you sure you want to remove this participant?")) {
       try {
         await removeParticipant(id).unwrap();
@@ -51,7 +58,18 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     }
   };
 
+  const handleBroadcast = async (id: string) => {
+    if (isScheduleInactive) return;
+    try {
+      await broadcastInvitation(id).unwrap();
+      toast.success("Invitation broadcasted successfully");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to broadcast invitation");
+    }
+  };
+
   const handleUpdateStatus = async (id: string, status: string) => {
+    if (isScheduleInactive) return;
     try {
       await updateStatus({ id, invitation_status: status }).unwrap();
       toast.success(`Invitation status updated to ${status}`);
@@ -107,6 +125,21 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       ),
     },
     {
+      accessorKey: "attendance_status",
+      header: "Presence",
+      cell: ({ row }) => {
+        const status = row.getValue("attendance_status") as string;
+        return (
+          <Badge variant={
+            status === "PRESENT" ? "default" : 
+            status === "ABSENT" ? "destructive" : "secondary"
+          }>
+            {status}
+          </Badge>
+        );
+      },
+    },
+    {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => {
@@ -116,8 +149,9 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
             <Button 
               variant="ghost" 
               size="icon" 
-              title="Update Status"
-              onClick={() => handleUpdateStatus(p.participant_id, p.invitation_status === "PENDING" ? "SENT" : "CONFIRMED")}
+              title="Send/Resend Invitation"
+              onClick={() => handleBroadcast(p.participant_id)}
+              disabled={isScheduleInactive || isBroadcasting}
             >
               <Mail className="h-4 w-4" />
             </Button>
@@ -131,6 +165,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
               size="icon" 
               className="text-red-500 hover:text-red-600"
               onClick={() => handleRemove(p.participant_id)}
+              disabled={isScheduleInactive}
             >
               <Trash className="h-4 w-4" />
             </Button>
@@ -146,7 +181,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       icon: <UserPlus className="h-4 w-4" />,
       variant: "default",
       onClick: () => setIsAssignModalOpen(true),
-      disabled: !scheduleId,
+      disabled: !scheduleId || isScheduleInactive,
     },
   ];
 

@@ -2,6 +2,7 @@ const { EventParticipant, EventSchedule, User, sequelize } = require("../../mode
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const crypto = require("crypto");
+const { sendInvitationEmail } = require("../../services/broadcastService");
 
 // Helper function to generate unique attendance code
 const generateAttendanceCode = () => {
@@ -94,6 +95,13 @@ const registerParticipants = async (req, res) => {
         }
 
         await t.commit();
+
+        // Broadcast invitations asynchronously
+        for (const participant of participants) {
+            sendInvitationEmail(participant.participant_id).catch(err =>
+                console.error(`Post-registration broadcast failed for ${participant.participant_id}:`, err)
+            );
+        }
 
         return res.status(201).json({
             success: true,
@@ -426,6 +434,80 @@ const getParticipantByToken = async (req, res) => {
     }
 };
 
+// Get my participations
+const getMyParticipations = async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+
+        const participants = await EventParticipant.findAll({
+            where: { user_id: userId },
+            include: [
+                {
+                    model: EventSchedule,
+                    as: "schedule",
+                    include: [
+                        {
+                            model: sequelize.models.Event,
+                            as: "event",
+                            attributes: ["event_id", "title", "description"]
+                        }
+                    ]
+                },
+            ],
+            order: [["created_at", "DESC"]],
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "My participations fetched successfully",
+            data: participants,
+        });
+    } catch (error) {
+        console.error("Error fetching my participations:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch my participations",
+            error: error.message,
+        });
+    }
+};
+
+// Broadcast invitation manually
+const broadcastInvitation = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!isUuid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid participant ID format",
+            });
+        }
+
+        const participant = await EventParticipant.findByPk(id);
+        if (!participant) {
+            return res.status(404).json({
+                success: false,
+                message: "Participant not found",
+            });
+        }
+
+        await sendInvitationEmail(id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Invitation broadcasted successfully to the user",
+        });
+    } catch (error) {
+        console.error("Error broadcasting invitation:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to broadcast invitation",
+            error: error.message,
+        });
+    }
+};
+
 module.exports = {
     registerParticipants,
     getScheduleParticipants,
@@ -434,4 +516,6 @@ module.exports = {
     getParticipantQRCode,
     removeParticipant,
     getParticipantByToken,
+    getMyParticipations,
+    broadcastInvitation,
 };

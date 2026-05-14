@@ -11,9 +11,11 @@ router.get("/token/:token", eventParticipantController.getParticipantByToken);
 router.use(authenticateToken);
 
 router.post("/register", validateRegisterParticipants, eventParticipantController.registerParticipants);
+router.get("/me/list", eventParticipantController.getMyParticipations);
 router.get("/schedule/:schedule_id", eventParticipantController.getScheduleParticipants);
 router.get("/:id", eventParticipantController.getParticipantById);
 router.patch("/:id/invitation-status", validateUpdateInvitationStatus, eventParticipantController.updateInvitationStatus);
+router.post("/:id/broadcast-invitation", eventParticipantController.broadcastInvitation);
 router.get("/:id/qr-code", eventParticipantController.getParticipantQRCode);
 router.delete("/:id", eventParticipantController.removeParticipant);
 

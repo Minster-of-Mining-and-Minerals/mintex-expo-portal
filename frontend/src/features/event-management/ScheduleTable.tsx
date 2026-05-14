@@ -21,6 +21,7 @@ import { format } from "date-fns";
 interface ScheduleTableProps {
   data: EventSchedule[];
   eventId: string;
+  isEventInactive?: boolean;
   onEdit: (schedule: EventSchedule) => void;
   onDelete: (id: string) => void;
   onUpdateStatus: (id: string, status: string) => void;
@@ -33,6 +34,7 @@ interface ScheduleTableProps {
 export const ScheduleTable: React.FC<ScheduleTableProps> = ({
   data,
   eventId,
+  isEventInactive,
   onEdit,
   onDelete,
   onUpdateStatus,
@@ -89,6 +91,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
       header: "Actions",
       cell: ({ row }) => {
         const schedule = row.original;
+        const isScheduleInactive = schedule.status === "COMPLETED" || schedule.status === "CANCELLED";
 
         return (
           <DropdownMenu>
@@ -103,24 +106,25 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
               <DropdownMenuItem onClick={() => onManageParticipants(schedule.schedule_id)}>
                 <Users className="mr-2 h-4 w-4" /> Manage Participants
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEdit(schedule)}>
+              <DropdownMenuItem 
+                onClick={() => onEdit(schedule)}
+                disabled={isEventInactive || isScheduleInactive}
+              >
                 <Edit className="mr-2 h-4 w-4" /> Edit
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-xs text-gray-500">Update Status</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => onUpdateStatus(schedule.schedule_id, "ONGOING")}>
-                Mark as Ongoing
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onUpdateStatus(schedule.schedule_id, "COMPLETED")}>
-                Mark as Completed
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onUpdateStatus(schedule.schedule_id, "CANCELLED")} className="text-red-500">
+              <DropdownMenuItem 
+                onClick={() => onUpdateStatus(schedule.schedule_id, "CANCELLED")} 
+                className="text-red-500"
+                disabled={isEventInactive || schedule.status === "COMPLETED" || schedule.status === "CANCELLED"}
+              >
                 Cancel Schedule
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => onDelete(schedule.schedule_id)}
                 className="text-red-600 focus:text-red-600"
+                disabled={isEventInactive}
               >
                 <Trash className="mr-2 h-4 w-4" /> Delete
               </DropdownMenuItem>

@@ -8,6 +8,7 @@ const createEvent = async (req, res) => {
     try {
         const { title, description, structure_id } = req.body;
         const created_by = req.user?.user_id;
+        const user_structure_id = req.user?.structure_id;
 
         if (!created_by) {
             await t.rollback();
@@ -17,8 +18,20 @@ const createEvent = async (req, res) => {
             });
         }
 
+        // Determine which structure this event belongs to
+        // If the user has a structure, they MUST create events for that structure
+        const targetStructureId = user_structure_id || structure_id;
+
+        if (!targetStructureId) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Structure ID is required",
+            });
+        }
+
         // Validate structure exists
-        const structure = await Structure.findByPk(structure_id, { transaction: t });
+        const structure = await Structure.findByPk(targetStructureId, { transaction: t });
         if (!structure) {
             await t.rollback();
             return res.status(404).json({
@@ -32,7 +45,7 @@ const createEvent = async (req, res) => {
                 event_id: uuidv4(),
                 title,
                 description,
-                structure_id,
+                structure_id: targetStructureId,
                 created_by,
                 is_active: true,
                 created_at: new Date(),
@@ -64,8 +77,25 @@ const getEvents = async (req, res) => {
     try {
         const { structure_id, is_active, search } = req.query;
         const whereClause = {};
+        const targetStructureId = structure_id || req.user?.structure_id;
 
-        if (structure_id) whereClause.structure_id = structure_id;
+        if (targetStructureId) {
+            // Fetch all descendant IDs
+            const allStructures = await Structure.findAll({ attributes: ["structure_id", "parent_id"] });
+            
+            const getDescendants = (parentId, list) => {
+                let results = [parentId];
+                list.forEach(s => {
+                    if (s.parent_id === parentId) {
+                        results = results.concat(getDescendants(s.structure_id, list));
+                    }
+                });
+                return results;
+            };
+            
+            const structureIds = getDescendants(targetStructureId, allStructures);
+            whereClause.structure_id = { [Op.in]: structureIds };
+        }
         if (is_active !== undefined) whereClause.is_active = is_active === "true";
 
         if (search) {

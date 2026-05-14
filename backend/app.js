@@ -22,6 +22,9 @@ const permissionGroupRoute = require("./routers/user/permissionGroupRoutes");
 const changePasswordRoutes = require("./routers/user/passwordChangeRoutes");
 const forgotPasswordRoutes = require("./routers/user/forgotPasswordRoutes");
 
+// Cron Service
+const { initCronJobs } = require("./services/cronService");
+
 // Structure Routes
 const structureRoutes = require("./routers/structure/structureRoutes");
 
@@ -104,7 +107,11 @@ const { sequelize } = require("./models");
 
 sequelize
   .authenticate()
-  .then(() => console.log(" Database connected successfully"))
+  .then(() => {
+    console.log(" Database connected successfully");
+    // Initialize Cron Jobs
+    initCronJobs();
+  })
   .catch((err) => console.error(" Database connection error:", err));
 
 // ================== Swagger Setup ==================

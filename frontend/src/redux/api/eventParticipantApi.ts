@@ -13,6 +13,12 @@ export const eventParticipantApi = baseApi.injectEndpoints({
             invalidatesTags: ["Participants", "Schedules"],
         }),
 
+        getMyParticipations: builder.query<EventParticipant[], void>({
+            query: () => "/event-participants/me/list",
+            transformResponse: (response: any): EventParticipant[] => response.data ?? [],
+            providesTags: ["Participants"],
+        }),
+
         getScheduleParticipants: builder.query<EventParticipant[], { schedule_id: string; invitation_status?: string; attendance_status?: string; is_checked_in?: boolean }>({
             query: ({ schedule_id, ...params }) => ({
                 url: `/event-participants/schedule/${schedule_id}`,
@@ -55,15 +61,25 @@ export const eventParticipantApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ["Participants", "Schedules"],
         }),
+
+        broadcastInvitation: builder.mutation<{ message: string }, string>({
+            query: (id) => ({
+                url: `/event-participants/${id}/broadcast-invitation`,
+                method: "POST",
+            }),
+            invalidatesTags: (_r, _e, id) => [{ type: "Participants", id }, "Participants"],
+        }),
     }),
 });
 
 export const {
     useRegisterParticipantsMutation,
+    useGetMyParticipationsQuery,
     useGetScheduleParticipantsQuery,
     useGetParticipantByIdQuery,
     useUpdateInvitationStatusMutation,
     useGetParticipantQRCodeQuery,
     useGetParticipantByTokenQuery,
     useRemoveParticipantMutation,
+    useBroadcastInvitationMutation,
 } = eventParticipantApi;

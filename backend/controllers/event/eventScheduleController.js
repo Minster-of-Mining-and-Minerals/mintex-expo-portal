@@ -37,6 +37,13 @@ const createSchedule = async (req, res) => {
             });
         }
 
+        const now = new Date();
+        const start = new Date(start_date);
+        const end = new Date(end_date);
+        let initialStatus = "UPCOMING";
+        if (now >= start && now <= end) initialStatus = "ONGOING";
+        else if (now > end) initialStatus = "COMPLETED";
+
         const schedule = await EventSchedule.create(
             {
                 schedule_id: uuidv4(),
@@ -47,7 +54,7 @@ const createSchedule = async (req, res) => {
                 check_in_start: check_in_start || start_date,
                 check_in_end: check_in_end || end_date,
                 location,
-                status: "UPCOMING",
+                status: initialStatus,
                 allow_late_check_in: allow_late_check_in ?? true,
                 late_after_minutes: late_after_minutes || 15,
                 created_at: new Date(),
@@ -210,9 +217,9 @@ const updateSchedule = async (req, res) => {
             });
         }
 
-        // Auto-update status based on dates if not manually set
+        // Auto-update status based on dates if not manually set to CANCELLED
         let updatedStatus = status;
-        if (!status && start_date) {
+        if (status !== "CANCELLED" && (start_date || end_date)) {
             const now = new Date();
             const start = new Date(start_date || schedule.start_date);
             const end = new Date(end_date || schedule.end_date);

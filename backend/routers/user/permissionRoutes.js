@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const permissionController = require("../../controllers/user/permissionController");
+const { authenticateToken } = require("../../middlewares/authMiddleware");
 
 /**
  * @swagger
@@ -19,7 +20,7 @@ const permissionController = require("../../controllers/user/permissionControlle
  *       200:
  *         description: List of permissions
  */
-router.get("/", permissionController.getPermissions);
+router.get("/", authenticateToken, permissionController.getPermissions);
 
 /**
  * @swagger

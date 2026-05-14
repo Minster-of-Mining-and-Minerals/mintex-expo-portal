@@ -5,16 +5,20 @@ import {
   hasPermission,
   normalizePermissions,
 } from "@/lib/permissions";
-import { useGetPermissionsQuery } from "@/redux/api/permissionApi";
+import { useGetMyPermissionsQuery } from "@/redux/api/authApi";
 
 export function usePermissions() {
   const { status } = useSession();
-  const { data: generatedPermissions = [], isLoading: isPermissionsLoading } =
-    useGetPermissionsQuery(undefined, {
+  const { data: generatedPermissions, isLoading: isPermissionsLoading } =
+    useGetMyPermissionsQuery(undefined, {
       skip: status !== "authenticated",
     });
 
-  const userPermissions = normalizePermissions(generatedPermissions);
+  // console.log("generatedPermissions", generatedPermissions);
+  // console.log("permissions", generatedPermissions?.data?.permissions);
+  // const userPermissions = normalizePermissions(generatedPermissions?.data?.permissions || []);
+  const userPermissions = generatedPermissions?.data?.permissions || [];
+  // console.log("userPermissions", userPermissions);
 
   const checkPermission = (required: {
     anyPermissions?: PermissionKey[];

@@ -15,8 +15,10 @@ import {
 import { Event, CreateEventPayload, UpdateEventPayload } from "@/redux/types/event";
 import { toast } from "sonner";
 import { useSearchParams } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 export const EventManagement: React.FC = () => {
+  const { user: currentUser } = useAuth();
   const searchParams = useSearchParams();
   const search = searchParams.get("search") || "";
   
@@ -27,6 +29,7 @@ export const EventManagement: React.FC = () => {
 
   const { data: events = [], isLoading, isFetching } = useGetEventsQuery({
     search,
+    structure_id: currentUser?.structure?.structure_id,
   });
 
   const [createEvent, { isLoading: isCreating }] = useCreateEventMutation();

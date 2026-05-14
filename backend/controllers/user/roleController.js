@@ -1,5 +1,4 @@
-// controllers/roleController.js
-const { Role, Permission, RolePermission } = require("../../models");
+const { Role, Permission, RolePermission, PermissionGroup, StructurePermissionGroup, PermissionGroupPermission } = require("../../models");
 const { v4: uuidv4 } = require("uuid");
 const { Op } = require("sequelize");
 const { Sequelize } = require("sequelize");
@@ -111,10 +110,28 @@ const createRole = async (req, res) => {
 const getRoles = async (req, res) => {
   try {
     const { is_active } = req.query; // expecting query params
+    const targetStructureId = req.user?.structure_id;
+
+    let allowedPermissionIds = null;
+    if (targetStructureId) {
+      const structureGroups = await StructurePermissionGroup.findAll({
+        where: { structure_id: targetStructureId },
+        attributes: ["permission_group_id"],
+      });
+      const groupIds = structureGroups.map((sg) => sg.permission_group_id);
+      const groupPerms = await PermissionGroupPermission.findAll({
+        where: { permission_group_id: { [Op.in]: groupIds } },
+        attributes: ["permission_id"],
+      });
+      allowedPermissionIds = [...new Set(groupPerms.map((gp) => gp.permission_id))];
+    }
 
     // 1. Get total number of active permissions
     const totalPermissionsCount = await Permission.count({
-      where: { is_active: true },
+      where: { 
+        is_active: true,
+        ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+      },
     });
 
     // Build dynamic where clause
@@ -129,7 +146,10 @@ const getRoles = async (req, res) => {
           model: RolePermission,
           as: "rolePermissions",
           required: false,
-          where: { is_active: true },
+          where: { 
+            is_active: true,
+            ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+          },
           include: [
             {
               model: Permission,
@@ -171,10 +191,28 @@ const getRoles = async (req, res) => {
 const getRoleById = async (req, res) => {
   try {
     const { id } = req.params;
+    const targetStructureId = req.user?.structure_id;
+
+    let allowedPermissionIds = null;
+    if (targetStructureId) {
+      const structureGroups = await StructurePermissionGroup.findAll({
+        where: { structure_id: targetStructureId },
+        attributes: ["permission_group_id"],
+      });
+      const groupIds = structureGroups.map((sg) => sg.permission_group_id);
+      const groupPerms = await PermissionGroupPermission.findAll({
+        where: { permission_group_id: { [Op.in]: groupIds } },
+        attributes: ["permission_id"],
+      });
+      allowedPermissionIds = [...new Set(groupPerms.map((gp) => gp.permission_id))];
+    }
 
     // 1. Get total number of active permissions
     const totalPermissionsCount = await Permission.count({
-      where: { is_active: true },
+      where: { 
+        is_active: true,
+        ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+      },
     });
 
     const role = await Role.findOne({
@@ -187,7 +225,10 @@ const getRoleById = async (req, res) => {
           model: RolePermission,
           as: "rolePermissions",
           required: false,
-          where: { is_active: true },
+          where: { 
+            is_active: true,
+            ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+          },
           include: [
             {
               model: Permission,

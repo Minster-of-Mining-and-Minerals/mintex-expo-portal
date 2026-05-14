@@ -16,11 +16,11 @@ const {
   deleteRole,
 } = require("../../controllers/user/roleController");
 
-router.post("/", validateCreateRole, createRole);
-router.get("/", getRoles);
-router.get("/:id", getRoleById);
-router.put("/:id", validateUpdateRole, updateRole);
-router.delete("/:id", deleteRole);
+router.post("/", authenticateToken, validateCreateRole, createRole);
+router.get("/", authenticateToken, getRoles);
+router.get("/:id", authenticateToken, getRoleById);
+router.put("/:id", authenticateToken, validateUpdateRole, updateRole);
+router.delete("/:id", authenticateToken, deleteRole);
 
 /**
  * @swagger
