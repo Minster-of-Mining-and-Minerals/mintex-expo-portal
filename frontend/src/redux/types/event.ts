@@ -1,3 +1,79 @@
+export type SessionClosureStatus =
+    | "NOT_APPLICABLE"
+    | "PENDING_CLOSURE"
+    | "CLOSED";
+
+export interface SessionClosureStructureRequirement {
+    structure_id: string;
+    name: string;
+    parent_id?: string | null;
+    has_photos: boolean;
+    photo_count: number;
+}
+
+export interface SessionClosureMediaItem {
+    event_closure_media_id: string;
+    schedule_id: string;
+    structure_id?: string | null;
+    media_type: "RECORDING" | "SESSION_PHOTO";
+    attachment_id: string;
+    uploaded_by: string;
+    created_at: string;
+    attachment?: {
+        attachment_id: string;
+        file_name: string;
+        file_path: string;
+    };
+    structure?: {
+        structure_id: string;
+        name: string;
+    };
+    uploader?: {
+        user_id: string;
+        full_name: string;
+    };
+}
+
+export interface SessionClosureData {
+    schedule: {
+        schedule_id: string;
+        event_id: string;
+        title?: string | null;
+        status: string;
+        closure_status: SessionClosureStatus;
+        closed_at?: string | null;
+        closed_by?: string | null;
+        recording_attachment_id?: string | null;
+        start_date: string;
+        end_date: string;
+        recordingAttachment?: {
+            attachment_id: string;
+            file_name: string;
+            file_path: string;
+        } | null;
+        event?: {
+            event_id: string;
+            title: string;
+            structure_id: string;
+            created_by: string;
+            creator?: {
+                user_id: string;
+                full_name: string;
+                email: string;
+            };
+            structure?: {
+                structure_id: string;
+                name: string;
+            };
+        };
+    };
+    required_structures: SessionClosureStructureRequirement[];
+    media: SessionClosureMediaItem[];
+    can_finalize: boolean;
+    validation_errors: string[];
+    is_ready_for_closure: boolean;
+}
+
 export interface Event {
     event_id: string;
     structure_id: string;
@@ -29,6 +105,10 @@ export interface EventSchedule {
     check_in_end?: string;
     session_link?: string;
     status: "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
+    closure_status?: SessionClosureStatus;
+    closed_at?: string | null;
+    closed_by?: string | null;
+    recording_attachment_id?: string | null;
     allow_late_check_in: boolean;
     late_after_minutes: number;
     created_at: string;

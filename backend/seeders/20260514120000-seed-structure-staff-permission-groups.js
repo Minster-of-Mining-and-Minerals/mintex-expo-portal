@@ -36,6 +36,11 @@ const STAFF_PERMISSIONS = [
   ["event_participants", "view_qr"],
   ["check_in", "read_status"],
   ["check_in", "qr"],
+  ["session_closure", "access"],
+  ["session_closure", "upload_recording"],
+  ["session_closure", "upload_photos"],
+  ["session_closure", "close"],
+  ["session_closure", "view_submissions"],
 ];
 
 function groupNameForStructure(name) {

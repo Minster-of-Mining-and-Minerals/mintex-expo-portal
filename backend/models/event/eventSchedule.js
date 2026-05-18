@@ -21,6 +21,21 @@ module.exports = (sequelize, DataTypes) => {
                 foreignKey: "schedule_id",
                 as: "participants",
             });
+
+            EventSchedule.hasMany(models.EventClosureMedia, {
+                foreignKey: "schedule_id",
+                as: "closureMedia",
+            });
+
+            EventSchedule.belongsTo(models.Attachment, {
+                foreignKey: "recording_attachment_id",
+                as: "recordingAttachment",
+            });
+
+            EventSchedule.belongsTo(models.User, {
+                foreignKey: "closed_by",
+                as: "closedByUser",
+            });
         }
     }
 
@@ -75,6 +90,31 @@ module.exports = (sequelize, DataTypes) => {
                     "CANCELLED"
                 ),
                 defaultValue: "UPCOMING",
+            },
+
+            closure_status: {
+                type: DataTypes.ENUM(
+                    "NOT_APPLICABLE",
+                    "PENDING_CLOSURE",
+                    "CLOSED"
+                ),
+                allowNull: false,
+                defaultValue: "NOT_APPLICABLE",
+            },
+
+            closed_at: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
+
+            closed_by: {
+                type: DataTypes.UUID,
+                allowNull: true,
+            },
+
+            recording_attachment_id: {
+                type: DataTypes.UUID,
+                allowNull: true,
             },
 
             allow_late_check_in: {

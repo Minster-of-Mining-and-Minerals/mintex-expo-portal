@@ -19,6 +19,7 @@ module.exports = (sequelize, DataTypes) => {
                 foreignKey: "event_id",
                 as: "schedules",
             });
+
         }
     }
 

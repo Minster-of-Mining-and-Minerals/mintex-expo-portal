@@ -16,11 +16,18 @@ export const getFileType = (fileName: string): string => {
     )
   ) {
     return "image";
-  } else if (extension === "pdf") {
-    return "pdf";
-  } else if (["doc", "docx", "txt", "rtf"].includes(extension || "")) {
-    return "document";
-  } else {
-    return "other";
   }
+  if (["mp4", "webm", "mov", "avi", "mkv", "m4v"].includes(extension || "")) {
+    return "video";
+  }
+  if (["mp3", "wav", "ogg", "m4a", "aac", "flac"].includes(extension || "")) {
+    return "audio";
+  }
+  if (extension === "pdf") {
+    return "pdf";
+  }
+  if (["doc", "docx", "txt", "rtf"].includes(extension || "")) {
+    return "document";
+  }
+  return "other";
 };

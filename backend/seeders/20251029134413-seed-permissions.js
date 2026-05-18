@@ -83,6 +83,13 @@ module.exports = {
       { resource: "event_attendance", action: "create" },
       { resource: "event_attendance", action: "read" },
       { resource: "event_attendance", action: "update" },
+
+      // Session Closure Phase (per schedule/session)
+      { resource: "session_closure", action: "access" },
+      { resource: "session_closure", action: "upload_recording" },
+      { resource: "session_closure", action: "upload_photos" },
+      { resource: "session_closure", action: "close" },
+      { resource: "session_closure", action: "view_submissions" },
     ];
 
     for (const perm of permissions) {

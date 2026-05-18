@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const eventScheduleController = require("../../controllers/event/eventScheduleController");
+const sessionClosureRoutes = require("./sessionClosureRoutes");
 const { validateCreateSchedule, validateUpdateSchedule } = require("../../validators/event/eventScheduleValidator");
 const { authenticateToken } = require("../../middlewares/authMiddleware");
 
@@ -9,6 +10,7 @@ router.use(authenticateToken);
 
 router.post("/", validateCreateSchedule, eventScheduleController.createSchedule);
 router.get("/", eventScheduleController.getSchedules);
+router.use("/:scheduleId/closure", sessionClosureRoutes);
 router.get("/:id", eventScheduleController.getScheduleById);
 router.put("/:id", validateUpdateSchedule, eventScheduleController.updateSchedule);
 router.delete("/:id", eventScheduleController.deleteSchedule);

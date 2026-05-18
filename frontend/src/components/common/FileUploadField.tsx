@@ -93,11 +93,10 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
         const result = await uploadAttachments({ files: [file] }).unwrap();
         if (result.attachments.length > 0) {
           const uploaded = result.attachments[0];
-          let previewUrl: string | null = null;
-          if (/\.(png|jpe?g|gif|pdf)$/i.test(uploaded.file_name)) {
-            previewUrl = URL.createObjectURL(file);
-          }
-          return { ...uploaded, previewUrl };
+          return {
+            ...uploaded,
+            previewUrl: getFileUrl(uploaded.file_path),
+          };
         }
       } catch {
         toast.error(`Failed to upload ${file.name}`);
@@ -186,19 +185,12 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
               key={file.attachment_id}
               className="flex items-center justify-between border border-gray-200 rounded-md p-2 bg-gray-50"
             >
-              <div className="flex items-center gap-2">
-                {file.previewUrl &&
-                  getFileType(file.file_name) === "image" && (
-                    <img
-                      src={file.previewUrl}
-                      alt="Preview"
-                      className="w-10 h-10 object-cover border rounded"
-                    />
-                  )}
-                <span className="text-sm text-gray-700 truncate max-w-[100px]">
-                  {file.file_name}
-                </span>
-              </div>
+              <span
+                className="text-sm text-gray-700 truncate flex-1 min-w-0"
+                title={file.file_name}
+              >
+                {file.file_name}
+              </span>
               <div className="flex gap-1">
                 <Button
                   type="button"
@@ -246,6 +238,24 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
                   alt={previewFile.file_name}
                   className="w-full h-auto max-h-[70vh] object-contain"
                 />
+              )}
+
+            {getFileType(previewFile.file_name) === "video" &&
+              previewFile.previewUrl && (
+                <video
+                  src={previewFile.previewUrl}
+                  controls
+                  className="w-full max-h-[70vh] rounded-lg bg-black object-contain"
+                >
+                  Your browser does not support video playback.
+                </video>
+              )}
+
+            {getFileType(previewFile.file_name) === "audio" &&
+              previewFile.previewUrl && (
+                <audio src={previewFile.previewUrl} controls className="w-full">
+                  Your browser does not support audio playback.
+                </audio>
               )}
 
             {getFileType(previewFile.file_name) === "pdf" &&

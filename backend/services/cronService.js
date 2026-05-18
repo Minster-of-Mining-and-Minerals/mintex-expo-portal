@@ -1,6 +1,7 @@
 const cron = require("node-cron");
-const { EventSchedule, EventParticipant, sequelize } = require("../models");
+const { Event, EventSchedule, EventParticipant, sequelize } = require("../models");
 const { Op } = require("sequelize");
+const { syncSessionClosureStatus } = require("./sessionClosureService");
 
 /**
  * Updates EventSchedule statuses based on current time.
@@ -36,6 +37,17 @@ const updateEventScheduleStatuses = async () => {
 
         if (ongoingCount > 0 || completedCount > 0) {
             console.log(`[Cron] Event Statuses: ${ongoingCount} -> ONGOING, ${completedCount} -> COMPLETED`);
+
+            const schedulesToSync = await EventSchedule.findAll({
+                where: {
+                    closure_status: { [Op.ne]: "CLOSED" },
+                    status: { [Op.in]: ["COMPLETED", "CANCELLED"] },
+                },
+                attributes: ["schedule_id"],
+            });
+            for (const s of schedulesToSync) {
+                await syncSessionClosureStatus(s.schedule_id);
+            }
         }
     } catch (error) {
         console.error("[Cron] Error updating event schedule statuses:", error);

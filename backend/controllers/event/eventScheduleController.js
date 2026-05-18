@@ -4,6 +4,7 @@ const { Op } = require("sequelize");
 const {
     autoRegisterAndBroadcastForSchedule,
 } = require("../../services/scheduleParticipantService");
+const { syncSessionClosureStatus } = require("../../services/sessionClosureService");
 const {
     parsePagination,
     buildMeta,
@@ -378,6 +379,8 @@ const updateScheduleStatus = async (req, res) => {
         );
 
         await t.commit();
+
+        await syncSessionClosureStatus(schedule.schedule_id);
 
         return res.status(200).json({
             success: true,

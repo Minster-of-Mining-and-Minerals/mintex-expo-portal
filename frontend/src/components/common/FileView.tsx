@@ -24,6 +24,27 @@ export default function FileViewer({ fileUrl }: { fileUrl: string }) {
     );
   }
 
+  if (type === "video") {
+    return (
+      <video
+        src={fileUrl}
+        controls
+        preload="metadata"
+        className="w-full max-h-[70vh] rounded-lg border bg-black object-contain"
+      >
+        Your browser does not support video playback.
+      </video>
+    );
+  }
+
+  if (type === "audio") {
+    return (
+      <audio src={fileUrl} controls preload="metadata" className="w-full">
+        Your browser does not support audio playback.
+      </audio>
+    );
+  }
+
   if (type === "pdf") {
     return (
       <iframe

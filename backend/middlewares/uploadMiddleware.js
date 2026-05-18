@@ -14,6 +14,12 @@ const allowedTypes = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "image/jpeg",
   "image/png",
+  "image/webp",
+  "image/gif",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "video/x-msvideo",
 ];
 
 const tempUploadDir = path.join(__dirname, "../public/uploads/temp");

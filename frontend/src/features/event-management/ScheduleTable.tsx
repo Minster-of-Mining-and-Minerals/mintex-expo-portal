@@ -55,6 +55,14 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
     }
   };
 
+  const getClosureBadge = (closureStatus?: string) => {
+    switch (closureStatus) {
+      case "CLOSED": return <Badge variant="outline" className="ml-1">Session closed</Badge>;
+      case "PENDING_CLOSURE": return <Badge variant="outline" className="ml-1 border-amber-500 text-amber-700">Pending closure</Badge>;
+      default: return null;
+    }
+  };
+
   const columns: ColumnDef<EventSchedule>[] = [
     {
       accessorKey: "title",
@@ -99,7 +107,12 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
     {
       accessorKey: "status",
       header: "Status",
-      cell: ({ row }) => getStatusBadge(row.getValue("status")),
+      cell: ({ row }) => (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          {getStatusBadge(row.getValue("status"))}
+          {getClosureBadge(row.original.closure_status)}
+        </span>
+      ),
     },
     {
       id: "actions",

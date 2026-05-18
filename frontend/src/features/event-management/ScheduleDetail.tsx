@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { format } from "date-fns";
+import { SessionClosureSection } from "./SessionClosureSection";
+import "@/redux/api/sessionClosureApi";
 
 interface ScheduleDetailProps {
   eventId: string;
@@ -67,6 +69,14 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
                 }>
                   {schedule.status}
                 </Badge>
+                {schedule.closure_status === "CLOSED" && (
+                  <Badge variant="outline">Session closed</Badge>
+                )}
+                {schedule.closure_status === "PENDING_CLOSURE" && (
+                  <Badge variant="outline" className="border-amber-500 text-amber-700">
+                    Pending closure
+                  </Badge>
+                )}
               </div>
               <p className="text-sm text-gray-500">
                 Part of: <span className="font-medium text-gray-700">{event?.title}</span>
@@ -99,6 +109,8 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
           </div>
         </div>
       </div>
+
+      <SessionClosureSection scheduleId={scheduleId} />
 
       {/* Participants Management Section */}
       <ParticipantTable
