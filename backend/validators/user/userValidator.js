@@ -54,6 +54,11 @@ const updateUserSchema = Joi.object({
       "string.guid": "Each role ID must be a valid UUID.",
     }),
   is_active: Joi.boolean().optional(),
+  structure_id: Joi.string().guid({ version: "uuidv4" }).optional().allow(null),
+  profile_image_attachment_id: Joi.string()
+    .guid({ version: "uuidv4" })
+    .optional()
+    .allow(null, ""),
 });
 
 // =================== Validators ===================

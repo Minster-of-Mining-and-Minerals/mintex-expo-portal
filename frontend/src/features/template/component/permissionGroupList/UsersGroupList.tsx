@@ -14,6 +14,7 @@ import { formatStatus } from "@/utils/statusFormatter";
 import { useRouter } from "next/navigation";
 import { useRemoveUserFromGroupMutation } from "@/redux/api/permissionGroupApi";
 import { toast } from "sonner";
+import { UserNameCell } from "@/components/common/UserNameCell";
 
 
 export interface UserTableProps {
@@ -50,9 +51,10 @@ export default function UsersGroupList({ sideActions, actions, users, groupId, i
             accessorKey: "full_name",
             header: "Full Name",
             cell: ({ row }) => (
-                <span className="font-medium text-primary">
-                    {row.getValue("full_name")}
-                </span>
+                <UserNameCell
+                    fullName={row.original.full_name}
+                    profileImage={row.original.profile_image}
+                />
             ),
         },
         {
@@ -156,4 +158,4 @@ export default function UsersGroupList({ sideActions, actions, users, groupId, i
             </TableLayout>
         </div>
     );
-} 
+} 

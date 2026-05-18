@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ActionButton, PageLayoutProps } from "@/types/tableLayout";
 import { FilterPopover } from "./FilterDrawer";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter, usePathname } from "@/i18n/navigation";
 import {
   Select,
   SelectItem,
@@ -30,6 +31,7 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
   // Get URL state for search
   const searchParams = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
 
   const searchQuery = searchParams.get("search") || "";
 
@@ -41,16 +43,27 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
-      if (localSearch !== searchQuery) {
-        const params = new URLSearchParams(searchParams.toString());
-        params.set("search", localSearch);
-        params.set("page", "1");
-        router.push(`${window.location.pathname}?${params.toString()}`);
+      const trimmed = localSearch.trim();
+      if (trimmed === searchQuery) return;
+
+      const params = new URLSearchParams(window.location.search);
+      if (trimmed) {
+        params.set("search", trimmed);
+      } else {
+        params.delete("search");
       }
+      params.set("page", "1");
+
+      const nextUrl = `${pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+      const currentPath =
+        window.location.pathname + (window.location.search || "");
+      if (nextUrl === currentPath) return;
+
+      router.replace(nextUrl);
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [localSearch, searchQuery, searchParams, router]);
+  }, [localSearch, searchQuery, router, pathname]);
 
   const handleSearchChange = (value: string) => {
     setLocalSearch(value);
@@ -141,13 +154,12 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
                 </SelectContent>
               </Select>
             )}
-            {/* Filters */}
-            {/* {filters.length > 0 && (
+            {filters.length > 0 && (
               <FilterPopover
                 filters={filters}
                 columnsPerRow={filterColumnsPerRow}
               />
-            )} */}
+            )}
 
             {filteredActions.length > 0 && (
               <div className="flex items-center space-x-2">

@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Event, CreateEventPayload, UpdateEventPayload } from "@/redux/types/event";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { useAuth } from "@/hooks/use-auth";
 import {
   Select,
@@ -57,14 +58,17 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
   loading,
 }) => {
   const { user: currentUser } = useAuth();
-  const { data: structures } = useGetStructuresQuery();
+  const { data: structuresResponse } = useGetStructuresQuery(LIST_ALL_PARAMS, {
+    skip: !isOpen,
+  });
+  const structures = structuresResponse?.data;
 
   const form = useForm<EventFormValues>({
-    resolver: zodResolver(createEventSchema(!!currentUser?.structure?.structure_id)),
+    resolver: zodResolver(createEventSchema(!!currentUser?.structure_id)),
     defaultValues: {
       title: "",
       description: "",
-      structure_id: currentUser?.structure?.structure_id || "",
+      structure_id: currentUser?.structure_id || "",
     },
   });
 
@@ -79,10 +83,10 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
       form.reset({
         title: "",
         description: "",
-        structure_id: currentUser?.structure?.structure_id || "",
+        structure_id: currentUser?.structure_id || "",
       });
     }
-  }, [initialData, form, isOpen, currentUser]);
+  }, [initialData, isOpen, currentUser?.structure_id, form]);
 
   const handleSubmit = (values: EventFormValues) => {
     onSubmit(values);
@@ -126,7 +130,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
                 </FormItem>
               )}
             />
-            {!currentUser?.structure?.structure_id && (
+            {!currentUser?.structure_id && (
               <FormField
                 control={form.control}
                 name="structure_id"

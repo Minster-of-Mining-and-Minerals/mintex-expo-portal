@@ -11,6 +11,7 @@ import {
 } from "@/redux/api/userApi";
 import { useGetRolesQuery } from "@/redux/api/roleApi";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { 
   User2Icon, 
   Mail, 
@@ -43,6 +44,9 @@ import {
 import { toast } from "sonner";
 import DetailHeader from "@/components/common/DetailHeader";
 import { useParams, useRouter } from "next/navigation";
+import { FileUploadField } from "@/components/common/FileUploadField";
+import { getFileUrl } from "@/utils/fileUrl";
+import Image from "next/image";
 
 const userFormSchema = z.object({
   full_name: z.string().min(2, "Full name must be at least 2 characters"),
@@ -65,9 +69,12 @@ const UserViewPage = () => {
   const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
 
   const [isEditing, setIsEditing] = useState(false);
+  const [profileImageIds, setProfileImageIds] = useState<string[]>([]);
 
-  const { data: allRoles = [] } = useGetRolesQuery({ is_active: true });
-  const { data: govStructures = [] } = useGetStructuresQuery({ is_active: true });
+  const { data: allRolesResponse } = useGetRolesQuery({ ...LIST_ALL_PARAMS, is_active: true });
+  const { data: govStructuresResponse } = useGetStructuresQuery({ ...LIST_ALL_PARAMS, is_active: true });
+  const allRoles = allRolesResponse?.data ?? [];
+  const govStructures = govStructuresResponse?.data ?? [];
   
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userFormSchema),
@@ -92,6 +99,9 @@ const UserViewPage = () => {
         structure_id: user.structure_id || "",
         role_ids: user.roles?.map((r) => r.role_id) || [],
       });
+      setProfileImageIds(
+        user.profile_image_attachment_id ? [user.profile_image_attachment_id] : []
+      );
     }
   }, [user, form]);
 
@@ -106,6 +116,7 @@ const UserViewPage = () => {
           role_ids: values.role_ids,
           structure_id: values.structure_id || undefined,
           is_active: values.is_active,
+          profile_image_attachment_id: profileImageIds[0] ?? null,
         },
       }).unwrap();
       toast.success("User updated successfully");
@@ -186,9 +197,34 @@ const UserViewPage = () => {
           <Card className="overflow-hidden">
             <CardHeader className="bg-[#094C81] text-white text-center pb-8 pt-8">
               <div className="flex justify-center mb-4">
-                <div className="relative w-24 h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border-2 border-white/50">
-                  <User2Icon className="h-12 w-12 text-white" />
-                </div>
+                {isEditing ? (
+                  <div className="w-full max-w-xs rounded-lg bg-white/10 p-3 text-left">
+                    <FileUploadField
+                      id="user-profile-image"
+                      label="Profile photo"
+                      value={profileImageIds}
+                      onChange={setProfileImageIds}
+                      multiple={false}
+                      accept="image/png,image/jpeg,image/webp"
+                      labelClass="text-white"
+                      fieldClass="min-h-[8rem] py-4"
+                    />
+                  </div>
+                ) : user.profile_image ? (
+                  <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-white/50 bg-white/20">
+                    <Image
+                      src={getFileUrl(user.profile_image)}
+                      alt={user.full_name}
+                      fill
+                      className="object-cover"
+                      unoptimized
+                    />
+                  </div>
+                ) : (
+                  <div className="relative w-24 h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border-2 border-white/50">
+                    <User2Icon className="h-12 w-12 text-white" />
+                  </div>
+                )}
               </div>
               <CardTitle className="text-2xl font-bold">
                 {isEditing ? (

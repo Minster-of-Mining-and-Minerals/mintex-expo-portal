@@ -18,6 +18,7 @@ import { RoleFormSkeleton } from "./Skeleton";
 import { ErrorState } from "./ErrorState";
 import { useAuth } from "@/hooks/use-auth";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 
 export default function CreateRole({ roleId }: { roleId?: string }) {
   const { id: paramId } = useParams<{ id?: string }>();
@@ -36,7 +37,7 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
 
   // RTK Queries
   const { data: permissionsResponse, isLoading: loadingPermissions } =
-    useGetPermissionsQuery();
+    useGetPermissionsQuery(LIST_ALL_PARAMS);
 
   const {
     data: roleResponse,
@@ -56,17 +57,19 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
       user?.structure_id === undefined ||
       user?.structure_id === "");
 
-  const { data: structures = [] } = useGetStructuresQuery(undefined, {
+  const { data: structuresResponse } = useGetStructuresQuery(LIST_ALL_PARAMS, {
     skip: !needsStructurePicker,
   });
+  const structures = structuresResponse?.data ?? [];
 
   const isLoading = isCreating || isUpdating;
 
   // Group permissions by resource
   const resourceGroups = useMemo((): ResourceGroup[] => {
-    if (!permissionsResponse) return [];
+    const permissions = permissionsResponse?.data ?? [];
+    if (!permissions.length) return [];
 
-    const activePermissions = permissionsResponse.filter(
+    const activePermissions = permissions.filter(
       (p: Permission) => p.is_active === true
     );
 

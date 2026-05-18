@@ -4,11 +4,10 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class Attachment extends Model {
     static associate(models) {
-      // Junction: Attachment ↔ Complaint
-      // Attachment.hasMany(models.ComplaintAttachment, {
-      //   foreignKey: "attachment_id",
-      //   as: "complaintAttachments",
-      // });
+      Attachment.hasMany(models.UserAttachment, {
+        foreignKey: "attachment_id",
+        as: "userAttachments",
+      });
     }
   }
 

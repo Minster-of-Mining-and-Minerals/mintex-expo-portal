@@ -5,6 +5,7 @@ import { NavUser } from "./nav-user";
 import { Button } from "@/components/ui/button";
 import { Bell } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { getFileUrl } from "@/utils/fileUrl";
 
 interface HeaderProps {
   title?: string;
@@ -22,7 +23,7 @@ export function Header({
   const userData = {
     name: user?.full_name || "Guest",
     email: user?.email || "",
-    avatar: user?.profile_image || undefined,
+    avatar: user?.profile_image ? getFileUrl(user.profile_image) : undefined,
   };
 
   return (

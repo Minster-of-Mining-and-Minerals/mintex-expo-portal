@@ -8,6 +8,8 @@ import {
     AddPermissionGroupsToStructurePayload,
     RemovePermissionGroupFromStructurePayload,
 } from "../types/structure";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 
 export const structureApi = baseApi.injectEndpoints({
     overrideExisting: true,
@@ -17,15 +19,15 @@ export const structureApi = baseApi.injectEndpoints({
          * GET ALL STRUCTURES
          * --------------------------- */
         getStructures: builder.query<
-            Structure[],
-            { is_active?: boolean; search?: string; parent_id?: string } | void
+            PaginatedResponse<Structure>,
+            ({ is_active?: boolean; parent_id?: string } & PaginationParams) | void
         >({
             query: (params) =>
                 params
                     ? { url: "/structures", params }
                     : { url: "/structures" },
-            transformResponse: (response: any): Structure[] =>
-                response.data ?? [],
+            transformResponse: (response: any): PaginatedResponse<Structure> =>
+                transformPaginated<Structure>(response),
             providesTags: ["Structure"],
         }),
 

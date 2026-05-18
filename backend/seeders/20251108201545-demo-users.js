@@ -21,7 +21,6 @@ module.exports = {
         email: "admin@gmail.com",
         password: passwordHash,
         phone_number: "251911000001",
-        profile_image: null,
         is_first_logged_in: false,
         last_login_at: null,
         password_changed_at: null,

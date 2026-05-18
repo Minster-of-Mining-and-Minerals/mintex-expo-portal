@@ -3,14 +3,33 @@ const {
     EventSchedule,
     User,
     Structure,
+    Attachment,
     sequelize,
 } = require("../../models");
+const {
+    formatUserWithProfileImage,
+    getProfileImageInclude,
+} = require("../../utils/userProfileImage");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const crypto = require("crypto");
 const { sendInvitationEmail } = require("../../services/broadcastService");
 const { getDescendantStructureIds } = require("../../utils/structureTree");
 const { userCanReceiveSessionLink } = require("../../utils/userPermissions");
+const {
+    parsePagination,
+    buildMeta,
+} = require("../../utils/pagination");
+
+function serializeParticipantUser(participant) {
+    const plain = participant.get
+        ? participant.get({ plain: true })
+        : { ...participant };
+    if (plain.user) {
+        plain.user = formatUserWithProfileImage(plain.user);
+    }
+    return plain;
+}
 
 async function maskParticipantSessionLink(participant) {
     const data = participant.get
@@ -62,6 +81,9 @@ const getScheduleParticipants = async (req, res) => {
             });
         }
 
+        const { search, page: pageQuery, limit: limitQuery } = req.query;
+        const { page, limit, offset } = parsePagination(req.query);
+
         const whereClause = { schedule_id };
         if (invitation_status) whereClause.invitation_status = invitation_status;
         if (attendance_status) whereClause.attendance_status = attendance_status;
@@ -75,7 +97,7 @@ const getScheduleParticipants = async (req, res) => {
                 "full_name",
                 "email",
                 "phone_number",
-                "profile_image",
+                "profile_image_attachment_id",
                 "structure_id",
             ],
             include: [
@@ -84,8 +106,11 @@ const getScheduleParticipants = async (req, res) => {
                     as: "structure",
                     attributes: ["structure_id", "name", "parent_id", "level"],
                 },
+                getProfileImageInclude(Attachment),
             ],
         };
+
+        const userWhere = {};
 
         if (structure_id) {
             if (!isUuid(structure_id)) {
@@ -95,11 +120,24 @@ const getScheduleParticipants = async (req, res) => {
                 });
             }
             const structureIds = await getDescendantStructureIds(structure_id);
-            userInclude.where = { structure_id: { [Op.in]: structureIds } };
+            userWhere.structure_id = { [Op.in]: structureIds };
+        }
+
+        if (search && String(search).trim()) {
+            const term = String(search).trim();
+            userWhere[Op.or] = [
+                { full_name: { [Op.iLike]: `%${term}%` } },
+                { email: { [Op.iLike]: `%${term}%` } },
+                { phone_number: { [Op.iLike]: `%${term}%` } },
+            ];
+        }
+
+        if (Object.keys(userWhere).length) {
+            userInclude.where = userWhere;
             userInclude.required = true;
         }
 
-        const participants = await EventParticipant.findAll({
+        const { count, rows: participants } = await EventParticipant.findAndCountAll({
             where: whereClause,
             include: [
                 userInclude,
@@ -110,12 +148,22 @@ const getScheduleParticipants = async (req, res) => {
                 },
             ],
             order: [["created_at", "DESC"]],
+            limit,
+            offset,
+            distinct: true,
         });
+
+        const data = await Promise.all(
+            participants.map(async (p) =>
+                maskParticipantSessionLink(serializeParticipantUser(p))
+            )
+        );
 
         return res.status(200).json({
             success: true,
             message: "Participants fetched successfully",
-            data: participants,
+            data,
+            meta: buildMeta(count, page, limit),
         });
     } catch (error) {
         console.error("Error fetching participants:", error);
@@ -144,7 +192,14 @@ const getParticipantById = async (req, res) => {
                 {
                     model: User,
                     as: "user",
-                    attributes: ["user_id", "full_name", "email", "phone_number"],
+                    attributes: [
+                        "user_id",
+                        "full_name",
+                        "email",
+                        "phone_number",
+                        "profile_image_attachment_id",
+                    ],
+                    include: [getProfileImageInclude(Attachment)],
                 },
                 {
                     model: EventSchedule,
@@ -163,7 +218,9 @@ const getParticipantById = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Participant fetched successfully",
-            data: participant,
+            data: await maskParticipantSessionLink(
+                serializeParticipantUser(participant)
+            ),
         });
     } catch (error) {
         console.error("Error fetching participant:", error);

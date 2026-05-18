@@ -231,7 +231,6 @@ module.exports = {
             email,
             password: passwordHash,
             phone_number: null,
-            profile_image: null,
             is_first_logged_in: false,
             last_login_at: null,
             password_changed_at: null,

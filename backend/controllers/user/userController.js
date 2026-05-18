@@ -5,13 +5,26 @@ const {
   sequelize,
   Structure,
   PermissionGroup,
+  Attachment,
+  UserAttachment,
 } = require("../../models");
+const {
+  syncUserProfileImage,
+  formatUserWithProfileImage,
+  getProfileImageInclude,
+} = require("../../utils/userProfileImage");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { generateRandomPassword } = require("../../utils/password");
 const { sendEmail } = require("../../utils/sendEmail");
 const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
+const {
+  parsePagination,
+  buildMeta,
+  buildSearchCondition,
+  mergeWhere,
+} = require("../../utils/pagination");
 
 
 const createUser = async (req, res) => {
@@ -140,6 +153,7 @@ const updateUser = async (req, res) => {
       is_active,
       role_ids,
       structure_id,
+      profile_image_attachment_id,
     } = req.body;
 
     // ====== Find user ======
@@ -231,12 +245,41 @@ const updateUser = async (req, res) => {
       await UserRoles.bulkCreate(roleAssignments, { transaction: t });
     }
 
+    if (profile_image_attachment_id !== undefined) {
+      try {
+        await syncUserProfileImage(
+          user,
+          profile_image_attachment_id || null,
+          { UserAttachment, Attachment },
+          t
+        );
+      } catch (syncErr) {
+        if (syncErr.code === "ATTACHMENT_NOT_FOUND") {
+          await t.rollback();
+          return res.status(400).json({
+            success: false,
+            message: "Profile image attachment not found.",
+          });
+        }
+        throw syncErr;
+      }
+    }
+
     await t.commit();
+
+    const updated = await User.findByPk(user_id, {
+      include: [
+        { model: Role, as: "roles", through: { attributes: [] } },
+        { model: Structure, as: "structure" },
+        { model: PermissionGroup, as: "permissionGroups", through: { attributes: [] } },
+        getProfileImageInclude(Attachment),
+      ],
+    });
 
     return res.status(200).json({
       success: true,
       message: "User updated successfully.",
-      data: user,
+      data: formatUserWithProfileImage(updated),
     });
   } catch (error) {
     if (!t.finished) await t.rollback();
@@ -249,43 +292,47 @@ const updateUser = async (req, res) => {
 const getUsers = async (req, res) => {
   try {
     const {
-      // institute_id,
       is_active,
-      search, // optional: for name/email search
+      search,
       structure_id,
+      page: pageQuery,
+      limit: limitQuery,
     } = req.query;
 
-    // ====== Build filters dynamically ======
-    const whereClause = {};
+    const { page, limit, offset } = parsePagination(req.query);
 
-    // if (institute_id) whereClause.institute_id = institute_id;
-    if (is_active !== undefined) whereClause.is_active = is_active === "true";
+    let whereClause = {};
+
+    if (is_active !== undefined && is_active !== "") {
+      whereClause.is_active = is_active === "true";
+    }
     if (structure_id) whereClause.structure_id = structure_id;
 
-    if (search) {
-      whereClause[Op.or] = [
-        { full_name: { [Op.like]: `%${search}%` } },
-        { email: { [Op.like]: `%${search}%` } },
-        { phone_number: { [Op.like]: `%${search}%` } },
-      ];
-    }
+    whereClause = mergeWhere(
+      whereClause,
+      buildSearchCondition(search, ["full_name", "email", "phone_number"], Op)
+    );
 
-    // ====== Fetch users with associations ======
-    const users = await User.findAll({
+    const { count, rows: users } = await User.findAndCountAll({
       where: whereClause,
       include: [
         {
           model: Structure,
           as: "structure",
         },
+        getProfileImageInclude(Attachment),
       ],
       order: [["created_at", "DESC"]],
+      limit,
+      offset,
+      distinct: true,
     });
 
     return res.status(200).json({
       success: true,
       message: "Users fetched successfully.",
-      data: users,
+      data: users.map((u) => formatUserWithProfileImage(u)),
+      meta: buildMeta(count, page, limit),
     });
   } catch (error) {
     console.error("Error fetching users:", error);
@@ -320,6 +367,7 @@ const getUserById = async (req, res) => {
           as: "permissionGroups",
           through: { attributes: [] },
         },
+        getProfileImageInclude(Attachment),
       ],
     });
 
@@ -333,7 +381,7 @@ const getUserById = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "User fetched successfully.",
-      data: user,
+      data: formatUserWithProfileImage(user),
     });
   } catch (error) {
     console.error("Error fetching user:", error);
@@ -515,7 +563,7 @@ const getProfile = async (req, res) => {
         "full_name",
         "email",
         "phone_number",
-        "profile_image",
+        "profile_image_attachment_id",
         "is_first_logged_in",
         "last_login_at",
         "password_changed_at",
@@ -523,6 +571,7 @@ const getProfile = async (req, res) => {
         "created_at",
         "updated_at",
       ],
+      include: [getProfileImageInclude(Attachment)],
     });
 
     if (!user)
@@ -530,7 +579,10 @@ const getProfile = async (req, res) => {
         .status(404)
         .json({ success: false, message: "User not found" });
 
-    return res.status(200).json({ success: true, data: user });
+    return res.status(200).json({
+      success: true,
+      data: formatUserWithProfileImage(user),
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({

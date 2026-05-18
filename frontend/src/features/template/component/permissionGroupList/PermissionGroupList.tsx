@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { ColumnDef } from "@tanstack/react-table";
@@ -20,7 +21,27 @@ export interface PermissionGroupListProps {
   sideActions?: ActionButton[];
 }
 export default function PermissionGroupList({ structure_id, hideLayout = false, sideActions }: PermissionGroupListProps) {
-  const { data = [], isLoading, isError, refetch } = useGetPermissionGroupsQuery({ structure_id });
+  const [statusFilter, setStatusFilter] = useState("");
+  const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([
+    statusFilter,
+    structure_id ?? "",
+  ]);
+
+  const isActiveParam =
+    statusFilter === "active"
+      ? true
+      : statusFilter === "inactive"
+        ? false
+        : undefined;
+
+  const { data: groupsResponse, isLoading, refetch } = useGetPermissionGroupsQuery({
+    structure_id,
+    ...queryParams,
+    is_active: isActiveParam,
+  });
+  const data = groupsResponse?.data ?? [];
+  const totalPages = groupsResponse?.meta?.totalPages ?? 1;
+  const totalCount = groupsResponse?.meta?.total ?? 0;
   const [deleteGroup] = useDeletePermissionGroupMutation();
   const router = useRouter();
 
@@ -87,18 +108,6 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
     },
   ];
 
-  // Pagination states
-  const [pageIndex, setPageIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-
-  const handlePagination = (index: number, size: number) => {
-    setPageIndex(index);
-    setPageSize(size);
-  };
-
-  // Filters
-  const [statusFilter, setStatusFilter] = useState("");
-
   const filters: FilterField[] = [
     {
       key: "status",
@@ -130,23 +139,16 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
     },
   ];
 
-  // Apply filters locally (client-side)
-  const filteredData = data.filter((group) => {
-    if (statusFilter === "active") return group.is_active === true;
-    if (statusFilter === "inactive") return group.is_active === false;
-    return true;
-  });
-
-  // Pagination slice
-  const paginatedData = filteredData.slice(
-    pageIndex * pageSize,
-    pageIndex * pageSize + pageSize
-  );
-
   return (
     <TableLayout
       title={hideLayout ? undefined : "Permission Group Management"}
-      description={hideLayout ? undefined : "View and manage user permission groups"}
+      description={
+        hideLayout
+          ? undefined
+          : isLoading
+            ? "Loading groups…"
+            : `${totalCount} group${totalCount === 1 ? "" : "s"} total`
+      }
       actions={actions}
       sideActions={sideActions}
       // filters={filters}
@@ -154,12 +156,11 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
     >
       <DataTable
         columns={columns}
-        data={paginatedData}
-        totalPageCount={Math.ceil(filteredData.length / pageSize)}
+        data={data}
+        totalPageCount={Math.max(1, totalPages)}
         handlePagination={handlePagination}
         tablePageSize={pageSize}
         currentIndex={pageIndex}
-        isLoading={isLoading}
       />
     </TableLayout>
   );

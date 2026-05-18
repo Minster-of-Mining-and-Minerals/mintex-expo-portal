@@ -1,5 +1,7 @@
 import { baseApi } from "../baseApi";
 import { EventParticipant, RegisterParticipantsPayload } from "../types/event";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 
 export const eventParticipantApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -19,12 +21,22 @@ export const eventParticipantApi = baseApi.injectEndpoints({
             providesTags: ["Participants"],
         }),
 
-        getScheduleParticipants: builder.query<EventParticipant[], { schedule_id: string; structure_id?: string; invitation_status?: string; attendance_status?: string; is_checked_in?: boolean }>({
+        getScheduleParticipants: builder.query<
+            PaginatedResponse<EventParticipant>,
+            {
+                schedule_id: string;
+                structure_id?: string;
+                invitation_status?: string;
+                attendance_status?: string;
+                is_checked_in?: boolean;
+            } & PaginationParams
+        >({
             query: ({ schedule_id, ...params }) => ({
                 url: `/event-participants/schedule/${schedule_id}`,
                 params,
             }),
-            transformResponse: (response: any): EventParticipant[] => response.data ?? [],
+            transformResponse: (response: any): PaginatedResponse<EventParticipant> =>
+                transformPaginated<EventParticipant>(response),
             providesTags: ["Participants"],
         }),
 

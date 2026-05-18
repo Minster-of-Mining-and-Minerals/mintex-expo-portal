@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
+import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useGetEventByIdQuery } from "@/redux/api/eventApi";
 import {
   useGetSchedulesQuery,
@@ -30,21 +31,17 @@ export default function EventDetail({ id }: EventDetailProps) {
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<EventSchedule | null>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([id]);
 
   const { data: event, isLoading: isEventLoading, isError: isEventError } = useGetEventByIdQuery(id);
-  const { data: schedules = [] } = useGetSchedulesQuery({ event_id: id });
+  const { data: schedulesResponse } = useGetSchedulesQuery({ event_id: id, ...queryParams });
+  const schedules = schedulesResponse?.data ?? [];
+  const totalPages = schedulesResponse?.meta?.totalPages ?? 1;
 
   const [createSchedule, { isLoading: isCreating }] = useCreateScheduleMutation();
   const [updateSchedule, { isLoading: isUpdating }] = useUpdateScheduleMutation();
   const [deleteSchedule] = useDeleteScheduleMutation();
   const [updateStatus] = useUpdateScheduleStatusMutation();
-
-  const handlePagination = useCallback((index: number, size: number) => {
-    setCurrentIndex(index);
-    setPageSize(size);
-  }, []);
 
   const handleAddSchedule = () => {
     setSelectedSchedule(null);
@@ -174,13 +171,14 @@ export default function EventDetail({ id }: EventDetailProps) {
       >
         <ScheduleTable
           data={schedules}
+          totalPageCount={Math.max(1, totalPages)}
           eventId={id}
           isEventInactive={event?.is_active === false}
           onEdit={handleEditSchedule}
           onDelete={handleDeleteSchedule}
           onUpdateStatus={handleUpdateStatus}
           onManageParticipants={handleManageParticipants}
-          currentIndex={currentIndex}
+          currentIndex={pageIndex}
           tablePageSize={pageSize}
           handlePagination={handlePagination}
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { ColumnDef } from "@tanstack/react-table";
@@ -15,26 +15,55 @@ import {
 } from "@/redux/api/structureApi";
 import { Structure } from "@/redux/types/structure";
 import { formatStatus } from "@/utils/statusFormatter";
-import { useSearchParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { CreateStructureModal } from "./modals/CreateStructureModal";
 import StructureHierarchyD3Tree from "./StructureHierarchy";
+import { usePaginatedTable } from "@/hooks/usePaginatedTable";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
+import { useRouter } from "@/i18n/navigation";
 
 export default function StructureTable() {
     const [toggleHierarchyView, setToggleHierarchyView] = useState(false);
-    const searchParams = useSearchParams();
-    const searchQuery = searchParams.get("search") || "";
+    const [statusFilter, setStatusFilter] = useState("");
     const router = useRouter();
 
-    // Pagination states
-    const [pageIndex, setPageIndex] = useState(0);
-    const [pageSize, setPageSize] = useState(10);
+    const { data: session } = useSession();
+    const userGovId = (session?.user?.structure && !Array.isArray(session.user.structure))
+        ? session.user.structure.structure_id
+        : undefined;
+
+    const { searchQuery, pageIndex, pageSize, handlePagination, queryParams } =
+        usePaginatedTable([statusFilter, userGovId ?? "", String(toggleHierarchyView)]);
 
     const [deleteStructure] = useDeleteStructureMutation();
     const [selectedStructure, setSelectedStructure] = useState<Structure | null>(null);
     const [initialParentId, setInitialParentId] = useState<string | null>(null);
     const [isModalOpen, setModalOpen] = useState(false);
+
+    const isActiveParam =
+        statusFilter === "active"
+            ? true
+            : statusFilter === "inactive"
+                ? false
+                : undefined;
+
+    const listQuery = toggleHierarchyView
+        ? { ...LIST_ALL_PARAMS, parent_id: userGovId, search: searchQuery || undefined, is_active: isActiveParam }
+        : {
+            ...queryParams,
+            parent_id: userGovId,
+            is_active: isActiveParam,
+        };
+
+    const {
+        data: structuresResponse,
+        isLoading,
+    } = useGetStructuresQuery(listQuery);
+
+    const structures = structuresResponse?.data ?? [];
+    const totalPages = structuresResponse?.meta?.totalPages ?? 1;
+    const totalCount = structuresResponse?.meta?.total ?? 0;
 
     const columns: ColumnDef<Structure>[] = [
         {
@@ -122,39 +151,16 @@ export default function StructureTable() {
         },
     ];
 
-    const { data: session } = useSession();
-    const userGovId = (session?.user?.structure && !Array.isArray(session.user.structure))
-        ? session.user.structure.structure_id
-        : undefined;
-
-    const {
-        data: structures = [],
-        isLoading,
-        isError,
-        refetch,
-    } = useGetStructuresQuery({
-        search: searchQuery,
-        parent_id: userGovId,
-    });
-
     const handleDelete = async (id: string) => {
         if (confirm("Are you sure you want to deactivate this structure?")) {
             try {
                 await deleteStructure(id).unwrap();
                 toast.success("Structure deactivated successfully");
-            } catch (err) {
+            } catch {
                 toast.error("Failed to deactivate structure");
             }
         }
     };
-
-    const handlePagination = (index: number, size: number) => {
-        setPageIndex(index);
-        setPageSize(size);
-    };
-
-    // Filters
-    const [statusFilter, setStatusFilter] = useState("");
 
     const filters: FilterField[] = [
         {
@@ -171,7 +177,6 @@ export default function StructureTable() {
         },
     ];
 
-    // Actions
     const actions: ActionButton[] = [
         {
             label: "Add Structure",
@@ -185,17 +190,15 @@ export default function StructureTable() {
         },
     ];
 
-    const filteredData = structures.filter((item) => {
-        if (statusFilter === "active") return item.is_active === true;
-        if (statusFilter === "inactive") return item.is_active === false;
-        return true;
-    });
-
     return (
         <>
             <TableLayout
                 title="Structure"
-                description="Manage organizational hierarchy and structures"
+                description={
+                    isLoading
+                        ? "Loading structures…"
+                        : `${totalCount} structure${totalCount === 1 ? "" : "s"} total`
+                }
                 actions={actions}
                 filters={filters}
                 filterColumnsPerRow={1}
@@ -206,14 +209,14 @@ export default function StructureTable() {
                 {!toggleHierarchyView ? (
                     <DataTable
                         columns={columns}
-                        data={filteredData}
-                        totalPageCount={Math.ceil(filteredData.length / pageSize)}
+                        data={structures}
+                        totalPageCount={Math.max(1, totalPages)}
                         handlePagination={handlePagination}
                         tablePageSize={pageSize}
                         currentIndex={pageIndex}
                     />
                 ) : (
-                    <StructureHierarchyD3Tree data={filteredData} />
+                    <StructureHierarchyD3Tree data={structures} />
                 )}
             </TableLayout>
             <CreateStructureModal

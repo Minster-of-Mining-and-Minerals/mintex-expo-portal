@@ -20,6 +20,7 @@ import {
 
 interface EventTableProps {
   data: Event[];
+  totalPageCount: number;
   onEdit: (event: Event) => void;
   onDelete: (id: string) => void;
   onToggleStatus: (id: string, isActive: boolean) => void;
@@ -30,6 +31,7 @@ interface EventTableProps {
 
 export const EventTable: React.FC<EventTableProps> = ({
   data,
+  totalPageCount,
   onEdit,
   onDelete,
   onToggleStatus,
@@ -144,7 +146,7 @@ export const EventTable: React.FC<EventTableProps> = ({
       currentIndex={currentIndex}
       tablePageSize={tablePageSize}
       handlePagination={handlePagination}
-      totalPageCount={Math.ceil(data.length / tablePageSize) || 1}
+      totalPageCount={totalPageCount}
     />
   );
 };

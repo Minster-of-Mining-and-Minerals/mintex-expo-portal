@@ -1,5 +1,7 @@
 import { baseApi } from "../baseApi";
 import { UserType, UserPosition, User } from "../types/user";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 import {
   CreateUserPayload,
   UpdateUserPayload,
@@ -12,18 +14,18 @@ export const userApi = baseApi.injectEndpoints({
      * GET ALL USERS
      * --------------------------- */
     getUsers: builder.query<
-      User[],
-      { 
-        structure_id?: string; 
-        is_active?: boolean; 
-        search?: string;
-        page?: number;
-        limit?: number;
-      } | void
+      PaginatedResponse<User>,
+      ({
+        structure_id?: string;
+        is_active?: boolean;
+      } & PaginationParams) | void
     >({
-      query: (params) =>
-        params ? { url: "/users", params } : { url: "/users" },
-      transformResponse: (response: any): User[] => response.data ?? [],
+      query: (params) => ({
+        url: "/users",
+        params: params || {},
+      }),
+      transformResponse: (response: any): PaginatedResponse<User> =>
+        transformPaginated<User>(response),
       providesTags: ["User"],
     }),
 

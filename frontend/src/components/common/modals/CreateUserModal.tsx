@@ -10,6 +10,7 @@ import {
 import {
   useGetStructuresQuery,
 } from "@/redux/api/structureApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { CreateUserPayload } from "@/redux/types/user";
 import { Check, ChevronDown, XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -43,10 +44,11 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [govId, setGovId] = useState(initialGovId || "");
 
-  const { data: rolesResponse } = useGetRolesQuery();
-  const { data: govStructures = [] } = useGetStructuresQuery();
+  const { data: rolesResponse } = useGetRolesQuery({ ...LIST_ALL_PARAMS, is_active: true });
+  const { data: govStructuresResponse } = useGetStructuresQuery({ ...LIST_ALL_PARAMS, is_active: true });
+  const govStructures = govStructuresResponse?.data ?? [];
 
-  const roles = rolesResponse || [];
+  const roles = rolesResponse?.data ?? [];
 
   const [createUser, { isLoading }] = useCreateUserMutation();
 

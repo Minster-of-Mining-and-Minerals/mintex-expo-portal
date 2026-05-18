@@ -36,6 +36,16 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "user_id",
         as: "eventParticipants",
       });
+
+      User.belongsTo(models.Attachment, {
+        foreignKey: "profile_image_attachment_id",
+        as: "profileImage",
+      });
+
+      User.hasMany(models.UserAttachment, {
+        foreignKey: "user_id",
+        as: "userAttachments",
+      });
     }
   }
 
@@ -65,8 +75,8 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
         unique: true,
       },
-      profile_image: {
-        type: DataTypes.STRING(255),
+      profile_image_attachment_id: {
+        type: DataTypes.UUID,
         allowNull: true,
       },
       is_first_logged_in: {

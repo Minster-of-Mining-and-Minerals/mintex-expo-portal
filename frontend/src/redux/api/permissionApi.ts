@@ -1,14 +1,21 @@
 import { baseApi } from "../baseApi";
 import type { Permission } from "../types/permission";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 
 export const permissionApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // GET all permissions
-    getPermissions: builder.query<Permission[], void>({
-      query: () => "/permissions",
-      transformResponse: (response: any): Permission[] => {
-        return response.data ?? [];
-      },
+    getPermissions: builder.query<
+      PaginatedResponse<Permission>,
+      PaginationParams | void
+    >({
+      query: (params) => ({
+        url: "/permissions",
+        params: params || {},
+      }),
+      transformResponse: (response: any): PaginatedResponse<Permission> =>
+        transformPaginated<Permission>(response, 50),
       providesTags: ["Permissions"],
     }),
 

@@ -1,4 +1,3 @@
-
 export interface UserPosition {
   user_position_id: string;
   name: string;
@@ -25,6 +24,12 @@ export interface PermissionGroup {
   updated_at: string;
 }
 
+export interface UserProfileImage {
+  attachment_id: string;
+  file_name: string;
+  file_path: string;
+}
+
 export interface User {
   user_id: string;
   full_name: string;
@@ -34,7 +39,10 @@ export interface User {
   is_first_logged_in: boolean;
   last_login_at?: string;
   password_changed_at?: string;
-  profile_image?: string;
+  /** Relative file path for display (from profile attachment) */
+  profile_image?: string | null;
+  profile_image_attachment_id?: string | null;
+  profileImage?: UserProfileImage | null;
   created_at: string;
   updated_at: string;
   roles?: Role[];
@@ -62,6 +70,7 @@ export interface UpdateUserPayload {
   role_ids?: string[];
   structure_id?: string;
   is_active?: boolean;
+  profile_image_attachment_id?: string | null;
 }
 
 export interface ToggleUserStatusPayload {

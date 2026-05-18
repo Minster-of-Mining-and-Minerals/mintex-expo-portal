@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Permission, ResourceGroup, PermissionMatrix } from "../../types/role";
 import { useGetPermissionsQuery } from "@/redux/api/permissionApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import {
   useCreatePermissionGroupMutation,
   useGetPermissionGroupByIdQuery,
@@ -34,7 +35,7 @@ export default function CreatePermissionGroup({ groupId }: { groupId?: string })
 
   // RTK Queries
   const { data: permissionsResponse, isLoading: loadingPermissions } =
-    useGetPermissionsQuery();
+    useGetPermissionsQuery(LIST_ALL_PARAMS);
 
   const {
     data: group,
@@ -50,9 +51,10 @@ export default function CreatePermissionGroup({ groupId }: { groupId?: string })
 
   // Group permissions by resource
   const resourceGroups = useMemo((): ResourceGroup[] => {
-    if (!permissionsResponse) return [];
+    const permissions = permissionsResponse?.data ?? [];
+    if (!permissions.length) return [];
 
-    const activePermissions = permissionsResponse.filter(
+    const activePermissions = permissions.filter(
       (p: Permission) => p.is_active === true
     );
 

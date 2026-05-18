@@ -1,197 +1,236 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Download, Plus, Eye, Edit, Trash, Users } from "lucide-react";
+import { Download, Plus, Eye } from "lucide-react";
 
 import type { FilterField, ActionButton } from "@/types/tableLayout";
-import { useExportUsersMutation, useGetUsersQuery, useGetUserTypesQuery } from "@/redux/api/userApi";
+import { useExportUsersMutation, useGetUsersQuery } from "@/redux/api/userApi";
 import { User } from "@/redux/types/user";
 import { CreateUserModal } from "@/components/common/modals/CreateUserModal";
 import { formatStatus } from "@/utils/statusFormatter";
+import { UserNameCell } from "@/components/common/UserNameCell";
 import { useSearchParams } from "next/navigation";
-import { useRouter } from "next/navigation";
-
+import { useRouter, usePathname } from "@/i18n/navigation";
 
 export interface UserTableProps {
-    sideActions?: ActionButton[];
-    structure_id?: string;
+  sideActions?: ActionButton[];
+  structure_id?: string;
 }
-// structure_node_id
+
 export default function UserTable({ sideActions, structure_id }: UserTableProps) {
-    const searchParams = useSearchParams();
-    const searchQuery = searchParams.get("search") || "";
-    const router = useRouter();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
 
-    // Pagination states
-    const [pageIndex, setPageIndex] = useState(0);
-    const [pageSize, setPageSize] = useState(10);
+  const searchQuery = searchParams.get("search") || "";
+  const pageFromUrl = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+  const limitFromUrl = Math.max(
+    1,
+    parseInt(searchParams.get("limit") || "10", 10)
+  );
 
+  const [pageIndex, setPageIndex] = useState(pageFromUrl - 1);
+  const [pageSize, setPageSize] = useState(limitFromUrl);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [isModalOpen, setModalOpen] = useState(false);
 
-    const columns: ColumnDef<User>[] = [
-        {
-            accessorKey: "full_name",
-            header: "Full Name",
-            cell: ({ row }) => (
-                <span className="font-medium text-primary">
-                    {row.getValue("full_name")}
-                </span>
-            ),
-        },
-        {
-            accessorKey: "email",
-            header: "Email",
-            cell: ({ row }: any) => <div>{row.getValue("email")}</div>,
-        },
-        {
-            accessorKey: "phone_number",
-            header: "Phone Number",
-            cell: ({ row }: any) => <div>{row.getValue("phone_number")}</div>,
-        },
-        {
-            accessorKey: "is_active",
-            header: "Status",
-            cell: ({ row }) => {
-                const isActive = row.getValue("is_active") as boolean;
-                return (
-                    <Badge className="text-white" status={isActive ? "active" : "inactive"}>
-                        {formatStatus(isActive ? "Active" : "Inactive")}
-                    </Badge>
-                );
-            },
-        },
-        {
-            id: "actions",
-            header: "Actions",
-            cell: ({ row }) => (
-                <div className="flex items-center">
-                    <Button onClick={() => router.push(`/users/list/${row.original.user_id}`)} variant="ghost" size="icon" >
-                        <Eye className="h-4 w-4" />
-                    </Button>
-                    {/* <Button variant="ghost" size="icon">
-                    <Edit className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="icon">
-                    <Trash className="h-4 w-4" />
-                </Button> */}
-                </div>
-            ),
-        },
-    ];
+  useEffect(() => {
+    setPageIndex(pageFromUrl - 1);
+  }, [pageFromUrl]);
 
-    const {
-        data: response,
-        isLoading,
-        isError,
-        refetch,
-    } = useGetUsersQuery({
-        structure_id: structure_id,
-        page: pageIndex + 1,
-        limit: pageSize,
-        search: searchQuery,
-    });
+  useEffect(() => {
+    setPageSize(limitFromUrl);
+  }, [limitFromUrl]);
 
-    const users = response ?? [];
-    const totalPages = response?.meta?.totalPages ?? 0;
-    const [exportUsers, { isLoading: exportLoading }] = useExportUsersMutation();
+  const filterKey = `${searchQuery}|${statusFilter}|${structure_id ?? ""}`;
+  const prevFilterKey = useRef(filterKey);
 
-    // Reset page index when search changes
-    useEffect(() => {
-        setPageIndex(0);
-    }, [searchQuery]);
+  useEffect(() => {
+    if (prevFilterKey.current === filterKey) return;
+    prevFilterKey.current = filterKey;
+    setPageIndex(0);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", "1");
+    router.replace(`${pathname}?${params.toString()}`);
+  }, [filterKey, pathname, router, searchParams]);
 
-    const [isModalOpen, setModalOpen] = useState(false);
-    const handlePagination = (index: number, size: number) => {
-        setPageIndex(index);
-        setPageSize(size);
-    };
+  const isActiveParam =
+    statusFilter === "active"
+      ? true
+      : statusFilter === "inactive"
+        ? false
+        : undefined;
 
-    // Filters
-    const [statusFilter, setStatusFilter] = useState("");
+  const {
+    data: usersResponse,
+    isLoading,
+    isFetching,
+  } = useGetUsersQuery({
+    structure_id,
+    page: pageIndex + 1,
+    limit: pageSize,
+    search: searchQuery || undefined,
+    is_active: isActiveParam,
+  });
 
-    const filters: FilterField[] = [
-        {
-            key: "status",
-            label: "Status",
-            type: "multiselect",
-            placeholder: "Select status",
-            value: statusFilter,
-            onChange: setStatusFilter,
-            options: [
-                { label: "Active", value: "active" },
-                { label: "Inactive", value: "inactive" },
-            ],
-        },
-    ];
+  const users = usersResponse?.data ?? [];
+  const totalPages = usersResponse?.meta?.totalPages ?? 1;
+  const totalCount = usersResponse?.meta?.total ?? 0;
 
-    // Actions
-    const actions: ActionButton[] = [
-        {
-            label: "Export",
-            icon: <Download className="h-4 w-4" />,
-            variant: "outline",
-            loading: exportLoading,
-            // permissions: ["USER:EXPORT"],
-            onClick: async () => {
-                try {
-                    const blob = await exportUsers().unwrap();
-                    // Create download link
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = "users.csv";
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    window.URL.revokeObjectURL(url);
-                } catch (err) {
-                    console.error("Export failed", err);
-                }
-            },
-        },
+  const [exportUsers, { isLoading: exportLoading }] = useExportUsersMutation();
 
-        {
-            label: "New User",
-            icon: <Plus className="h-4 w-4" />,
-            variant: "default",
-            onClick: () => setModalOpen(true),
-            // permissions: ["USER:CREATE"],
-        },
-    ];
+  const updateUrlPagination = useCallback(
+    (index: number, size: number) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("page", String(index + 1));
+      params.set("limit", String(size));
+      router.replace(`${pathname}?${params.toString()}`);
+    },
+    [pathname, router, searchParams]
+  );
 
-    // Apply filters locally
-    const filteredData = users.filter((role) => {
-        if (statusFilter === "active") return role.is_active === true;
-        if (statusFilter === "inactive") return role.is_active === false;
-        return true;
-    });
+  const handlePagination = useCallback(
+    (index: number, size: number) => {
+      setPageIndex(index);
+      setPageSize(size);
+      updateUrlPagination(index, size);
+    },
+    [updateUrlPagination]
+  );
 
-    return (
-        <>
-            <TableLayout
-                actions={actions}
-                sideActions={sideActions}
-                filters={filters}
-                filterColumnsPerRow={1}
-            >
-                <DataTable
-                    columns={columns}
-                    data={filteredData}
-                    totalPageCount={totalPages}
-                    handlePagination={handlePagination}
-                    tablePageSize={pageSize}
-                    currentIndex={pageIndex}
-                />
-            </TableLayout>
-            <CreateUserModal
-                structure_id={structure_id}
-                isOpen={isModalOpen}
-                onClose={() => setModalOpen(false)}
-            />
-        </>
-    );
-} 
+  const columns: ColumnDef<User>[] = [
+    {
+      accessorKey: "full_name",
+      header: "Full Name",
+      cell: ({ row }) => (
+        <UserNameCell
+          fullName={row.original.full_name}
+          profileImage={row.original.profile_image}
+        />
+      ),
+    },
+    {
+      accessorKey: "email",
+      header: "Email",
+      cell: ({ row }) => <span>{row.getValue("email")}</span>,
+    },
+    {
+      accessorKey: "phone_number",
+      header: "Phone Number",
+      cell: ({ row }) => (
+        <div>{row.getValue("phone_number") || "—"}</div>
+      ),
+    },
+    {
+      accessorKey: "is_active",
+      header: "Status",
+      cell: ({ row }) => {
+        const isActive = row.getValue("is_active") as boolean;
+        return (
+          <Badge
+            className="text-white"
+            status={isActive ? "active" : "inactive"}
+          >
+            {formatStatus(isActive ? "Active" : "Inactive")}
+          </Badge>
+        );
+      },
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => (
+        <div className="flex items-center">
+          <Button
+            onClick={() => router.push(`/users/list/${row.original.user_id}`)}
+            variant="ghost"
+            size="icon"
+          >
+            <Eye className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  const filters: FilterField[] = [
+    {
+      key: "status",
+      label: "Status",
+      type: "multiselect",
+      placeholder: "Select status",
+      value: statusFilter,
+      onChange: setStatusFilter,
+      options: [
+        { label: "Active", value: "active" },
+        { label: "Inactive", value: "inactive" },
+      ],
+    },
+  ];
+
+  const actions: ActionButton[] = [
+    {
+      label: "Export",
+      icon: <Download className="h-4 w-4" />,
+      variant: "outline",
+      loading: exportLoading,
+      onClick: async () => {
+        try {
+          const blob = await exportUsers().unwrap();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "users.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        } catch (err) {
+          console.error("Export failed", err);
+        }
+      },
+    },
+    {
+      label: "New User",
+      icon: <Plus className="h-4 w-4" />,
+      variant: "default",
+      onClick: () => setModalOpen(true),
+    },
+  ];
+
+  return (
+    <>
+      <TableLayout
+        title="Users"
+        description={
+          isLoading || isFetching
+            ? "Loading users…"
+            : `${totalCount} user${totalCount === 1 ? "" : "s"} total`
+        }
+        actions={actions}
+        sideActions={sideActions}
+        filters={filters}
+        filterColumnsPerRow={1}
+      >
+        <DataTable
+          columns={columns}
+          data={users}
+          totalPageCount={Math.max(1, totalPages)}
+          handlePagination={handlePagination}
+          tablePageSize={pageSize}
+          currentIndex={pageIndex}
+        />
+      </TableLayout>
+      <CreateUserModal
+        structure_id={structure_id}
+        isOpen={isModalOpen}
+        onClose={() => setModalOpen(false)}
+      />
+    </>
+  );
+}

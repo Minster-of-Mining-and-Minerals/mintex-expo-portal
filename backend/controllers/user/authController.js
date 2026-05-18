@@ -1,5 +1,17 @@
 const db = require("../../models");
-const { User, Role, RolePermission, Permission, PermissionGroup, Structure } = db;
+const {
+  User,
+  Role,
+  RolePermission,
+  Permission,
+  PermissionGroup,
+  Structure,
+  Attachment,
+} = db;
+const {
+  formatUserWithProfileImage,
+  getProfileImageInclude,
+} = require("../../utils/userProfileImage");
 const {
   getUserWithPermissionSources,
   collectPermissionKeysFromUser,
@@ -15,6 +27,7 @@ const login = async (req, res) => {
       where: { email },
       include: [
         { model: Structure, as: "structure" },
+        getProfileImageInclude(Attachment),
       ],
     });
 
@@ -45,19 +58,22 @@ const login = async (req, res) => {
       { where: { user_id: user.user_id } }
     );
 
+    const userPayload = formatUserWithProfileImage(user);
+
     return res.status(200).json({
       success: true,
       message: "Login successful",
       token,
       data: {
         user: {
-          user_id: user.user_id,
-          full_name: user.full_name,
-          email: user.email,
-          phone_number: user.phone_number,
-          profile_image: user.profile_image,
-          is_first_logged_in: user.is_first_logged_in,
-          structure_id: user.structure_id ?? null,
+          user_id: userPayload.user_id,
+          full_name: userPayload.full_name,
+          email: userPayload.email,
+          phone_number: userPayload.phone_number,
+          profile_image: userPayload.profile_image,
+          profile_image_attachment_id: userPayload.profile_image_attachment_id,
+          is_first_logged_in: userPayload.is_first_logged_in,
+          structure_id: userPayload.structure_id ?? null,
           structure: user.structure ? user.structure : [],
         },
       },
@@ -91,12 +107,13 @@ const getMe = async (req, res) => {
         "full_name",
         "email",
         "phone_number",
-        "profile_image",
+        "profile_image_attachment_id",
         "is_first_logged_in",
         "structure_id",
       ],
       include: [
         { model: Structure, as: "structure" },
+        getProfileImageInclude(Attachment),
       ],
     });
 
@@ -106,17 +123,20 @@ const getMe = async (req, res) => {
         .json({ success: false, message: "User not found" });
     }
 
+    const userPayload = formatUserWithProfileImage(user);
+
     return res.status(200).json({
       success: true,
       data: {
         user: {
-          user_id: user.user_id,
-          full_name: user.full_name,
-          email: user.email,
-          phone_number: user.phone_number,
-          profile_image: user.profile_image,
-          is_first_logged_in: user.is_first_logged_in,
-          structure_id: user.structure_id ?? null,
+          user_id: userPayload.user_id,
+          full_name: userPayload.full_name,
+          email: userPayload.email,
+          phone_number: userPayload.phone_number,
+          profile_image: userPayload.profile_image,
+          profile_image_attachment_id: userPayload.profile_image_attachment_id,
+          is_first_logged_in: userPayload.is_first_logged_in,
+          structure_id: userPayload.structure_id ?? null,
           structure: user.structure ? user.structure : [],
         },
       },

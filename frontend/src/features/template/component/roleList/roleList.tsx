@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { DataTable } from "@/features/template/component/DataTable";
 import { TableLayout } from "@/features/template/component/TableLayout";
 import { ColumnDef } from "@tanstack/react-table";
@@ -18,7 +19,25 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 
 export default function RoleList() {
-  const { data = [], isLoading, isError, refetch } = useGetRolesQuery();
+  const [statusFilter, setStatusFilter] = useState("");
+  const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([
+    statusFilter,
+  ]);
+
+  const isActiveParam =
+    statusFilter === "active"
+      ? true
+      : statusFilter === "inactive"
+        ? false
+        : undefined;
+
+  const { data: rolesResponse, isLoading, isError, refetch } = useGetRolesQuery({
+    ...queryParams,
+    is_active: isActiveParam,
+  });
+  const data = rolesResponse?.data ?? [];
+  const totalPages = rolesResponse?.meta?.totalPages ?? 1;
+  const totalCount = rolesResponse?.meta?.total ?? 0;
   const [deleteRole] = useDeleteRoleMutation();
   const router = useRouter();
   const { user } = useAuth();
@@ -123,18 +142,6 @@ export default function RoleList() {
     },
   ];
 
-  // Pagination states
-  const [pageIndex, setPageIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-
-  const handlePagination = (index: number, size: number) => {
-    setPageIndex(index);
-    setPageSize(size);
-  };
-
-  // Filters
-  const [statusFilter, setStatusFilter] = useState("");
-
   const filters: FilterField[] = [
     {
       key: "status",
@@ -166,31 +173,20 @@ export default function RoleList() {
     },
   ];
 
-  // Apply filters locally (client-side)
-  const filteredData = data.filter((role) => {
-    if (statusFilter === "active") return role.is_active === true;
-    if (statusFilter === "inactive") return role.is_active === false;
-    return true;
-  });
-
-  // Pagination slice
-  const paginatedData = filteredData.slice(
-    pageIndex * pageSize,
-    pageIndex * pageSize + pageSize
-  );
-
   return (
     <TableLayout
       title="Role Management"
-      description="View and manage user roles"
+      description={
+        isLoading ? "Loading roles…" : `${totalCount} role${totalCount === 1 ? "" : "s"} total`
+      }
       actions={actions}
       filters={filters}
       filterColumnsPerRow={2}
     >
       <DataTable
         columns={columns}
-        data={paginatedData}
-        totalPageCount={Math.ceil(filteredData.length / pageSize)}
+        data={data}
+        totalPageCount={Math.max(1, totalPages)}
         handlePagination={handlePagination}
         tablePageSize={pageSize}
         currentIndex={pageIndex}

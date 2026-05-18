@@ -27,6 +27,7 @@ import {
   useUpdateStructureMutation,
   useGetStructuresQuery,
 } from "@/redux/api/structureApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { Structure } from "@/redux/types/structure";
 import {
   ArrowLeftIcon,
@@ -59,7 +60,8 @@ export function CreateStructureModal({
   initialParentId,
 }: CreateStructureModalProps) {
   const isEditMode = Boolean(structure);
-  const { data: structures = [] } = useGetStructuresQuery({ is_active: true });
+  const { data: structuresResponse } = useGetStructuresQuery({ ...LIST_ALL_PARAMS, is_active: true });
+  const structures = structuresResponse?.data ?? [];
 
   const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
   const [hasSelectedParent, setHasSelectedParent] = useState(false);

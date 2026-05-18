@@ -14,6 +14,12 @@ const {
   canActingUserSeeRole,
   canActingUserMutateRole,
 } = require("../../utils/roleAccessScope");
+const {
+  parsePagination,
+  buildMeta,
+  buildSearchCondition,
+  mergeWhere,
+} = require("../../utils/pagination");
 
 const createRole = async (req, res) => {
   const t = await Role.sequelize.transaction();
@@ -139,7 +145,8 @@ const createRole = async (req, res) => {
 
 const getRoles = async (req, res) => {
   try {
-    const { is_active } = req.query;
+    const { is_active, search } = req.query;
+    const { page, limit, offset } = parsePagination(req.query);
     const targetStructureId = req.user?.structure_id;
     const isGlobalAdmin = targetStructureId == null;
 
@@ -164,12 +171,15 @@ const getRoles = async (req, res) => {
       },
     });
 
-    const whereClause = {};
+    let whereClause = {};
 
-    if (is_active !== undefined) whereClause.is_active = is_active === "true";
+    if (is_active !== undefined && is_active !== "") {
+      whereClause.is_active = is_active === "true";
+    }
 
     if (!isGlobalAdmin) {
       whereClause[Op.and] = [
+        ...(whereClause[Op.and] || []),
         {
           [Op.or]: [
             { access_scope: ROLE_ACCESS_SCOPE.PUBLIC },
@@ -182,7 +192,10 @@ const getRoles = async (req, res) => {
       ];
     }
 
-    const roles = await Role.findAll({
+    const searchCond = buildSearchCondition(search, ["name", "description"], Op);
+    whereClause = mergeWhere(whereClause, searchCond);
+
+    const { count, rows: roles } = await Role.findAndCountAll({
       where: whereClause,
       include: [
         {
@@ -203,6 +216,9 @@ const getRoles = async (req, res) => {
         },
       ],
       order: [["created_at", "DESC"]],
+      limit,
+      offset,
+      distinct: true,
     });
 
     const rolesWithPercentage = roles.map((role) => {
@@ -217,8 +233,8 @@ const getRoles = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      count: rolesWithPercentage.length,
       data: rolesWithPercentage,
+      meta: buildMeta(count, page, limit),
     });
   } catch (error) {
     console.error("Error fetching roles:", error);

@@ -9,6 +9,7 @@ import {
 } from "@/redux/api/userApi";
 import { useGetRolesQuery } from "@/redux/api/roleApi";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { useGetMyParticipationsQuery } from "@/redux/api/eventParticipantApi";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
@@ -69,8 +70,10 @@ const ProfilePage = () => {
 
   const { data: user, isLoading, isError } = useGetUserByIdQuery(userId);
 
-  const { data: allRoles = [] } = useGetRolesQuery({ is_active: true });
-  const { data: govStructures = [] } = useGetStructuresQuery({ is_active: true });
+  const { data: allRolesResponse } = useGetRolesQuery({ ...LIST_ALL_PARAMS, is_active: true });
+  const { data: govStructuresResponse } = useGetStructuresQuery({ ...LIST_ALL_PARAMS, is_active: true });
+  const allRoles = allRolesResponse?.data ?? [];
+  const govStructures = govStructuresResponse?.data ?? [];
 
   const [selectedEventId, setSelectedEventId] = useState<string>("");
   const { data: myParticipations = [], isLoading: isParticipationsLoading } = useGetMyParticipationsQuery();

@@ -1,6 +1,13 @@
 const { Event, EventSchedule, User, Structure, sequelize } = require("../../models");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
+const { getDescendantStructureIds } = require("../../utils/structureTree");
+const {
+    parsePagination,
+    buildMeta,
+    buildSearchCondition,
+    mergeWhere,
+} = require("../../utils/pagination");
 
 // Create a new event
 const createEvent = async (req, res) => {
@@ -76,36 +83,22 @@ const createEvent = async (req, res) => {
 const getEvents = async (req, res) => {
     try {
         const { structure_id, is_active, search } = req.query;
-        const whereClause = {};
+        const { page, limit, offset } = parsePagination(req.query);
+        let whereClause = {};
         const targetStructureId = structure_id || req.user?.structure_id;
 
         if (targetStructureId) {
-            // Fetch all descendant IDs
-            const allStructures = await Structure.findAll({ attributes: ["structure_id", "parent_id"] });
-            
-            const getDescendants = (parentId, list) => {
-                let results = [parentId];
-                list.forEach(s => {
-                    if (s.parent_id === parentId) {
-                        results = results.concat(getDescendants(s.structure_id, list));
-                    }
-                });
-                return results;
-            };
-            
-            const structureIds = getDescendants(targetStructureId, allStructures);
+            const structureIds = await getDescendantStructureIds(targetStructureId);
             whereClause.structure_id = { [Op.in]: structureIds };
         }
-        if (is_active !== undefined) whereClause.is_active = is_active === "true";
-
-        if (search) {
-            whereClause[Op.or] = [
-                { title: { [Op.like]: `%${search}%` } },
-                { description: { [Op.like]: `%${search}%` } },
-            ];
+        if (is_active !== undefined && is_active !== "") {
+            whereClause.is_active = is_active === "true";
         }
 
-        const events = await Event.findAll({
+        const searchCond = buildSearchCondition(search, ["title", "description"], Op);
+        whereClause = mergeWhere(whereClause, searchCond);
+
+        const { count, rows: events } = await Event.findAndCountAll({
             where: whereClause,
             include: [
                 {
@@ -120,12 +113,16 @@ const getEvents = async (req, res) => {
                 },
             ],
             order: [["created_at", "DESC"]],
+            limit,
+            offset,
+            distinct: true,
         });
 
         return res.status(200).json({
             success: true,
             message: "Events fetched successfully",
             data: events,
+            meta: buildMeta(count, page, limit),
         });
     } catch (error) {
         console.error("Error fetching events:", error);

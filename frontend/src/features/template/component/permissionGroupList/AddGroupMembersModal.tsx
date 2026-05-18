@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGetUsersQuery } from "@/redux/api/userApi";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import {
   useAddUsersToGroupMutation,
   useAddStructuresToGroupMutation,
@@ -20,6 +21,7 @@ import { toast } from "sonner";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UserNameCell } from "@/components/common/UserNameCell";
 
 interface AddGroupMembersModalProps {
   isOpen: boolean;
@@ -42,12 +44,17 @@ export const AddGroupMembersModal: React.FC<AddGroupMembersModalProps> = ({
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [selectedStructureIds, setSelectedStructureIds] = useState<string[]>([]);
 
-  const { data: allUsers = [], isLoading: loadingUsers } = useGetUsersQuery({
-    search: userSearch,
+  const { data: usersResponse, isLoading: loadingUsers } = useGetUsersQuery({
+    search: userSearch || undefined,
+    page: 1,
+    limit: 500,
   });
-  const { data: allStructures = [], isLoading: loadingStructures } = useGetStructuresQuery({
-    search: structureSearch,
+  const allUsers = usersResponse?.data ?? [];
+  const { data: structuresResponse, isLoading: loadingStructures } = useGetStructuresQuery({
+    ...LIST_ALL_PARAMS,
+    search: structureSearch || undefined,
   });
+  const allStructures = structuresResponse?.data ?? [];
 
   const [addUsers, { isLoading: isAddingUsers }] = useAddUsersToGroupMutation();
   const [addStructures, { isLoading: isAddingStructures }] = useAddStructuresToGroupMutation();
@@ -141,9 +148,15 @@ export const AddGroupMembersModal: React.FC<AddGroupMembersModalProps> = ({
                       checked={selectedUserIds.includes(user.user_id)}
                       readOnly
                     />
-                    <div className="flex flex-col">
-                      <span className="font-medium">{user.full_name}</span>
-                      <span className="text-xs text-gray-500">{user.email}</span>
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <UserNameCell
+                        fullName={user.full_name}
+                        profileImage={user.profile_image}
+                        size="sm"
+                      />
+                      <span className="text-xs text-gray-500 truncate mt-0.5 ml-11">
+                        {user.email}
+                      </span>
                     </div>
                   </div>
                 ))

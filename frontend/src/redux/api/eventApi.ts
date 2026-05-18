@@ -1,14 +1,20 @@
 import { baseApi } from "../baseApi";
 import { Event, CreateEventPayload, UpdateEventPayload } from "../types/event";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 
 export const eventApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        getEvents: builder.query<Event[], { structure_id?: string; is_active?: boolean; search?: string } | void>({
+        getEvents: builder.query<
+            PaginatedResponse<Event>,
+            ({ structure_id?: string; is_active?: boolean } & PaginationParams) | void
+        >({
             query: (params) => ({
                 url: "/events",
                 params: params || {},
             }),
-            transformResponse: (response: any): Event[] => response.data ?? [],
+            transformResponse: (response: any): PaginatedResponse<Event> =>
+                transformPaginated<Event>(response),
             providesTags: ["Events"],
         }),
 

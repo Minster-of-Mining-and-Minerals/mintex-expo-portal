@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { usePaginatedTable } from "@/hooks/usePaginatedTable";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { ColumnDef } from "@tanstack/react-table";
 import { EventParticipant } from "@/redux/types/event";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
@@ -15,16 +17,9 @@ import {
 import { useGetScheduleByIdQuery } from "@/redux/api/eventScheduleApi";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { toast } from "sonner";
-import { ActionButton } from "@/types/tableLayout";
+import { ActionButton, FilterField } from "@/types/tableLayout";
 import Link from "next/link";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
+import { UserNameCell } from "@/components/common/UserNameCell";
 
 interface ParticipantTableProps {
   scheduleId?: string;
@@ -37,9 +32,11 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   eventStructureId,
   sideActions,
 }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
   const [structureFilter, setStructureFilter] = useState<string>("all");
+  const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([
+    structureFilter,
+    scheduleId ?? "",
+  ]);
 
   const { data: schedule } = useGetScheduleByIdQuery(scheduleId as string, {
     skip: !scheduleId,
@@ -47,21 +44,28 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   const isScheduleInactive =
     schedule?.status === "CANCELLED" || schedule?.status === "COMPLETED";
 
-  const { data: structures = [] } = useGetStructuresQuery(
-    eventStructureId ? { parent_id: eventStructureId } : undefined,
+  const { data: structuresResponse } = useGetStructuresQuery(
+    eventStructureId
+      ? { ...LIST_ALL_PARAMS, parent_id: eventStructureId }
+      : undefined,
     { skip: !eventStructureId }
   );
+  const structures = structuresResponse?.data ?? [];
 
   const filterStructureId =
     structureFilter === "all" ? eventStructureId : structureFilter;
 
-  const { data: participants = [], isLoading } = useGetScheduleParticipantsQuery(
+  const { data: participantsResponse, isLoading } = useGetScheduleParticipantsQuery(
     {
       schedule_id: scheduleId as string,
+      ...queryParams,
       ...(filterStructureId ? { structure_id: filterStructureId } : {}),
     },
     { skip: !scheduleId }
   );
+  const participants = participantsResponse?.data ?? [];
+  const totalPages = participantsResponse?.meta?.totalPages ?? 1;
+  const totalCount = participantsResponse?.meta?.total ?? 0;
 
   const [broadcastInvitation, { isLoading: isBroadcasting }] =
     useBroadcastInvitationMutation();
@@ -77,15 +81,46 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     }
   };
 
+  const sectorFilterOptions = useMemo(
+    () => [
+      { label: "All sectors (full tree)", value: "all" },
+      ...structures.map((s) => ({
+        label: `${"—".repeat(Math.max(0, (s.level || 1) - 1))}${s.level && s.level > 1 ? " " : ""}${s.name}`,
+        value: s.structure_id,
+      })),
+    ],
+    [structures]
+  );
+
+  const filters: FilterField[] = useMemo(() => {
+    if (!eventStructureId) return [];
+    return [
+      {
+        key: "sector",
+        label: "Sector",
+        type: "select",
+        placeholder: "All sectors",
+        value: structureFilter,
+        onChange: setStructureFilter,
+        options: sectorFilterOptions,
+      },
+    ];
+  }, [eventStructureId, structureFilter, sectorFilterOptions]);
+
   const columns: ColumnDef<EventParticipant>[] = [
     {
       accessorKey: "user.full_name",
       header: "Name",
-      cell: ({ row }) => (
-        <div className="font-medium text-primary">
-          {row.original.user?.full_name}
-        </div>
-      ),
+      cell: ({ row }) => {
+        const u = row.original.user;
+        if (!u?.full_name) return <span className="text-muted-foreground">—</span>;
+        return (
+          <UserNameCell
+            fullName={u.full_name}
+            profileImage={u.profile_image}
+          />
+        );
+      },
     },
     {
       id: "sector",
@@ -193,46 +228,22 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   return (
     <TableLayout
       title="Invitation Delivery"
-      description="Users in this sector and all sub-structures are invited automatically when a schedule is created. Resend only if an invitation was not delivered."
+      description={
+        isLoading
+          ? "Loading participants…"
+          : `Users in this sector and sub-structures are invited automatically. ${totalCount} recipient${totalCount === 1 ? "" : "s"}. Resend only if delivery failed.`
+      }
       sideActions={sideActions}
+      filters={filters}
+      filterColumnsPerRow={1}
     >
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2 min-w-[220px]">
-          <Label htmlFor="sector-filter">Filter by sector</Label>
-          <Select
-            value={structureFilter}
-            onValueChange={setStructureFilter}
-          >
-            <SelectTrigger id="sector-filter" className="w-full sm:w-[280px]">
-              <SelectValue placeholder="All sectors" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All sectors (full tree)</SelectItem>
-              {structures.map((s) => (
-                <SelectItem key={s.structure_id} value={s.structure_id}>
-                  {"—".repeat(Math.max(0, (s.level || 1) - 1))}
-                  {s.level && s.level > 1 ? " " : ""}
-                  {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {isLoading ? "Loading…" : `${participants.length} recipient(s)`}
-        </p>
-      </div>
-
       <DataTable
         columns={columns}
         data={participants}
-        totalPageCount={1}
-        currentIndex={currentIndex}
+        totalPageCount={Math.max(1, totalPages)}
+        currentIndex={pageIndex}
         tablePageSize={pageSize}
-        handlePagination={(i, s) => {
-          setCurrentIndex(i);
-          setPageSize(s);
-        }}
+        handlePagination={handlePagination}
       />
     </TableLayout>
   );

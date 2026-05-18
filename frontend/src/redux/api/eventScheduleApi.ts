@@ -1,14 +1,26 @@
 import { baseApi } from "../baseApi";
 import { EventSchedule, CreateSchedulePayload, UpdateSchedulePayload } from "../types/event";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 
 export const eventScheduleApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        getSchedules: builder.query<EventSchedule[], { event_id?: string; status?: string; session_link?: string; from_date?: string; to_date?: string } | void>({
+        getSchedules: builder.query<
+            PaginatedResponse<EventSchedule>,
+            ({
+                event_id?: string;
+                status?: string;
+                session_link?: string;
+                from_date?: string;
+                to_date?: string;
+            } & PaginationParams) | void
+        >({
             query: (params) => ({
                 url: "/event-schedules",
                 params: params || {},
             }),
-            transformResponse: (response: any): EventSchedule[] => response.data ?? [],
+            transformResponse: (response: any): PaginatedResponse<EventSchedule> =>
+                transformPaginated<EventSchedule>(response),
             providesTags: ["Schedules"],
         }),
 

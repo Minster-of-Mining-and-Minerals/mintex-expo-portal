@@ -3,6 +3,7 @@ const { v4: uuidv4 } = require("uuid");
 const { Op } = require("sequelize");
 const { EventParticipant, User } = require("../models");
 const { getDescendantStructureIds } = require("../utils/structureTree");
+const { getUserIdsWithPermission } = require("../utils/userPermissions");
 const { sendInvitationEmail } = require("./broadcastService");
 
 const generateAttendanceCode = () =>
@@ -28,8 +29,16 @@ async function autoRegisterAndBroadcastForSchedule(scheduleId, eventStructureId)
         attributes: ["user_id"],
     });
 
+    const userIds = users.map((u) => u.user_id);
+    const autoPresentUserIds = await getUserIdsWithPermission(
+        userIds,
+        "event_schedules",
+        "auto_present"
+    );
+
     const participants = [];
     const errors = [];
+    const now = new Date();
 
     for (const user of users) {
         try {
@@ -44,6 +53,8 @@ async function autoRegisterAndBroadcastForSchedule(scheduleId, eventStructureId)
                 continue;
             }
 
+            const autoPresent = autoPresentUserIds.has(user.user_id);
+
             const participant = await EventParticipant.create({
                 participant_id: uuidv4(),
                 user_id: user.user_id,
@@ -51,10 +62,12 @@ async function autoRegisterAndBroadcastForSchedule(scheduleId, eventStructureId)
                 attendance_code: generateAttendanceCode(),
                 qr_token: generateQRToken(user.user_id, scheduleId),
                 invitation_status: "PENDING",
-                attendance_status: "ABSENT",
-                is_checked_in: false,
-                created_at: new Date(),
-                updated_at: new Date(),
+                attendance_status: autoPresent ? "PRESENT" : "ABSENT",
+                is_checked_in: autoPresent,
+                checked_in_at: autoPresent ? now : null,
+                check_in_method: autoPresent ? "MANUAL" : null,
+                created_at: now,
+                updated_at: now,
             });
 
             participants.push(participant);

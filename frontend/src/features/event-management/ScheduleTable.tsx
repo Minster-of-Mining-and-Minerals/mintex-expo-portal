@@ -20,6 +20,7 @@ import { format } from "date-fns";
 
 interface ScheduleTableProps {
   data: EventSchedule[];
+  totalPageCount: number;
   eventId: string;
   isEventInactive?: boolean;
   onEdit: (schedule: EventSchedule) => void;
@@ -33,6 +34,7 @@ interface ScheduleTableProps {
 
 export const ScheduleTable: React.FC<ScheduleTableProps> = ({
   data,
+  totalPageCount,
   eventId,
   isEventInactive,
   onEdit,
@@ -155,7 +157,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
       currentIndex={currentIndex}
       tablePageSize={tablePageSize}
       handlePagination={handlePagination}
-      totalPageCount={Math.ceil(data.length / tablePageSize) || 1}
+      totalPageCount={totalPageCount}
     />
   );
 };

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
-import { TableLayout } from "@/features/template/component/TableLayout";
+import React, { useState, useMemo } from "react";
+import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { EventTable } from "./EventTable";
 import { EventFormModal } from "./EventFormModal";
 import { Plus } from "lucide-react";
@@ -14,33 +14,37 @@ import {
 } from "@/redux/api/eventApi";
 import { Event, CreateEventPayload, UpdateEventPayload } from "@/redux/types/event";
 import { toast } from "sonner";
-import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 
 export const EventManagement: React.FC = () => {
-  const { user: currentUser } = useAuth();
-  const searchParams = useSearchParams();
-  const search = searchParams.get("search") || "";
-  
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const { user: currentUser, isLoading: authLoading, isLoaded } = useAuth();
+  const { pageIndex, pageSize, handlePagination, queryParams } =
+    usePaginatedTable();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
 
-  const { data: events = [], isLoading, isFetching } = useGetEventsQuery({
-    search,
-    structure_id: currentUser?.structure?.structure_id,
+  const eventQueryArgs = useMemo(
+    () => ({
+      ...queryParams,
+      structure_id: currentUser?.structure_id ?? undefined,
+    }),
+    [queryParams, currentUser?.structure_id]
+  );
+
+  const { data: eventsResponse, isLoading } = useGetEventsQuery(eventQueryArgs, {
+    skip: authLoading || !isLoaded,
   });
+
+  const events = eventsResponse?.data ?? [];
+  const totalPages = eventsResponse?.meta?.totalPages ?? 1;
+  const totalCount = eventsResponse?.meta?.total ?? 0;
 
   const [createEvent, { isLoading: isCreating }] = useCreateEventMutation();
   const [updateEvent, { isLoading: isUpdating }] = useUpdateEventMutation();
   const [deleteEvent] = useDeleteEventMutation();
   const [toggleStatus] = useToggleEventStatusMutation();
-
-  const handlePagination = useCallback((index: number, size: number) => {
-    setCurrentIndex(index);
-    setPageSize(size);
-  }, []);
 
   const handleCreate = () => {
     setSelectedEvent(null);
@@ -57,8 +61,9 @@ export const EventManagement: React.FC = () => {
       try {
         await deleteEvent(id).unwrap();
         toast.success("Event deleted successfully");
-      } catch (error: any) {
-        toast.error(error?.data?.message || "Failed to delete event");
+      } catch (error: unknown) {
+        const err = error as { data?: { message?: string } };
+        toast.error(err?.data?.message || "Failed to delete event");
       }
     }
   };
@@ -67,8 +72,9 @@ export const EventManagement: React.FC = () => {
     try {
       await toggleStatus({ id, is_active: isActive }).unwrap();
       toast.success(`Event ${isActive ? "activated" : "deactivated"} successfully`);
-    } catch (error: any) {
-      toast.error(error?.data?.message || "Failed to update event status");
+    } catch (error: unknown) {
+      const err = error as { data?: { message?: string } };
+      toast.error(err?.data?.message || "Failed to update event status");
     }
   };
 
@@ -82,8 +88,9 @@ export const EventManagement: React.FC = () => {
         toast.success("Event created successfully");
       }
       setIsModalOpen(false);
-    } catch (error: any) {
-      toast.error(error?.data?.message || "Failed to save event");
+    } catch (error: unknown) {
+      const err = error as { data?: { message?: string } };
+      toast.error(err?.data?.message || "Failed to save event");
     }
   };
 
@@ -91,7 +98,11 @@ export const EventManagement: React.FC = () => {
     <div className="space-y-4">
       <TableLayout
         title="Event Management"
-        description="Manage system-wide events and their configurations."
+        description={
+          isLoading
+            ? "Loading events…"
+            : `${totalCount} event${totalCount === 1 ? "" : "s"} total`
+        }
         actions={[
           {
             label: "Create Event",
@@ -102,10 +113,11 @@ export const EventManagement: React.FC = () => {
       >
         <EventTable
           data={events}
+          totalPageCount={Math.max(1, totalPages)}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onToggleStatus={handleToggleStatus}
-          currentIndex={currentIndex}
+          currentIndex={pageIndex}
           tablePageSize={pageSize}
           handlePagination={handlePagination}
         />

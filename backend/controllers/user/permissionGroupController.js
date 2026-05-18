@@ -5,12 +5,24 @@ const {
     Permission,
     User,
     Structure,
+    Attachment,
     PermissionGroupPermission,
     UserPermissionGroup,
     StructurePermissionGroup,
 } = require("../../models");
+const {
+    formatUserWithProfileImage,
+    getProfileImageInclude,
+} = require("../../utils/userProfileImage");
 
 const { v4: uuidv4 } = require("uuid");
+const { Op } = require("sequelize");
+const {
+    parsePagination,
+    buildMeta,
+    buildSearchCondition,
+    mergeWhere,
+} = require("../../utils/pagination");
 
 /**
  * =================== CREATE ===================
@@ -53,25 +65,43 @@ const createPermissionGroup = async (req, res) => {
  */
 const getPermissionGroups = async (req, res) => {
     try {
-        const { structure_id } = req.query;
+        const { structure_id, search, is_active } = req.query;
+        const { page, limit, offset } = parsePagination(req.query);
         const targetStructureId = structure_id || req.user?.structure_id;
+
+        const where = {};
+        if (is_active !== undefined && is_active !== "") {
+            where.is_active = is_active === "true";
+        }
+        let whereClause = mergeWhere(
+            where,
+            buildSearchCondition(search, ["name", "description"], Op)
+        );
 
         const include = [
             { model: Permission, as: "permissions" },
             { model: User, as: "users" },
-            { 
-                model: Structure, 
+            {
+                model: Structure,
                 as: "structures",
                 required: targetStructureId ? true : false,
-                ...(targetStructureId && { where: { structure_id: targetStructureId } })
+                ...(targetStructureId && { where: { structure_id: targetStructureId } }),
             },
         ];
 
-        const groups = await PermissionGroup.findAll({
-            include: include,
+        const { count, rows: groups } = await PermissionGroup.findAndCountAll({
+            where: whereClause,
+            include,
+            limit,
+            offset,
+            distinct: true,
         });
 
-        return res.json({ data: groups });
+        return res.json({
+            success: true,
+            data: groups,
+            meta: buildMeta(count, page, limit),
+        });
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -86,7 +116,11 @@ const getPermissionGroupById = async (req, res) => {
         const group = await PermissionGroup.findByPk(id, {
             include: [
                 { model: Permission, as: "permissions" },
-                { model: User, as: "users" },
+                {
+                    model: User,
+                    as: "users",
+                    include: [getProfileImageInclude(Attachment)],
+                },
                 { model: Structure, as: "structures" },
             ],
         });
@@ -95,7 +129,12 @@ const getPermissionGroupById = async (req, res) => {
             return res.status(404).json({ message: "Not found" });
         }
 
-        return res.json({ data: group });
+        const data = group.get({ plain: true });
+        if (Array.isArray(data.users)) {
+            data.users = data.users.map((u) => formatUserWithProfileImage(u));
+        }
+
+        return res.json({ data });
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }

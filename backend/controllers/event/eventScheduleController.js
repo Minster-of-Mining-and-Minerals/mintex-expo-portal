@@ -4,6 +4,12 @@ const { Op } = require("sequelize");
 const {
     autoRegisterAndBroadcastForSchedule,
 } = require("../../services/scheduleParticipantService");
+const {
+    parsePagination,
+    buildMeta,
+    buildSearchCondition,
+    mergeWhere,
+} = require("../../utils/pagination");
 
 // Create schedule for an event
 const createSchedule = async (req, res) => {
@@ -100,12 +106,13 @@ const createSchedule = async (req, res) => {
 // Get all schedules with filters
 const getSchedules = async (req, res) => {
     try {
-        const { event_id, status, session_link, from_date, to_date } = req.query;
-        const whereClause = {};
+        const { event_id, status, session_link, from_date, to_date, search } = req.query;
+        const { page, limit, offset } = parsePagination(req.query);
+        let whereClause = {};
 
         if (event_id) whereClause.event_id = event_id;
         if (status) whereClause.status = status;
-        if (session_link) whereClause.session_link = { [Op.like]: `%${session_link}%` };
+        if (session_link) whereClause.session_link = { [Op.iLike]: `%${session_link}%` };
 
         if (from_date) {
             whereClause.start_date = { [Op.gte]: new Date(from_date) };
@@ -114,7 +121,14 @@ const getSchedules = async (req, res) => {
             whereClause.end_date = { ...whereClause.end_date, [Op.lte]: new Date(to_date) };
         }
 
-        const schedules = await EventSchedule.findAll({
+        const searchCond = buildSearchCondition(
+            search,
+            ["title", "session_link"],
+            Op
+        );
+        whereClause = mergeWhere(whereClause, searchCond);
+
+        const { count, rows: schedules } = await EventSchedule.findAndCountAll({
             where: whereClause,
             include: [
                 {
@@ -124,12 +138,16 @@ const getSchedules = async (req, res) => {
                 },
             ],
             order: [["start_date", "ASC"]],
+            limit,
+            offset,
+            distinct: true,
         });
 
         return res.status(200).json({
             success: true,
             message: "Schedules fetched successfully",
             data: schedules,
+            meta: buildMeta(count, page, limit),
         });
     } catch (error) {
         console.error("Error fetching schedules:", error);

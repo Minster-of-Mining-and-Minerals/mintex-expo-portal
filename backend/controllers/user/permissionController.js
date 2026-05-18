@@ -1,17 +1,21 @@
 const { Permission, PermissionGroup, StructurePermissionGroup, PermissionGroupPermission } = require("../../models");
 const { Op } = require("sequelize");
+const {
+  parsePagination,
+  buildMeta,
+  buildSearchCondition,
+  mergeWhere,
+} = require("../../utils/pagination");
 
 // ====== Get all permissions ======
 const getPermissions = async (req, res) => {
   try {
-    console.log("req.user", req.user);
-    const targetStructureId =req.user?.structure_id;
-    // const targetStructureId = ''
-    console.log("targetStructureId", targetStructureId);
-    const whereClause = {};
+    const { search } = req.query;
+    const { page, limit, offset } = parsePagination(req.query, { defaultLimit: 50, maxLimit: 500 });
+    const targetStructureId = req.user?.structure_id;
+    let whereClause = {};
 
     if (targetStructureId) {
-      // Find permission groups associated with this structure
       const structureGroups = await StructurePermissionGroup.findAll({
         where: { structure_id: targetStructureId },
         attributes: ["permission_group_id"],
@@ -19,26 +23,30 @@ const getPermissions = async (req, res) => {
 
       const groupIds = structureGroups.map((sg) => sg.permission_group_id);
 
-      // Find permissions in those groups
       const groupPerms = await PermissionGroupPermission.findAll({
         where: { permission_group_id: { [Op.in]: groupIds } },
         attributes: ["permission_id"],
       });
 
       const permissionIds = [...new Set(groupPerms.map((gp) => gp.permission_id))];
-
       whereClause.permission_id = { [Op.in]: permissionIds };
     }
 
-    const permissions = await Permission.findAll({
+    const searchCond = buildSearchCondition(search, ["resource", "action", "description"], Op);
+    whereClause = mergeWhere(whereClause, searchCond);
+
+    const { count, rows: permissions } = await Permission.findAndCountAll({
       where: whereClause,
-      order: [["resource", "ASC"]],
+      order: [["resource", "ASC"], ["action", "ASC"]],
+      limit,
+      offset,
     });
 
     res.status(200).json({
       success: true,
       message: "Permissions fetched successfully.",
       data: permissions,
+      meta: buildMeta(count, page, limit),
     });
   } catch (error) {
     console.error("Error fetching permissions:", error);

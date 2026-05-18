@@ -10,6 +10,13 @@ const {
 
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
+const { getDescendantStructureIds } = require("../../utils/structureTree");
+const {
+    parsePagination,
+    buildMeta,
+    buildSearchCondition,
+    mergeWhere,
+} = require("../../utils/pagination");
 
 /**
  * =================== CREATE ===================
@@ -63,18 +70,23 @@ const createStructure = async (req, res) => {
 const getStructures = async (req, res) => {
     try {
         const { is_active, search, parent_id } = req.query;
+        const { page, limit, offset } = parsePagination(req.query);
 
-        const where = {};
+        let where = {};
 
-        if (is_active !== undefined) {
+        if (is_active !== undefined && is_active !== "") {
             where.is_active = is_active === "true";
         }
 
-        if (search) {
-            where.name = { [Op.iLike]: `%${search}%` };
+        if (parent_id) {
+            const structureIds = await getDescendantStructureIds(parent_id);
+            where.structure_id = { [Op.in]: structureIds };
         }
 
-        let structures = await Structure.findAll({
+        const searchCond = buildSearchCondition(search, ["name"], Op);
+        where = mergeWhere(where, searchCond);
+
+        const { count, rows: structures } = await Structure.findAndCountAll({
             where,
             include: [
                 { model: Structure, as: "parent" },
@@ -90,35 +102,15 @@ const getStructures = async (req, res) => {
                 },
             ],
             order: [["created_at", "ASC"]],
+            limit,
+            offset,
+            distinct: true,
         });
-
-        if (parent_id) {
-            // Helper function to recursively find all descendants
-            const getDescendants = (pid, all) => {
-                let results = all.filter((s) => s.parent_id === pid);
-                let children = [];
-                for (let child of results) {
-                    children = children.concat(
-                        getDescendants(child.structure_id, all)
-                    );
-                }
-                return results.concat(children);
-            };
-
-            const root = structures.find(
-                (s) => s.structure_id === parent_id
-            );
-            if (root) {
-                const descendants = getDescendants(parent_id, structures);
-                structures = [root, ...descendants];
-            } else {
-                structures = [];
-            }
-        }
 
         return res.json({
             success: true,
             data: structures,
+            meta: buildMeta(count, page, limit),
         });
     } catch (error) {
         return res.status(500).json({ error: error.message });

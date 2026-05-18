@@ -22,6 +22,7 @@ import {
   useGetPermissionsQuery,
   useTogglePermissionMutation,
 } from "@/redux/api/permissionApi";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import {
   Permission,
   PermissionStats,
@@ -44,7 +45,10 @@ export default function PermissionList() {
     isLoading,
     isError,
     refetch,
-  } = useGetPermissionsQuery();
+  } = useGetPermissionsQuery({
+    ...LIST_ALL_PARAMS,
+    search: searchQuery || undefined,
+  });
 
   const [togglePermissionMutation, { isLoading: isToggling }] =
     useTogglePermissionMutation();
@@ -93,7 +97,7 @@ export default function PermissionList() {
       console.log("apiResponse: ", apiResponse);
       // The API returns { success, message, data }
       // We need to extract the data array
-      setPermissions(apiResponse || []);
+      setPermissions(apiResponse?.data ?? []);
     }
   }, [apiResponse, isError, isLoading]);
 

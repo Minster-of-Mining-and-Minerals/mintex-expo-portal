@@ -1,17 +1,24 @@
 import { baseApi } from "../baseApi";
 import { Role } from "../types/auth";
 import { CreateRolePayload, UpdateRolePayload } from "../types/roles";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 
 export const roleApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     /** ---------------------------
      * GET ALL ROLES
      * --------------------------- */
-    getRoles: builder.query<Role[], { is_active?: boolean } | void>({
-      query: (params) => {
-        return params ? { url: "/roles", params } : { url: "/roles" }; // no params field when undefined
-      },
-      transformResponse: (response: any): Role[] => response.data ?? [],
+    getRoles: builder.query<
+      PaginatedResponse<Role>,
+      ({ is_active?: boolean } & PaginationParams) | void
+    >({
+      query: (params) => ({
+        url: "/roles",
+        params: params || {},
+      }),
+      transformResponse: (response: any): PaginatedResponse<Role> =>
+        transformPaginated<Role>(response),
       providesTags: ["Roles"],
     }),
 
