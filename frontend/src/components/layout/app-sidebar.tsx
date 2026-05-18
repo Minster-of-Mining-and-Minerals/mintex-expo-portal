@@ -53,7 +53,7 @@ export function AppSidebar() {
   const sidebarLogo = logoSrc || "/logo-land.png";
   const sidebarTitle =
     (locale === "am" ? systemNameAm : systemNameEn)?.trim() ||
-    (locale === "am" ? "የመሬት ባለስልጣን" : "Land Authority");
+    (locale === "am" ? "የመሬት ባለስልጣን ጎልድን ሰኞ" : "Land Authority Golden Monday");
   const sidebarSubtitle =
     (locale === "am" ? heroTaglineAm : heroTaglineEn)?.trim() ||
     (locale === "am" ? "የክስተት አስተዳደር ስርዓት" : "Event Management System");
@@ -83,7 +83,7 @@ export function AppSidebar() {
             <Link href={homeHref} className="flex flex-col items-center">
               <img
                 src={sidebarLogo}
-                alt="Land Authority Logo"
+                alt="Land Authority Golden Monday Logo"
                 width={100}
                 height={100}
                 className="mx-auto mb-1 rounded-xl p-2 h-[100px] w-[100px] object-contain"

@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const db = require("../models");
+const { collectPermissionKeysFromUser } = require("../utils/userPermissions");
 
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -15,7 +16,7 @@ const authenticateToken = async (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Fetch user with roles and permissions
+    // Fetch user with roles, permission groups, and their permissions
     const user = await db.User.findByPk(decoded.user_id, {
       attributes: { exclude: ["password"] },
       include: [
@@ -31,9 +32,24 @@ const authenticateToken = async (req, res, next) => {
                 {
                   model: db.Permission,
                   as: "permission",
-                  attributes: ["resource", "action"],
+                  attributes: ["resource", "action", "is_active"],
                 },
               ],
+            },
+          ],
+        },
+        {
+          model: db.PermissionGroup,
+          as: "permissionGroups",
+          through: { attributes: [] },
+          where: { is_active: true },
+          required: false,
+          include: [
+            {
+              model: db.Permission,
+              as: "permissions",
+              attributes: ["resource", "action", "is_active"],
+              through: { attributes: [] },
             },
           ],
         },
@@ -52,11 +68,8 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // Flatten roles and permissions for easy checking
     const roles = user.roles.map((r) => r.name);
-    const permissions = user.roles.flatMap((r) =>
-      r.rolePermissions.map((rp) => `${rp.permission?.resource}:${rp.permission?.action}`)
-    );
+    const permissions = Array.from(collectPermissionKeysFromUser(user));
 
     req.user = {
       user_id: user.user_id,

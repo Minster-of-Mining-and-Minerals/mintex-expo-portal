@@ -6,7 +6,7 @@ import { useGetParticipantByTokenQuery } from "@/redux/api/eventParticipantApi";
 import { QRCodeCanvas } from "qrcode.react";
 import { 
   Calendar, 
-  MapPin, 
+  Link2, 
   User, 
   Download, 
   ChevronLeft, 
@@ -159,10 +159,25 @@ export default function EventCardPage() {
                 </div>
               </div>
               <div className="flex items-start">
-                <MapPin className="h-5 w-5 text-indigo-500 mr-3 mt-0.5" />
+                <Link2 className="h-5 w-5 text-indigo-500 mr-3 mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Location</p>
-                  <p className="text-sm font-bold text-gray-800">{schedule?.location || "TBA"}</p>
+                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Session Link</p>
+                  {participant?.can_view_session_link && schedule?.session_link ? (
+                    <a
+                      href={schedule.session_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-bold text-blue-600 hover:underline break-all"
+                    >
+                      Join session
+                    </a>
+                  ) : (
+                    <p className="text-sm font-bold text-gray-800">
+                      {participant?.can_view_session_link
+                        ? "Not available yet"
+                        : "Contact your administrator for session access"}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -237,7 +252,7 @@ export default function EventCardPage() {
 
         {/* Footer */}
         <p className="text-center mt-8 text-xs text-gray-400">
-          Powered by Land Authority Event Management System
+          Powered by Land Authority Golden Monday Event Management System
         </p>
       </div>
     </div>

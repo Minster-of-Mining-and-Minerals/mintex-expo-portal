@@ -1,8 +1,28 @@
-const { EventParticipant, EventSchedule, User, sequelize } = require("../../models");
+const {
+    EventParticipant,
+    EventSchedule,
+    User,
+    Structure,
+    sequelize,
+} = require("../../models");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const crypto = require("crypto");
 const { sendInvitationEmail } = require("../../services/broadcastService");
+const { getDescendantStructureIds } = require("../../utils/structureTree");
+const { userCanReceiveSessionLink } = require("../../utils/userPermissions");
+
+async function maskParticipantSessionLink(participant) {
+    const data = participant.get
+        ? participant.get({ plain: true })
+        : { ...participant };
+    const canView = await userCanReceiveSessionLink(data.user_id);
+    data.can_view_session_link = canView;
+    if (!canView && data.schedule) {
+        data.schedule = { ...data.schedule, session_link: null };
+    }
+    return data;
+}
 
 // Helper function to generate unique attendance code
 const generateAttendanceCode = () => {
@@ -15,118 +35,25 @@ const generateQRToken = (userId, scheduleId) => {
     return crypto.createHash('sha256').update(data).digest('hex');
 };
 
-// Register participants for a schedule
+// Manual registration is disabled — participants are auto-assigned on schedule creation
 const registerParticipants = async (req, res) => {
-    const t = await sequelize.transaction();
-    try {
-        const { schedule_id, user_ids } = req.body;
-
-        if (!isUuid(schedule_id)) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Invalid schedule ID format",
-            });
-        }
-
-        // Validate schedule exists
-        const schedule = await EventSchedule.findByPk(schedule_id, { transaction: t });
-        if (!schedule) {
-            await t.rollback();
-            return res.status(404).json({
-                success: false,
-                message: "Schedule not found",
-            });
-        }
-
-        // Validate users exist
-        const users = await User.findAll({
-            where: { user_id: user_ids },
-            transaction: t,
-        });
-
-        if (users.length !== user_ids.length) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "One or more users not found",
-            });
-        }
-
-        const participants = [];
-        const errors = [];
-
-        for (const userId of user_ids) {
-            try {
-                // Check if already registered
-                const existing = await EventParticipant.findOne({
-                    where: {
-                        user_id: userId,
-                        schedule_id: schedule_id,
-                    },
-                    transaction: t,
-                });
-
-                if (existing) {
-                    errors.push({ userId, message: "Already registered" });
-                    continue;
-                }
-
-                const participant = await EventParticipant.create(
-                    {
-                        participant_id: uuidv4(),
-                        user_id: userId,
-                        schedule_id: schedule_id,
-                        attendance_code: generateAttendanceCode(),
-                        qr_token: generateQRToken(userId, schedule_id),
-                        invitation_status: "PENDING",
-                        attendance_status: "ABSENT",
-                        is_checked_in: false,
-                        created_at: new Date(),
-                        updated_at: new Date(),
-                    },
-                    { transaction: t }
-                );
-
-                participants.push(participant);
-            } catch (error) {
-                errors.push({ userId, message: error.message });
-            }
-        }
-
-        await t.commit();
-
-        // Broadcast invitations asynchronously
-        for (const participant of participants) {
-            sendInvitationEmail(participant.participant_id).catch(err =>
-                console.error(`Post-registration broadcast failed for ${participant.participant_id}:`, err)
-            );
-        }
-
-        return res.status(201).json({
-            success: true,
-            message: `${participants.length} participants registered successfully`,
-            data: {
-                registered: participants,
-                errors: errors,
-            },
-        });
-    } catch (error) {
-        if (!t.finished) await t.rollback();
-        console.error("Error registering participants:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Failed to register participants",
-            error: error.message,
-        });
-    }
+    return res.status(403).json({
+        success: false,
+        message:
+            "Manual participant registration is disabled. Users are automatically invited when a schedule is created for a sector.",
+    });
 };
 
 // Get all participants for a schedule
 const getScheduleParticipants = async (req, res) => {
     try {
         const { schedule_id } = req.params;
-        const { invitation_status, attendance_status, is_checked_in } = req.query;
+        const {
+            invitation_status,
+            attendance_status,
+            is_checked_in,
+            structure_id,
+        } = req.query;
 
         if (!isUuid(schedule_id)) {
             return res.status(400).json({
@@ -140,18 +67,46 @@ const getScheduleParticipants = async (req, res) => {
         if (attendance_status) whereClause.attendance_status = attendance_status;
         if (is_checked_in !== undefined) whereClause.is_checked_in = is_checked_in === "true";
 
+        const userInclude = {
+            model: User,
+            as: "user",
+            attributes: [
+                "user_id",
+                "full_name",
+                "email",
+                "phone_number",
+                "profile_image",
+                "structure_id",
+            ],
+            include: [
+                {
+                    model: Structure,
+                    as: "structure",
+                    attributes: ["structure_id", "name", "parent_id", "level"],
+                },
+            ],
+        };
+
+        if (structure_id) {
+            if (!isUuid(structure_id)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid structure ID format",
+                });
+            }
+            const structureIds = await getDescendantStructureIds(structure_id);
+            userInclude.where = { structure_id: { [Op.in]: structureIds } };
+            userInclude.required = true;
+        }
+
         const participants = await EventParticipant.findAll({
             where: whereClause,
             include: [
-                {
-                    model: User,
-                    as: "user",
-                    attributes: ["user_id", "full_name", "email", "phone_number", "profile_image"],
-                },
+                userInclude,
                 {
                     model: EventSchedule,
                     as: "schedule",
-                    attributes: ["schedule_id", "title", "start_date", "end_date", "location"],
+                    attributes: ["schedule_id", "title", "start_date", "end_date", "session_link"],
                 },
             ],
             order: [["created_at", "DESC"]],
@@ -301,7 +256,7 @@ const getParticipantQRCode = async (req, res) => {
                 {
                     model: EventSchedule,
                     as: "schedule",
-                    attributes: ["schedule_id", "title", "start_date", "end_date", "location"],
+                    attributes: ["schedule_id", "title", "start_date", "end_date", "session_link"],
                 },
             ],
         });
@@ -419,10 +374,12 @@ const getParticipantByToken = async (req, res) => {
             });
         }
 
+        const data = await maskParticipantSessionLink(participant);
+
         return res.status(200).json({
             success: true,
             message: "Participant fetched successfully",
-            data: participant,
+            data,
         });
     } catch (error) {
         console.error("Error fetching participant by token:", error);
@@ -457,10 +414,14 @@ const getMyParticipations = async (req, res) => {
             order: [["created_at", "DESC"]],
         });
 
+        const data = await Promise.all(
+            participants.map((p) => maskParticipantSessionLink(p))
+        );
+
         return res.status(200).json({
             success: true,
             message: "My participations fetched successfully",
-            data: participants,
+            data,
         });
     } catch (error) {
         console.error("Error fetching my participations:", error);

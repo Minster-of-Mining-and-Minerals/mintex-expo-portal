@@ -95,9 +95,24 @@ const ProfilePage = () => {
       cell: ({ row }) => <span className="font-medium text-[#094C81]">{row.original.schedule?.title || "N/A"}</span>,
     },
     {
-      accessorKey: "schedule.location",
-      header: "Location",
-      cell: ({ row }) => <div>{row.original.schedule?.location || "N/A"}</div>,
+      accessorKey: "schedule.session_link",
+      header: "Session Link",
+      cell: ({ row }) => {
+        const canView = row.original.can_view_session_link;
+        const link = row.original.schedule?.session_link;
+        if (!canView) return <div>—</div>;
+        if (!link) return <div>N/A</div>;
+        return (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline truncate block max-w-[180px]"
+          >
+            Join session
+          </a>
+        );
+      },
     },
     {
       accessorKey: "schedule.start_date",

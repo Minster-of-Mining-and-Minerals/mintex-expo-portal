@@ -17,7 +17,7 @@ const createScheduleSchema = Joi.object({
     }),
     check_in_start: Joi.date().iso().allow(null).optional(),
     check_in_end: Joi.date().iso().allow(null).optional(),
-    location: Joi.string().max(255).allow(null, "").optional(),
+    session_link: Joi.string().uri().max(255).allow(null, "").optional(),
     allow_late_check_in: Joi.boolean().optional(),
     late_after_minutes: Joi.number().integer().min(0).optional(),
 });
@@ -28,7 +28,7 @@ const updateScheduleSchema = Joi.object({
     end_date: Joi.date().iso().optional(),
     check_in_start: Joi.date().iso().allow(null).optional(),
     check_in_end: Joi.date().iso().allow(null).optional(),
-    location: Joi.string().max(255).allow(null, "").optional(),
+    session_link: Joi.string().uri().max(255).allow(null, "").optional(),
     status: Joi.string().valid("UPCOMING", "ONGOING", "COMPLETED", "CANCELLED").optional(),
     allow_late_check_in: Joi.boolean().optional(),
     late_after_minutes: Joi.number().integer().min(0).optional(),

@@ -170,7 +170,7 @@ export default function BrandingSettingsPage() {
                   value={systemNameEn}
                   onChange={(e) => setSystemNameEn(e.target.value)}
                   disabled={disabledFields}
-                  placeholder="Land Authority"
+                  placeholder="Land Authority Golden Monday"
                   className="w-full min-w-0"
                 />
               </div>
@@ -181,7 +181,7 @@ export default function BrandingSettingsPage() {
                   value={systemNameAm}
                   onChange={(e) => setSystemNameAm(e.target.value)}
                   disabled={disabledFields}
-                  placeholder="የመሬት ባለስልጣን"
+                  placeholder="የመሬት ባለስልጣን ጎልድን ሰኞ"
                   className="w-full min-w-0"
                 />
               </div>

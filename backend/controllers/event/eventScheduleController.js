@@ -1,6 +1,9 @@
 const { EventSchedule, Event, User, sequelize } = require("../../models");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
+const {
+    autoRegisterAndBroadcastForSchedule,
+} = require("../../services/scheduleParticipantService");
 
 // Create schedule for an event
 const createSchedule = async (req, res) => {
@@ -13,7 +16,7 @@ const createSchedule = async (req, res) => {
             end_date,
             check_in_start,
             check_in_end,
-            location,
+            session_link,
             allow_late_check_in,
             late_after_minutes,
         } = req.body;
@@ -53,7 +56,7 @@ const createSchedule = async (req, res) => {
                 end_date,
                 check_in_start: check_in_start || start_date,
                 check_in_end: check_in_end || end_date,
-                location,
+                session_link,
                 status: initialStatus,
                 allow_late_check_in: allow_late_check_in ?? true,
                 late_after_minutes: late_after_minutes || 15,
@@ -65,10 +68,23 @@ const createSchedule = async (req, res) => {
 
         await t.commit();
 
+        let broadcastSummary = null;
+        try {
+            broadcastSummary = await autoRegisterAndBroadcastForSchedule(
+                schedule.schedule_id,
+                event.structure_id
+            );
+        } catch (broadcastError) {
+            console.error("Error auto-broadcasting schedule invitations:", broadcastError);
+        }
+
         return res.status(201).json({
             success: true,
-            message: "Event schedule created successfully",
+            message: broadcastSummary
+                ? `Event schedule created. Invitations are being sent to ${broadcastSummary.registered_count} user(s) in this sector and its sub-structures.`
+                : "Event schedule created successfully",
             data: schedule,
+            broadcast: broadcastSummary,
         });
     } catch (error) {
         if (!t.finished) await t.rollback();
@@ -84,12 +100,12 @@ const createSchedule = async (req, res) => {
 // Get all schedules with filters
 const getSchedules = async (req, res) => {
     try {
-        const { event_id, status, location, from_date, to_date } = req.query;
+        const { event_id, status, session_link, from_date, to_date } = req.query;
         const whereClause = {};
 
         if (event_id) whereClause.event_id = event_id;
         if (status) whereClause.status = status;
-        if (location) whereClause.location = { [Op.like]: `%${location}%` };
+        if (session_link) whereClause.session_link = { [Op.like]: `%${session_link}%` };
 
         if (from_date) {
             whereClause.start_date = { [Op.gte]: new Date(from_date) };
@@ -185,7 +201,7 @@ const updateSchedule = async (req, res) => {
             end_date,
             check_in_start,
             check_in_end,
-            location,
+            session_link,
             status,
             allow_late_check_in,
             late_after_minutes,
@@ -236,7 +252,7 @@ const updateSchedule = async (req, res) => {
                 end_date: end_date ?? schedule.end_date,
                 check_in_start: check_in_start ?? schedule.check_in_start,
                 check_in_end: check_in_end ?? schedule.check_in_end,
-                location: location ?? schedule.location,
+                session_link: session_link ?? schedule.session_link,
                 status: updatedStatus ?? schedule.status,
                 allow_late_check_in: allow_late_check_in ?? schedule.allow_late_check_in,
                 late_after_minutes: late_after_minutes ?? schedule.late_after_minutes,

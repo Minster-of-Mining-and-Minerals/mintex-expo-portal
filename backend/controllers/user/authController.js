@@ -1,5 +1,9 @@
 const db = require("../../models");
 const { User, Role, RolePermission, Permission, PermissionGroup, Structure } = db;
+const {
+  getUserWithPermissionSources,
+  collectPermissionKeysFromUser,
+} = require("../../utils/userPermissions");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
@@ -128,42 +132,7 @@ const getMe = async (req, res) => {
 // Get current user's roles and aggregated permissions
 const getMyPermissions = async (req, res) => {
   try {
-    const user = await User.findOne({
-      where: { user_id: req.user.user_id },
-      include: [
-        {
-          model: Role,
-          as: "roles",
-          through: { attributes: [] },
-          include: [
-            {
-              model: RolePermission,
-              as: "rolePermissions",
-              include: [
-                {
-                  model: Permission,
-                  as: "permission",
-                  attributes: ["resource", "action"],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          model: PermissionGroup,
-          as: "permissionGroups",
-          through: { attributes: [] },
-          include: [
-            {
-              model: Permission,
-              as: "permissions",
-              attributes: ["resource", "action"],
-              through: { attributes: [] },
-            },
-          ],
-        },
-      ],
-    });
+    const user = await getUserWithPermissionSources(req.user.user_id);
 
     if (!user) {
       return res
@@ -171,30 +140,12 @@ const getMyPermissions = async (req, res) => {
         .json({ success: false, message: "User not found" });
     }
 
-    const permissionsSet = new Set();
-
-    // 1. Collect permissions from Roles
-    user.roles?.forEach((role) => {
-      role.rolePermissions?.forEach((rp) => {
-        if (rp.permission) {
-          permissionsSet.add(
-            `${rp.permission.resource}:${rp.permission.action}`.toUpperCase()
-          );
-        }
-      });
-    });
-
-    // 2. Collect permissions from Permission Groups
-    user.permissionGroups?.forEach((group) => {
-      group.permissions?.forEach((perm) => {
-        permissionsSet.add(`${perm.resource}:${perm.action}`.toUpperCase());
-      });
-    });
+    const permissionsSet = collectPermissionKeysFromUser(user);
 
     return res.status(200).json({
       success: true,
       data: {
-        permissions: Array.from(permissionsSet),
+        permissions: Array.from(permissionsSet).map((p) => p.toUpperCase()),
         roles: user.roles?.map((r) => r.name) || [],
       },
     });

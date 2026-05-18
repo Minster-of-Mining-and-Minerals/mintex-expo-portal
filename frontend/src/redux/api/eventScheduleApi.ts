@@ -3,7 +3,7 @@ import { EventSchedule, CreateSchedulePayload, UpdateSchedulePayload } from "../
 
 export const eventScheduleApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        getSchedules: builder.query<EventSchedule[], { event_id?: string; status?: string; location?: string; from_date?: string; to_date?: string } | void>({
+        getSchedules: builder.query<EventSchedule[], { event_id?: string; status?: string; session_link?: string; from_date?: string; to_date?: string } | void>({
             query: (params) => ({
                 url: "/event-schedules",
                 params: params || {},
@@ -18,14 +18,26 @@ export const eventScheduleApi = baseApi.injectEndpoints({
             providesTags: (_r, _e, id) => [{ type: "Schedules", id }],
         }),
 
-        createSchedule: builder.mutation<EventSchedule, CreateSchedulePayload>({
+        createSchedule: builder.mutation<
+            EventSchedule & {
+                broadcast?: {
+                    registered_count: number;
+                    skipped_count: number;
+                    error_count: number;
+                };
+            },
+            CreateSchedulePayload
+        >({
             query: (body) => ({
                 url: "/event-schedules",
                 method: "POST",
                 body,
             }),
-            transformResponse: (response: any): EventSchedule => response.data,
-            invalidatesTags: ["Schedules", "Events"],
+            transformResponse: (response: any) => ({
+                ...response.data,
+                broadcast: response.broadcast,
+            }),
+            invalidatesTags: ["Schedules", "Events", "Participants"],
         }),
 
         updateSchedule: builder.mutation<EventSchedule, { id: string; data: UpdateSchedulePayload }>({

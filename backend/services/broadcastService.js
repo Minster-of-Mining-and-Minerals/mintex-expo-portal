@@ -1,5 +1,6 @@
 const { sendEmail } = require("../utils/sendEmail");
 const { EventParticipant, EventSchedule, User, sequelize } = require("../models");
+const { userCanReceiveSessionLink } = require("../utils/userPermissions");
 
 /**
  * Sends an invitation email to a participant and updates their status to SENT.
@@ -13,7 +14,7 @@ const sendInvitationEmail = async (participantId) => {
                 {
                     model: User,
                     as: "user",
-                    attributes: ["full_name", "email"],
+                    attributes: ["user_id", "full_name", "email"],
                 },
                 {
                     model: EventSchedule,
@@ -40,10 +41,14 @@ const sendInvitationEmail = async (participantId) => {
 
         const subject = `Invitation: ${event.title} - ${schedule.title || "Session"}`;
 
-        // Link to the public event card with QR code
-        // We strip /pms if it exists in FRONTEND_URL to avoid double paths if the frontend handle it differently
         const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "") || "http://localhost:3000";
         const eventCardUrl = `${frontendUrl}/event-card/${participant.qr_token}`;
+
+        const includeSessionLink = await userCanReceiveSessionLink(user.user_id);
+        const sessionLinkLines =
+            includeSessionLink && schedule.session_link
+                ? `Session link: ${schedule.session_link}\n`
+                : "";
 
         const text = `
 Dear ${user.full_name},
@@ -52,8 +57,7 @@ You have been invited to attend the following event:
 
 Event: ${event.title}
 Session: ${schedule.title || "General Session"}
-Location: ${schedule.location || "N/A"}
-Start Date: ${new Date(schedule.start_date).toLocaleString()}
+${sessionLinkLines}Start Date: ${new Date(schedule.start_date).toLocaleString()}
 End Date: ${new Date(schedule.end_date).toLocaleString()}
 
 Please find your digital event card and QR code for check-in at the following link:
@@ -64,7 +68,7 @@ Your unique attendance code is: ${participant.attendance_code}
 We look forward to seeing you there.
 
 Best regards,
-${process.env.APP_NAME || "Event Management System"}
+${process.env.APP_NAME || "Land Authority Golden Monday Event Management System"}
         `;
 
         await sendEmail(user.email, subject, text);

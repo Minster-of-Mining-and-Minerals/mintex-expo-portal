@@ -149,7 +149,7 @@ app.use("/api/system-branding", systemBrandingRoutes);
 
 // ================== Root Endpoint ==================
 app.get("/", (req, res) => {
-  res.json({ message: "Welcome to Land Authority Event Management System API 🚀" });
+  res.json({ message: "Welcome to Land Authority Golden Monday Event Management System API 🚀" });
 });
 
 // ================== Error Handler ==================

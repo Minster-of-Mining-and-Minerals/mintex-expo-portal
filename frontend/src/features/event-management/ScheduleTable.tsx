@@ -77,9 +77,22 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
       cell: ({ row }) => format(new Date(row.getValue("end_date")), "PPP p"),
     },
     {
-      accessorKey: "location",
-      header: "Location",
-      cell: ({ row }) => row.getValue("location") || "N/A",
+      accessorKey: "session_link",
+      header: "Session Link",
+      cell: ({ row }) => {
+        const link = row.getValue("session_link") as string | undefined;
+        if (!link) return "N/A";
+        return (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline truncate block max-w-[200px]"
+          >
+            {link}
+          </a>
+        );
+      },
     },
     {
       accessorKey: "status",
@@ -104,7 +117,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => onManageParticipants(schedule.schedule_id)}>
-                <Users className="mr-2 h-4 w-4" /> Manage Participants
+                <Users className="mr-2 h-4 w-4" /> View Invitations
               </DropdownMenuItem>
               <DropdownMenuItem 
                 onClick={() => onEdit(schedule)}

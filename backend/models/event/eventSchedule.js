@@ -62,7 +62,7 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: true,
             },
 
-            location: {
+            session_link: {
                 type: DataTypes.STRING(255),
                 allowNull: true,
             },

@@ -7,8 +7,8 @@ import { useBranding } from "@/providers/BrandingProvider";
 const PublicHeader = () => {
   const { logoSrc, systemNameAm, systemNameEn } = useBranding();
   const logo = logoSrc || "/logo-land.png";
-  const lineAm = systemNameAm?.trim() || "የመሬት ባለስልጣን";
-  const lineEn = systemNameEn?.trim() || "Land Authority";
+  const lineAm = systemNameAm?.trim() || "የመሬት ባለስልጣን ጎልድን ሰኞ";
+  const lineEn = systemNameEn?.trim() || "Land Authority Golden Monday";
 
   return (
     <header className="w-full z-20 bg-white/80 backdrop-blur-md shadow-md border-b border-gray-100 fixed top-0 left-0">

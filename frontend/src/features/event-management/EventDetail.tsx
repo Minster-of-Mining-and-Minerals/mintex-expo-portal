@@ -86,8 +86,13 @@ export default function EventDetail({ id }: EventDetailProps) {
         await updateSchedule({ id: selectedSchedule.schedule_id, data }).unwrap();
         toast.success("Schedule updated successfully");
       } else {
-        await createSchedule({ ...data, event_id: id }).unwrap();
-        toast.success("Schedule created successfully");
+        const result = await createSchedule({ ...data, event_id: id }).unwrap();
+        const count = result?.broadcast?.registered_count;
+        toast.success(
+          count != null
+            ? `Schedule created. Invitations are being sent to ${count} user(s).`
+            : "Schedule created successfully"
+        );
       }
       setIsModalOpen(false);
     } catch (error: any) {
@@ -164,7 +169,7 @@ export default function EventDetail({ id }: EventDetailProps) {
 
       <TableLayout
         title="Event Schedules"
-        description="Manage times and locations for this event."
+        description="Manage session times and links for this event."
         actions={actions}
       >
         <ScheduleTable

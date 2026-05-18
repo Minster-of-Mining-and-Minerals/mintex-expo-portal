@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useGetScheduleByIdQuery } from "@/redux/api/eventScheduleApi";
 import { useGetEventByIdQuery } from "@/redux/api/eventApi";
-import { Calendar, Users, Info, ChevronLeft, MapPin, Clock } from "lucide-react";
+import { Calendar, ChevronLeft, Link2, Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ParticipantTable } from "./ParticipantTable";
@@ -81,18 +81,29 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
             <span className="font-medium mr-2">Time:</span>
             {format(new Date(schedule.start_date), "PPP p")} - {format(new Date(schedule.end_date), "p")}
           </div>
-          <div className="flex items-center text-sm text-gray-600">
-            <MapPin className="h-4 w-4 mr-2 text-indigo-500" />
-            <span className="font-medium mr-2">Location:</span>
-            {schedule.location || "No location specified"}
+          <div className="flex items-center text-sm text-gray-600 min-w-0">
+            <Link2 className="h-4 w-4 mr-2 shrink-0 text-indigo-500" />
+            <span className="font-medium mr-2 shrink-0">Session Link:</span>
+            {schedule.session_link ? (
+              <a
+                href={schedule.session_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline truncate"
+              >
+                {schedule.session_link}
+              </a>
+            ) : (
+              <span>No session link specified</span>
+            )}
           </div>
         </div>
       </div>
 
       {/* Participants Management Section */}
-      <ParticipantTable 
-        scheduleId={scheduleId} 
-        eventId={eventId}
+      <ParticipantTable
+        scheduleId={scheduleId}
+        eventStructureId={event?.structure_id}
       />
     </div>
   );

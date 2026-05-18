@@ -27,7 +27,7 @@ export interface EventSchedule {
     end_date: string;
     check_in_start?: string;
     check_in_end?: string;
-    location?: string;
+    session_link?: string;
     status: "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
     allow_late_check_in: boolean;
     late_after_minutes: number;
@@ -50,7 +50,21 @@ export interface EventParticipant {
     check_in_method?: "QR" | "MANUAL";
     created_at: string;
     updated_at: string;
-    user?: any; // Replace with proper user type
+    can_view_session_link?: boolean;
+    user?: {
+        user_id: string;
+        full_name: string;
+        email: string;
+        phone_number?: string;
+        profile_image?: string;
+        structure_id?: string;
+        structure?: {
+            structure_id: string;
+            name: string;
+            parent_id?: string | null;
+            level?: number;
+        };
+    };
     schedule?: EventSchedule;
 }
 
@@ -86,7 +100,7 @@ export interface CreateSchedulePayload {
     end_date: string;
     check_in_start?: string;
     check_in_end?: string;
-    location?: string;
+    session_link?: string;
     allow_late_check_in?: boolean;
     late_after_minutes?: number;
 }

@@ -30,7 +30,11 @@ const scheduleSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").optional().or(z.literal("")),
   start_date: z.string().min(1, "Start date is required"),
   end_date: z.string().min(1, "End date is required"),
-  location: z.string().optional(),
+  session_link: z
+    .string()
+    .url("Enter a valid session URL")
+    .optional()
+    .or(z.literal("")),
   check_in_start: z.string().optional(),
   check_in_end: z.string().optional(),
   allow_late_check_in: z.boolean().default(true),
@@ -63,7 +67,7 @@ export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
       title: "",
       start_date: "",
       end_date: "",
-      location: "",
+      session_link: "",
       check_in_start: "",
       check_in_end: "",
       allow_late_check_in: true,
@@ -77,7 +81,7 @@ export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
         title: initialData.title || "",
         start_date: format(new Date(initialData.start_date), "yyyy-MM-dd'T'HH:mm"),
         end_date: format(new Date(initialData.end_date), "yyyy-MM-dd'T'HH:mm"),
-        location: initialData.location || "",
+        session_link: initialData.session_link || "",
         check_in_start: initialData.check_in_start ? format(new Date(initialData.check_in_start), "yyyy-MM-dd'T'HH:mm") : "",
         check_in_end: initialData.check_in_end ? format(new Date(initialData.check_in_end), "yyyy-MM-dd'T'HH:mm") : "",
         allow_late_check_in: initialData.allow_late_check_in,
@@ -88,7 +92,7 @@ export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
         title: "",
         start_date: "",
         end_date: "",
-        location: "",
+        session_link: "",
         check_in_start: "",
         check_in_end: "",
         allow_late_check_in: true,
@@ -150,13 +154,20 @@ export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
 
             <FormField
               control={form.control}
-              name="location"
+              name="session_link"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Location</FormLabel>
+                  <FormLabel>Session Link</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter venue or room name" {...field} />
+                    <Input
+                      type="url"
+                      placeholder="https://meet.example.com/your-session"
+                      {...field}
+                    />
                   </FormControl>
+                  <FormDescription>
+                    Online meeting URL for this session (e.g. Teams, Zoom, Google Meet).
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

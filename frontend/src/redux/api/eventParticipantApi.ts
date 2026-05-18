@@ -19,7 +19,7 @@ export const eventParticipantApi = baseApi.injectEndpoints({
             providesTags: ["Participants"],
         }),
 
-        getScheduleParticipants: builder.query<EventParticipant[], { schedule_id: string; invitation_status?: string; attendance_status?: string; is_checked_in?: boolean }>({
+        getScheduleParticipants: builder.query<EventParticipant[], { schedule_id: string; structure_id?: string; invitation_status?: string; attendance_status?: string; is_checked_in?: boolean }>({
             query: ({ schedule_id, ...params }) => ({
                 url: `/event-participants/schedule/${schedule_id}`,
                 params,

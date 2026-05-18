@@ -280,7 +280,7 @@ module.exports = {
             end_date: payload.end_date,
             check_in_start: payload.check_in_start,
             check_in_end: payload.check_in_end,
-            location: truncate(`Venue — ${structureName}`, 255),
+            session_link: truncate(`https://meet.example.com/${structureName.replace(/\s+/g, "-").toLowerCase()}`, 255),
             status: payload.status,
             allow_late_check_in: payload.allow_late_check_in,
             late_after_minutes: payload.late_after_minutes,

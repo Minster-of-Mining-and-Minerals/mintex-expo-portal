@@ -29,8 +29,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Land Authority Event Management System",
-  description: "Land Authority Event Management System",
+  title: "Land Authority Golden Monday Event Management System",
+  description: "Land Authority Golden Monday Event Management System",
   icons: {
     icon: [
       { url: "/favicon_io/favicon.ico" },

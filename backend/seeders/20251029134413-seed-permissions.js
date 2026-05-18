@@ -62,6 +62,7 @@ module.exports = {
       { resource: "event_schedules", action: "update" },
       { resource: "event_schedules", action: "delete" },
       { resource: "event_schedules", action: "update_status" },
+      { resource: "event_schedules", action: "receive_session_link" },
 
       // Event Participant Management
       { resource: "event_participants", action: "register" },
