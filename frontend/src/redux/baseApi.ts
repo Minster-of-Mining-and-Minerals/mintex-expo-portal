@@ -34,6 +34,7 @@ export const baseApi = createApi({
     "Participants",
     "CheckInLogs",
     "Branding",
+    "Dashboard",
   ],
   endpoints: () => ({}),
 });
