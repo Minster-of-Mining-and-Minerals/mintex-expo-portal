@@ -1,21 +1,45 @@
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { AttendancePermissionCategory } = require("../../models");
 const { Op } = require("sequelize");
+const {
+  parsePagination,
+  buildMeta,
+  buildSearchCondition,
+} = require("../../utils/pagination");
 
 const listCategories = async (req, res) => {
   try {
-    const includeInactive = req.query.include_inactive === "true";
-    const where = includeInactive ? {} : { is_active: true };
+    const { search, is_active, include_inactive } = req.query;
+    const { page, limit, offset } = parsePagination(req.query);
 
-    const categories = await AttendancePermissionCategory.findAll({
-      where,
-      order: [["sort_order", "ASC"], ["name", "ASC"]],
-    });
+    const where = {};
+
+    if (is_active === "true") {
+      where.is_active = true;
+    } else if (is_active === "false") {
+      where.is_active = false;
+    } else if (include_inactive !== "true") {
+      where.is_active = true;
+    }
+
+    const searchCondition = buildSearchCondition(search, ["name", "description"], Op);
+    if (searchCondition) {
+      Object.assign(where, searchCondition);
+    }
+
+    const { count, rows: categories } =
+      await AttendancePermissionCategory.findAndCountAll({
+        where,
+        order: [["sort_order", "ASC"], ["name", "ASC"]],
+        limit,
+        offset,
+      });
 
     return res.status(200).json({
       success: true,
       message: "Categories fetched successfully",
       data: categories,
+      meta: buildMeta(count, page, limit),
     });
   } catch (error) {
     console.error("Error listing categories:", error);

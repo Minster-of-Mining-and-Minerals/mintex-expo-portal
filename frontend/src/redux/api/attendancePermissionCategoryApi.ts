@@ -1,20 +1,34 @@
 import { baseApi } from "../baseApi";
 import { AttendancePermissionCategory } from "../types/event";
+import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import { transformPaginated } from "../utils/paginatedResponse";
 
 export const attendancePermissionCategoryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAttendancePermissionCategories: builder.query<
-      AttendancePermissionCategory[],
-      { include_inactive?: boolean } | void
+      PaginatedResponse<AttendancePermissionCategory>,
+      {
+        include_inactive?: boolean;
+        is_active?: boolean;
+      } & PaginationParams
     >({
       query: (params) => ({
         url: "/attendance-permission-categories",
-        params: params?.include_inactive
-          ? { include_inactive: "true" }
-          : undefined,
+        params: {
+          ...params,
+          include_inactive: params.include_inactive ? "true" : undefined,
+          is_active:
+            params.is_active === true
+              ? "true"
+              : params.is_active === false
+                ? "false"
+                : undefined,
+        },
       }),
-      transformResponse: (response: { data: AttendancePermissionCategory[] }) =>
-        response.data,
+      transformResponse: (
+        response: { data?: AttendancePermissionCategory[]; meta?: PaginatedResponse<AttendancePermissionCategory>["meta"] }
+      ): PaginatedResponse<AttendancePermissionCategory> =>
+        transformPaginated<AttendancePermissionCategory>(response),
       providesTags: ["AttendancePermissionCategory"],
     }),
 
