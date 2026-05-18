@@ -25,6 +25,8 @@ export interface FilterField {
   options?: Array<{ label: string; value: string }>
   value?: any
   onChange: (value: any) => void
+  /** Defaults to theme title color (`text-golden-dark`) */
+  labelClassName?: string
 }
 
 export interface PageLayoutProps {

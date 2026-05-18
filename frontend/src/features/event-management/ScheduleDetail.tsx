@@ -13,6 +13,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { SessionClosureSection } from "./SessionClosureSection";
 import "@/redux/api/sessionClosureApi";
+import "@/redux/api/absencePermissionApi";
 
 interface ScheduleDetailProps {
   eventId: string;

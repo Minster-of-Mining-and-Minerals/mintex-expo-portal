@@ -22,6 +22,12 @@ import { cn } from "@/lib/utils";
 import type { FilterField } from "@/types/tableLayout";
 import { Button } from "@/components/ui/button";
 
+const filterLabelClass = (field: FilterField) =>
+  cn(
+    "text-xs font-medium uppercase tracking-wide",
+    field.labelClassName ?? "text-golden-dark"
+  );
+
 interface FilterDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -48,7 +54,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       case "text":
         return (
           <div key={field.key} className="space-y-2">
-            <Label htmlFor={field.key}>{field.label}</Label>
+            <Label htmlFor={field.key} className={filterLabelClass(field)}>
+              {field.label}
+            </Label>
             <Input
               id={field.key}
               placeholder={field.placeholder}
@@ -61,7 +69,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       case "select":
         return (
           <div key={field.key} className="space-y-2">
-            <Label htmlFor={field.key}>{field.label}</Label>
+            <Label htmlFor={field.key} className={filterLabelClass(field)}>
+              {field.label}
+            </Label>
             <Select value={field.value || ""} onValueChange={field.onChange}>
               <SelectTrigger>
                 <SelectValue
@@ -97,7 +107,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
 
         return (
           <div key={field.key} className="space-y-2">
-            <Label htmlFor={field.key}>{field.label}</Label>
+            <Label htmlFor={field.key} className={filterLabelClass(field)}>
+              {field.label}
+            </Label>
             <SearchableSelect
               value={selectedOptions}
               onChange={(value) => {
@@ -121,7 +133,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       case "date":
         return (
           <div key={field.key} className="space-y-2">
-            <Label htmlFor={field.key}>{field.label}</Label>
+            <Label htmlFor={field.key} className={filterLabelClass(field)}>
+              {field.label}
+            </Label>
             <Input
               id={field.key}
               type="date"
@@ -134,7 +148,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       case "daterange":
         return (
           <div key={field.key} className="space-y-2">
-            <Label htmlFor={field.key}>{field.label}</Label>
+            <Label htmlFor={field.key} className={filterLabelClass(field)}>
+              {field.label}
+            </Label>
             <div className="flex space-x-2">
               <Input
                 id={`${field.key}-from`}
@@ -251,7 +267,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className={filterLabelClass(field)}
             >
               {field.label}
             </Label>
@@ -270,7 +286,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className={filterLabelClass(field)}
             >
               {field.label}
             </Label>
@@ -311,7 +327,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-secondary uppercase tracking-wide"
+              className={filterLabelClass(field)}
             >
               {field.label}
             </Label>
@@ -340,7 +356,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className={filterLabelClass(field)}
             >
               {field.label}
             </Label>
@@ -359,7 +375,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className={filterLabelClass(field)}
             >
               {field.label}
             </Label>
@@ -434,12 +450,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
         }}
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold   text-secondary">
-              Filters
-            </h3>
-          </div>
-
+      
           <div
             className={cn(
               "grid gap-4",

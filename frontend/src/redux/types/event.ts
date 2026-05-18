@@ -146,6 +146,19 @@ export interface EventParticipant {
         };
     };
     schedule?: EventSchedule;
+    is_absence_permitted?: boolean;
+    absence_permission?: {
+        category_id: string;
+        description: string;
+        granted_by: string;
+        granted_at: string;
+        category?: AttendancePermissionCategory | null;
+        granter?: {
+            user_id: string;
+            full_name: string;
+            email?: string;
+        } | null;
+    } | null;
 }
 
 export interface CheckInLog {
@@ -200,3 +213,12 @@ export interface CheckInPayload {
     device_info?: string;
     ip_address?: string;
 }
+
+export interface AttendancePermissionCategory {
+    category_id: string;
+    name: string;
+    description?: string | null;
+    sort_order: number;
+    is_active?: boolean;
+}
+

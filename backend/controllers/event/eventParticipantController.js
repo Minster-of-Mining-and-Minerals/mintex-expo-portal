@@ -10,6 +10,10 @@ const {
     formatUserWithProfileImage,
     getProfileImageInclude,
 } = require("../../utils/userProfileImage");
+const {
+    participantReloadInclude,
+    serializeAbsencePermissionFields,
+} = require("../../services/absencePermissionService");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const crypto = require("crypto");
@@ -72,6 +76,7 @@ const getScheduleParticipants = async (req, res) => {
             attendance_status,
             is_checked_in,
             structure_id,
+            absence_permission_status,
         } = req.query;
 
         if (!isUuid(schedule_id)) {
@@ -88,6 +93,15 @@ const getScheduleParticipants = async (req, res) => {
         if (invitation_status) whereClause.invitation_status = invitation_status;
         if (attendance_status) whereClause.attendance_status = attendance_status;
         if (is_checked_in !== undefined) whereClause.is_checked_in = is_checked_in === "true";
+
+        const permissionFilter = String(absence_permission_status || "").toLowerCase();
+        if (permissionFilter === "permitted") {
+            whereClause.attendance_status = attendance_status || "ABSENT";
+            whereClause.absence_permission_category_id = { [Op.ne]: null };
+        } else if (permissionFilter === "not_permitted") {
+            whereClause.attendance_status = attendance_status || "ABSENT";
+            whereClause.absence_permission_category_id = null;
+        }
 
         const userInclude = {
             model: User,
@@ -144,8 +158,16 @@ const getScheduleParticipants = async (req, res) => {
                 {
                     model: EventSchedule,
                     as: "schedule",
-                    attributes: ["schedule_id", "title", "start_date", "end_date", "session_link"],
+                    attributes: [
+                        "schedule_id",
+                        "title",
+                        "start_date",
+                        "end_date",
+                        "session_link",
+                        "status",
+                    ],
                 },
+                ...participantReloadInclude,
             ],
             order: [["created_at", "DESC"]],
             limit,
@@ -154,9 +176,12 @@ const getScheduleParticipants = async (req, res) => {
         });
 
         const data = await Promise.all(
-            participants.map(async (p) =>
-                maskParticipantSessionLink(serializeParticipantUser(p))
-            )
+            participants.map(async (p) => {
+                const masked = await maskParticipantSessionLink(
+                    serializeParticipantUser(p)
+                );
+                return serializeAbsencePermissionFields(masked);
+            })
         );
 
         return res.status(200).json({

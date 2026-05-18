@@ -90,6 +90,16 @@ module.exports = {
       { resource: "session_closure", action: "upload_photos" },
       { resource: "session_closure", action: "close" },
       { resource: "session_closure", action: "view_submissions" },
+
+      // Absence permission (post-completion, attendance_status stays ABSENT)
+      { resource: "absence_permission", action: "read" },
+      { resource: "absence_permission", action: "grant" },
+
+      // Attendance permission categories (administration)
+      { resource: "attendance_permission_category", action: "read" },
+      { resource: "attendance_permission_category", action: "create" },
+      { resource: "attendance_permission_category", action: "update" },
+      { resource: "attendance_permission_category", action: "delete" },
     ];
 
     for (const perm of permissions) {

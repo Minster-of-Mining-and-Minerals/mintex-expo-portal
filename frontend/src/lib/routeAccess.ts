@@ -30,6 +30,10 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/structures", required: { anyPermissions: ["STRUCTURES:READ"] } },
   { prefix: "/events", required: { anyPermissions: ["EVENTS:READ"] } },
   { prefix: "/settings/branding", required: { anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] } },
+  {
+    prefix: "/settings/attendance-permission-categories",
+    required: { anyPermissions: ["ATTENDANCE_PERMISSION_CATEGORY:READ"] },
+  },
   { prefix: "/users/roles", required: { allPermissions: ["ROLES:READ"] } },
   { prefix: "/users/permission-groups", required: { allPermissions: ["PERMISSION_GROUPS:READ"] } },
   { prefix: "/users/permissions", required: { allPermissions: ["PERMISSIONS:READ"] } },

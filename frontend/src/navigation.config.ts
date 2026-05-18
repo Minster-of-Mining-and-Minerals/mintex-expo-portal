@@ -7,6 +7,7 @@ import {
   Building2,
   ListTree,
   Palette,
+  ClipboardList,
 } from "lucide-react";
 
 export type NavItem = {
@@ -43,6 +44,12 @@ export const NAVIGATION: NavItem[] = [
     url: "/settings/branding",
     icon: Palette,
     anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"],
+  },
+  {
+    title: "Absence categories",
+    url: "/settings/attendance-permission-categories",
+    icon: ClipboardList,
+    anyPermissions: ["ATTENDANCE_PERMISSION_CATEGORY:READ"],
   },
   {
     title: "Users",

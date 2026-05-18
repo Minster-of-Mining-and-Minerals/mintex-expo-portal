@@ -39,6 +39,7 @@ const eventRoute = require("./routers/event/eventRoutes");
 const eventScheduleRoute = require("./routers/event/eventScheduleRoutes");
 const eventParticipantRoute = require("./routers/event/eventParticipantRoutes");
 const checkInRoute = require("./routers/event/checkInRoutes");
+const attendancePermissionCategoryRoute = require("./routers/event/attendancePermissionCategoryRoutes");
 
 const app = express();
 const appServer = http.createServer(app);
@@ -142,6 +143,10 @@ app.use("/api/events", eventRoute);
 app.use("/api/event-schedules", eventScheduleRoute);
 app.use("/api/event-participants", eventParticipantRoute);
 app.use("/api/check-in", checkInRoute);
+app.use(
+  "/api/attendance-permission-categories",
+  attendancePermissionCategoryRoute
+);
 
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);
