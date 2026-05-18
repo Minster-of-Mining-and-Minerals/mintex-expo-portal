@@ -64,7 +64,7 @@ const authenticateToken = async (req, res, next) => {
       full_name: user.full_name,
       roles,
       permissions,
-      structure_id: user.structure?.structure_id,
+      structure_id: user.structure_id ?? user.structure?.structure_id ?? null,
     };
 
     next();

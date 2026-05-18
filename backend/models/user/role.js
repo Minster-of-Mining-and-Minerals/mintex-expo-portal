@@ -36,6 +36,11 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.UUID,
         allowNull: true,
       },
+      access_scope: {
+        type: DataTypes.STRING(20),
+        allowNull: false,
+        defaultValue: "structure",
+      },
       name: {
         type: DataTypes.STRING(100),
         allowNull: false,

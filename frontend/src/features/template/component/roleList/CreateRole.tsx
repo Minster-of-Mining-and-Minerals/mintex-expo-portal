@@ -16,6 +16,8 @@ import { PermissionMatrix as PermissionMatrixComponent } from "./PermissionMatri
 import { FooterActions } from "./FooterActions";
 import { RoleFormSkeleton } from "./Skeleton";
 import { ErrorState } from "./ErrorState";
+import { useAuth } from "@/hooks/use-auth";
+import { useGetStructuresQuery } from "@/redux/api/structureApi";
 
 export default function CreateRole({ roleId }: { roleId?: string }) {
   const { id: paramId } = useParams<{ id?: string }>();
@@ -26,6 +28,7 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [roleType, setRoleType] = useState("");
+  const [createStructureId, setCreateStructureId] = useState("");
   const [expandedResource, setExpandedResource] = useState<string | null>(null);
   const [permissionMatrix, setPermissionMatrix] = useState<PermissionMatrix>(
     {}
@@ -44,6 +47,18 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
 
   const [createRole, { isLoading: isCreating }] = useCreateRoleMutation();
   const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();
+
+  const { user } = useAuth();
+  const needsStructurePicker =
+    !isEditMode &&
+    Boolean(user) &&
+    (user?.structure_id === null ||
+      user?.structure_id === undefined ||
+      user?.structure_id === "");
+
+  const { data: structures = [] } = useGetStructuresQuery(undefined, {
+    skip: !needsStructurePicker,
+  });
 
   const isLoading = isCreating || isUpdating;
 
@@ -236,6 +251,11 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
       return;
     }
 
+    if (needsStructurePicker && !createStructureId) {
+      toast.error("Please select the structure this role belongs to.");
+      return;
+    }
+
     try {
       if (isEditMode) {
         await updateRole({
@@ -254,6 +274,7 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
           name: name.trim(),
           description: description.trim(),
           permission_ids: selectedPermissionIds,
+          ...(needsStructurePicker ? { structure_id: createStructureId } : {}),
         }).unwrap();
 
         toast.success("Role created successfully!");
@@ -271,6 +292,7 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
   const resetForm = () => {
     setName("");
     setDescription("");
+    setCreateStructureId("");
     setRoleType("");
     setPermissionMatrix({});
     setExpandedResource(null);
@@ -301,6 +323,10 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
               setDescription={setDescription}
               roleType={roleType}
               setRoleType={setRoleType}
+              showStructureSelect={needsStructurePicker}
+              structures={structures}
+              structureId={createStructureId}
+              onStructureIdChange={setCreateStructureId}
             />
 
             {/* Permission Matrix */}

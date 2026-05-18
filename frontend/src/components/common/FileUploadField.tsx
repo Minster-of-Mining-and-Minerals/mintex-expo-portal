@@ -56,31 +56,37 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
     { file_name: string; previewUrl?: string | null } | null
   >(null);
 
-  // Initialize with existing attachment IDs (value) from backend
+  const valueKey = value.join(",");
+
+  // Sync displayed files when `value` (attachment ids) or attachment list changes
   useEffect(() => {
-    if (!attachmentsResponse || value.length === 0) return;
-
-    // Only initialize from backend when we don't already have local files
-    if (files.length === 0) {
-      const all = attachmentsResponse.attachments || [];
-      const mapped = value
-        .map((id) => all.find((a) => a.attachment_id === id))
-        .filter(Boolean)
-        .map((a) => ({
-          attachment_id: a!.attachment_id,
-          file_name: a!.file_name,
-          previewUrl: getFileUrl(a!.file_path),
-        }));
-
-      if (mapped.length > 0) {
-        setFiles(mapped);
-      }
+    if (!attachmentsResponse) return;
+    if (value.length === 0) {
+      setFiles([]);
+      return;
     }
-  }, [attachmentsResponse, value, files.length]);
+    const all = attachmentsResponse.attachments || [];
+    const mapped = value
+      .map((id) => all.find((a) => a.attachment_id === id))
+      .filter(Boolean)
+      .map((a) => ({
+        attachment_id: a!.attachment_id,
+        file_name: a!.file_name,
+        previewUrl: getFileUrl(a!.file_path),
+      }));
+    if (mapped.length === 0) return;
+    setFiles(mapped);
+  }, [attachmentsResponse, valueKey]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = e.target.files;
     if (!selectedFiles || selectedFiles.length === 0) return;
+
+    if (!multiple && selectedFiles.length > 1) {
+      toast.error("Please select a single file");
+      e.target.value = "";
+      return;
+    }
 
     const uploadPromises = Array.from(selectedFiles).map(async (file) => {
       try {
@@ -104,11 +110,18 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
     ) as { attachment_id: string; file_name: string; previewUrl?: string }[];
 
     if (uploadedFiles.length > 0) {
-      const updatedFiles = [...files, ...uploadedFiles];
-      setFiles(updatedFiles);
-      onChange(updatedFiles.map((f) => f.attachment_id));
+      if (!multiple) {
+        const chosen = uploadedFiles[uploadedFiles.length - 1];
+        setFiles([chosen]);
+        onChange([chosen.attachment_id]);
+      } else {
+        const updatedFiles = [...files, ...uploadedFiles];
+        setFiles(updatedFiles);
+        onChange(updatedFiles.map((f) => f.attachment_id));
+      }
       uploadedFiles.forEach((f) => toast.success(`${f.file_name} uploaded`));
     }
+    e.target.value = "";
   };
 
   const handleDelete = async (attachment_id: string) => {
@@ -253,3 +266,6 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
     </div>
   );
 };
+
+/** Alias for feature modules that refer to this component as `FileUploadComponent`. */
+export const FileUploadComponent = FileUploadField;

@@ -18,6 +18,7 @@ import { toast } from "react-toastify";
 import { useRouter } from "@/i18n/navigation";
 import { ArrowLeftIcon, Mail, ShieldCheck, Lock, EyeIcon, EyeOffIcon } from "lucide-react";
 import { useRequestOTPMutation, useVerifyOTPMutation, useResetPasswordMutation } from "@/redux/api/authApi";
+import { useBranding } from "@/providers/BrandingProvider";
 
 const emailSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -41,6 +42,8 @@ type ResetValues = z.infer<typeof resetSchema>;
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
+  const { logoSrc } = useBranding();
+  const authLogo = logoSrc || "/logo-land.png";
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -118,7 +121,7 @@ export default function ForgotPasswordPage() {
         <div className="w-full bg-[#F9FBFC] p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#DCE7F1]">
           <div className="text-center">
             <img
-              src="/logo-mom.png"
+              src={authLogo}
               alt="Organization Logo"
               className="h-64 lg:h-96 mx-auto mb-6 p-2"
             />

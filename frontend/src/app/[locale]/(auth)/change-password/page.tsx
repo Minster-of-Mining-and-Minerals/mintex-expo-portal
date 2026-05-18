@@ -20,6 +20,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useSession } from "next-auth/react";
 import { Lock, ArrowLeftIcon, EyeIcon, EyeOffIcon, AlertCircle } from "lucide-react";
 import { performLogout } from "@/utils/logout";
+import { useBranding } from "@/providers/BrandingProvider";
 
 const passwordSchema = z.object({
   current_password: z.string().min(1, "Current password is required"),
@@ -35,6 +36,8 @@ type PasswordFormValues = z.infer<typeof passwordSchema>;
 export default function ChangePasswordPage() {
   const router = useRouter();
   const { data: session } = useSession();
+  const { logoSrc } = useBranding();
+  const authLogo = logoSrc || "/logo-land.png";
   const [changePassword, { isLoading }] = useChangePasswordMutation();
   const [showPasswords, setShowPasswords] = useState(false);
 
@@ -80,7 +83,7 @@ export default function ChangePasswordPage() {
           </Button>
         ) : (
           <Button
-            onClick={() => router.push("/dashboard")}
+            onClick={() => router.push("/profile")}
             className="cursor-pointer shadow-none z-50 bg-transparent hover:bg-slate-100 p-2 top-4 left-4 absolute flex items-center gap-1"
           >
             <ArrowLeftIcon className="w-5 h-5 text-golden-dark" />
@@ -92,7 +95,7 @@ export default function ChangePasswordPage() {
         <div className="w-full bg-[#F9FBFC] p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#DCE7F1]">
           <div className="text-center">
             <img
-              src="/logo-mom.png"
+              src={authLogo}
               alt="Organization Logo"
               className="h-64 lg:h-96 mx-auto mb-6 p-2"
             />

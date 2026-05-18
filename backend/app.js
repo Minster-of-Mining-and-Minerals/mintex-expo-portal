@@ -32,6 +32,7 @@ const structureRoutes = require("./routers/structure/structureRoutes");
 
 // ================== Attachment Routes ==========================
 const attachmentRoute = require("./routers/attachment-routes/attachmentRoute");
+const systemBrandingRoutes = require("./routers/system-branding/systemBrandingRoutes");
 
 // Event Management Routes
 const eventRoute = require("./routers/event/eventRoutes");
@@ -144,6 +145,7 @@ app.use("/api/check-in", checkInRoute);
 
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);
+app.use("/api/system-branding", systemBrandingRoutes);
 
 // ================== Root Endpoint ==================
 app.get("/", (req, res) => {

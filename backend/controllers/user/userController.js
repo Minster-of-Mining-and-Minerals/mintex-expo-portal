@@ -11,6 +11,7 @@ const { Op } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { generateRandomPassword } = require("../../utils/password");
 const { sendEmail } = require("../../utils/sendEmail");
+const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
 
 
 const createUser = async (req, res) => {
@@ -44,6 +45,19 @@ const createUser = async (req, res) => {
           success: false,
           message: "One or more provided role IDs are invalid.",
         });
+      }
+
+      if (req.user) {
+        const targetStub = { structure_id: structure_id ?? null };
+        for (const r of roles) {
+          if (!canAssignRoleToUser(req.user, targetStub, r.toJSON())) {
+            await t.rollback();
+            return res.status(403).json({
+              success: false,
+              message: `You are not allowed to assign the role "${r.name}".`,
+            });
+          }
+        }
       }
     }
 
@@ -181,6 +195,22 @@ const updateUser = async (req, res) => {
           success: false,
           message: "One or more provided role IDs are invalid.",
         });
+      }
+
+      const effectiveStructureId =
+        structure_id !== undefined ? structure_id : user.structure_id;
+
+      if (req.user) {
+        const targetStub = { structure_id: effectiveStructureId ?? null };
+        for (const r of roles) {
+          if (!canAssignRoleToUser(req.user, targetStub, r.toJSON())) {
+            await t.rollback();
+            return res.status(403).json({
+              success: false,
+              message: `You are not allowed to assign the role "${r.name}".`,
+            });
+          }
+        }
       }
 
       // Delete old roles

@@ -11,20 +11,23 @@ import { ArrowLeftIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/auth";
 import { login } from "@/actions/user";
+import { useBranding } from "@/providers/BrandingProvider";
 
 export default function ExternalLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState("");
   const router = useRouter();
+  const { logoSrc } = useBranding();
+  const loginLogo = logoSrc || "/logo-land.png";
 
   const { data: session, status, update } = useSession();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const callbackUrl = searchParams.get("callbackUrl") || "/profile";
 
   useEffect(() => {
     if (status === "authenticated") {
-      // Avoid redirecting to login or empty path
-      const target = (callbackUrl === "/login" || !callbackUrl) ? "/dashboard" : callbackUrl;
+      // Avoid redirecting to login or empty path; default post-login is profile
+      const target = (callbackUrl === "/login" || !callbackUrl) ? "/profile" : callbackUrl;
       router.replace(target as any);
     }
   }, [status, callbackUrl, router]);
@@ -50,7 +53,7 @@ export default function ExternalLogin() {
       if (isFirstLogin) {
         router.replace("/change-password");
       } else {
-        const target = (callbackUrl === "/login" || !callbackUrl) ? "/dashboard" : callbackUrl;
+        const target = (callbackUrl === "/login" || !callbackUrl) ? "/profile" : callbackUrl;
         router.replace(target as any);
       }
     }
@@ -73,7 +76,7 @@ export default function ExternalLogin() {
         <div className="w-full bg-cover bg-center p-8 flex items-center justify-center">
           <div className="backdrop-blur-md p-6 rounded-xl text-center">
             <img
-              src="/logo-mom.png"
+              src={loginLogo}
               alt="Organization Logo"
               className="h-72 mx-auto mb-3 rounded-xl p-2"
             />

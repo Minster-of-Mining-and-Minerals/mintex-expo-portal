@@ -39,6 +39,10 @@ module.exports = {
       { resource: "roles", action: "delete" },
       { resource: "roles", action: "assign_permission" },
 
+      // System branding (theme + logo)
+      { resource: "system_branding", action: "read" },
+      { resource: "system_branding", action: "update" },
+
       // Structure Management
       { resource: "structures", action: "create" },
       { resource: "structures", action: "read" },
@@ -88,6 +92,7 @@ module.exports = {
               permission_id: uuidv4(),
               resource: perm.resource,
               action: perm.action,
+              is_active: true,
               created_at: now,
               updated_at: now,
             },

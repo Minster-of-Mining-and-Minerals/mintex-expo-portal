@@ -11,19 +11,8 @@
     }
   },
   "PublicHeader": {
-    "logoLine1": "የመሬት ባለስልጣን",
-    "tabs": {
-      "home": "መነሻ",
-      "evaluations": "ግምገማዎች",
-      "reports": "ሪፖርቶች"
-    },
-    "login": "ግባ"
+    "logoLine1": "የመሬት ባለስልጣን"
   },
-  "LocaleSwitcher": {
-    "label": "ቋንቋ",
-    "locale": "{locale, select, en {እንግሊዝኛ} am {አማርኛ} other {ያልታወቀ}}"
-  }
-}
   "LocaleSwitcher": {
     "label": "ቋንቋ",
     "locale": "{locale, select, en {እንግሊዝኛ} am {አማርኛ} other {ያልታወቀ}}"

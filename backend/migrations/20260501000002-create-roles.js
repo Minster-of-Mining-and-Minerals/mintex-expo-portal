@@ -9,6 +9,11 @@ module.exports = {
         primaryKey: true,
         allowNull: false,
       },
+      structure_id: {
+        type: Sequelize.UUID,
+        allowNull: true,
+        // FK to structures added in a later migration (structures table is created after roles)
+      },
       name: {
         type: Sequelize.STRING(100),
         allowNull: false,

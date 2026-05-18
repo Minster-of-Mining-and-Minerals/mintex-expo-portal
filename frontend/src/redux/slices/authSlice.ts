@@ -7,6 +7,8 @@ interface UserProfile {
   phone_number: string;
   profile_image: string | null;
   is_first_logged_in: boolean;
+  /** Null when the user is a global (no-structure) administrator */
+  structure_id?: string | null;
 }
 
 interface PermissionsPayload {

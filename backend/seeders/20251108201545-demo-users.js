@@ -36,19 +36,25 @@ module.exports = {
     await queryInterface.bulkInsert("roles", [
       {
         role_id: SUPER_ADMIN_ROLE_ID,
+        structure_id: null,
+        access_scope: "private",
         name: "Super Admin",
         description: "Full access to all system resources and actions.",
         is_active: true,
         created_at: now,
         updated_at: now,
+        deleted_at: null,
       },
       {
         role_id: USER_ROLE_ID,
+        structure_id: null,
+        access_scope: "public",
         name: "User",
         description: "Standard user role with limited access.",
         is_active: true,
         created_at: now,
         updated_at: now,
+        deleted_at: null,
       },
     ]);
 

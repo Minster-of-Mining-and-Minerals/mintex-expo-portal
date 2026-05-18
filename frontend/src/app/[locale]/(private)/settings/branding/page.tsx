@@ -1,0 +1,319 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import {
+  useGetPublicBrandingQuery,
+  useUpdateBrandingMutation,
+} from "@/redux/api/brandingApi";
+import { FileUploadComponent } from "@/components/common/FileUploadField";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { usePermissions } from "@/hooks/usePermissions";
+import Loading01 from "@/features/template/component/Loading/Loading01";
+
+export default function BrandingSettingsPage() {
+  const { can, isLoading: permLoading } = usePermissions();
+  const { data, isLoading } = useGetPublicBrandingQuery();
+  const [updateBranding, { isLoading: saving }] = useUpdateBrandingMutation();
+  const b = data?.data;
+
+  const [primaryHex, setPrimaryHex] = useState("#0f172a");
+  const [accentHex, setAccentHex] = useState("#1d4ed8");
+  const [logoIds, setLogoIds] = useState<string[]>([]);
+  const [systemNameEn, setSystemNameEn] = useState("");
+  const [systemNameAm, setSystemNameAm] = useState("");
+  const [heroTaglineEn, setHeroTaglineEn] = useState("");
+  const [heroTaglineAm, setHeroTaglineAm] = useState("");
+  const [heroBadgeEn, setHeroBadgeEn] = useState("");
+  const [heroBadgeAm, setHeroBadgeAm] = useState("");
+  const [heroDescriptionEn, setHeroDescriptionEn] = useState("");
+  const [heroDescriptionAm, setHeroDescriptionAm] = useState("");
+
+  useEffect(() => {
+    if (!b) return;
+    setPrimaryHex(b.primary_hex);
+    setAccentHex(b.accent_hex);
+    setLogoIds(b.logo_attachment_id ? [b.logo_attachment_id] : []);
+    setSystemNameEn(b.system_name_en ?? "");
+    setSystemNameAm(b.system_name_am ?? "");
+    setHeroTaglineEn(b.hero_tagline_en ?? "");
+    setHeroTaglineAm(b.hero_tagline_am ?? "");
+    setHeroBadgeEn(b.hero_badge_en ?? "");
+    setHeroBadgeAm(b.hero_badge_am ?? "");
+    setHeroDescriptionEn(b.hero_description_en ?? "");
+    setHeroDescriptionAm(b.hero_description_am ?? "");
+  }, [b]);
+
+  if (permLoading || isLoading) {
+    return <Loading01 />;
+  }
+
+  const canView =
+    can("SYSTEM_BRANDING:READ") || can("SYSTEM_BRANDING:UPDATE");
+  const canSave = can("SYSTEM_BRANDING:UPDATE");
+
+  if (!canView) {
+    return (
+      <div className="flex min-h-[40vh] w-full min-w-0 items-center justify-center px-4 py-8">
+        <p className="max-w-md text-center text-destructive">
+          You do not have permission to view system branding.
+        </p>
+      </div>
+    );
+  }
+
+  const onSave = async () => {
+    if (!canSave) return;
+    try {
+      await updateBranding({
+        primary_hex: primaryHex,
+        accent_hex: accentHex,
+        logo_attachment_id: logoIds[0] ?? null,
+        system_name_en: systemNameEn || null,
+        system_name_am: systemNameAm || null,
+        hero_tagline_en: heroTaglineEn || null,
+        hero_tagline_am: heroTaglineAm || null,
+        hero_badge_en: heroBadgeEn || null,
+        hero_badge_am: heroBadgeAm || null,
+        hero_description_en: heroDescriptionEn || null,
+        hero_description_am: heroDescriptionAm || null,
+      }).unwrap();
+      toast.success("Branding saved");
+    } catch {
+      toast.error("Failed to save branding");
+    }
+  };
+
+  const disabledFields = !canSave;
+
+  return (
+    <div className="w-full min-w-0 max-w-6xl 2xl:max-w-7xl mx-auto space-y-4 sm:space-y-6 pb-8">
+      <Card className="gap-4 py-4 shadow-sm sm:gap-6 sm:py-6">
+        <CardHeader className="gap-2 px-4 sm:px-6">
+          <CardTitle className="text-xl sm:text-2xl">Branding</CardTitle>
+          <CardDescription className="text-pretty max-w-prose">
+            Colors and logo apply across the app. Landing page text can be set
+            per language; leave a field empty to use the default translation.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3 xl:items-start">
+        <div className="space-y-4 sm:space-y-6 xl:col-span-2 min-w-0">
+          <Card className="gap-0 overflow-hidden py-0 shadow-sm">
+            <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
+              <CardTitle className="text-base sm:text-lg">Theme</CardTitle>
+              <CardDescription>
+                Primary and accent colors drive buttons, links, and highlights.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 px-4 py-4 sm:px-6 sm:py-6">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2 min-w-0">
+                  <Label htmlFor="primary">Primary color</Label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <input
+                      id="primary"
+                      type="color"
+                      value={primaryHex}
+                      onChange={(e) => setPrimaryHex(e.target.value)}
+                      disabled={disabledFields}
+                      className="h-12 w-14 shrink-0 cursor-pointer rounded-md border border-input bg-background disabled:opacity-50 sm:h-10 sm:w-24"
+                      aria-label="Pick primary color"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2 min-w-0">
+                  <Label htmlFor="accent">Accent color</Label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <input
+                      id="accent"
+                      type="color"
+                      value={accentHex}
+                      onChange={(e) => setAccentHex(e.target.value)}
+                      disabled={disabledFields}
+                      className="h-12 w-14 shrink-0 cursor-pointer rounded-md border border-input bg-background disabled:opacity-50 sm:h-10 sm:w-24"
+                      aria-label="Pick accent color"
+                    />
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="gap-0 overflow-hidden py-0 shadow-sm">
+            <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
+              <CardTitle className="text-base sm:text-lg">
+                System name (navbar & landing)
+              </CardTitle>
+              <CardDescription className="text-pretty">
+                Navbar shows Amharic line first, English second. Landing headline
+                uses the name for the active language.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-2 lg:gap-6">
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="system-name-en">System name (English)</Label>
+                <Input
+                  id="system-name-en"
+                  value={systemNameEn}
+                  onChange={(e) => setSystemNameEn(e.target.value)}
+                  disabled={disabledFields}
+                  placeholder="Land Authority"
+                  className="w-full min-w-0"
+                />
+              </div>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="system-name-am">System name (Amharic)</Label>
+                <Input
+                  id="system-name-am"
+                  value={systemNameAm}
+                  onChange={(e) => setSystemNameAm(e.target.value)}
+                  disabled={disabledFields}
+                  placeholder="የመሬት ባለስልጣን"
+                  className="w-full min-w-0"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="gap-0 overflow-hidden py-0 shadow-sm">
+            <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
+              <CardTitle className="text-base sm:text-lg">
+                Landing page (per language)
+              </CardTitle>
+              <CardDescription>
+                Badge, headline line, and body copy for the public home page.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="px-4 py-4 sm:px-6 sm:py-6">
+              <div className="grid gap-4 min-w-0 sm:gap-6 lg:grid-cols-2">
+                <div className="space-y-4 rounded-lg border border-border bg-card/50 p-3 min-w-0 sm:p-4">
+                  <p className="text-sm font-medium text-foreground">English</p>
+                  <div className="space-y-2 min-w-0">
+                    <Label htmlFor="badge-en">Badge</Label>
+                    <Input
+                      id="badge-en"
+                      value={heroBadgeEn}
+                      onChange={(e) => setHeroBadgeEn(e.target.value)}
+                      disabled={disabledFields}
+                      className="w-full min-w-0"
+                    />
+                  </div>
+                  <div className="space-y-2 min-w-0">
+                    <Label htmlFor="tagline-en">Headline second line</Label>
+                    <Input
+                      id="tagline-en"
+                      value={heroTaglineEn}
+                      onChange={(e) => setHeroTaglineEn(e.target.value)}
+                      disabled={disabledFields}
+                      placeholder="Event Management System"
+                      className="w-full min-w-0"
+                    />
+                  </div>
+                  <div className="space-y-2 min-w-0">
+                    <Label htmlFor="desc-en">Description</Label>
+                    <Textarea
+                      id="desc-en"
+                      value={heroDescriptionEn}
+                      onChange={(e) => setHeroDescriptionEn(e.target.value)}
+                      disabled={disabledFields}
+                      rows={5}
+                      className="min-h-[120px] w-full min-w-0 resize-y sm:min-h-[140px]"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-4 rounded-lg border border-border bg-card/50 p-3 min-w-0 sm:p-4">
+                  <p className="text-sm font-medium text-foreground">Amharic</p>
+                  <div className="space-y-2 min-w-0">
+                    <Label htmlFor="badge-am">Badge</Label>
+                    <Input
+                      id="badge-am"
+                      value={heroBadgeAm}
+                      onChange={(e) => setHeroBadgeAm(e.target.value)}
+                      disabled={disabledFields}
+                      className="w-full min-w-0"
+                    />
+                  </div>
+                  <div className="space-y-2 min-w-0">
+                    <Label htmlFor="tagline-am">Headline second line</Label>
+                    <Input
+                      id="tagline-am"
+                      value={heroTaglineAm}
+                      onChange={(e) => setHeroTaglineAm(e.target.value)}
+                      disabled={disabledFields}
+                      className="w-full min-w-0"
+                    />
+                  </div>
+                  <div className="space-y-2 min-w-0">
+                    <Label htmlFor="desc-am">Description</Label>
+                    <Textarea
+                      id="desc-am"
+                      value={heroDescriptionAm}
+                      onChange={(e) => setHeroDescriptionAm(e.target.value)}
+                      disabled={disabledFields}
+                      rows={5}
+                      className="min-h-[120px] w-full min-w-0 resize-y sm:min-h-[140px]"
+                    />
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-4 sm:space-y-6 min-w-0 xl:sticky xl:top-6">
+          <Card className="gap-0 overflow-hidden py-0 shadow-sm">
+            <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
+              <CardTitle className="text-base sm:text-lg">Logo</CardTitle>
+              <CardDescription>
+                PNG, JPEG, WebP, or SVG. Shown in the header, sidebar, and auth
+                screens when no custom URL is set.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="px-4 py-4 sm:px-6 sm:py-6">
+              <FileUploadComponent
+                id="org-logo"
+                label="Organization logo"
+                value={logoIds}
+                onChange={canSave ? setLogoIds : () => {}}
+                multiple={false}
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                fieldClass="min-h-[8rem] sm:min-h-[10rem] py-4 sm:py-6"
+              />
+            </CardContent>
+            <CardFooter className="flex flex-col gap-4 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-6">
+              <Button
+                type="button"
+                onClick={onSave}
+                disabled={saving || !canSave}
+                className="w-full sm:w-auto sm:min-w-[10rem]"
+                size="lg"
+              >
+                {saving ? "Saving…" : "Save branding"}
+              </Button>
+              {!canSave && (
+                <p className="text-center text-sm text-muted-foreground text-pretty sm:text-left">
+                  Read-only. Users with{" "}
+                  <span className="font-medium">system_branding:update</span>{" "}
+                  can edit.
+                </p>
+              )}
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

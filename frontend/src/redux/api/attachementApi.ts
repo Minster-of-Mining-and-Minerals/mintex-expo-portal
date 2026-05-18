@@ -46,6 +46,10 @@ export const attachmentApi = baseApi.injectEndpoints({
           url: `/attachments`,
           method: "POST",
           body: formData,
+          prepareHeaders: (headers) => {
+            headers.delete("content-type");
+            return headers;
+          },
         };
       },
       invalidatesTags: [{ type: "Attachment", id: "LIST" }],

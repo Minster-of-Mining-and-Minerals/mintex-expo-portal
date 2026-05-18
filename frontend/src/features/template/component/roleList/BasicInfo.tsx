@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Structure } from "@/redux/types/structure";
 
 interface BasicInfoProps {
   name: string;
@@ -17,6 +18,11 @@ interface BasicInfoProps {
   setDescription: (value: string) => void;
   roleType: string;
   setRoleType: (value: string) => void;
+  /** When true, global admin must pick which structure owns the new role */
+  showStructureSelect?: boolean;
+  structures?: Structure[];
+  structureId?: string;
+  onStructureIdChange?: (value: string) => void;
 }
 
 export const BasicInfo: React.FC<BasicInfoProps> = ({
@@ -26,6 +32,10 @@ export const BasicInfo: React.FC<BasicInfoProps> = ({
   setDescription,
   roleType,
   setRoleType,
+  showStructureSelect,
+  structures = [],
+  structureId,
+  onStructureIdChange,
 }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
@@ -34,6 +44,31 @@ export const BasicInfo: React.FC<BasicInfoProps> = ({
       </div>
       <div className="p-6 space-y-4">
         <div className="grid grid-cols-3 gap-4">
+          {showStructureSelect && onStructureIdChange ? (
+            <div className="space-y-2 flex col-span-3 flex-col gap-2 md:col-span-1">
+              <Label className="text-sm font-medium text-[#094C81]">
+                Structure <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={structureId || ""}
+                onValueChange={onStructureIdChange}
+              >
+                <SelectTrigger className="h-11 border border-gray-300 px-4 py-3 rounded-md focus:ring-2 focus:ring-[#094C81] focus:border-transparent transition-all duration-200 outline-none">
+                  <SelectValue placeholder="Select structure for this role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {structures.map((s) => (
+                    <SelectItem key={s.structure_id} value={s.structure_id}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Custom roles belong to one organization. Choose the structure that will own this role.
+              </p>
+            </div>
+          ) : null}
           <div className="space-y-2 flex col-span-1 flex-col gap-2">
             <Label
               htmlFor="name"

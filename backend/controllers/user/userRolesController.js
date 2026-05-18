@@ -1,25 +1,33 @@
-
-
 const { User, Role, UserRoles } = require("../../models");
 const { v4: uuidv4 } = require("uuid");
-
+const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
 
 const assignRolesToUser = async (req, res) => {
   try {
     const { user_id, role_ids, assigned_by } = req.body;
 
-    // Validate user
+    if (!req.user) {
+      return res.status(401).json({ message: "Authentication required." });
+    }
+
     const user = await User.findByPk(user_id);
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
 
-    // Validate roles
     const roles = await Role.findAll({ where: { role_id: role_ids } });
     if (roles.length !== role_ids.length) {
       return res.status(400).json({
         message: "Some of the provided role IDs are invalid.",
       });
+    }
+
+    for (const role of roles) {
+      if (!canAssignRoleToUser(req.user, user, role.toJSON())) {
+        return res.status(403).json({
+          message: `You are not allowed to assign the role "${role.name}".`,
+        });
+      }
     }
 
     // Assign roles

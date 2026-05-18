@@ -1,0 +1,95 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  type ReactNode,
+} from "react";
+import { useGetPublicBrandingQuery } from "@/redux/api/brandingApi";
+import { getFileUrl } from "@/utils/fileUrl";
+import { applyBrandingFromHex } from "@/lib/brandingTheme";
+
+export type BrandingContextValue = {
+  isLoading: boolean;
+  primaryHex: string;
+  accentHex: string;
+  logoAttachmentId: string | null;
+  /** Absolute URL for `<img src>`; null when no uploaded logo */
+  logoSrc: string | null;
+  systemNameEn: string | null;
+  systemNameAm: string | null;
+  heroTaglineEn: string | null;
+  heroTaglineAm: string | null;
+  heroBadgeEn: string | null;
+  heroBadgeAm: string | null;
+  heroDescriptionEn: string | null;
+  heroDescriptionAm: string | null;
+};
+
+const defaultValue: BrandingContextValue = {
+  isLoading: true,
+  primaryHex: "#0f172a",
+  accentHex: "#1d4ed8",
+  logoAttachmentId: null,
+  logoSrc: null,
+  systemNameEn: null,
+  systemNameAm: null,
+  heroTaglineEn: null,
+  heroTaglineAm: null,
+  heroBadgeEn: null,
+  heroBadgeAm: null,
+  heroDescriptionEn: null,
+  heroDescriptionAm: null,
+};
+
+const BrandingContext = createContext<BrandingContextValue>(defaultValue);
+
+export function BrandingProvider({ children }: { children: ReactNode }) {
+  const { data, isLoading, isFetching } = useGetPublicBrandingQuery();
+  const branding = data?.data;
+
+  useEffect(() => {
+    if (!branding) return;
+    applyBrandingFromHex(
+      document.documentElement,
+      branding.primary_hex,
+      branding.accent_hex
+    );
+  }, [branding?.primary_hex, branding?.accent_hex]);
+
+  const logoSrc = useMemo(() => {
+    if (!branding?.logo_file_path) return null;
+    return getFileUrl(branding.logo_file_path);
+  }, [branding?.logo_file_path]);
+
+  const value = useMemo<BrandingContextValue>(
+    () => ({
+      isLoading: isLoading || isFetching,
+      primaryHex: branding?.primary_hex ?? defaultValue.primaryHex,
+      accentHex: branding?.accent_hex ?? defaultValue.accentHex,
+      logoAttachmentId: branding?.logo_attachment_id ?? null,
+      logoSrc,
+      systemNameEn: branding?.system_name_en ?? null,
+      systemNameAm: branding?.system_name_am ?? null,
+      heroTaglineEn: branding?.hero_tagline_en ?? null,
+      heroTaglineAm: branding?.hero_tagline_am ?? null,
+      heroBadgeEn: branding?.hero_badge_en ?? null,
+      heroBadgeAm: branding?.hero_badge_am ?? null,
+      heroDescriptionEn: branding?.hero_description_en ?? null,
+      heroDescriptionAm: branding?.hero_description_am ?? null,
+    }),
+    [isLoading, isFetching, branding, logoSrc]
+  );
+
+  return (
+    <BrandingContext.Provider value={value}>
+      {children}
+    </BrandingContext.Provider>
+  );
+}
+
+export function useBranding(): BrandingContextValue {
+  return useContext(BrandingContext);
+}

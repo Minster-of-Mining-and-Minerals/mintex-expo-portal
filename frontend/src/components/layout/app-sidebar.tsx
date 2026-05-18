@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Image from "next/image";
+import { useLocale } from "next-intl";
 import { ChevronRight } from "lucide-react";
 
 import { NAVIGATION } from "@/navigation.config";
@@ -12,6 +12,9 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { buildStructureTree } from "@/utils/buildStructureTree";
 import { NavStructures } from "./nav-structures";
+import { useBranding } from "@/providers/BrandingProvider";
+import { useAuth } from "@/hooks/use-auth";
+import { getDefaultHomePath } from "@/lib/routeAccess";
 
 import {
   Sidebar,
@@ -43,8 +46,20 @@ const stripLocale = (pathname: string) => {
 
 export function AppSidebar() {
   const { permissions: userPermissions } = usePermissions();
-  console.log("userPermissions", userPermissions);
+  const { permissions: authPerms, isLoaded: authPermsLoaded } = useAuth();
+  const locale = useLocale();
+  const { logoSrc, systemNameEn, systemNameAm, heroTaglineEn, heroTaglineAm } =
+    useBranding();
+  const sidebarLogo = logoSrc || "/logo-land.png";
+  const sidebarTitle =
+    (locale === "am" ? systemNameAm : systemNameEn)?.trim() ||
+    (locale === "am" ? "የመሬት ባለስልጣን" : "Land Authority");
+  const sidebarSubtitle =
+    (locale === "am" ? heroTaglineAm : heroTaglineEn)?.trim() ||
+    (locale === "am" ? "የክስተት አስተዳደር ስርዓት" : "Event Management System");
   const pathname = stripLocale(usePathname());
+
+  const homeHref = authPermsLoaded ? getDefaultHomePath(authPerms) : "/profile";
 
   const visibleNav = NAVIGATION.filter((item) =>
     canAccessItem(item, userPermissions)
@@ -55,6 +70,7 @@ export function AppSidebar() {
     ),
   }));
 
+
   const { data: structuresData } = useGetStructuresQuery();
   const structureTree = buildStructureTree(structuresData || []);
 
@@ -64,20 +80,20 @@ export function AppSidebar() {
       <SidebarHeader className="py-10">
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="/dashboard" className="flex flex-col items-center">
-              <Image
-                src="/logo-only.png"
+            <Link href={homeHref} className="flex flex-col items-center">
+              <img
+                src={sidebarLogo}
                 alt="Land Authority Logo"
                 width={100}
                 height={100}
-                className="mx-auto mb-1 rounded-xl p-2"
+                className="mx-auto mb-1 rounded-xl p-2 h-[100px] w-[100px] object-contain"
               />
               <div className="grid flex-1 text-center gap-1 text-sm leading-tight group-data-[collapsible=icon]:opacity-0">
                 <span className="truncate font-semibold text-golden-dark">
-                  Land Authority
+                  {sidebarTitle}
                 </span>
                 <span className="truncate text-golden-dark">
-                  Event Management System
+                  {sidebarSubtitle}
                 </span>
               </div>
             </Link>
@@ -90,7 +106,6 @@ export function AppSidebar() {
         <SidebarGroup className="px-5 group-data-[collapsible=icon]:px-0">
           <SidebarGroupContent>
             <SidebarMenu className="gap-2 group-data-[collapsible=icon]:items-center">
-
               {visibleNav.map((item) => {
                 const hasConfigChildren = item.children && item.children.length > 0;
                 const isGovStructures = item.url === "/structures";

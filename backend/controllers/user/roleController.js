@@ -1,14 +1,46 @@
-const { Role, Permission, RolePermission, PermissionGroup, StructurePermissionGroup, PermissionGroupPermission } = require("../../models");
+const {
+  Role,
+  Permission,
+  RolePermission,
+  StructurePermissionGroup,
+  PermissionGroupPermission,
+  Structure,
+  UserRoles,
+} = require("../../models");
 const { v4: uuidv4 } = require("uuid");
 const { Op } = require("sequelize");
-const { Sequelize } = require("sequelize");
+const {
+  ROLE_ACCESS_SCOPE,
+  canActingUserSeeRole,
+  canActingUserMutateRole,
+} = require("../../utils/roleAccessScope");
 
 const createRole = async (req, res) => {
   const t = await Role.sequelize.transaction();
   try {
-    const { name, description, permission_ids } = req.body;
+    const { name, description, permission_ids, structure_id: bodyStructureId } = req.body;
 
-    // ====== Check if role exists ======
+    const structureId =
+      req.user?.structure_id != null ? req.user.structure_id : bodyStructureId || null;
+
+    if (structureId == null) {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message:
+          "structure_id is required. Structure users inherit their organization; global admins must specify structure_id in the request body.",
+      });
+    }
+
+    const structureExists = await Structure.findByPk(structureId, { transaction: t });
+    if (!structureExists) {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message: "Invalid structure_id",
+      });
+    }
+
     const existing = await Role.findOne({ where: { name }, transaction: t });
     if (existing) {
       await t.rollback();
@@ -18,11 +50,11 @@ const createRole = async (req, res) => {
       });
     }
 
-    // ====== Create Role ======
     const role = await Role.create(
       {
         role_id: uuidv4(),
-        structure_id: req.user?.structure_id || null,
+        structure_id: structureId,
+        access_scope: ROLE_ACCESS_SCOPE.STRUCTURE,
         name,
         description,
         is_active: true,
@@ -32,7 +64,6 @@ const createRole = async (req, res) => {
       { transaction: t }
     );
 
-    // ====== Assign permissions directly to role if no sub-roles ======
     if (permission_ids && permission_ids.length > 0) {
       let permissionIds = permission_ids;
       if (typeof permissionIds === "string") {
@@ -71,7 +102,6 @@ const createRole = async (req, res) => {
 
     await t.commit();
 
-    // ====== Fetch role with sub-roles and permissions ======
     const createdRole = await Role.findOne({
       where: { role_id: role.role_id },
       include: [
@@ -107,11 +137,11 @@ const createRole = async (req, res) => {
   }
 };
 
-// Get all roles with sub-roles and permissions
 const getRoles = async (req, res) => {
   try {
-    const { is_active } = req.query; // expecting query params
+    const { is_active } = req.query;
     const targetStructureId = req.user?.structure_id;
+    const isGlobalAdmin = targetStructureId == null;
 
     let allowedPermissionIds = null;
     if (targetStructureId) {
@@ -127,34 +157,28 @@ const getRoles = async (req, res) => {
       allowedPermissionIds = [...new Set(groupPerms.map((gp) => gp.permission_id))];
     }
 
-    // 1. Get total number of active permissions
     const totalPermissionsCount = await Permission.count({
-      where: { 
+      where: {
         is_active: true,
-        ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+        ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } }),
       },
     });
 
-    // Build dynamic where clause
     const whereClause = {};
 
     if (is_active !== undefined) whereClause.is_active = is_active === "true";
 
-    if (targetStructureId) {
-      // For users with a structure:
-      // 1. Show roles belonging to their structure
-      // 2. Show seeded roles (structure_id is null)
-      // 3. Exclude Admin roles
+    if (!isGlobalAdmin) {
       whereClause[Op.and] = [
         {
           [Op.or]: [
-            { structure_id: targetStructureId },
-            { structure_id: null }
-          ]
+            { access_scope: ROLE_ACCESS_SCOPE.PUBLIC },
+            {
+              access_scope: ROLE_ACCESS_SCOPE.STRUCTURE,
+              structure_id: targetStructureId,
+            },
+          ],
         },
-        {
-          name: { [Op.notILike]: '%Admin%' }
-        }
       ];
     }
 
@@ -165,9 +189,9 @@ const getRoles = async (req, res) => {
           model: RolePermission,
           as: "rolePermissions",
           required: false,
-          where: { 
+          where: {
             is_active: true,
-            ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+            ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } }),
           },
           include: [
             {
@@ -181,13 +205,13 @@ const getRoles = async (req, res) => {
       order: [["created_at", "DESC"]],
     });
 
-    // 2. Calculate percentage for each role
     const rolesWithPercentage = roles.map((role) => {
       const roleData = role.toJSON();
       const assignedPermissionsCount = roleData.rolePermissions ? roleData.rolePermissions.length : 0;
-      roleData.permission_percentage = totalPermissionsCount > 0 
-        ? parseFloat(((assignedPermissionsCount / totalPermissionsCount) * 100).toFixed(2))
-        : 0;
+      roleData.permission_percentage =
+        totalPermissionsCount > 0
+          ? parseFloat(((assignedPermissionsCount / totalPermissionsCount) * 100).toFixed(2))
+          : 0;
       return roleData;
     });
 
@@ -206,7 +230,6 @@ const getRoles = async (req, res) => {
   }
 };
 
-// Get role by ID
 const getRoleById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -226,11 +249,10 @@ const getRoleById = async (req, res) => {
       allowedPermissionIds = [...new Set(groupPerms.map((gp) => gp.permission_id))];
     }
 
-    // 1. Get total number of active permissions
     const totalPermissionsCount = await Permission.count({
-      where: { 
+      where: {
         is_active: true,
-        ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+        ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } }),
       },
     });
 
@@ -238,25 +260,15 @@ const getRoleById = async (req, res) => {
       where: {
         role_id: id,
         is_active: true,
-        ...(targetStructureId && {
-          [Op.and]: [
-            {
-              [Op.or]: [{ structure_id: targetStructureId }, { structure_id: null }],
-            },
-            {
-              name: { [Op.notILike]: "%Admin%" },
-            },
-          ],
-        }),
       },
       include: [
         {
           model: RolePermission,
           as: "rolePermissions",
           required: false,
-          where: { 
+          where: {
             is_active: true,
-            ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } })
+            ...(allowedPermissionIds && { permission_id: { [Op.in]: allowedPermissionIds } }),
           },
           include: [
             {
@@ -276,12 +288,19 @@ const getRoleById = async (req, res) => {
       });
     }
 
-    // 2. Calculate percentage
+    if (!canActingUserSeeRole(req.user, role.toJSON())) {
+      return res.status(404).json({
+        success: false,
+        message: "Role not found",
+      });
+    }
+
     const roleData = role.toJSON();
     const assignedPermissionsCount = roleData.rolePermissions ? roleData.rolePermissions.length : 0;
-    roleData.permission_percentage = totalPermissionsCount > 0 
-      ? parseFloat(((assignedPermissionsCount / totalPermissionsCount) * 100).toFixed(2))
-      : 0;
+    roleData.permission_percentage =
+      totalPermissionsCount > 0
+        ? parseFloat(((assignedPermissionsCount / totalPermissionsCount) * 100).toFixed(2))
+        : 0;
 
     return res.status(200).json({
       success: true,
@@ -303,7 +322,6 @@ const updateRole = async (req, res) => {
     const { id } = req.params;
     const { name, description, permission_ids } = req.body;
 
-    // Find the role
     const role = await Role.findOne({
       where: { role_id: id, is_active: true },
       transaction: t,
@@ -317,7 +335,14 @@ const updateRole = async (req, res) => {
       });
     }
 
-    // Check for duplicate name
+    if (!canActingUserMutateRole(req.user, role.toJSON())) {
+      await t.rollback();
+      return res.status(403).json({
+        success: false,
+        message: "You do not have permission to modify this role",
+      });
+    }
+
     if (name && name !== role.name) {
       const existingRole = await Role.findOne({
         where: { name },
@@ -342,16 +367,12 @@ const updateRole = async (req, res) => {
       { transaction: t }
     );
 
-    // CASE 2: If NO sub_roles, allow assigning direct permissions
-    // ==========================================================
     if (Array.isArray(permission_ids) && permission_ids.length > 0) {
-      // Soft delete old direct role permissions
       await RolePermission.update(
         { is_active: false, updated_at: new Date() },
         { where: { role_id: id }, transaction: t }
       );
 
-      // Validate permissions
       const validPerms = await Permission.findAll({
         where: { permission_id: permission_ids },
         transaction: t,
@@ -365,7 +386,6 @@ const updateRole = async (req, res) => {
         });
       }
 
-      // Assign new permissions directly to the role
       const rolePerms = permission_ids.map((pid) => ({
         role_permission_id: uuidv4(),
         role_id: id,
@@ -380,7 +400,6 @@ const updateRole = async (req, res) => {
 
     await t.commit();
 
-    //  Fetch updated role details
     const updatedRole = await Role.findOne({
       where: { role_id: id },
       include: [
@@ -410,13 +429,11 @@ const updateRole = async (req, res) => {
   }
 };
 
-// Delete Role (Soft Delete)
 const deleteRole = async (req, res) => {
   const t = await Role.sequelize.transaction();
   try {
     const { id } = req.params;
 
-    // Find the role
     const role = await Role.findOne({
       where: {
         role_id: id,
@@ -433,8 +450,15 @@ const deleteRole = async (req, res) => {
       });
     }
 
-    // Check if role is being used in project user roles
-    const roleInUse = await UserRole.findOne({
+    if (!canActingUserMutateRole(req.user, role.toJSON())) {
+      await t.rollback();
+      return res.status(403).json({
+        success: false,
+        message: "You do not have permission to delete this role",
+      });
+    }
+
+    const roleInUse = await UserRoles.findOne({
       where: {
         role_id: id,
         is_active: true,
@@ -450,7 +474,6 @@ const deleteRole = async (req, res) => {
       });
     }
 
-    // Soft delete the role
     await role.update(
       {
         is_active: false,

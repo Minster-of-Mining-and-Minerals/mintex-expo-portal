@@ -11,19 +11,8 @@
     }
   },
   "PublicHeader": {
-    "logoLine1": "Land Authority",
-    "tabs": {
-      "home": "Home",
-      "evaluations": "Evaluations",
-      "reports": "Reports"
-    },
-    "login": "Login"
+    "logoLine1": "Land Authority"
   },
-  "LocaleSwitcher": {
-    "label": "Language",
-    "locale": "{locale, select, en {English} am {Amharic} other {Unknown}}"
-  }
-}
   "LocaleSwitcher": {
     "label": "Language",
     "locale": "{locale, select, en {English} am {Amharic} other {Unknown}}"

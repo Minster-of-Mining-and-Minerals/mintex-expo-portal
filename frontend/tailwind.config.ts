@@ -64,6 +64,7 @@ const config = {
         },
         golden: {
           dark: "hsl(var(--golden-dark))",
+          light: "hsl(var(--golden-light))",
           metallic: "hsl(var(--golden-metallic))",
           soft: "hsl(var(--golden-soft))",
           classic: "hsl(var(--golden-classic))",

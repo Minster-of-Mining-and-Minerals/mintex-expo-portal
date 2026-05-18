@@ -33,8 +33,8 @@ import {
   ArrowRightIcon,
   CheckCircleIcon,
   GitForkIcon,
-  XIcon,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -233,9 +233,17 @@ export function CreateStructureModal({
 
   const currentParentId = isEditMode && structure?.parent_id ? structure.parent_id : null;
 
+  const isSplitCreate =
+    !isEditMode && hasSelectedParent && !initialParentId;
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose} >
-      <DialogContent className={`sm:max-w-[${!isEditMode && hasSelectedParent ? '650px' : '500px'}] max-h-[85vh] overflow-y-auto transition-all duration-500`}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent
+        className={cn(
+          "max-h-[85vh] overflow-y-auto transition-all duration-300",
+          isSplitCreate ? "sm:max-w-lg" : "sm:max-w-md"
+        )}
+      >
         <DialogHeader>
           <DialogTitle>
             {isEditMode ? "Edit Structure" : "Create New Structure"}
@@ -244,9 +252,14 @@ export function CreateStructureModal({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className={`flex gap-6 ${isEditMode ? '' : ''}`}>
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:gap-4">
               {!isEditMode && !initialParentId && (
-                <div className={`flex flex-col transition-all duration-500 ${hasSelectedParent ? 'w-1/2' : 'w-full'}`}>
+                <div
+                  className={cn(
+                    "flex min-w-0 flex-col transition-all duration-300",
+                    hasSelectedParent ? "sm:flex-1 sm:basis-0" : "w-full"
+                  )}
+                >
                   <FormLabel className="block text-sm font-medium mb-2">
                     Select Parent Structure <span className="text-muted-foreground">(Optional)</span>
                   </FormLabel>
@@ -357,10 +370,14 @@ export function CreateStructureModal({
               {/* Name and Level Fields - Show with animation when parent is selected */}
               {!isEditMode && (
                 <div
-                  className={`flex flex-col gap-4 px-3 transition-all duration-500 ease-in-out overflow-hidden ${hasSelectedParent
-                    ? "w-1/2 opacity-100 max-h-[500px] translate-x-0"
-                    : isEditMode || initialParentId ? "w-full opacity-100 max-h-[500px] translate-x-0" : "w-0 opacity-0 max-h-0 translate-x-[-20px] pointer-events-none"
-                    }`}
+                  className={cn(
+                    "flex min-w-0 flex-col gap-4 px-0 sm:px-1 transition-all duration-300 ease-in-out overflow-hidden",
+                    hasSelectedParent
+                      ? "sm:flex-1 sm:basis-0 opacity-100 max-h-[500px] translate-x-0"
+                      : isEditMode || initialParentId
+                        ? "w-full opacity-100 max-h-[500px] translate-x-0"
+                        : "w-0 opacity-0 max-h-0 translate-x-[-20px] pointer-events-none sm:min-w-0"
+                  )}
                 >
                   <FormField
                     control={form.control}

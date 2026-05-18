@@ -5,7 +5,8 @@ import {
   Shield,
   Key,
   Building2,
-  ListTree
+  ListTree,
+  Palette,
 } from "lucide-react";
 
 export type NavItem = {
@@ -36,6 +37,12 @@ export const NAVIGATION: NavItem[] = [
     url: "/events",
     icon: ListTree,
     anyPermissions: ["EVENTS:READ"],
+  },
+  {
+    title: "Branding",
+    url: "/settings/branding",
+    icon: Palette,
+    anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"],
   },
   {
     title: "Users",

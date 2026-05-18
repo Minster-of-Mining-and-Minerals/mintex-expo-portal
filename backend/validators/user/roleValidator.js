@@ -30,6 +30,12 @@ const createRoleSchema = Joi.object({
       "array.includes": "permission_ids must be a list of UUIDs",
     }),
 
+  /** Required in the body when the creator has no structure (global admin). */
+  structure_id: Joi.string()
+    .guid({ version: "uuidv4" })
+    .optional()
+    .messages({ "string.guid": "structure_id must be a valid UUID" }),
+
   sub_roles: Joi.array()
     .items(
       Joi.object({
@@ -76,18 +82,6 @@ const createRoleSchema = Joi.object({
       "array.base": "sub_roles must be an array",
     }),
 });
-
-// Middleware wrappers
-exports.validateCreateRole = (req, res, next) => {
-  const { error } = createRoleSchema.validate(req.body, { abortEarly: false });
-  if (error)
-    return res.status(400).json({
-      success: false,
-      message: "Validation error",
-      errors: error.details.map((e) => e.message),
-    });
-  next();
-};
 
 // Schema for updating a Role
 const updateRoleSchema = Joi.object({

@@ -12,8 +12,12 @@ export interface Permission {
 export interface Role {
   role_id: string;
   name: string;
+  description?: string;
   is_active?: boolean;
-  permissions: Permission[];
+  structure_id?: string | null;
+  access_scope?: "private" | "public" | "structure";
+  permissions?: Permission[];
+  rolePermissions?: unknown[];
   permission_percentage?: number;
 }
 

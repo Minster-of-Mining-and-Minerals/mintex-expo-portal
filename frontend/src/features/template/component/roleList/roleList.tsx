@@ -15,11 +15,18 @@ import { useRouter } from "next/navigation";
 import { Edit, Trash2 } from "lucide-react";
 import { useDeleteRoleMutation } from "@/redux/api/roleApi";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function RoleList() {
   const { data = [], isLoading, isError, refetch } = useGetRolesQuery();
   const [deleteRole] = useDeleteRoleMutation();
   const router = useRouter();
+  const { user } = useAuth();
+
+  const canMutateRole = (role: Role) => {
+    if (!user?.structure_id) return true;
+    return role.access_scope === "structure";
+  };
 
   const columns: ColumnDef<Role>[] = [
     {
@@ -32,6 +39,16 @@ export default function RoleList() {
     {
       accessorKey: "description",
       header: "Description",
+    },
+    {
+      accessorKey: "access_scope",
+      header: "Access",
+      cell: ({ row }) => {
+        const scope = (row.getValue("access_scope") as string) || "structure";
+        const variant =
+          scope === "private" ? "destructive" : scope === "public" ? "secondary" : "outline";
+        return <Badge variant={variant}>{scope}</Badge>;
+      },
     },
     {
       accessorKey: "permission_percentage",
@@ -68,20 +85,24 @@ export default function RoleList() {
       header: "Actions",
       cell: ({ row }) => {
         const role = row.original;
+        const allow = canMutateRole(role);
         return (
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
+              disabled={!allow}
               onClick={() => router.push(`/users/roles/${role.role_id}`)}
-              title="Edit Role"
+              title={allow ? "Edit Role" : "Only structure-scoped roles can be edited here"}
             >
               <Edit className="h-4 w-4 text-blue-600" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
+              disabled={!allow}
               onClick={async () => {
+                if (!allow) return;
                 if (window.confirm("Are you sure you want to delete this role?")) {
                   try {
                     await deleteRole(role.role_id).unwrap();
@@ -92,7 +113,7 @@ export default function RoleList() {
                   }
                 }
               }}
-              title="Delete Role"
+              title={allow ? "Delete Role" : "System roles cannot be deleted from this view"}
             >
               <Trash2 className="h-4 w-4 text-red-600" />
             </Button>
