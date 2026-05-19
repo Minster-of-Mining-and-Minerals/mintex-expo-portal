@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { ColumnDef } from "@tanstack/react-table";
@@ -10,12 +10,17 @@ import { Download, Plus, Eye } from "lucide-react";
 
 import type { FilterField, ActionButton } from "@/types/tableLayout";
 import { useExportUsersMutation, useGetUsersQuery } from "@/redux/api/userApi";
+import { useGetDepartmentsQuery } from "@/redux/api/departmentApi";
 import { User } from "@/redux/types/user";
 import { CreateUserModal } from "@/components/common/modals/CreateUserModal";
+import { AssignUserDepartmentButton } from "@/features/user-management/AssignUserDepartmentButton";
 import { formatStatus } from "@/utils/statusFormatter";
 import { UserNameCell } from "@/components/common/UserNameCell";
+import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/i18n/navigation";
+
+const FILTER_ALL = "__all__";
 
 export interface UserTableProps {
   sideActions?: ActionButton[];
@@ -37,6 +42,8 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
   const [pageIndex, setPageIndex] = useState(pageFromUrl - 1);
   const [pageSize, setPageSize] = useState(limitFromUrl);
   const [statusFilter, setStatusFilter] = useState("");
+  const [assignmentFilter, setAssignmentFilter] = useState(FILTER_ALL);
+  const [departmentFilter, setDepartmentFilter] = useState(FILTER_ALL);
   const [isModalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
@@ -47,7 +54,7 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
     setPageSize(limitFromUrl);
   }, [limitFromUrl]);
 
-  const filterKey = `${searchQuery}|${statusFilter}|${structure_id ?? ""}`;
+  const filterKey = `${searchQuery}|${statusFilter}|${structure_id ?? ""}|${assignmentFilter}|${departmentFilter}`;
   const prevFilterKey = useRef(filterKey);
 
   useEffect(() => {
@@ -66,6 +73,16 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
         ? false
         : undefined;
 
+  const departmentAssignmentParam =
+    assignmentFilter === "assigned" || assignmentFilter === "unassigned"
+      ? assignmentFilter
+      : undefined;
+
+  const departmentIdParam =
+    departmentFilter && departmentFilter !== FILTER_ALL
+      ? departmentFilter
+      : undefined;
+
   const {
     data: usersResponse,
     isLoading,
@@ -76,7 +93,26 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
     limit: pageSize,
     search: searchQuery || undefined,
     is_active: isActiveParam,
+    department_id: departmentIdParam,
+    department_assignment: departmentAssignmentParam,
   });
+
+  const { data: departmentsResponse } = useGetDepartmentsQuery(
+    structure_id
+      ? { ...LIST_ALL_PARAMS, structure_id, is_active: true }
+      : { ...LIST_ALL_PARAMS, is_active: true }
+  );
+
+  const departmentFilterOptions = useMemo(() => {
+    const departments = departmentsResponse?.data ?? [];
+    return [
+      { label: "All departments", value: FILTER_ALL },
+      ...departments.map((d) => ({
+        label: d.structure?.name ? `${d.name} (${d.structure.name})` : d.name,
+        value: d.department_id,
+      })),
+    ];
+  }, [departmentsResponse?.data]);
 
   const users = usersResponse?.data ?? [];
   const totalPages = usersResponse?.meta?.totalPages ?? 1;
@@ -103,60 +139,99 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
     [updateUrlPagination]
   );
 
-  const columns: ColumnDef<User>[] = [
-    {
-      accessorKey: "full_name",
-      header: "Full Name",
-      cell: ({ row }) => (
-        <UserNameCell
-          fullName={row.original.full_name}
-          profileImage={row.original.profile_image}
-        />
-      ),
-    },
-    {
-      accessorKey: "email",
-      header: "Email",
-      cell: ({ row }) => <span>{row.getValue("email")}</span>,
-    },
-    {
-      accessorKey: "phone_number",
-      header: "Phone Number",
-      cell: ({ row }) => (
-        <div>{row.getValue("phone_number") || "—"}</div>
-      ),
-    },
-    {
-      accessorKey: "is_active",
-      header: "Status",
-      cell: ({ row }) => {
-        const isActive = row.getValue("is_active") as boolean;
-        return (
-          <Badge
-            className="text-white"
-            status={isActive ? "active" : "inactive"}
-          >
-            {formatStatus(isActive ? "Active" : "Inactive")}
-          </Badge>
-        );
+  const columns: ColumnDef<User>[] = useMemo(
+    () => [
+      {
+        accessorKey: "full_name",
+        header: "Full Name",
+        cell: ({ row }) => (
+          <UserNameCell
+            fullName={row.original.full_name}
+            profileImage={row.original.profile_image}
+          />
+        ),
       },
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      cell: ({ row }) => (
-        <div className="flex items-center">
-          <Button
-            onClick={() => router.push(`/users/list/${row.original.user_id}`)}
-            variant="ghost"
-            size="icon"
-          >
-            <Eye className="h-4 w-4" />
-          </Button>
-        </div>
-      ),
-    },
-  ];
+      {
+        accessorKey: "email",
+        header: "Email",
+        cell: ({ row }) => <span>{row.getValue("email")}</span>,
+      },
+      {
+        accessorKey: "phone_number",
+        header: "Phone Number",
+        cell: ({ row }) => (
+          <div>{row.getValue("phone_number") || "—"}</div>
+        ),
+      },
+      {
+        id: "department",
+        header: "Department",
+        cell: ({ row }) => {
+          const user = row.original;
+          const hasStructure = Boolean(user.structure_id || structure_id);
+          const isUnassigned = hasStructure && !user.department?.name;
+
+          if (user.department?.name) {
+            return (
+              <span className="font-medium text-foreground">
+                {user.department.name}
+              </span>
+            );
+          }
+
+          if (isUnassigned) {
+            return (
+              <div className="flex items-center gap-1">
+                <Badge
+                  variant="outline"
+                  className="border-amber-500 text-amber-700"
+                >
+                  Unassigned
+                </Badge>
+                <AssignUserDepartmentButton
+                  user={user}
+                  structureId={structure_id}
+                />
+              </div>
+            );
+          }
+
+          return <span className="text-muted-foreground">—</span>;
+        },
+      },
+      {
+        accessorKey: "is_active",
+        header: "Status",
+        cell: ({ row }) => {
+          const isActive = row.getValue("is_active") as boolean;
+          return (
+            <Badge
+              className="text-white"
+              variant={isActive ? "default" : "secondary"}
+            >
+              {formatStatus(isActive ? "Active" : "Inactive")}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => (
+          <div className="flex items-center">
+            <Button
+              onClick={() => router.push(`/users/list/${row.original.user_id}`)}
+              variant="ghost"
+              size="icon"
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [router, structure_id]
+  );
 
   const filters: FilterField[] = [
     {
@@ -170,6 +245,28 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
         { label: "Active", value: "active" },
         { label: "Inactive", value: "inactive" },
       ],
+    },
+    {
+      key: "assignment",
+      label: "Department assignment",
+      type: "select",
+      placeholder: "All assignments",
+      value: assignmentFilter,
+      onChange: setAssignmentFilter,
+      options: [
+        { label: "All assignments", value: FILTER_ALL },
+        { label: "Assigned", value: "assigned" },
+        { label: "Unassigned", value: "unassigned" },
+      ],
+    },
+    {
+      key: "department",
+      label: "Department",
+      type: "select",
+      placeholder: "All departments",
+      value: departmentFilter,
+      onChange: setDepartmentFilter,
+      options: departmentFilterOptions,
     },
   ];
 
@@ -215,7 +312,7 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
         actions={actions}
         sideActions={sideActions}
         filters={filters}
-        filterColumnsPerRow={1}
+        filterColumnsPerRow={2}
       >
         <DataTable
           columns={columns}

@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { useGetStructureByIdQuery } from "@/redux/api/structureApi";
-import { Building, Users, Shield, Layers } from "lucide-react";
+import { Building, Users, Shield, Layers, Network } from "lucide-react";
+import DepartmentManagement from "@/features/department-management/DepartmentManagement";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import UserTable from "@/features/user-management/UserTable";
@@ -17,7 +18,7 @@ interface StructureDetailProps {
     id: string;
 }
 
-type TabType = "users" | "permission_groups";
+type TabType = "users" | "permission_groups" | "departments";
 
 export default function StructureDetail({ id }: StructureDetailProps) {
     const router = useRouter();
@@ -37,6 +38,12 @@ export default function StructureDetail({ id }: StructureDetailProps) {
             icon: <Shield className="h-4 w-4" />,
             variant: activeTab === "permission_groups" ? "default" : "outline",
             onClick: () => setActiveTab("permission_groups"),
+        },
+        {
+            label: "Departments",
+            icon: <Network className="h-4 w-4" />,
+            variant: activeTab === "departments" ? "default" : "outline",
+            onClick: () => setActiveTab("departments"),
         },
     ];
 
@@ -122,6 +129,13 @@ export default function StructureDetail({ id }: StructureDetailProps) {
                 <PermissionGroupList
                     structure_id={id}
                     hideLayout={true}
+                    sideActions={sideActions}
+                />
+            )}
+
+            {activeTab === "departments" && (
+                <DepartmentManagement
+                    structureId={id}
                     sideActions={sideActions}
                 />
             )}

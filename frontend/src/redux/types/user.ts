@@ -52,6 +52,11 @@ export interface User {
     structure_id: string;
     name: string;
   };
+  department_id?: string | null;
+  department?: {
+    department_id: string;
+    name: string;
+  };
 }
 
 // Payloads
@@ -61,6 +66,7 @@ export interface CreateUserPayload {
   phone_number?: string;
   role_ids?: string[];
   structure_id?: string;
+  department_id?: string | null;
 }
 
 export interface UpdateUserPayload {
@@ -69,6 +75,7 @@ export interface UpdateUserPayload {
   phone_number?: string;
   role_ids?: string[];
   structure_id?: string;
+  department_id?: string | null;
   is_active?: boolean;
   profile_image_attachment_id?: string | null;
 }

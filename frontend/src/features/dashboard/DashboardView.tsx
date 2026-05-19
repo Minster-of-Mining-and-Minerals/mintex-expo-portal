@@ -22,7 +22,6 @@ import { DashboardStatCard } from "./DashboardStatCard";
 import {
   AttendancePieChart,
   AttendanceTrendChart,
-  EventsOverTimeChart,
   ScheduleStatusBarChart,
   StructurePerformanceChart,
 } from "./DashboardCharts";
@@ -637,7 +636,7 @@ export function DashboardView() {
           <ScheduleStatusBarChart data={schedules} />
           <AttendanceTrendChart data={attendance} />
           <StructurePerformanceChart data={structures} />
-          <EventsOverTimeChart data={events} />
+          {/* <EventsOverTimeChart data={events} /> */}
         </div>
       </section>
 

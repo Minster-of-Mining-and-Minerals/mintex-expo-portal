@@ -18,6 +18,8 @@ export const userApi = baseApi.injectEndpoints({
       ({
         structure_id?: string;
         is_active?: boolean;
+        department_id?: string;
+        department_assignment?: "assigned" | "unassigned";
       } & PaginationParams) | void
     >({
       query: (params) => ({

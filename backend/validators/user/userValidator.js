@@ -33,6 +33,9 @@ const createUserSchema = Joi.object({
     .messages({
       "array.base": "Role ID must be an array of UUIDs.",
     }),
+
+  structure_id: Joi.string().guid({ version: "uuidv4" }).optional().allow(null, ""),
+  department_id: Joi.string().guid({ version: "uuidv4" }).optional().allow(null, ""),
 });
 
 // =================== Update User Schema ===================
@@ -55,6 +58,7 @@ const updateUserSchema = Joi.object({
     }),
   is_active: Joi.boolean().optional(),
   structure_id: Joi.string().guid({ version: "uuidv4" }).optional().allow(null),
+  department_id: Joi.string().guid({ version: "uuidv4" }).optional().allow(null, ""),
   profile_image_attachment_id: Joi.string()
     .guid({ version: "uuidv4" })
     .optional()

@@ -27,6 +27,7 @@ const { initCronJobs } = require("./services/cronService");
 
 // Structure Routes
 const structureRoutes = require("./routers/structure/structureRoutes");
+const departmentRoutes = require("./routers/structure/departmentRoutes");
 
 
 
@@ -136,6 +137,7 @@ app.use("/api/permission-groups", permissionGroupRoute);
 
 // Structure Routes
 app.use("/api/structures", structureRoutes);
+app.use("/api/departments", departmentRoutes);
 
 
 

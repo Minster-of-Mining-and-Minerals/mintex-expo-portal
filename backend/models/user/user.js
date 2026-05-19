@@ -25,6 +25,11 @@ module.exports = (sequelize, DataTypes) => {
         as: "structure",
       });
 
+      User.belongsTo(models.Department, {
+        foreignKey: "department_id",
+        as: "department",
+      });
+
       User.belongsToMany(models.EventSchedule, {
         through: models.EventParticipant,
         foreignKey: "user_id",
@@ -96,6 +101,10 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: true,
       },
       structure_id: {
+        type: DataTypes.UUID,
+        allowNull: true,
+      },
+      department_id: {
         type: DataTypes.UUID,
         allowNull: true,
       },

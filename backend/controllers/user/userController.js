@@ -4,6 +4,7 @@ const {
   UserRoles,
   sequelize,
   Structure,
+  Department,
   PermissionGroup,
   Attachment,
   UserAttachment,
@@ -30,7 +31,8 @@ const {
 const createUser = async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { full_name, email, role_ids, phone_number, structure_id } = req.body;
+    const { full_name, email, role_ids, phone_number, structure_id, department_id } =
+      req.body;
 
     // ====== Check existing email ======
     const existingUser = await User.findOne({
@@ -74,6 +76,34 @@ const createUser = async (req, res) => {
       }
     }
 
+    const effectiveDepartmentId = department_id || null;
+
+    if (effectiveDepartmentId) {
+      if (!structure_id) {
+        await t.rollback();
+        return res.status(400).json({
+          success: false,
+          message: "Select a structure before assigning a department.",
+        });
+      }
+      const dept = await Department.findOne({
+        where: {
+          department_id: effectiveDepartmentId,
+          structure_id,
+          is_active: true,
+        },
+        transaction: t,
+      });
+      if (!dept) {
+        await t.rollback();
+        return res.status(400).json({
+          success: false,
+          message:
+            "Department must belong to the selected structure and be active.",
+        });
+      }
+    }
+
     // ====== Generate password ======
     // const password = generateRandomPassword();
     const password = "password";
@@ -90,6 +120,7 @@ const createUser = async (req, res) => {
         is_first_logged_in: true,
         is_active: true,
         structure_id,
+        department_id: effectiveDepartmentId,
         created_at: new Date(),
         updated_at: new Date(),
       },
@@ -153,6 +184,7 @@ const updateUser = async (req, res) => {
       is_active,
       role_ids,
       structure_id,
+      department_id,
       profile_image_attachment_id,
     } = req.body;
 
@@ -183,6 +215,44 @@ const updateUser = async (req, res) => {
     }
 
 
+    const effectiveStructureId =
+      structure_id !== undefined ? structure_id : user.structure_id;
+
+    let effectiveDepartmentId =
+      department_id !== undefined ? department_id || null : user.department_id;
+
+    if (effectiveDepartmentId) {
+      const dept = await Department.findOne({
+        where: {
+          department_id: effectiveDepartmentId,
+          structure_id: effectiveStructureId,
+          is_active: true,
+        },
+        transaction: t,
+      });
+      if (!dept) {
+        await t.rollback();
+        return res.status(400).json({
+          success: false,
+          message:
+            "Department must belong to the user's structure and be active.",
+        });
+      }
+    }
+
+    if (
+      structure_id !== undefined &&
+      structure_id !== user.structure_id &&
+      effectiveDepartmentId
+    ) {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message:
+          "Clear department assignment before moving user to another structure.",
+      });
+    }
+
     // ====== Update user ======
     await user.update(
       {
@@ -190,7 +260,8 @@ const updateUser = async (req, res) => {
         email: email ?? user.email,
         phone_number: phone_number ?? user.phone_number,
         is_active: is_active ?? user.is_active,
-        structure_id: structure_id ?? user.structure_id,
+        structure_id: effectiveStructureId,
+        department_id: effectiveDepartmentId,
         updated_at: new Date(),
       },
       { transaction: t }
@@ -271,6 +342,11 @@ const updateUser = async (req, res) => {
       include: [
         { model: Role, as: "roles", through: { attributes: [] } },
         { model: Structure, as: "structure" },
+        {
+          model: Department,
+          as: "department",
+          attributes: ["department_id", "name"],
+        },
         { model: PermissionGroup, as: "permissionGroups", through: { attributes: [] } },
         getProfileImageInclude(Attachment),
       ],
@@ -295,6 +371,8 @@ const getUsers = async (req, res) => {
       is_active,
       search,
       structure_id,
+      department_id,
+      department_assignment,
       page: pageQuery,
       limit: limitQuery,
     } = req.query;
@@ -308,6 +386,17 @@ const getUsers = async (req, res) => {
     }
     if (structure_id) whereClause.structure_id = structure_id;
 
+    if (department_id) {
+      whereClause.department_id = department_id;
+    } else if (department_assignment === "assigned") {
+      whereClause.department_id = { [Op.ne]: null };
+    } else if (department_assignment === "unassigned") {
+      whereClause.department_id = null;
+      whereClause.structure_id = structure_id
+        ? structure_id
+        : { [Op.ne]: null };
+    }
+
     whereClause = mergeWhere(
       whereClause,
       buildSearchCondition(search, ["full_name", "email", "phone_number"], Op)
@@ -319,6 +408,11 @@ const getUsers = async (req, res) => {
         {
           model: Structure,
           as: "structure",
+        },
+        {
+          model: Department,
+          as: "department",
+          attributes: ["department_id", "name"],
         },
         getProfileImageInclude(Attachment),
       ],

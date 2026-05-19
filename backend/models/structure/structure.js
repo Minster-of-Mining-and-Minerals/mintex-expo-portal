@@ -33,6 +33,11 @@ module.exports = (sequelize, DataTypes) => {
                 otherKey: "permission_group_id",
                 as: "permissionGroups",
             });
+
+            Structure.hasMany(models.Department, {
+                foreignKey: "structure_id",
+                as: "departments",
+            });
         }
     }
 

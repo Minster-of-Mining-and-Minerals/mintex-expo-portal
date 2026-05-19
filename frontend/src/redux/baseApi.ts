@@ -26,6 +26,7 @@ export const baseApi = createApi({
     "Permissions",
     "PermissionGroups",
     "Structure",
+    "Department",
     "Events",
     "SessionClosure",
     "AbsencePermission",
