@@ -9,6 +9,9 @@ interface UserProfile {
   is_first_logged_in: boolean;
   /** Null when the user is a global (no-structure) administrator */
   structure_id?: string | null;
+  department_id?: string | null;
+  department?: { department_id: string; name: string } | null;
+  structure?: { structure_id: string; name: string } | null;
 }
 
 interface PermissionsPayload {

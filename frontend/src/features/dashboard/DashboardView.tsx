@@ -32,7 +32,9 @@ import {
   useGetDashboardAttendanceQuery,
   useGetDashboardUsersQuery,
   useGetDashboardStructuresQuery,
+  useGetDashboardIssuesQuery,
 } from "@/redux/api/dashboardApi";
+import { DashboardIssueSection } from "./DashboardIssueSection";
 import type { DashboardFilters } from "@/redux/types/dashboard";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { useGetEventsQuery } from "@/redux/api/eventApi";
@@ -51,6 +53,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
 import Loading01 from "@/features/template/component/Loading/Loading01";
 import { cn } from "@/lib/utils";
@@ -194,6 +197,7 @@ function LeaderboardCard({
 export function DashboardView() {
   const { hasPermission } = useAuth();
   const canView = hasPermission("DASHBOARD:VIEW");
+  const canViewIssues = hasPermission("ISSUES:READ");
 
   const [structureId, setStructureId] = useState<string>("all");
   const [includeChildren, setIncludeChildren] = useState(true);
@@ -202,6 +206,7 @@ export function DashboardView() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [attendanceStatus, setAttendanceStatus] = useState<string>("all");
+  const [analyticsTab, setAnalyticsTab] = useState<"events" | "issues">("events");
 
   const eventListParams = useMemo(
     () => ({
@@ -324,6 +329,9 @@ export function DashboardView() {
   const { data: structures, isLoading: loadingStructures } =
     useGetDashboardStructuresQuery(filters, { skip });
 
+  const { data: issueAnalytics, isLoading: loadingIssues } =
+    useGetDashboardIssuesQuery(filters, { skip: skip || !canViewIssues });
+
   const { data: structuresResponse } = useGetStructuresQuery(LIST_ALL_PARAMS, {
     skip: !canView,
   });
@@ -381,31 +389,62 @@ export function DashboardView() {
       ]
     : [];
 
+  const analyticsDescription =
+    analyticsTab === "issues"
+      ? "Issue escalation health, SLA compliance, and resolution pipeline for your filtered scope."
+      : "Event management statistics, attendance analytics, and session health for your filtered scope.";
+
   return (
     <main className="flex-1 space-y-8 pb-8">
-      {/* Hero header */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#094C81]/10 bg-gradient-to-br from-[#094C81]/8 via-white to-[#0ea5e9]/10 px-6 py-8 shadow-sm">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#094C81]/5 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-[#0ea5e9]/10 blur-3xl"
-        />
-        <div className="relative">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#094C81]/80">
-            Analytics overview
-          </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-golden-dark md:text-4xl">
-            Dashboard
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">
-            Event management statistics and attendance analytics across your
-            organization.
-          </p>
+      <Tabs
+        value={canViewIssues ? analyticsTab : "events"}
+        onValueChange={(v) => {
+          if (v === "events" || v === "issues") setAnalyticsTab(v);
+        }}
+        className="space-y-8"
+      >
+        {/* Hero header with analytics tabs */}
+        <div className="relative overflow-hidden rounded-2xl border border-[#094C81]/10 bg-gradient-to-br from-[#094C81]/8 via-white to-[#0ea5e9]/10 px-6 py-8 shadow-sm">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#094C81]/5 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-[#0ea5e9]/10 blur-3xl"
+          />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#094C81]/80">
+                Analytics overview
+              </p>
+              <h1 className="mt-1 text-3xl font-bold tracking-tight text-golden-dark md:text-4xl">
+                Dashboard
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">
+                {analyticsDescription}
+              </p>
+            </div>
+            {canViewIssues && (
+              <TabsList className="h-auto shrink-0 gap-1 rounded-xl border border-[#094C81]/15 bg-white/70 p-1 shadow-sm backdrop-blur-sm">
+                <TabsTrigger
+                  value="events"
+                  className="gap-2 rounded-lg px-4 py-2.5 text-sm data-[state=active]:bg-[#094C81] data-[state=active]:text-white data-[state=active]:shadow-md"
+                >
+                  <PartyPopper className="h-4 w-4" />
+                  Events
+                </TabsTrigger>
+                <TabsTrigger
+                  value="issues"
+                  className="gap-2 rounded-lg px-4 py-2.5 text-sm data-[state=active]:bg-[#094C81] data-[state=active]:text-white data-[state=active]:shadow-md"
+                >
+                  <AlertCircle className="h-4 w-4" />
+                  Issues
+                </TabsTrigger>
+              </TabsList>
+            )}
+          </div>
         </div>
-      </div>
 
       {/* Filters */}
       <Card className="overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-md backdrop-blur-sm">
@@ -539,6 +578,7 @@ export function DashboardView() {
         </CardContent>
       </Card>
 
+      <TabsContent value="events" className="mt-0 space-y-8">
       {/* Key metrics */}
       <section className="space-y-4">
         <SectionHeading
@@ -694,6 +734,25 @@ export function DashboardView() {
           </div>
         </section>
       )}
+      </TabsContent>
+
+      {canViewIssues && (
+        <TabsContent value="issues" className="mt-0 space-y-8">
+          <section className="space-y-4">
+            <SectionHeading
+              title="Issue analytics"
+              description="Escalation queues, SLA health, and resolution pipeline"
+              icon={AlertCircle}
+            />
+            <DashboardIssueSection
+              data={issueAnalytics}
+              isLoading={loadingIssues}
+              embedded
+            />
+          </section>
+        </TabsContent>
+      )}
+      </Tabs>
     </main>
   );
 }

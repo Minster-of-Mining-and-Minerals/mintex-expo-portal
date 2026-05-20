@@ -12,6 +12,10 @@ export interface MeResponse {
       phone_number: string;
       profile_image: string | null;
       is_first_logged_in: boolean;
+      structure_id?: string | null;
+      department_id?: string | null;
+      structure?: { structure_id: string; name: string } | null;
+      department?: { department_id: string; name: string } | null;
     };
   };
 }

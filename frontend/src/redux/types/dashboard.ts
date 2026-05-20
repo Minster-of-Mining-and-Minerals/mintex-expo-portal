@@ -1,3 +1,5 @@
+import type { IssueDashboardStats } from "./issue";
+
 export interface DashboardFilters {
   structure_id?: string;
   include_children?: boolean;
@@ -108,3 +110,5 @@ export interface DashboardStructureAnalytics {
     presence_rate: number;
   }[];
 }
+
+export type DashboardIssueAnalytics = IssueDashboardStats;

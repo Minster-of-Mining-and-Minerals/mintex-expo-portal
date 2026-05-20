@@ -4,6 +4,11 @@ import { baseApi } from "./baseApi";
 import authReducer from "./slices/authSlice";
 import "./api/brandingApi";
 import "./api/sessionClosureApi";
+import "./api/issueApi";
+import "./api/issuePriorityApi";
+import "./api/issueReportingGuidelineApi";
+import "./api/attachementApi";
+import "./api/notificationApi";
 
 export const store = configureStore({
   reducer: {

@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import { useGetStructureByIdQuery } from "@/redux/api/structureApi";
-import { Building, Users, Shield, Layers, Network } from "lucide-react";
+import { Building, Users, Shield, Network, CircleAlert } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import StructureIssuesPanel from "./StructureIssuesPanel";
 import DepartmentManagement from "@/features/department-management/DepartmentManagement";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -18,14 +20,15 @@ interface StructureDetailProps {
     id: string;
 }
 
-type TabType = "users" | "permission_groups" | "departments";
+type TabType = "users" | "permission_groups" | "departments" | "issues";
 
 export default function StructureDetail({ id }: StructureDetailProps) {
     const router = useRouter();
+    const { hasPermission } = useAuth();
+    const canViewIssues = hasPermission("ISSUES:READ");
     const { data: structure, isLoading, isError } = useGetStructureByIdQuery(id);
     const [activeTab, setActiveTab] = useState<TabType>("users");
 
-    // 🔹 Side Actions (replaces Tabs)
     const sideActions: ActionButton[] = [
         {
             label: "Users",
@@ -45,6 +48,17 @@ export default function StructureDetail({ id }: StructureDetailProps) {
             variant: activeTab === "departments" ? "default" : "outline",
             onClick: () => setActiveTab("departments"),
         },
+        ...(canViewIssues
+            ? [
+                  {
+                      label: "Issues",
+                      icon: <CircleAlert className="h-4 w-4" />,
+                      variant:
+                          activeTab === "issues" ? ("default" as const) : ("outline" as const),
+                      onClick: () => setActiveTab("issues"),
+                  },
+              ]
+            : []),
     ];
 
     if (isLoading) {
@@ -136,6 +150,14 @@ export default function StructureDetail({ id }: StructureDetailProps) {
             {activeTab === "departments" && (
                 <DepartmentManagement
                     structureId={id}
+                    sideActions={sideActions}
+                />
+            )}
+
+            {activeTab === "issues" && canViewIssues && (
+                <StructureIssuesPanel
+                    structureId={id}
+                    structureName={structure.name}
                     sideActions={sideActions}
                 />
             )}

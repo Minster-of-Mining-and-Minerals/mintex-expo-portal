@@ -675,7 +675,19 @@ async function getDashboardSummary() {
   };
 }
 
+async function getIssueAnalytics(filters) {
+  const { getDashboardStats } = require("./issueEscalationService");
+
+  return getDashboardStats({
+    structureIds: filters.structureIds,
+    department_id: null,
+    dateFrom: filters.dateFrom,
+    dateTo: filters.dateTo,
+  });
+}
+
 module.exports = {
+  getIssueAnalytics,
   parseFilters,
   getOverview,
   getEventAnalytics,

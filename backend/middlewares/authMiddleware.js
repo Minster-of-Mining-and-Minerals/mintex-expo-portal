@@ -56,7 +56,13 @@ const authenticateToken = async (req, res, next) => {
         {
           model: db.Structure,
           as: "structure",
-          attributes: ["structure_id"],
+          attributes: ["structure_id", "name"],
+        },
+        {
+          model: db.Department,
+          as: "department",
+          attributes: ["department_id", "name"],
+          required: false,
         },
       ],
     });
@@ -78,6 +84,7 @@ const authenticateToken = async (req, res, next) => {
       roles,
       permissions,
       structure_id: user.structure_id ?? user.structure?.structure_id ?? null,
+      department_id: user.department_id ?? user.department?.department_id ?? null,
     };
 
     next();

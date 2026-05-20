@@ -2,6 +2,8 @@ const cron = require("node-cron");
 const { Event, EventSchedule, EventParticipant, sequelize } = require("../models");
 const { Op } = require("sequelize");
 const { syncSessionClosureStatus } = require("./sessionClosureService");
+const { runAutoEscalations } = require("./issueEscalationService");
+const { runSlaBreachNotifications } = require("./issueNotificationService");
 
 /**
  * Updates EventSchedule statuses based on current time.
@@ -95,6 +97,28 @@ const initCronJobs = () => {
     cron.schedule("* * * * *", async () => {
         await updateEventScheduleStatuses();
         await markAbsentParticipants();
+    });
+
+    cron.schedule("*/15 * * * *", async () => {
+        try {
+            const count = await runAutoEscalations();
+            if (count > 0) {
+                console.log(`[Cron] Auto-escalated ${count} issue(s).`);
+            }
+        } catch (error) {
+            console.error("[Cron] Issue auto-escalation error:", error);
+        }
+    });
+
+    cron.schedule("*/5 * * * *", async () => {
+        try {
+            const count = await runSlaBreachNotifications();
+            if (count > 0) {
+                console.log(`[Cron] SLA breach notifications sent for ${count} issue(s).`);
+            }
+        } catch (error) {
+            console.error("[Cron] SLA breach notification error:", error);
+        }
     });
 
     console.log(" Cron service initialized (running every minute)");

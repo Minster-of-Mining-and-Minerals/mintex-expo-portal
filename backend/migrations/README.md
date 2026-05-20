@@ -4,7 +4,7 @@
 
 | Path | Purpose |
 |------|---------|
-| `20260601000001` … `20260601000008` | **Current** baseline migrations (run on fresh databases) |
+| `20260601000001` … `20260601000011` | **Current** baseline migrations (run on fresh databases) |
 | `../utils/migrationHelpers.js` | Shared column helpers and enum cleanup |
 | `_archive/` | Legacy incremental migrations (historical reference only) |
 
@@ -38,6 +38,12 @@ If `migrate:undo:all` fails because `SequelizeMeta` lists old migration names, u
 7. Attendance permission categories + absence columns on participants  
 8. Notifications  
 9. Departments + `users.department_id`  
+10. Issue priorities (configurable escalation rules)  
+11. Issue escalation domain (issues, escalations, resolutions, activity logs, attachment links)  
+12. Issue mark / pending status  
+13. Issue reporting guidelines (admin-configurable raise-issue checklist)  
+
+Seeders (after migrate): `20260602000014-seed-issue-reporting-guideline-permissions.js`, `20260602000015-seed-default-issue-reporting-guidelines.js`
 
 ## Rollback
 

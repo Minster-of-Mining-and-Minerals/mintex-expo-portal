@@ -22,6 +22,7 @@ import {
   Shield,
   Users,
   Building2,
+  Network,
   CheckCircle2,
   XCircle,
 } from "lucide-react";
@@ -268,7 +269,7 @@ const ProfilePage = () => {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2 text-[#094C81]">
-                <Building2 className="h-5 w-5" /> Structure
+                <Building2 className="h-5 w-5" /> Organization
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -280,6 +281,17 @@ const ProfilePage = () => {
                   <Building2 className="h-4 w-4 text-[#094C81]" />
                   <span className="text-sm font-medium text-gray-700">
                     {user.structure?.name || "No structure assigned"}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  Department
+                </p>
+                <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg border">
+                  <Network className="h-4 w-4 text-[#094C81]" />
+                  <span className="text-sm font-medium text-gray-700">
+                    {user.department?.name || "No department assigned"}
                   </span>
                 </div>
               </div>

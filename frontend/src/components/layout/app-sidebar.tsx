@@ -108,7 +108,9 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu className="gap-2 group-data-[collapsible=icon]:items-center">
               {visibleNav.map((item) => {
-                const hasConfigChildren = item.children && item.children.length > 0;
+                const hasConfigChildren =
+                  item.children && item.children.length > 0;
+                const issuesNav = item.url === "/issues";
                 const isGovStructures = item.url === "/structures";
                 const hasDynamicChildren = isGovStructures && structureTree.length > 0;
 
@@ -117,7 +119,11 @@ export function AppSidebar() {
                     <Collapsible
                       key={item.title}
                       asChild
-                      defaultOpen={pathname.startsWith(item.url)}
+                      defaultOpen={
+                        issuesNav
+                          ? pathname.startsWith("/issues")
+                          : pathname.startsWith(item.url)
+                      }
                       className="group/collapsible"
                     >
                       <SidebarMenuItem className="group-data-[collapsible=icon]:w-fit">
@@ -155,7 +161,10 @@ export function AppSidebar() {
                                 <SidebarMenuSubItem key={child.url}>
                                   <SidebarMenuSubButton
                                     asChild
-                                    isActive={pathname === child.url}
+                                    isActive={
+                                      pathname === child.url ||
+                                      pathname.startsWith(`${child.url}/`)
+                                    }
                                     className="text-primary hover:bg-golden-metallic
                                       hover:data-[active=false]:bg-golden-metallic
                                       hover:data-[active=true]:bg-golden-metallic

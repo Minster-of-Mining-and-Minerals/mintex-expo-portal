@@ -8,6 +8,12 @@ import {
   ListTree,
   Palette,
   ClipboardList,
+  AlertCircle,
+  SlidersHorizontal,
+  List,
+  GitBranch,
+  UserCircle,
+  FileText,
 } from "lucide-react";
 
 export type NavItem = {
@@ -38,6 +44,44 @@ export const NAVIGATION: NavItem[] = [
     url: "/events",
     icon: ListTree,
     anyPermissions: ["EVENTS:READ"],
+  },
+  {
+    title: "Issues",
+    url: "/issues",
+    icon: AlertCircle,
+    anyPermissions: ["ISSUES:READ", "ISSUES:READ_ALL"],
+    children: [
+      {
+        title: "All issues",
+        url: "/issues/all",
+        icon: List,
+        allPermissions: ["ISSUES:READ_ALL"],
+      },
+      {
+        title: "Department queue",
+        url: "/issues/department",
+        icon: GitBranch,
+        anyPermissions: ["ISSUES:READ"],
+      },
+      {
+        title: "My issues",
+        url: "/issues/mine",
+        icon: UserCircle,
+        anyPermissions: ["ISSUES:READ"],
+      },
+    ],
+  },
+  {
+    title: "Issue priorities",
+    url: "/settings/issue-priorities",
+    icon: SlidersHorizontal,
+    anyPermissions: ["ISSUE_PRIORITIES:READ"],
+  },
+  {
+    title: "Reporting guidelines",
+    url: "/settings/issue-reporting-guidelines",
+    icon: FileText,
+    anyPermissions: ["ISSUE_REPORTING_GUIDELINES:READ"],
   },
   {
     title: "Branding",

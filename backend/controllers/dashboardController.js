@@ -73,6 +73,9 @@ const getDashboardStats = async (req, res) => {
   }
 };
 
+const getIssues = (req, res) =>
+  handle(req, res, (f) => dashboardService.getIssueAnalytics(f));
+
 const getDashboardSummary = async (req, res) => {
   try {
     if (!denyUnlessDashboard(req, res)) return;
@@ -90,6 +93,7 @@ module.exports = {
   getAttendance,
   getUsers,
   getStructures,
+  getIssues,
   getDashboardStats,
   getDashboardSummary,
 };

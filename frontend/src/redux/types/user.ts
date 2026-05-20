@@ -51,11 +51,15 @@ export interface User {
   structure?: {
     structure_id: string;
     name: string;
+    parent_id?: string | null;
+    level?: number;
   };
   department_id?: string | null;
   department?: {
     department_id: string;
     name: string;
+    parent_id?: string | null;
+    level?: number;
   };
 }
 

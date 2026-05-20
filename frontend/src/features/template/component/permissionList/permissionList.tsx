@@ -15,6 +15,7 @@ import {
   Layers,
   Search,
   RefreshCw,
+  FileText,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export default function PermissionList() {
     issue_categories: <Layers className="h-4 w-4" />,
     issue_flows: <BarChart3 className="h-4 w-4" />,
     issue_priorities: <AlertCircle className="h-4 w-4" />,
+    issue_reporting_guidelines: <FileText className="h-4 w-4" />,
     human_resources: <Users className="h-4 w-4" />,
     organization_structures: <Building className="h-4 w-4" />,
     organizations: <Building className="h-4 w-4" />,

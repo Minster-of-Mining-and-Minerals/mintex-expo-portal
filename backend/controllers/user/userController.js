@@ -457,6 +457,12 @@ const getUserById = async (req, res) => {
           as: "structure",
         },
         {
+          model: Department,
+          as: "department",
+          attributes: ["department_id", "name"],
+          required: false,
+        },
+        {
           model: PermissionGroup,
           as: "permissionGroups",
           through: { attributes: [] },
@@ -648,6 +654,13 @@ const resetUserPassword = async (req, res) => {
 
 const getProfile = async (req, res) => {
   try {
+    if (!req.user?.user_id) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
     const userId = req.user.user_id;
 
     const user = await User.findOne({
@@ -662,10 +675,25 @@ const getProfile = async (req, res) => {
         "last_login_at",
         "password_changed_at",
         "is_active",
+        "structure_id",
+        "department_id",
         "created_at",
         "updated_at",
       ],
-      include: [getProfileImageInclude(Attachment)],
+      include: [
+        {
+          model: Structure,
+          as: "structure",
+          attributes: ["structure_id", "name", "parent_id", "level"],
+        },
+        {
+          model: Department,
+          as: "department",
+          attributes: ["department_id", "name", "parent_id", "level"],
+          required: false,
+        },
+        getProfileImageInclude(Attachment),
+      ],
     });
 
     if (!user)

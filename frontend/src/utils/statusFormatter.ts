@@ -12,6 +12,7 @@ export const formatStatus = (status: string = ""): string => {
     if (normalized.includes("accepted")) return "Accepted";
   
     // Additional fallback mappings for unknown BUT possible statuses:
+    if (normalized.includes("pending")) return "Pending";
     if (normalized.includes("open")) return "Open";
     if (normalized.includes("reopened")) return "Reopened";
     if (normalized.includes("failed")) return "Failed";

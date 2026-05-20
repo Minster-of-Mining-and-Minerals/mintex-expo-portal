@@ -11,6 +11,7 @@ router.get("/schedules", dashboardController.getSchedules);
 router.get("/attendance", dashboardController.getAttendance);
 router.get("/users", dashboardController.getUsers);
 router.get("/structures", dashboardController.getStructures);
+router.get("/issues", dashboardController.getIssues);
 
 router.get("/stats", dashboardController.getDashboardStats);
 router.get("/stats/summary", dashboardController.getDashboardSummary);

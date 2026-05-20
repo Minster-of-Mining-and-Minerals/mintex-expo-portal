@@ -14,7 +14,13 @@ export type DashboardStatVariant =
   | "permitted"
   | "completed"
   | "ongoing"
-  | "upcoming";
+  | "upcoming"
+  | "issue-open"
+  | "issue-escalated"
+  | "issue-resolved"
+  | "issue-sla"
+  | "issue-closed"
+  | "issue-total";
 
 const variantStyles: Record<
   DashboardStatVariant,
@@ -102,6 +108,48 @@ const variantStyles: Record<
     icon: "text-white",
     value: "text-fuchsia-900",
     glow: "group-hover:shadow-fuchsia-500/20",
+  },
+  "issue-total": {
+    card: "from-slate-600/10 via-white to-slate-400/8 border-slate-200/60",
+    iconWrap: "bg-gradient-to-br from-slate-700 to-slate-500 shadow-slate-500/25",
+    icon: "text-white",
+    value: "text-slate-900",
+    glow: "group-hover:shadow-slate-500/20",
+  },
+  "issue-open": {
+    card: "from-blue-500/12 via-white to-sky-400/8 border-blue-200/60",
+    iconWrap: "bg-gradient-to-br from-blue-600 to-sky-500 shadow-blue-500/25",
+    icon: "text-white",
+    value: "text-blue-900",
+    glow: "group-hover:shadow-blue-500/20",
+  },
+  "issue-escalated": {
+    card: "from-amber-500/12 via-white to-orange-400/8 border-amber-200/60",
+    iconWrap: "bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/25",
+    icon: "text-white",
+    value: "text-amber-900",
+    glow: "group-hover:shadow-amber-500/20",
+  },
+  "issue-resolved": {
+    card: "from-emerald-500/12 via-white to-green-400/8 border-emerald-200/60",
+    iconWrap: "bg-gradient-to-br from-emerald-600 to-green-500 shadow-emerald-500/25",
+    icon: "text-white",
+    value: "text-emerald-800",
+    glow: "group-hover:shadow-emerald-500/20",
+  },
+  "issue-sla": {
+    card: "from-rose-500/12 via-white to-red-400/8 border-rose-200/60",
+    iconWrap: "bg-gradient-to-br from-rose-600 to-red-500 shadow-rose-500/25",
+    icon: "text-white",
+    value: "text-rose-800",
+    glow: "group-hover:shadow-rose-500/20",
+  },
+  "issue-closed": {
+    card: "from-zinc-500/10 via-white to-neutral-400/8 border-zinc-200/60",
+    iconWrap: "bg-gradient-to-br from-zinc-600 to-neutral-500 shadow-zinc-500/25",
+    icon: "text-white",
+    value: "text-zinc-800",
+    glow: "group-hover:shadow-zinc-500/20",
   },
 };
 

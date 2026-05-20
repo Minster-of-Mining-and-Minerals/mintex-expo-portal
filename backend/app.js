@@ -28,6 +28,11 @@ const { initCronJobs } = require("./services/cronService");
 // Structure Routes
 const structureRoutes = require("./routers/structure/structureRoutes");
 const departmentRoutes = require("./routers/structure/departmentRoutes");
+const issueRoutes = require("./routers/issue/issueRoutes");
+const issuePriorityRoutes = require("./routers/issue/issuePriorityRoutes");
+const issueReportingGuidelineRoutes = require("./routers/issue/issueReportingGuidelineRoutes");
+const notificationRoutes = require("./routers/notification/notificationRoutes");
+const { onlineUsers, setSocketIo } = require("./utils/socketRegistry");
 
 
 
@@ -138,8 +143,10 @@ app.use("/api/permission-groups", permissionGroupRoute);
 // Structure Routes
 app.use("/api/structures", structureRoutes);
 app.use("/api/departments", departmentRoutes);
-
-
+app.use("/api/issues", issueRoutes);
+app.use("/api/issue-priorities", issuePriorityRoutes);
+app.use("/api/issue-reporting-guidelines", issueReportingGuidelineRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Event Management Routes
 app.use("/api/events", eventRoute);
@@ -182,7 +189,7 @@ const io = new Server(socketServer, {
   cors: corsOptions,
 });
 
-const onlineUsers = new Map();
+setSocketIo(io);
 
 io.on("connection", (socket) => {
   const userId = socket.handshake.query.userId;

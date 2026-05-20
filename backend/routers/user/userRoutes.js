@@ -10,6 +10,7 @@ const {
   resetUserPassword,
   getProfile,
 } = require("../../controllers/user/userController");
+const { authenticateToken } = require("../../middlewares/authMiddleware");
 
 // Middleware for authentication if needed (example)
 // const { authenticate } = require("../middlewares/authMiddleware");
@@ -47,6 +48,20 @@ router.get("/", getUsers);
 
 /**
  * @swagger
+ * /users/profile/me:
+ *   get:
+ *     summary: Get current logged in user's profile
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: User profile
+ */
+router.get("/profile/me", authenticateToken, getProfile);
+
+/**
+ * @swagger
  * /users/{id}:
  *   get:
  *     summary: Get a user by ID
@@ -63,18 +78,6 @@ router.get("/", getUsers);
  *         description: User details
  */
 router.get("/:id", getUserById);
-
-/**
- * @swagger
- * /users/profile:
- *   get:
- *     summary: Get current logged in user's profile
- *     tags: [Users]
- *     responses:
- *       200:
- *         description: User profile
- */
-router.get("/profile/me", getProfile);
 
 /**
  * @swagger

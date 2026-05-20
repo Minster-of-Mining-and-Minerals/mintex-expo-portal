@@ -1,0 +1,96 @@
+"use strict";
+
+const Joi = require("joi");
+
+const uuid = Joi.string().uuid();
+
+const validate = (schema, source = "body") => (req, res, next) => {
+  const { error } = schema.validate(req[source], { abortEarly: false });
+  if (error) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation error",
+      errors: error.details.map((e) => e.message),
+    });
+  }
+  next();
+};
+
+const createIssueSchema = Joi.object({
+  title: Joi.string().max(500).required(),
+  reason: Joi.string().required(),
+  description: Joi.string().required(),
+  requested_action: Joi.string().required(),
+  priority_id: uuid.optional().allow(null),
+  attachment_ids: Joi.array().items(uuid).max(20).optional(),
+});
+
+const escalateSchema = Joi.object({
+  escalation_reason: Joi.string().required(),
+  note: Joi.string().optional().allow("", null),
+  attachment_ids: Joi.array().items(uuid).max(20).optional(),
+});
+
+const assignSchema = Joi.object({
+  to_department_id: uuid.required(),
+  note: Joi.string().optional().allow("", null),
+});
+
+const resolveSchema = Joi.object({
+  action_taken: Joi.string().required(),
+  note: Joi.string().optional().allow("", null),
+  attachment_ids: Joi.array().items(uuid).max(20).optional(),
+});
+
+const closeSchema = Joi.object({
+  note: Joi.string().optional().allow("", null),
+});
+
+const reopenSchema = Joi.object({
+  note: Joi.string().optional().allow("", null),
+  escalation_reason: Joi.string().optional().allow("", null),
+});
+
+const releaseSchema = Joi.object({
+  note: Joi.string().optional().allow("", null),
+});
+
+const listQuerySchema = Joi.object({
+  structure_id: uuid.optional(),
+  include_children: Joi.string().valid("true", "false").optional(),
+  structure_scope: Joi.string().valid("origin", "tree", "assigned").optional(),
+  department_id: uuid.optional(),
+  status: Joi.string()
+    .valid(
+      "OPEN",
+      "IN_PROGRESS",
+      "ASSIGNED",
+      "ESCALATED",
+      "RESOLVED",
+      "REOPENED",
+      "CLOSED",
+      "PENDING"
+    )
+    .optional(),
+  priority_id: uuid.optional(),
+  raised_by_user_id: uuid.optional(),
+  current_assigned_department_id: uuid.optional(),
+  current_assigned_department_scope: Joi.string()
+    .valid("exact", "subtree")
+    .optional(),
+  current_assigned_structure_id: uuid.optional(),
+  search: Joi.string().optional().allow(""),
+  page: Joi.number().integer().min(1).optional(),
+  limit: Joi.number().integer().min(1).max(500).optional(),
+});
+
+module.exports = {
+  validateCreateIssue: validate(createIssueSchema),
+  validateEscalate: validate(escalateSchema),
+  validateAssign: validate(assignSchema),
+  validateResolve: validate(resolveSchema),
+  validateClose: validate(closeSchema),
+  validateReopen: validate(reopenSchema),
+  validateRelease: validate(releaseSchema),
+  validateListQuery: validate(listQuerySchema, "query"),
+};

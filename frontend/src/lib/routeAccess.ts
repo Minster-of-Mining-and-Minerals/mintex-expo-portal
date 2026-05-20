@@ -29,6 +29,19 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/dashboard", required: { anyPermissions: ["DASHBOARD:VIEW"] } },
   { prefix: "/structures", required: { anyPermissions: ["STRUCTURES:READ"] } },
   { prefix: "/events", required: { anyPermissions: ["EVENTS:READ"] } },
+  { prefix: "/issues/create", required: { allPermissions: ["ISSUES:CREATE"] } },
+  { prefix: "/issues/all", required: { allPermissions: ["ISSUES:READ_ALL"] } },
+  { prefix: "/issues/department", required: { anyPermissions: ["ISSUES:READ"] } },
+  { prefix: "/issues/mine", required: { anyPermissions: ["ISSUES:READ"] } },
+  { prefix: "/issues", required: { anyPermissions: ["ISSUES:READ", "ISSUES:READ_ALL"] } },
+  {
+    prefix: "/settings/issue-priorities",
+    required: { anyPermissions: ["ISSUE_PRIORITIES:READ"] },
+  },
+  {
+    prefix: "/settings/issue-reporting-guidelines",
+    required: { anyPermissions: ["ISSUE_REPORTING_GUIDELINES:READ"] },
+  },
   { prefix: "/settings/branding", required: { anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] } },
   {
     prefix: "/settings/attendance-permission-categories",

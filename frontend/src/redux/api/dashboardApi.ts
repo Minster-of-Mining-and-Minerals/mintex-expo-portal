@@ -7,6 +7,7 @@ import type {
   DashboardScheduleAnalytics,
   DashboardStructureAnalytics,
   DashboardUserAnalytics,
+  DashboardIssueAnalytics,
 } from "../types/dashboard";
 
 function buildParams(filters?: DashboardFilters) {
@@ -81,6 +82,17 @@ export const dashboardApi = baseApi.injectEndpoints({
       transformResponse: (r: { data: DashboardStructureAnalytics }) => r.data,
       providesTags: ["Dashboard"],
     }),
+    getDashboardIssues: builder.query<
+      DashboardIssueAnalytics,
+      DashboardFilters | void
+    >({
+      query: (filters) => ({
+        url: "/dashboard/issues",
+        params: buildParams(filters ?? undefined),
+      }),
+      transformResponse: (r: { data: DashboardIssueAnalytics }) => r.data,
+      providesTags: ["Dashboard", "IssueDashboard"],
+    }),
   }),
 });
 
@@ -91,4 +103,5 @@ export const {
   useGetDashboardAttendanceQuery,
   useGetDashboardUsersQuery,
   useGetDashboardStructuresQuery,
+  useGetDashboardIssuesQuery,
 } = dashboardApi;

@@ -6,6 +6,7 @@ const {
   Permission,
   PermissionGroup,
   Structure,
+  Department,
   Attachment,
 } = db;
 const {
@@ -110,9 +111,16 @@ const getMe = async (req, res) => {
         "profile_image_attachment_id",
         "is_first_logged_in",
         "structure_id",
+        "department_id",
       ],
       include: [
-        { model: Structure, as: "structure" },
+        { model: Structure, as: "structure", attributes: ["structure_id", "name"] },
+        {
+          model: Department,
+          as: "department",
+          attributes: ["department_id", "name"],
+          required: false,
+        },
         getProfileImageInclude(Attachment),
       ],
     });
@@ -137,7 +145,14 @@ const getMe = async (req, res) => {
           profile_image_attachment_id: userPayload.profile_image_attachment_id,
           is_first_logged_in: userPayload.is_first_logged_in,
           structure_id: userPayload.structure_id ?? null,
-          structure: user.structure ? user.structure : [],
+          department_id: userPayload.department_id ?? null,
+          structure: user.structure ? user.structure : null,
+          department: user.department
+            ? {
+                department_id: user.department.department_id,
+                name: user.department.name,
+              }
+            : null,
         },
       },
     });

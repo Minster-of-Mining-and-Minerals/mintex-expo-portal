@@ -1,0 +1,316 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { FileUploadField } from "@/components/common/FileUploadField";
+import { useCreateIssueMutation } from "@/redux/api/issueApi";
+import { useGetPrioritiesQuery } from "@/redux/api/issuePriorityApi";
+import { useGetActiveReportingGuidelinesQuery } from "@/redux/api/issueReportingGuidelineApi";
+import { useGetProfileQuery } from "@/redux/api/userApi";
+import { GuidelinesCard } from "./components/GuidelinesCard";
+import type { GuidelineSection } from "@/redux/types/issueReportingGuideline";
+
+/** Fallback when API returns no active guidelines (e.g. before admin seeds). */
+const FALLBACK_GUIDELINES: GuidelineSection[] = [
+  {
+    section: "Issue reporting guidelines",
+    intro: "Follow these points to help us resolve your issue faster.",
+    items: [
+      { text: "Use a clear, specific title that summarizes the problem." },
+      { text: "Describe what happened, when it occurred, and who is affected." },
+      { text: "State the action you need from the assigned team." },
+      {
+        text: "Select the appropriate priority level.",
+        sub: [
+          "Critical — System down or major blocker.",
+          "High — Major functionality broken.",
+          "Medium — Partial impact on operations.",
+          "Low — Minor or cosmetic issue.",
+        ],
+      },
+      { text: "Attach screenshots, logs, or documents when helpful." },
+    ],
+  },
+];
+
+interface IssueCreationFormProps {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+  showGuidelines?: boolean;
+  className?: string;
+}
+
+export function IssueCreationForm({
+  onSuccess,
+  onCancel,
+  showGuidelines = true,
+  className = "",
+}: IssueCreationFormProps) {
+  const [title, setTitle] = useState("");
+  const [reason, setReason] = useState("");
+  const [description, setDescription] = useState("");
+  const [requestedAction, setRequestedAction] = useState("");
+  const [priorityId, setPriorityId] = useState("");
+  const [attachmentIds, setAttachmentIds] = useState<string[]>([]);
+  const [showPriorityConfirm, setShowPriorityConfirm] = useState(false);
+  const [tempPriorityId, setTempPriorityId] = useState("");
+
+  const { data: priorities = [] } = useGetPrioritiesQuery({ is_active: true });
+  const { data: profile } = useGetProfileQuery();
+  const {
+    data: activeGuidelines,
+    isLoading: guidelinesLoading,
+  } = useGetActiveReportingGuidelinesQuery(undefined, { skip: !showGuidelines });
+  const [createIssue, { isLoading }] = useCreateIssueMutation();
+
+  const displayGuidelines = useMemo(
+    () =>
+      activeGuidelines?.length ? activeGuidelines : FALLBACK_GUIDELINES,
+    [activeGuidelines]
+  );
+
+  const canRaise =
+    Boolean(profile?.structure_id) && Boolean(profile?.department_id);
+
+  const selectedPriority = priorities.find((p) => p.priority_id === tempPriorityId);
+
+  const reset = () => {
+    setTitle("");
+    setReason("");
+    setDescription("");
+    setRequestedAction("");
+    setPriorityId("");
+    setAttachmentIds([]);
+  };
+
+  const submit = async () => {
+    if (!title.trim() || !reason.trim() || !description.trim() || !requestedAction.trim()) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+    try {
+      await createIssue({
+        title: title.trim(),
+        reason: reason.trim(),
+        description: description.trim(),
+        requested_action: requestedAction.trim(),
+        priority_id: priorityId || undefined,
+        attachment_ids: attachmentIds.length ? attachmentIds : undefined,
+      }).unwrap();
+      toast.success("Issue created");
+      reset();
+      onSuccess?.();
+    } catch (e: unknown) {
+      toast.error(
+        (e as { data?: { message?: string } })?.data?.message ||
+          "Failed to create issue"
+      );
+    }
+  };
+
+  const formBody = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-6 rounded-xl shadow-lg border border-gray-200"
+    >
+      {!canRaise && (
+        <p className="md:col-span-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          {!profile?.structure_id
+            ? "You must belong to a structure before raising an issue."
+            : "You must be assigned to a department before raising an issue."}
+        </p>
+      )}
+      {canRaise && profile?.department?.name && (
+        <p className="md:col-span-2 text-sm text-muted-foreground">
+          This issue will be raised from{" "}
+          <span className="font-medium text-foreground">
+            {profile.department.name}
+          </span>
+          {profile.structure?.name ? ` (${profile.structure.name})` : ""}.
+        </p>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <Label className="text-sm font-medium text-[#094C81]">
+          Title <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="border-gray-300 text-[#094C81]"
+          disabled={!canRaise}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label className="text-sm font-medium text-[#094C81]">Priority</Label>
+        <Select
+          value={priorityId}
+          onValueChange={(value) => {
+            const p = priorities.find((x) => x.priority_id === value);
+            if (p?.code === "CRITICAL" || p?.name?.toLowerCase().includes("critical")) {
+              setTempPriorityId(value);
+              setShowPriorityConfirm(true);
+            } else {
+              setPriorityId(value);
+            }
+          }}
+          disabled={!canRaise}
+        >
+          <SelectTrigger className="border-gray-300 bg-white">
+            <SelectValue placeholder="Select priority (optional)" />
+          </SelectTrigger>
+          <SelectContent>
+            {priorities.map((p) => (
+              <SelectItem key={p.priority_id} value={p.priority_id}>
+                {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <Label className="text-sm font-medium text-[#094C81]">
+          Reason <span className="text-red-500">*</span>
+        </Label>
+        <Textarea
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          rows={2}
+          className="border-gray-300"
+          disabled={!canRaise}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <Label className="text-sm font-medium text-[#094C81]">
+          Description <span className="text-red-500">*</span>
+        </Label>
+        <Textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={3}
+          className="border-gray-300"
+          disabled={!canRaise}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <Label className="text-sm font-medium text-[#094C81]">
+          Requested action <span className="text-red-500">*</span>
+        </Label>
+        <Textarea
+          value={requestedAction}
+          onChange={(e) => setRequestedAction(e.target.value)}
+          rows={2}
+          className="border-gray-300"
+          disabled={!canRaise}
+        />
+      </div>
+
+      <div className="md:col-span-2">
+        <FileUploadField
+          id="create-issue-attachments"
+          label="Attachments (optional)"
+          value={attachmentIds}
+          onChange={setAttachmentIds}
+          accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,video/*,audio/*"
+          multiple
+          labelClass="text-sm font-medium text-[#094C81]"
+        />
+      </div>
+
+      <div className="md:col-span-2 flex justify-end gap-3">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isLoading}
+            className="px-6 py-2 min-w-[120px] rounded border border-gray-300 text-gray-700 hover:bg-gray-50 transition disabled:opacity-70"
+          >
+            Cancel
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={isLoading || !canRaise}
+          className="px-6 py-2 min-w-[150px] rounded text-white bg-[#094C81] hover:bg-[#07385f] transition disabled:opacity-70 disabled:cursor-not-allowed"
+        >
+          {isLoading ? "Submitting…" : "Submit issue"}
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className={className}>
+      {showGuidelines ? (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2">{formBody}</div>
+          <GuidelinesCard
+            guidelines={displayGuidelines}
+            isLoading={guidelinesLoading}
+          />
+        </div>
+      ) : (
+        formBody
+      )}
+
+      {showPriorityConfirm && selectedPriority && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-2xl shadow-2xl max-w-md w-full border border-gray-200">
+            <h3 className="text-xl font-semibold text-[#094C81] mb-4">
+              Confirm priority selection
+            </h3>
+            <p className="text-base text-gray-900">
+              Are you sure this issue is{" "}
+              <span className="font-bold text-red-600">{selectedPriority.name}</span>?
+            </p>
+            {selectedPriority.description && (
+              <p className="text-sm text-muted-foreground mt-2 mb-6">
+                {selectedPriority.description}
+              </p>
+            )}
+            <div className="flex justify-end gap-3 mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPriorityConfirm(false);
+                  setTempPriorityId("");
+                }}
+                className="px-4 py-2 rounded-lg border border-gray-300 bg-gray-100 hover:bg-gray-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPriorityId(selectedPriority.priority_id);
+                  setShowPriorityConfirm(false);
+                  setTempPriorityId("");
+                }}
+                className="px-4 py-2 rounded-lg bg-[#094C81] text-white hover:bg-[#07385f]"
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
