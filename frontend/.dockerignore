@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+.next
+.env
+.env.*
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+coverage
+*.log
+README.md
+example.env

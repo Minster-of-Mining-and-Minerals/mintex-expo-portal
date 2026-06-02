@@ -1,12 +1,25 @@
 # Node modules
 /backend/node_modules/
+/frontend/node_modules/
 
 # Environment variables
 /backend/.env
+/.env
+/frontend/.env
+
 # Ignore uploads
 /backend/uploads/
 /backend/public/uploads/
 /backend/tmp/
+
+# Next.js build output
+/frontend/.next/
+
+# TLS certificates (keep nginx/ssl/.gitkeep only)
+/nginx/ssl/*.pem
+/nginx/ssl/*.key
+/nginx/ssl/*.crt
+
 # Logs
 logs/
 *.log

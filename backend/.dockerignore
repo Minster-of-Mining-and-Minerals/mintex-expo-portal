@@ -1,0 +1,17 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+uploads
+public/uploads
+tmp
+logs
+*.log
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+dist
+build
+coverage
+testEmail.js
