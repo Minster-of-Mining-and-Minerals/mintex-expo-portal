@@ -91,6 +91,72 @@ export function IssueStatusBarChart({
   );
 }
 
+const CATEGORY_COLORS = [
+  "hsl(217 91% 55%)",
+  "hsl(142 76% 40%)",
+  "hsl(38 92% 50%)",
+  "hsl(262 83% 58%)",
+  "hsl(199 89% 48%)",
+  "hsl(280 65% 55%)",
+  "hsl(0 72% 51%)",
+  "hsl(173 58% 39%)",
+];
+
+export function IssueCategoryBarChart({
+  data,
+}: {
+  data?: IssueDashboardStats;
+}) {
+  const chartData = (data?.by_category ?? [])
+    .filter((c) => c.count > 0)
+    .map((c, i) => ({
+      category: c.name,
+      count: c.count,
+      fill: CATEGORY_COLORS[i % CATEGORY_COLORS.length],
+    }));
+
+  return (
+    <DashboardChartCard
+      title="Complaints by category"
+      description="Volume per complaint category"
+      icon={BarChart3}
+    >
+      {chartData.length === 0 ? (
+        <p className="py-12 text-center text-sm text-muted-foreground">
+          No category breakdown available.
+        </p>
+      ) : (
+        <ResponsiveContainer width="100%" height={260}>
+          <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-muted/40" />
+            <XAxis
+              dataKey="category"
+              tick={{ fontSize: 11 }}
+              interval={0}
+              angle={-25}
+              textAnchor="end"
+              height={56}
+            />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+            <Tooltip
+              contentStyle={{
+                borderRadius: "12px",
+                border: "1px solid hsl(var(--border))",
+                fontSize: "12px",
+              }}
+            />
+            <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+              {chartData.map((entry, i) => (
+                <Cell key={i} fill={entry.fill} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      )}
+    </DashboardChartCard>
+  );
+}
+
 export function IssuePriorityPieChart({
   data,
 }: {

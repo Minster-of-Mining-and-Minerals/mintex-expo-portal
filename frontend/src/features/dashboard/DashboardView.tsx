@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import {
   Calendar,
   CalendarCheck,
@@ -39,8 +39,11 @@ import type { DashboardFilters } from "@/redux/types/dashboard";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { useGetEventsQuery } from "@/redux/api/eventApi";
 import { useGetSchedulesQuery } from "@/redux/api/eventScheduleApi";
+import { useGetIssueCategoriesQuery } from "@/redux/api/issueCategoryApi";
+import { useGetPrioritiesQuery } from "@/redux/api/issuePriorityApi";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import type { EventSchedule } from "@/redux/types/event";
+import type { IssueStatus } from "@/redux/types/issue";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
@@ -53,12 +56,82 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
 import Loading01 from "@/features/template/component/Loading/Loading01";
 import { cn } from "@/lib/utils";
 import { useLocale } from "next-intl";
 import { getDashboardProductName } from "@/lib/organizationBranding";
+
+function IncludeChildrenToggle({
+  id,
+  checked,
+  onCheckedChange,
+  disabled,
+}: {
+  id: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label
+        htmlFor={id}
+        className="text-golden-dark text-xs font-semibold uppercase tracking-wide"
+      >
+        Include child structures
+      </Label>
+      <div className="flex h-10 items-center gap-3 rounded-md border border-input bg-background/80 px-3 transition-colors hover:bg-muted/50">
+        <Switch
+          id={id}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          disabled={disabled}
+        />
+        <span className="text-sm font-medium text-muted-foreground">
+          {disabled ? "Select a structure first" : checked ? "On" : "Off"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function FilterCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card className="overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-md backdrop-blur-sm">
+      <CardHeader className="border-b border-muted/40 bg-gradient-to-r from-muted/30 to-transparent pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#094C81] to-[#0ea5e9] shadow-sm">
+            <Filter className="h-4 w-4 text-white" />
+          </div>
+          <CardTitle className="text-base font-semibold text-golden-dark">
+            {title}
+          </CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="pt-5">{children}</CardContent>
+    </Card>
+  );
+}
+
+const COMPLAINT_STATUS_OPTIONS: { label: string; value: IssueStatus }[] = [
+  { label: "Open", value: "OPEN" },
+  { label: "Pending", value: "PENDING" },
+  { label: "In progress", value: "IN_PROGRESS" },
+  { label: "Assigned", value: "ASSIGNED" },
+  { label: "Escalated", value: "ESCALATED" },
+  { label: "Resolved", value: "RESOLVED" },
+  { label: "Reopened", value: "REOPENED" },
+  { label: "Closed", value: "CLOSED" },
+];
 
 function scheduleLabel(schedule: EventSchedule) {
   if (schedule.title?.trim()) return schedule.title;
@@ -210,6 +283,9 @@ export function DashboardView() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [attendanceStatus, setAttendanceStatus] = useState<string>("all");
+  const [issueStatus, setIssueStatus] = useState<string>("all");
+  const [issueCategoryId, setIssueCategoryId] = useState<string>("all");
+  const [issuePriorityId, setIssuePriorityId] = useState<string>("all");
   const [analyticsTab, setAnalyticsTab] = useState<"events" | "issues">("events");
 
   const eventListParams = useMemo(
@@ -314,6 +390,31 @@ export function DashboardView() {
     ]
   );
 
+  const issueFilters: DashboardFilters = useMemo(
+    () => ({
+      ...(structureId !== "all" ? { structure_id: structureId } : {}),
+      include_children: includeChildren,
+      ...(dateFrom ? { date_from: dateFrom } : {}),
+      ...(dateTo ? { date_to: dateTo } : {}),
+      ...(issueStatus !== "all" ? { issue_status: issueStatus } : {}),
+      ...(issueCategoryId !== "all"
+        ? { issue_category_id: issueCategoryId }
+        : {}),
+      ...(issuePriorityId !== "all"
+        ? { issue_priority_id: issuePriorityId }
+        : {}),
+    }),
+    [
+      structureId,
+      includeChildren,
+      dateFrom,
+      dateTo,
+      issueStatus,
+      issueCategoryId,
+      issuePriorityId,
+    ]
+  );
+
   const skip = !canView;
 
   const { data: overview, isLoading: loadingOverview } =
@@ -334,11 +435,19 @@ export function DashboardView() {
     useGetDashboardStructuresQuery(filters, { skip });
 
   const { data: issueAnalytics, isLoading: loadingIssues } =
-    useGetDashboardIssuesQuery(filters, { skip: skip || !canViewIssues });
+    useGetDashboardIssuesQuery(issueFilters, { skip: skip || !canViewIssues });
 
   const { data: structuresResponse } = useGetStructuresQuery(LIST_ALL_PARAMS, {
     skip: !canView,
   });
+  const { data: issueCategories = [] } = useGetIssueCategoriesQuery(
+    { is_active: true },
+    { skip: !canViewIssues }
+  );
+  const { data: issuePriorities = [] } = useGetPrioritiesQuery(
+    { is_active: true },
+    { skip: !canViewIssues }
+  );
   const structureOptions = structuresResponse?.data ?? [];
 
   const isLoading =
@@ -450,139 +559,114 @@ export function DashboardView() {
           </div>
         </div>
 
-      {/* Filters */}
-      <Card className="overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-md backdrop-blur-sm">
-        <CardHeader className="border-b border-muted/40 bg-gradient-to-r from-muted/30 to-transparent pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#094C81] to-[#0ea5e9] shadow-sm">
-              <Filter className="h-4 w-4 text-white" />
-            </div>
-            <CardTitle className="text-base font-semibold text-golden-dark">
-              Filters
-            </CardTitle>
+      <TabsContent value="events" className="mt-0 space-y-8">
+      <FilterCard title="Event filters">
+        <div className={cn("grid gap-4 sm:grid-cols-2", filterGridClass)}>
+          <div className="space-y-2">
+            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+              Structure
+            </Label>
+            <Select value={structureId} onValueChange={setStructureId}>
+              <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                <SelectValue placeholder="All structures" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All structures</SelectItem>
+                {structureOptions.map((s) => (
+                  <SelectItem key={s.structure_id} value={s.structure_id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-        </CardHeader>
-        <CardContent className="pt-5">
-          <div className={cn("grid gap-4 sm:grid-cols-2", filterGridClass)}>
+          <IncludeChildrenToggle
+            id="include-children-events"
+            checked={includeChildren}
+            onCheckedChange={setIncludeChildren}
+            disabled={structureId === "all"}
+          />
+          {showEventFilter && (
             <div className="space-y-2">
               <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                Structure
+                Event
               </Label>
-              <Select value={structureId} onValueChange={setStructureId}>
+              <Select value={eventId} onValueChange={setEventId}>
                 <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                  <SelectValue placeholder="All structures" />
+                  <SelectValue placeholder="All events" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All structures</SelectItem>
-                  {structureOptions.map((s) => (
-                    <SelectItem key={s.structure_id} value={s.structure_id}>
-                      {s.name}
+                  <SelectItem value="all">All events</SelectItem>
+                  {eventOptions.map((e) => (
+                    <SelectItem key={e.event_id} value={e.event_id}>
+                      {e.title}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
+          )}
+          {showScheduleFilter && (
             <div className="space-y-2">
               <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                Include child structures
+                Session
               </Label>
-              <Select
-                value={includeChildren ? "yes" : "no"}
-                onValueChange={(v) => setIncludeChildren(v === "yes")}
-                disabled={structureId === "all"}
-              >
+              <Select value={scheduleId} onValueChange={setScheduleId}>
                 <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                  <SelectValue />
+                  <SelectValue placeholder="All sessions" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="no">No</SelectItem>
+                  <SelectItem value="all">All sessions</SelectItem>
+                  {scheduleOptions.map((s) => (
+                    <SelectItem key={s.schedule_id} value={s.schedule_id}>
+                      {scheduleLabel(s)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
-            {showEventFilter && (
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  Event
-                </Label>
-                <Select value={eventId} onValueChange={setEventId}>
-                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                    <SelectValue placeholder="All events" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All events</SelectItem>
-                    {eventOptions.map((e) => (
-                      <SelectItem key={e.event_id} value={e.event_id}>
-                        {e.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-            {showScheduleFilter && (
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  Session
-                </Label>
-                <Select value={scheduleId} onValueChange={setScheduleId}>
-                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                    <SelectValue placeholder="All sessions" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All sessions</SelectItem>
-                    {scheduleOptions.map((s) => (
-                      <SelectItem key={s.schedule_id} value={s.schedule_id}>
-                        {scheduleLabel(s)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-            <div className="space-y-2">
-              <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                From date
-              </Label>
-              <Input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="bg-background/80 transition-colors hover:bg-muted/50"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                To date
-              </Label>
-              <Input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="bg-background/80 transition-colors hover:bg-muted/50"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                Attendance status
-              </Label>
-              <Select value={attendanceStatus} onValueChange={setAttendanceStatus}>
-                <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                  <SelectValue placeholder="All" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="PRESENT">Present</SelectItem>
-                  <SelectItem value="ABSENT">Absent</SelectItem>
-                  <SelectItem value="LATE">Late</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          )}
+          <div className="space-y-2">
+            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+              From date
+            </Label>
+            <Input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="bg-background/80 transition-colors hover:bg-muted/50"
+            />
           </div>
-        </CardContent>
-      </Card>
+          <div className="space-y-2">
+            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+              To date
+            </Label>
+            <Input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="bg-background/80 transition-colors hover:bg-muted/50"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+              Attendance status
+            </Label>
+            <Select value={attendanceStatus} onValueChange={setAttendanceStatus}>
+              <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                <SelectValue placeholder="All" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="PRESENT">Present</SelectItem>
+                <SelectItem value="ABSENT">Absent</SelectItem>
+                <SelectItem value="LATE">Late</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </FilterCard>
 
-      <TabsContent value="events" className="mt-0 space-y-8">
       {/* Key metrics */}
       <section className="space-y-4">
         <SectionHeading
@@ -742,6 +826,114 @@ export function DashboardView() {
 
       {canViewIssues && (
         <TabsContent value="issues" className="mt-0 space-y-8">
+          <FilterCard title="Complaint filters">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="space-y-2">
+                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+                  Structure
+                </Label>
+                <Select value={structureId} onValueChange={setStructureId}>
+                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                    <SelectValue placeholder="All structures" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All structures</SelectItem>
+                    {structureOptions.map((s) => (
+                      <SelectItem key={s.structure_id} value={s.structure_id}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <IncludeChildrenToggle
+                id="include-children-complaints"
+                checked={includeChildren}
+                onCheckedChange={setIncludeChildren}
+                disabled={structureId === "all"}
+              />
+              <div className="space-y-2">
+                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+                  From date
+                </Label>
+                <Input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="bg-background/80 transition-colors hover:bg-muted/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+                  To date
+                </Label>
+                <Input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="bg-background/80 transition-colors hover:bg-muted/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+                  Status
+                </Label>
+                <Select value={issueStatus} onValueChange={setIssueStatus}>
+                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                    <SelectValue placeholder="All statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    {COMPLAINT_STATUS_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+                  Category
+                </Label>
+                <Select value={issueCategoryId} onValueChange={setIssueCategoryId}>
+                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                    <SelectValue placeholder="All categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All categories</SelectItem>
+                    {issueCategories.map((c) => (
+                      <SelectItem
+                        key={c.issue_category_id}
+                        value={c.issue_category_id}
+                      >
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+                  Priority
+                </Label>
+                <Select value={issuePriorityId} onValueChange={setIssuePriorityId}>
+                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                    <SelectValue placeholder="All priorities" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All priorities</SelectItem>
+                    {issuePriorities.map((p) => (
+                      <SelectItem key={p.priority_id} value={p.priority_id}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </FilterCard>
+
           <section className="space-y-4">
             <SectionHeading
               title="Complaint analytics"

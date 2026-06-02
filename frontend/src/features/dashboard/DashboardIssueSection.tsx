@@ -13,7 +13,7 @@ import {
   ListTodo,
 } from "lucide-react";
 import { DashboardStatCard } from "./DashboardStatCard";
-import { IssuePriorityPieChart, IssueStatusBarChart } from "./DashboardIssueCharts";
+import { IssueCategoryBarChart, IssuePriorityPieChart, IssueStatusBarChart } from "./DashboardIssueCharts";
 import type { IssueDashboardStats } from "@/redux/types/issue";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -172,6 +172,8 @@ export function DashboardIssueSection({
             <IssueStatusBarChart data={data} />
             <IssuePriorityPieChart data={data} />
           </div>
+
+          <IssueCategoryBarChart data={data} />
 
           {(data?.sla_breached_recent?.length ?? 0) > 0 && (
             <Card className="overflow-hidden rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/80 to-white shadow-md">

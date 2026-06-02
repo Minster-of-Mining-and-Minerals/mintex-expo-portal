@@ -1370,6 +1370,7 @@ function emptyIssueDashboardStats() {
     sla_breached: 0,
     by_status: [],
     by_priority: [],
+    by_category: [],
     sla_breached_recent: [],
   };
 }
@@ -1471,6 +1472,10 @@ function buildIssueStatsWhere(filters = {}) {
     if (filters.dateTo) where.created_at[Op.lte] = filters.dateTo;
   }
 
+  if (filters.status) where.status = filters.status;
+  if (filters.category_id) where.issue_category_id = filters.category_id;
+  if (filters.priority_id) where.priority_id = filters.priority_id;
+
   if (andClauses.length === 1) {
     return { ...where, ...andClauses[0] };
   }
@@ -1562,6 +1567,33 @@ async function getDashboardStats(filters = {}) {
     count: Number(r.count),
   }));
 
+  const categoryAgg = await Issue.findAll({
+    where,
+    attributes: ["issue_category_id"],
+    include: [
+      {
+        model: IssueCategory,
+        as: "category",
+        attributes: ["issue_category_id", "name", "code"],
+      },
+    ],
+  });
+
+  const categoryMap = new Map();
+  for (const row of categoryAgg) {
+    const key = row.issue_category_id || "none";
+    const existing = categoryMap.get(key) || {
+      issue_category_id: row.issue_category_id,
+      name: row.category?.name || "Uncategorized",
+      code: row.category?.code || "—",
+      count: 0,
+    };
+    existing.count += 1;
+    categoryMap.set(key, existing);
+  }
+
+  const by_category = [...categoryMap.values()].sort((a, b) => b.count - a.count);
+
   return {
     total,
     open,
@@ -1572,6 +1604,7 @@ async function getDashboardStats(filters = {}) {
     sla_breached: slaBreached,
     by_status,
     by_priority,
+    by_category,
     sla_breached_recent: slaBreachedRecent.map((i) => ({
       issue_id: i.issue_id,
       ticket_number: i.ticket_number,

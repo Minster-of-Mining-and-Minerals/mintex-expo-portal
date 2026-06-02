@@ -8,6 +8,9 @@ export interface DashboardFilters {
   date_from?: string;
   date_to?: string;
   attendance_status?: string;
+  issue_status?: string;
+  issue_category_id?: string;
+  issue_priority_id?: string;
 }
 
 export interface DashboardOverview {

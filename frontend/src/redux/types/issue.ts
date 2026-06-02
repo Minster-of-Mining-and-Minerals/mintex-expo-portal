@@ -243,6 +243,13 @@ export interface IssuePriorityCount {
   count: number;
 }
 
+export interface IssueCategoryCount {
+  issue_category_id: string | null;
+  name: string;
+  code: string;
+  count: number;
+}
+
 export interface IssueSlaBreachedSummary {
   issue_id: string;
   ticket_number?: string;
@@ -315,6 +322,7 @@ export interface IssueDashboardStats {
   sla_breached: number;
   by_status: IssueStatusCount[];
   by_priority: IssuePriorityCount[];
+  by_category: IssueCategoryCount[];
   sla_breached_recent: IssueSlaBreachedSummary[];
 }
 

@@ -21,6 +21,9 @@ async function parseFilters(query = {}) {
     date_from,
     date_to,
     attendance_status,
+    issue_status,
+    issue_category_id,
+    issue_priority_id,
   } = query;
 
   let structureIds = null;
@@ -38,6 +41,9 @@ async function parseFilters(query = {}) {
     dateFrom: date_from ? new Date(date_from) : null,
     dateTo: date_to ? new Date(date_to) : null,
     attendanceStatus: attendance_status || null,
+    issueStatus: issue_status || null,
+    issueCategoryId: issue_category_id || null,
+    issuePriorityId: issue_priority_id || null,
   };
 }
 
@@ -683,6 +689,9 @@ async function getIssueAnalytics(filters) {
     department_id: null,
     dateFrom: filters.dateFrom,
     dateTo: filters.dateTo,
+    status: filters.issueStatus,
+    category_id: filters.issueCategoryId,
+    priority_id: filters.issuePriorityId,
   });
 }
 
