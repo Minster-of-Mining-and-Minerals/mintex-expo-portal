@@ -11,6 +11,7 @@ import { ArrowLeftIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/auth";
 import { login } from "@/actions/user";
+import { AuthBrandingTitle } from "@/components/layout/AuthBrandingTitle";
 import { useBranding } from "@/providers/BrandingProvider";
 
 export default function ExternalLogin() {
@@ -86,9 +87,7 @@ export default function ExternalLogin() {
         {/* Right Section */}
         <div className="w-full px-16 py-8 flex items-center justify-center">
           <div className="w-full max-w-md">
-            <h1 className="text-3xl font-semibold text-center text-[#0C4A6E] mb-6">
-              Land Authority Golden Monday Event Management System
-            </h1>
+            <AuthBrandingTitle className="mb-6" />
 
             {authError && (
               <div className="rounded-md w-full text-center bg-red-50 border border-red-200 px-3 py-2 mb-4">
@@ -96,7 +95,7 @@ export default function ExternalLogin() {
               </div>
             )}
 
-            <form onSubmit={onSubmit} className="space-y-4">
+            <form onSubmit={onSubmit} className="space-y-4" suppressHydrationWarning>
 
               {/* Email */}
               <div>

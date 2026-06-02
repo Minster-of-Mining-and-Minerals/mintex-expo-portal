@@ -6,6 +6,7 @@ const { getDescendantStructureIds } = require("../utils/structureTree");
 const { getDescendantDepartmentIds } = require("../utils/departmentTree");
 const {
   Issue,
+  IssueUserAssignment,
   IssuePriority,
   IssueEscalation,
   IssueResolution,
@@ -37,6 +38,8 @@ const {
   fireNotifyIssueCreated,
   fireNotifyIssueEscalated,
   fireNotifyIssueAssigned,
+  fireNotifyIssueAssignedToUser,
+  fireNotifyIssueUserUnassigned,
   fireNotifyIssueResolved,
   fireNotifyIssueClosed,
   fireNotifyIssueReopened,
@@ -65,11 +68,62 @@ const ISSUE_INCLUDES = [
     attributes: ["user_id", "full_name", "email"],
   },
   {
+    model: IssueUserAssignment,
+    as: "userAssignments",
+    include: [
+      {
+        model: User,
+        as: "user",
+        attributes: ["user_id", "full_name", "email", "department_id"],
+      },
+    ],
+  },
+  {
     model: IssueAttachment,
     as: "attachments",
     include: [{ model: Attachment, as: "attachment" }],
   },
 ];
+
+function serializeIssue(issue) {
+  if (!issue) return issue;
+  const plain = issue.get ? issue.get({ plain: true }) : { ...issue };
+  const assignees = (plain.userAssignments || [])
+    .map((row) => row.user)
+    .filter(Boolean)
+    .map((u) => ({
+      user_id: u.user_id,
+      full_name: u.full_name,
+      email: u.email,
+      department_id: u.department_id,
+    }));
+  plain.assignedUsers = assignees;
+  plain.assignedTo = assignees[0] || null;
+  plain.assigned_to_user_id = assignees[0]?.user_id || plain.assigned_to_user_id || null;
+  return plain;
+}
+
+async function syncLegacyAssignedToUserId(issueId, transaction) {
+  const rows = await IssueUserAssignment.findAll({
+    where: { issue_id: issueId },
+    attributes: ["user_id"],
+    order: [["created_at", "ASC"]],
+    transaction,
+  });
+  await Issue.update(
+    { assigned_to_user_id: rows[0]?.user_id || null },
+    { where: { issue_id: issueId }, transaction }
+  );
+}
+
+async function getAssignedUserIds(issueId, transaction) {
+  const rows = await IssueUserAssignment.findAll({
+    where: { issue_id: issueId },
+    attributes: ["user_id"],
+    transaction,
+  });
+  return rows.map((r) => r.user_id);
+}
 
 async function getIssueOrThrow(issueId, transaction) {
   const issue = await Issue.findByPk(issueId, {
@@ -207,7 +261,7 @@ async function createIssue(user, payload) {
 }
 
 async function getIssueById(issueId) {
-  return Issue.findByPk(issueId, {
+  const row = await Issue.findByPk(issueId, {
     include: [
       ...ISSUE_INCLUDES,
       {
@@ -246,6 +300,7 @@ async function getIssueById(issueId) {
       },
     ],
   });
+  return serializeIssue(row);
 }
 
 async function markIssue(issueId, user) {
@@ -493,6 +548,411 @@ async function assignIssueDown(issueId, user, { to_department_id, note }) {
   }
 }
 
+async function validateUserInDepartmentHierarchy(userId, rootDepartmentId, structureId) {
+  const targetUser = await User.findOne({
+    where: {
+      user_id: userId,
+      structure_id: structureId,
+      is_active: true,
+    },
+    attributes: ["user_id", "department_id", "full_name"],
+  });
+  if (!targetUser) {
+    const err = new Error("User not found in this structure.");
+    err.status = 400;
+    throw err;
+  }
+  const allowedDeptIds = await getDescendantDepartmentIds(
+    rootDepartmentId,
+    structureId
+  );
+  if (!allowedDeptIds.includes(targetUser.department_id)) {
+    const err = new Error(
+      "User must belong to the current department or a child department."
+    );
+    err.status = 400;
+    throw err;
+  }
+  return targetUser;
+}
+
+async function countUserOpenAssignments(userId) {
+  return Issue.count({
+    include: [
+      {
+        model: IssueUserAssignment,
+        as: "userAssignments",
+        where: { user_id: userId },
+        required: true,
+        attributes: [],
+      },
+    ],
+    where: {
+      status: { [Op.notIn]: TERMINAL_STATUSES },
+    },
+    distinct: true,
+  });
+}
+
+function buildDepartmentPathMap(departments) {
+  const byId = new Map(departments.map((d) => [d.department_id, d]));
+  const pathFor = (deptId) => {
+    const parts = [];
+    let cur = byId.get(deptId);
+    const guard = new Set();
+    while (cur && !guard.has(cur.department_id)) {
+      guard.add(cur.department_id);
+      parts.unshift(cur.name);
+      cur = cur.parent_id ? byId.get(cur.parent_id) : null;
+    }
+    return parts.join(" › ");
+  };
+  return pathFor;
+}
+
+async function getAssignmentOptions(issueId) {
+  const issue = await getIssueById(issueId);
+  if (!issue) {
+    const err = new Error("Issue not found.");
+    err.status = 404;
+    throw err;
+  }
+
+  const structureId = issue.current_assigned_structure_id;
+  const currentDepartmentId = issue.current_assigned_department_id;
+
+  const allDepartments = await Department.findAll({
+    where: { structure_id: structureId, is_active: true },
+    attributes: ["department_id", "parent_id", "name", "level"],
+    order: [
+      ["level", "ASC"],
+      ["name", "ASC"],
+    ],
+  });
+
+  const pathFor = buildDepartmentPathMap(allDepartments);
+  const descendantIds = new Set(
+    await getDescendantDepartmentIds(currentDepartmentId, structureId)
+  );
+  descendantIds.delete(currentDepartmentId);
+
+  const childDepartments = allDepartments
+    .filter((d) => descendantIds.has(d.department_id))
+    .map((d) => ({
+      department_id: d.department_id,
+      name: d.name,
+      parent_id: d.parent_id,
+      level: d.level,
+      path: pathFor(d.department_id),
+      is_current_assignment:
+        issue.current_assigned_department_id === d.department_id,
+    }));
+
+  const scopeDeptIds = await getDescendantDepartmentIds(
+    currentDepartmentId,
+    structureId
+  );
+
+  const users = await User.findAll({
+    where: {
+      structure_id: structureId,
+      department_id: { [Op.in]: scopeDeptIds },
+      is_active: true,
+    },
+    attributes: ["user_id", "full_name", "email", "department_id"],
+    include: [
+      {
+        model: Department,
+        as: "department",
+        attributes: ["department_id", "name"],
+      },
+    ],
+    order: [["full_name", "ASC"]],
+  });
+
+  const workloadByUser = await Promise.all(
+    users.map(async (u) => ({
+      user_id: u.user_id,
+      open_task_count: await countUserOpenAssignments(u.user_id),
+    }))
+  );
+  const workloadMap = new Map(
+    workloadByUser.map((w) => [w.user_id, w.open_task_count])
+  );
+
+  const assignedUserIds = new Set(await getAssignedUserIds(issue.issue_id));
+
+  const usersPayload = users.map((u) => ({
+    user_id: u.user_id,
+    full_name: u.full_name,
+    email: u.email,
+    job_title: null,
+    department_id: u.department_id,
+    department_name: u.department?.name || null,
+    open_task_count: workloadMap.get(u.user_id) ?? 0,
+    is_assigned: assignedUserIds.has(u.user_id),
+  }));
+
+  const usersByDepartment = scopeDeptIds
+    .map((deptId) => {
+      const dept = allDepartments.find((d) => d.department_id === deptId);
+      const deptUsers = usersPayload.filter((u) => u.department_id === deptId);
+      if (!deptUsers.length) return null;
+      return {
+        department_id: deptId,
+        department_name: dept?.name || "Department",
+        path: pathFor(deptId),
+        users: deptUsers,
+      };
+    })
+    .filter(Boolean);
+
+  const currentDept = allDepartments.find(
+    (d) => d.department_id === issue.current_assigned_department_id
+  );
+
+  return {
+    current: {
+      department_id: issue.current_assigned_department_id,
+      department_name: currentDept?.name || issue.currentDepartment?.name,
+      department_path: currentDept ? pathFor(currentDept.department_id) : null,
+      can_remove_department: Boolean(currentDept?.parent_id),
+      assigned_to_user_id: issue.assigned_to_user_id,
+      assigned_users: issue.assignedUsers || [],
+      assigned_to: issue.assignedTo || null,
+    },
+    departments: childDepartments,
+    users: usersPayload,
+    users_by_department: usersByDepartment,
+  };
+}
+
+async function assignIssueToUser(issueId, user, { to_user_id, note }) {
+  const t = await sequelize.transaction();
+  try {
+    const issue = await getIssueOrThrow(issueId, t);
+    assertMarkedByActor(issue, user.user_id);
+    if (TERMINAL_STATUSES.includes(issue.status)) {
+      const err = new Error("Cannot assign a resolved or closed issue.");
+      err.status = 400;
+      throw err;
+    }
+
+    const targetUser = await validateUserInDepartmentHierarchy(
+      to_user_id,
+      issue.current_assigned_department_id,
+      issue.current_assigned_structure_id
+    );
+
+    const existing = await IssueUserAssignment.findOne({
+      where: { issue_id: issue.issue_id, user_id: targetUser.user_id },
+      transaction: t,
+    });
+    if (existing) {
+      const err = new Error("User is already assigned to this issue.");
+      err.status = 400;
+      throw err;
+    }
+
+    const prevStatus = issue.status;
+
+    await IssueUserAssignment.create(
+      {
+        issue_user_assignment_id: uuidv4(),
+        issue_id: issue.issue_id,
+        user_id: targetUser.user_id,
+        assigned_by: user.user_id,
+        note: note || null,
+      },
+      { transaction: t }
+    );
+
+    await issue.update(
+      {
+        status: "ASSIGNED",
+        ...markClearPayload(),
+      },
+      { transaction: t }
+    );
+
+    await syncLegacyAssignedToUserId(issue.issue_id, t);
+
+    await logIssueActivity(
+      {
+        issue_id: issue.issue_id,
+        action: "ASSIGNED_TO_USER",
+        actor_user_id: user.user_id,
+        from_department_id: issue.current_assigned_department_id,
+        to_department_id: issue.current_assigned_department_id,
+        from_structure_id: issue.current_assigned_structure_id,
+        to_structure_id: issue.current_assigned_structure_id,
+        previous_status: prevStatus,
+        new_status: "ASSIGNED",
+        note,
+        metadata: {
+          assignment_type: "user",
+          to_user_id: targetUser.user_id,
+          to_user_name: targetUser.full_name,
+        },
+      },
+      t
+    );
+
+    await t.commit();
+    fireNotifyIssueAssignedToUser(issueId, {
+      toUserId: targetUser.user_id,
+      actorUserId: user.user_id,
+      previousUserId: null,
+    });
+    return getIssueById(issueId);
+  } catch (error) {
+    await t.rollback();
+    throw error;
+  }
+}
+
+async function unassignIssueUser(issueId, user, { to_user_id, note } = {}) {
+  const t = await sequelize.transaction();
+  try {
+    const issue = await getIssueOrThrow(issueId, t);
+    assertMarkedByActor(issue, user.user_id);
+    if (!to_user_id) {
+      const err = new Error("to_user_id is required to remove a user assignment.");
+      err.status = 400;
+      throw err;
+    }
+
+    const row = await IssueUserAssignment.findOne({
+      where: { issue_id: issue.issue_id, user_id: to_user_id },
+      transaction: t,
+    });
+    if (!row) {
+      const err = new Error("This user is not assigned to the issue.");
+      err.status = 400;
+      throw err;
+    }
+
+    const prevStatus = issue.status;
+    const removedUserId = to_user_id;
+
+    await row.destroy({ transaction: t });
+    await syncLegacyAssignedToUserId(issue.issue_id, t);
+
+    const remaining = await getAssignedUserIds(issue.issue_id, t);
+    const nextStatus =
+      prevStatus === "PENDING"
+        ? issue.status_before_mark || "ASSIGNED"
+        : prevStatus;
+
+    await issue.update(
+      {
+        status: nextStatus,
+        ...markClearPayload(),
+      },
+      { transaction: t }
+    );
+
+    await logIssueActivity(
+      {
+        issue_id: issue.issue_id,
+        action: "USER_UNASSIGNED",
+        actor_user_id: user.user_id,
+        previous_status: prevStatus,
+        new_status: nextStatus,
+        note,
+        metadata: {
+          removed_user_id: removedUserId,
+          remaining_assignee_count: remaining.length,
+        },
+      },
+      t
+    );
+
+    await t.commit();
+    fireNotifyIssueUserUnassigned(issueId, {
+      removedUserId,
+      actorUserId: user.user_id,
+    });
+    return getIssueById(issueId);
+  } catch (error) {
+    await t.rollback();
+    throw error;
+  }
+}
+
+async function unassignIssueDepartment(issueId, user, { note } = {}) {
+  const t = await sequelize.transaction();
+  try {
+    const issue = await getIssueOrThrow(issueId, t);
+    assertMarkedByActor(issue, user.user_id);
+    if (TERMINAL_STATUSES.includes(issue.status)) {
+      const err = new Error("Cannot change assignment on a resolved or closed issue.");
+      err.status = 400;
+      throw err;
+    }
+
+    const currentDept = await Department.findByPk(
+      issue.current_assigned_department_id,
+      { attributes: ["department_id", "parent_id", "structure_id"] }
+    );
+    if (!currentDept?.parent_id) {
+      const err = new Error(
+        "Cannot remove department assignment — issue is already at the top department."
+      );
+      err.status = 400;
+      throw err;
+    }
+
+    const parentDept = await Department.findByPk(currentDept.parent_id, {
+      attributes: ["department_id", "name"],
+    });
+    if (!parentDept) {
+      const err = new Error("Parent department not found.");
+      err.status = 400;
+      throw err;
+    }
+
+    const prevStatus = issue.status;
+    const fromDepartmentId = issue.current_assigned_department_id;
+
+    await issue.update(
+      {
+        current_assigned_department_id: parentDept.department_id,
+        status: "ASSIGNED",
+        ...markClearPayload(),
+      },
+      { transaction: t }
+    );
+
+    await logIssueActivity(
+      {
+        issue_id: issue.issue_id,
+        action: "DEPARTMENT_UNASSIGNED",
+        actor_user_id: user.user_id,
+        from_department_id: fromDepartmentId,
+        to_department_id: parentDept.department_id,
+        from_structure_id: issue.current_assigned_structure_id,
+        to_structure_id: issue.current_assigned_structure_id,
+        previous_status: prevStatus,
+        new_status: "ASSIGNED",
+        note,
+        metadata: { assignment_type: "department" },
+      },
+      t
+    );
+
+    await t.commit();
+    fireNotifyIssueAssigned(issueId, {
+      toDepartmentId: parentDept.department_id,
+      actorUserId: user.user_id,
+    });
+    return getIssueById(issueId);
+  } catch (error) {
+    await t.rollback();
+    throw error;
+  }
+}
+
 async function resolveIssue(issueId, user, { action_taken, note, attachment_ids = [] }) {
   const t = await sequelize.transaction();
   try {
@@ -600,7 +1060,25 @@ async function closeIssue(issueId, user, { note }) {
 async function reopenIssue(issueId, user, { note, escalation_reason }) {
   const t = await sequelize.transaction();
   try {
-    const issue = await getIssueOrThrow(issueId, t);
+    const issue = await Issue.findByPk(issueId, {
+      transaction: t,
+      lock: t?.LOCK?.UPDATE,
+      include: [
+        {
+          model: IssueResolution,
+          as: "resolutions",
+          attributes: ["resolved_at"],
+          separate: true,
+          order: [["resolved_at", "DESC"]],
+          limit: 1,
+        },
+      ],
+    });
+    if (!issue) {
+      const err = new Error("Issue not found.");
+      err.status = 404;
+      throw err;
+    }
     if (issue.raised_by_user_id !== user.user_id) {
       const err = new Error("Only the issue creator can reopen the issue.");
       err.status = 403;
@@ -611,6 +1089,9 @@ async function reopenIssue(issueId, user, { note, escalation_reason }) {
       err.status = 400;
       throw err;
     }
+
+    const { assertCanReopenByWindow } = require("../utils/issueReopenWindow");
+    assertCanReopenByWindow(issue);
 
     const prevStatus = issue.status;
     await issue.update(
@@ -701,18 +1182,7 @@ async function resolveStructureIdList(structureId, includeChildren = "true") {
     : await getDescendantStructureIds(structureId);
 }
 
-async function listIssues(query, user = null) {
-  const mergedQuery = user ? await mergeIssueListQuery(query, user) : query;
-
-  if (mergedQuery.__denyAll) {
-    const { parsePagination, buildMeta } = require("../utils/pagination");
-    const { page: p, limit: l } = parsePagination({
-      page: mergedQuery.page,
-      limit: mergedQuery.limit,
-    });
-    return { data: [], meta: buildMeta(0, p, l) };
-  }
-
+async function buildIssueListWhereFromQuery(query = {}) {
   const {
     structure_id,
     include_children = "true",
@@ -721,13 +1191,11 @@ async function listIssues(query, user = null) {
     status,
     priority_id,
     raised_by_user_id,
+    assigned_to_user_id,
     current_assigned_department_id,
     current_assigned_department_scope,
     current_assigned_structure_id,
-    search,
-    page = 1,
-    limit = 10,
-  } = mergedQuery;
+  } = query;
 
   const where = {};
   if (structure_id) {
@@ -753,6 +1221,14 @@ async function listIssues(query, user = null) {
   if (status) where.status = status;
   if (priority_id) where.priority_id = priority_id;
   if (raised_by_user_id) where.raised_by_user_id = raised_by_user_id;
+  if (assigned_to_user_id) {
+    const assignmentRows = await IssueUserAssignment.findAll({
+      where: { user_id: assigned_to_user_id },
+      attributes: ["issue_id"],
+    });
+    const issueIds = assignmentRows.map((r) => r.issue_id);
+    where.issue_id = issueIds.length ? { [Op.in]: issueIds } : { [Op.eq]: null };
+  }
   if (current_assigned_department_id) {
     if (
       current_assigned_department_scope === "subtree" &&
@@ -773,6 +1249,45 @@ async function listIssues(query, user = null) {
   if (current_assigned_structure_id) {
     where.current_assigned_structure_id = current_assigned_structure_id;
   }
+  return where;
+}
+
+function emptyIssueDashboardStats() {
+  return {
+    total: 0,
+    open: 0,
+    escalated: 0,
+    resolved: 0,
+    pending_closure: 0,
+    closed: 0,
+    sla_breached: 0,
+    by_status: [],
+    by_priority: [],
+    sla_breached_recent: [],
+  };
+}
+
+async function listIssues(query, user = null) {
+  const mergedQuery = user ? await mergeIssueListQuery(query, user) : query;
+
+  if (mergedQuery.__denyAll) {
+    const { parsePagination, buildMeta } = require("../utils/pagination");
+    const { page: p, limit: l } = parsePagination({
+      page: mergedQuery.page,
+      limit: mergedQuery.limit,
+    });
+    return { data: [], meta: buildMeta(0, p, l) };
+  }
+
+  const {
+    status,
+    priority_id,
+    search,
+    page = 1,
+    limit = 10,
+  } = mergedQuery;
+
+  const where = await buildIssueListWhereFromQuery(mergedQuery);
 
   const { parsePagination, buildMeta, buildSearchCondition, mergeWhere } = require("../utils/pagination");
   const { page: p, limit: l, offset } = parsePagination({ page, limit });
@@ -790,7 +1305,10 @@ async function listIssues(query, user = null) {
     distinct: true,
   });
 
-  return { data: rows, meta: buildMeta(count, p, l) };
+  return {
+    data: rows.map((row) => serializeIssue(row)),
+    meta: buildMeta(count, p, l),
+  };
 }
 
 async function parseIssueStatsFilters(query = {}) {
@@ -851,7 +1369,8 @@ function buildIssueStatsWhere(filters = {}) {
 }
 
 async function getDashboardStats(filters = {}) {
-  const where = buildIssueStatsWhere(filters);
+  const where =
+    filters.where != null ? filters.where : buildIssueStatsWhere(filters);
   const now = new Date();
   const activeStatuses = ["OPEN", "IN_PROGRESS", "ASSIGNED", "REOPENED"];
   const slaWhere = {
@@ -966,11 +1485,17 @@ module.exports = {
   releaseIssue,
   escalateIssueUp,
   assignIssueDown,
+  assignIssueToUser,
+  unassignIssueUser,
+  unassignIssueDepartment,
+  getAssignmentOptions,
   resolveIssue,
   closeIssue,
   reopenIssue,
   runAutoEscalations,
   getDashboardStats,
+  buildIssueListWhereFromQuery,
+  emptyIssueDashboardStats,
   parseIssueStatsFilters,
   buildIssueStatsWhere,
   simulateEscalationPath,

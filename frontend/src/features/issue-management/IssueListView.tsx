@@ -17,16 +17,21 @@ import { PriorityBadge } from "./components/PriorityBadge";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/hooks/usePermissions";
+import { IssueQueueStats } from "./IssueQueueStats";
+import { cn } from "@/lib/utils";
 import {
   buildAllIssuesScope,
   getSelectableSectors,
   isRootDepartment,
+  ISSUE_FILTER_ALL,
   userCanReadAllIssues,
   userHasGlobalIssueAccess,
+  userIsIssueTasksPrimaryUser,
   type IssueQueueView,
+  type MyIssuesSubView,
 } from "./utils/issueListScope";
 
-const FILTER_ALL = "__all__";
+const FILTER_ALL = ISSUE_FILTER_ALL;
 
 const QUEUE_META: Record<
   IssueQueueView,
@@ -44,11 +49,20 @@ const QUEUE_META: Record<
     title: "My issues",
     description: "Issues you have raised.",
   },
+  tasks: {
+    title: "My tasks",
+    description: "Issues assigned directly to you.",
+  },
 };
 
 interface IssueListViewProps {
   queueView: IssueQueueView;
 }
+
+const MINE_SUB_TABS: { id: MyIssuesSubView; label: string }[] = [
+  { id: "raised", label: "Raised by me" },
+  { id: "tasks", label: "My tasks" },
+];
 
 export function IssueListView({ queueView }: IssueListViewProps) {
   const [pageIndex, setPageIndex] = useState(0);
@@ -56,11 +70,20 @@ export function IssueListView({ queueView }: IssueListViewProps) {
   const [statusFilter, setStatusFilter] = useState(FILTER_ALL);
   const [priorityFilter, setPriorityFilter] = useState(FILTER_ALL);
   const [sectorFilter, setSectorFilter] = useState(FILTER_ALL);
+  const [mySubView, setMySubView] = useState<MyIssuesSubView>("raised");
 
   const router = useRouter();
-  const { check, permissions } = usePermissions();
+  const { check, canAny, permissions } = usePermissions();
   const canCreateIssue = check({ allPermissions: ["ISSUES:CREATE"] });
   const canReadAll = userCanReadAllIssues(permissions);
+  const canHandleIssue = canAny([
+    "ISSUES:ESCALATE",
+    "ISSUES:ASSIGN",
+    "ISSUES:RESOLVE",
+    "ISSUES:UPDATE",
+  ]);
+  const tasksPrimary = userIsIssueTasksPrimaryUser(permissions);
+  const isTasksView = queueView === "tasks";
 
   const { data: profile } = useGetProfileQuery();
   const { data: priorities = [] } = useGetPrioritiesQuery({ is_active: true });
@@ -115,7 +138,9 @@ export function IssueListView({ queueView }: IssueListViewProps) {
       }
     }
 
-    if (queueView === "mine" && profile?.user_id) {
+    if ((queueView === "tasks" || (queueView === "mine" && mySubView === "tasks")) && profile?.user_id) {
+      base.assigned_to_user_id = profile.user_id;
+    } else if (queueView === "mine" && profile?.user_id) {
       base.raised_by_user_id = profile.user_id;
     }
 
@@ -127,6 +152,7 @@ export function IssueListView({ queueView }: IssueListViewProps) {
     priorityFilter,
     sectorFilter,
     queueView,
+    mySubView,
     profile?.department_id,
     profile?.structure_id,
     profile?.user_id,
@@ -140,16 +166,33 @@ export function IssueListView({ queueView }: IssueListViewProps) {
   const issues = response?.data ?? [];
   const totalPages = response?.meta?.totalPages ?? 1;
 
+  const issueDetailHref = (issue: Issue) => {
+    if (isTasksView || tasksPrimary) {
+      return `/issues/mine/${issue.issue_id}`;
+    }
+    if (queueView === "mine" && mySubView === "raised") {
+      return `/issues/mine/${issue.issue_id}`;
+    }
+    if (queueView === "mine" && mySubView === "tasks" && !canHandleIssue) {
+      return `/issues/mine/${issue.issue_id}`;
+    }
+    return `/issues/${issue.issue_id}`;
+  };
+
   const columns: ColumnDef<Issue>[] = [
     { accessorKey: "title", header: "Title" },
-    {
-      id: "sector",
-      header: "Sector",
-      cell: ({ row }) =>
-        row.original.currentStructure?.name ||
-        row.original.structure?.name ||
-        "—",
-    },
+    ...(isTasksView || (queueView === "mine" && mySubView === "tasks")
+      ? []
+      : [
+          {
+            id: "sector",
+            header: "Sector",
+            cell: ({ row }: { row: { original: Issue } }) =>
+              row.original.currentStructure?.name ||
+              row.original.structure?.name ||
+              "—",
+          },
+        ]),
     {
       id: "priority",
       header: "Priority",
@@ -165,6 +208,24 @@ export function IssueListView({ queueView }: IssueListViewProps) {
       header: "Current department",
       cell: ({ row }) => row.original.currentDepartment?.name || "—",
     },
+    ...(queueView === "department" ||
+    isTasksView ||
+    (queueView === "mine" && mySubView === "tasks")
+      ? [
+          {
+            id: "assignee",
+            header:
+              isTasksView || (queueView === "mine" && mySubView === "tasks")
+                ? "Role"
+                : "Assigned to",
+            cell: ({ row }: { row: { original: Issue } }) => {
+              const names = row.original.assignedUsers?.map((u) => u.full_name);
+              if (names?.length) return names.join(", ");
+              return isTasksView || queueView === "mine" ? "—" : "Department queue";
+            },
+          },
+        ]
+      : []),
     {
       id: "sla",
       header: "SLA due",
@@ -180,7 +241,7 @@ export function IssueListView({ queueView }: IssueListViewProps) {
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => router.push(`/issues/${row.original.issue_id}`)}
+          onClick={() => router.push(issueDetailHref(row.original))}
         >
           <Eye className="h-4 w-4" />
         </Button>
@@ -270,7 +331,9 @@ export function IssueListView({ queueView }: IssueListViewProps) {
         ? canReadAll && isRootDept
           ? "Issues assigned to your department and all departments below it."
           : "Issues currently assigned to your department."
-        : "Issues you have raised.";
+        : isTasksView
+          ? "Only issues assigned directly to you are listed here."
+          : "Issues you have raised.";
 
   const actions: ActionButton[] = canCreateIssue
     ? [
@@ -283,10 +346,43 @@ export function IssueListView({ queueView }: IssueListViewProps) {
       ]
     : [];
 
-  const meta = QUEUE_META[queueView];
+  const meta =
+    queueView === "mine"
+      ? mySubView === "tasks"
+        ? QUEUE_META.tasks
+        : QUEUE_META.mine
+      : QUEUE_META[queueView];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <IssueQueueStats
+        queueView={queueView}
+        mySubView={queueView === "mine" ? mySubView : undefined}
+        sectorFilterId={queueView === "all" ? sectorFilter : undefined}
+      />
+
+      {queueView === "mine" && !tasksPrimary && (
+        <div className="flex flex-wrap gap-2 border-b pb-2">
+          {MINE_SUB_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setMySubView(tab.id);
+                setPageIndex(0);
+              }}
+              className={cn(
+                "px-4 py-2 text-sm font-medium rounded-t-md transition-colors",
+                mySubView === tab.id
+                  ? "bg-[#094C81] text-white"
+                  : "text-muted-foreground hover:bg-muted"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
       <p className="text-sm text-muted-foreground">{scopeHint}</p>
       {queueView === "all" && !canReadAll && (
         <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">

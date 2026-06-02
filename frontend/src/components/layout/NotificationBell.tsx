@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useNotificationSocket } from "@/hooks/use-notification-socket";
 import {
   useGetNotificationsQuery,
@@ -22,9 +23,14 @@ import {
 } from "@/redux/api/notificationApi";
 import type { AppNotification } from "@/redux/types/notification";
 
-function notificationHref(n: AppNotification): string | null {
+function notificationHref(
+  n: AppNotification,
+  options?: { useMineDetail?: boolean }
+): string | null {
   if (n.related_entity_type === "issue" && n.related_entity_id) {
-    return `/issues/${n.related_entity_id}`;
+    return options?.useMineDetail
+      ? `/issues/mine/${n.related_entity_id}`
+      : `/issues/${n.related_entity_id}`;
   }
   return null;
 }
@@ -32,6 +38,13 @@ function notificationHref(n: AppNotification): string | null {
 export function NotificationBell() {
   const router = useRouter();
   const { user } = useAuth();
+  const { canAny } = usePermissions();
+  const canHandleIssue = canAny([
+    "ISSUES:ESCALATE",
+    "ISSUES:ASSIGN",
+    "ISSUES:RESOLVE",
+    "ISSUES:UPDATE",
+  ]);
   useNotificationSocket(user?.user_id);
 
   const { data: countData } = useGetUnreadNotificationCountQuery(undefined, {
@@ -54,7 +67,10 @@ export function NotificationBell() {
     if (!n.is_read) {
       await markRead(n.notification_id);
     }
-    const href = notificationHref(n);
+    const href = notificationHref(n, {
+      useMineDetail:
+        !canHandleIssue && n.title !== "Issue assigned to you",
+    });
     if (href) router.push(href);
   };
 

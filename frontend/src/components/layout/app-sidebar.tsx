@@ -16,6 +16,9 @@ import { NavStructures } from "./nav-structures";
 import { useBranding } from "@/providers/BrandingProvider";
 import { useAuth } from "@/hooks/use-auth";
 import { getDefaultHomePath } from "@/lib/routeAccess";
+import { useGetProfileQuery } from "@/redux/api/userApi";
+import { getOrgDisplayName, getHeroTagline } from "@/lib/organizationBranding";
+import { isIssueNavChildVisible } from "@/features/issue-management/utils/issueListScope";
 
 import {
   Sidebar,
@@ -54,11 +57,12 @@ export function AppSidebar() {
   const sidebarLogo = logoSrc || "/logo-land.png";
   const sidebarTitle =
     (locale === "am" ? systemNameAm : systemNameEn)?.trim() ||
-    (locale === "am" ? "የመሬት ባለስልጣን ጎልድን ሰኞ" : "Land Authority Golden Monday");
+    getOrgDisplayName(locale);
   const sidebarSubtitle =
     (locale === "am" ? heroTaglineAm : heroTaglineEn)?.trim() ||
-    (locale === "am" ? "የክስተት አስተዳደር ስርዓት" : "Event Management System");
+    getHeroTagline(locale);
   const pathname = stripLocale(usePathname());
+  const { data: profile } = useGetProfileQuery();
 
   const homeHref = authPermsLoaded ? getDefaultHomePath(authPerms) : "/profile";
 
@@ -66,9 +70,15 @@ export function AppSidebar() {
     canAccessItem(item, userPermissions)
   ).map((item) => ({
     ...item,
-    children: item.children?.filter((c) =>
-      canAccessItem(c, userPermissions)
-    ),
+    children: item.children?.filter((c) => {
+      if (!canAccessItem(c, userPermissions)) return false;
+      if (item.url === "/issues") {
+        return isIssueNavChildVisible(c.url, userPermissions, {
+          departmentId: profile?.department_id,
+        });
+      }
+      return true;
+    }),
   }));
 
 
@@ -84,7 +94,7 @@ export function AppSidebar() {
             <Link href={homeHref} className="flex flex-col items-center">
               <img
                 src={sidebarLogo}
-                alt="Land Authority Golden Monday Logo"
+                alt={`${getOrgDisplayName(locale)} logo`}
                 width={100}
                 height={100}
                 className="mx-auto mb-1 rounded-xl p-2 h-[100px] w-[100px] object-contain"

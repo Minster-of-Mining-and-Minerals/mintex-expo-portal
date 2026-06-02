@@ -10,6 +10,8 @@ const {
   validateCreateIssue,
   validateEscalate,
   validateAssign,
+  validateUnassignNote,
+  validateUnassignUser,
   validateResolve,
   validateClose,
   validateReopen,
@@ -26,6 +28,9 @@ const {
   releaseIssue,
   escalateIssue,
   assignIssue,
+  getAssignmentOptions,
+  unassignIssueUser,
+  unassignIssueDepartment,
   resolveIssue,
   closeIssue,
   reopenIssue,
@@ -39,6 +44,7 @@ router.use(authenticateToken);
 router.get(
   "/dashboard/stats",
   checkPermission("issues", "read"),
+  validateListQuery,
   getDashboardStats
 );
 router.get(
@@ -55,6 +61,11 @@ router.post(
 router.get("/", checkPermission("issues", "read"), validateListQuery, getIssues);
 router.post("/", checkPermission("issues", "create"), validateCreateIssue, createIssue);
 router.get("/:id", checkPermission("issues", "read"), getIssueById);
+router.get(
+  "/:id/assignment-options",
+  checkPermission("issues", "assign"),
+  getAssignmentOptions
+);
 router.get("/:id/timeline", checkPermission("issues", "read"), getIssueTimeline);
 
 router.post("/:id/mark", markIssue);
@@ -70,6 +81,18 @@ router.post(
   checkPermission("issues", "assign"),
   validateAssign,
   assignIssue
+);
+router.post(
+  "/:id/unassign-user",
+  checkPermission("issues", "assign"),
+  validateUnassignUser,
+  unassignIssueUser
+);
+router.post(
+  "/:id/unassign-department",
+  checkPermission("issues", "assign"),
+  validateUnassignNote,
+  unassignIssueDepartment
 );
 router.post(
   "/:id/resolve",

@@ -3,6 +3,7 @@ import type {
   IssuePriority,
   EscalationMode,
   EscalationPreviewData,
+  ReopenAfterUnit,
 } from "../types/issue";
 
 export type CreatePriorityPayload = {
@@ -21,6 +22,8 @@ export type CreatePriorityPayload = {
   require_approval_before_close?: boolean;
   require_top_department_review?: boolean;
   require_structure_admin_approval?: boolean;
+  reopen_after_value?: number | null;
+  reopen_after_unit?: ReopenAfterUnit | null;
   is_active?: boolean;
   sort_order?: number;
 };

@@ -38,8 +38,11 @@ import {
   formStateToPayload,
   formStateToPreviewConfig,
   ESCALATION_MODE_OPTIONS,
+  REOPEN_AFTER_UNIT_OPTIONS,
+  REOPEN_WINDOW_PRESETS,
   type PriorityFormState,
 } from "../priority/priorityFormTypes";
+import { formatReopenWindow } from "@/utils/issueReopenWindow";
 import { EscalationFlowPreview } from "../components/EscalationFlowPreview";
 import { PriorityBadge } from "../components/PriorityBadge";
 
@@ -162,6 +165,12 @@ export function PriorityFormModal({
     }
     if (needsTargetDepartment && !form.target_department_id) {
       toast.error("Select a target department for this escalation mode");
+      return;
+    }
+    const hasReopenValue = Boolean(form.reopen_after_value?.trim());
+    const hasReopenUnit = Boolean(form.reopen_after_unit);
+    if (hasReopenValue !== hasReopenUnit) {
+      toast.error("Set both reopen waiting value and unit, or clear both");
       return;
     }
 
@@ -455,6 +464,101 @@ export function PriorityFormModal({
                   }
                 />
               </div>
+            </div>
+
+            <div className="rounded-md border p-4 space-y-3">
+              <p className="text-sm font-medium">Reopen waiting period</p>
+              <p className="text-xs text-muted-foreground">
+                Minimum time after an issue is closed (or resolved) before the
+                creator can reopen it. Leave empty to allow immediate reopen.
+              </p>
+              <div className="space-y-2">
+                <Label>Quick presets</Label>
+                <Select
+                  value={
+                    REOPEN_WINDOW_PRESETS.find(
+                      (p) =>
+                        String(p.reopen_after_value) === form.reopen_after_value &&
+                        p.reopen_after_unit === form.reopen_after_unit
+                    )?.value || "__custom__"
+                  }
+                  onValueChange={(v) => {
+                    if (v === "__none__") {
+                      patch({ reopen_after_value: "", reopen_after_unit: "" });
+                      return;
+                    }
+                    if (v === "__custom__") return;
+                    const preset = REOPEN_WINDOW_PRESETS.find((p) => p.value === v);
+                    if (preset) {
+                      patch({
+                        reopen_after_value: String(preset.reopen_after_value),
+                        reopen_after_unit: preset.reopen_after_unit,
+                      });
+                    }
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose preset or custom" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">No waiting period</SelectItem>
+                    {REOPEN_WINDOW_PRESETS.map((p) => (
+                      <SelectItem key={p.value} value={p.value}>
+                        {p.label}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="__custom__">Custom</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Wait duration</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={form.reopen_after_value}
+                    onChange={(e) => patch({ reopen_after_value: e.target.value })}
+                    placeholder="e.g. 24"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Unit</Label>
+                  <Select
+                    value={form.reopen_after_unit || "__none__"}
+                    onValueChange={(v) =>
+                      patch({
+                        reopen_after_unit:
+                          v === "__none__" ? "" : (v as PriorityFormState["reopen_after_unit"]),
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Unit" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">—</SelectItem>
+                      {REOPEN_AFTER_UNIT_OPTIONS.map((u) => (
+                        <SelectItem key={u.value} value={u.value}>
+                          {u.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              {form.reopen_after_value && form.reopen_after_unit && (
+                <p className="text-xs text-muted-foreground">
+                  Creators must wait{" "}
+                  <span className="font-medium">
+                    {formatReopenWindow(
+                      Number(form.reopen_after_value),
+                      form.reopen_after_unit
+                    )}
+                  </span>{" "}
+                  after closure before reopening.
+                </p>
+              )}
             </div>
           </TabsContent>
 

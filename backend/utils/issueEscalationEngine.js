@@ -31,6 +31,8 @@ function buildPrioritySnapshot(priority) {
     require_approval_before_close: plain.require_approval_before_close,
     require_top_department_review: plain.require_top_department_review,
     require_structure_admin_approval: plain.require_structure_admin_approval,
+    reopen_after_value: plain.reopen_after_value,
+    reopen_after_unit: plain.reopen_after_unit,
     captured_at: new Date().toISOString(),
   };
 }

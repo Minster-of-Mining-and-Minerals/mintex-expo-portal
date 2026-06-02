@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "react-toastify";
-import { useChangePasswordMutation } from "@/redux/api/userApi";
+import { AuthBrandingTitle } from "@/components/layout/AuthBrandingTitle";
 import { useRouter } from "@/i18n/navigation";
 import { useSession } from "next-auth/react";
 import { Lock, ArrowLeftIcon, EyeIcon, EyeOffIcon, AlertCircle } from "lucide-react";
@@ -106,9 +106,7 @@ export default function ChangePasswordPage() {
         <div className="w-full px-8 lg:px-16 py-12 flex items-center justify-center">
           <div className="w-full max-w-md">
             <div className="text-center mb-8">
-              <h1 className="text-2xl font-bold text-golden-dark mb-4">
-                Land Authority Golden Monday Event Management System
-              </h1>
+              <AuthBrandingTitle className="mb-4" />
               <h2 className="text-xl font-bold text-golden-dark mb-2">
                 {isFirstLogin ? "Security Update" : "Change Password"}
               </h2>

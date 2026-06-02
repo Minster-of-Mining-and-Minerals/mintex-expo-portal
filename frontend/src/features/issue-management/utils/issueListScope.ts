@@ -1,8 +1,47 @@
 import type { Structure } from "@/redux/types/structure";
 
-export type IssueQueueView = "all" | "department" | "mine";
+export type IssueQueueView = "all" | "department" | "mine" | "tasks";
+
+/** Sub-view on the My issues page */
+export type MyIssuesSubView = "raised" | "tasks";
+
+export const ISSUE_FILTER_ALL = "__all__" as const;
 
 export const ISSUE_READ_ALL_PERMISSION = "ISSUES:READ_ALL" as const;
+export const ISSUE_READ_PERMISSION = "ISSUES:READ" as const;
+
+const ISSUE_HANDLER_PERMISSIONS = [
+  "ISSUES:ESCALATE",
+  "ISSUES:ASSIGN",
+  "ISSUES:RESOLVE",
+  "ISSUES:UPDATE",
+] as const;
+
+export function userHasIssueHandlerPermissions(
+  permissions: readonly string[] = []
+): boolean {
+  return ISSUE_HANDLER_PERMISSIONS.some((p) => permissions.includes(p));
+}
+
+/** Users whose primary issues entry is assigned tasks (read-only assignees). */
+export function userIsIssueTasksPrimaryUser(
+  permissions: readonly string[] = []
+): boolean {
+  return (
+    permissions.includes(ISSUE_READ_PERMISSION) &&
+    !userCanReadAllIssues(permissions) &&
+    !userHasIssueHandlerPermissions(permissions)
+  );
+}
+
+export type IssueDashboardStatsParams = {
+  structure_id?: string;
+  include_children?: boolean;
+  structure_scope?: "origin" | "tree" | "assigned";
+  raised_by_user_id?: string;
+  current_assigned_department_id?: string;
+  current_assigned_department_scope?: "exact" | "subtree";
+};
 
 export function userCanReadAllIssues(
   permissions: readonly string[] = []
@@ -78,10 +117,31 @@ export function getSelectableSectors(
 export function getDefaultIssuesListPath(
   permissions: readonly string[],
   departmentId?: string | null
-): "/issues/all" | "/issues/department" | "/issues/mine" {
+): "/issues/all" | "/issues/department" | "/issues/mine" | "/issues/tasks" {
   if (userCanReadAllIssues(permissions)) return "/issues/all";
+  if (userIsIssueTasksPrimaryUser(permissions)) return "/issues/tasks";
+  if (departmentId && userHasIssueHandlerPermissions(permissions)) {
+    return "/issues/department";
+  }
   if (departmentId) return "/issues/department";
   return "/issues/mine";
+}
+
+/** Whether a nav child under Issues should be shown for this user. */
+export function isIssueNavChildVisible(
+  childUrl: string,
+  permissions: readonly string[],
+  options?: { departmentId?: string | null }
+): boolean {
+  const { departmentId } = options ?? {};
+  const tasksPrimary = userIsIssueTasksPrimaryUser(permissions);
+
+  if (childUrl === "/issues/tasks") return true;
+  if (tasksPrimary) return false;
+  if (childUrl === "/issues/all") return userCanReadAllIssues(permissions);
+  if (childUrl === "/issues/department") return Boolean(departmentId);
+  if (childUrl === "/issues/mine") return true;
+  return true;
 }
 
 export function buildAllIssuesScope(params: {
@@ -138,4 +198,67 @@ export function buildAllIssuesScope(params: {
     structure_scope: "assigned",
     include_children: false,
   };
+}
+
+/** Query params for issue dashboard stats — mirrors each queue's list scope. */
+export function buildIssueQueueStatsParams(options: {
+  queueView: IssueQueueView;
+  mySubView?: MyIssuesSubView;
+  permissions: readonly string[];
+  profile?: {
+    user_id?: string;
+    structure_id?: string | null;
+    department_id?: string | null;
+    department?: { parent_id?: string | null; level?: number } | null;
+  } | null;
+  sectorFilterId?: string;
+}): IssueDashboardStatsParams {
+  const {
+    queueView,
+    mySubView = "raised",
+    permissions,
+    profile,
+    sectorFilterId = ISSUE_FILTER_ALL,
+  } = options;
+
+  if (queueView === "tasks") {
+    if (!profile?.user_id) return {};
+    return { assigned_to_user_id: profile.user_id };
+  }
+
+  if (queueView === "mine") {
+    if (!profile?.user_id) return {};
+    if (mySubView === "tasks") {
+      return { assigned_to_user_id: profile.user_id };
+    }
+    return { raised_by_user_id: profile.user_id };
+  }
+
+  if (queueView === "department") {
+    if (!profile?.department_id) return {};
+    const canReadAll = userCanReadAllIssues(permissions);
+    const isRootDept = isRootDepartment(profile.department);
+    const params: IssueDashboardStatsParams = {
+      current_assigned_department_id: profile.department_id,
+    };
+    if (canReadAll && isRootDept && profile.structure_id) {
+      params.current_assigned_department_scope = "subtree";
+      params.structure_id = profile.structure_id;
+    }
+    return params;
+  }
+
+  const scope = buildAllIssuesScope({
+    permissions,
+    profileStructureId: profile?.structure_id,
+    sectorFilterId,
+  });
+
+  const params: IssueDashboardStatsParams = {};
+  if (scope.structure_id) params.structure_id = scope.structure_id;
+  if (scope.structure_scope) params.structure_scope = scope.structure_scope;
+  if (scope.include_children !== undefined) {
+    params.include_children = scope.include_children;
+  }
+  return params;
 }

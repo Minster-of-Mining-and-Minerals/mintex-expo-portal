@@ -32,7 +32,26 @@ const escalateSchema = Joi.object({
 });
 
 const assignSchema = Joi.object({
-  to_department_id: uuid.required(),
+  assignment_type: Joi.string().valid("department", "user").default("department"),
+  to_department_id: uuid.when("assignment_type", {
+    is: "department",
+    then: Joi.required(),
+    otherwise: Joi.optional().allow(null),
+  }),
+  to_user_id: uuid.when("assignment_type", {
+    is: "user",
+    then: Joi.required(),
+    otherwise: Joi.optional().allow(null),
+  }),
+  note: Joi.string().optional().allow("", null),
+});
+
+const unassignNoteSchema = Joi.object({
+  note: Joi.string().optional().allow("", null),
+});
+
+const unassignUserSchema = Joi.object({
+  to_user_id: uuid.required(),
   note: Joi.string().optional().allow("", null),
 });
 
@@ -74,6 +93,7 @@ const listQuerySchema = Joi.object({
     .optional(),
   priority_id: uuid.optional(),
   raised_by_user_id: uuid.optional(),
+  assigned_to_user_id: uuid.optional(),
   current_assigned_department_id: uuid.optional(),
   current_assigned_department_scope: Joi.string()
     .valid("exact", "subtree")
@@ -88,6 +108,8 @@ module.exports = {
   validateCreateIssue: validate(createIssueSchema),
   validateEscalate: validate(escalateSchema),
   validateAssign: validate(assignSchema),
+  validateUnassignNote: validate(unassignNoteSchema),
+  validateUnassignUser: validate(unassignUserSchema),
   validateResolve: validate(resolveSchema),
   validateClose: validate(closeSchema),
   validateReopen: validate(reopenSchema),

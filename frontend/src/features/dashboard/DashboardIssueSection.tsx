@@ -97,8 +97,14 @@ export function DashboardIssueSection({
       )}
 
       {isLoading && !data ? (
-        <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-          {Array.from({ length: 7 }).map((_, i) => (
+        <div
+          className={
+            compact
+              ? "grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+              : "grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7"
+          }
+        >
+          {Array.from({ length: compact ? 5 : 7 }).map((_, i) => (
             <StatCardSkeleton key={i} />
           ))}
         </div>
@@ -146,19 +152,17 @@ export function DashboardIssueSection({
             />
           )}
           <DashboardStatCard
+            title="Closed"
+            value={fmt(data?.closed)}
+            icon={ListTodo}
+            variant="issue-closed"
+          />
+          <DashboardStatCard
             title="SLA breached"
             value={fmt(data?.sla_breached)}
             icon={AlertTriangle}
             variant="issue-sla"
           />
-          {!compact && (
-            <DashboardStatCard
-              title="Closed"
-              value={fmt(data?.closed)}
-              icon={ListTodo}
-              variant="issue-closed"
-            />
-          )}
         </div>
       )}
 

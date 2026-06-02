@@ -4,7 +4,7 @@ import "./globals.css";
 import ReduxProvider from "@/providers/ReduxProvider";
 import "react-toastify/dist/ReactToastify.css";
 import { NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -13,6 +13,7 @@ import NextTopLoader from "nextjs-toploader";
 import { BreadcrumbProvider } from "@/providers/BreadcrumbProvider";
 import { SessionProvider } from "next-auth/react";
 import AuthInitializer from "@/providers/AuthInitializer";
+import { auth } from "@/auth";
 
 type Props = {
   children: React.ReactNode;
@@ -28,9 +29,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+import { DASHBOARD_PRODUCT_NAME_EN } from "@/lib/organizationBranding";
+
 export const metadata: Metadata = {
-  title: "Land Authority Golden Monday Event Management System",
-  description: "Land Authority Golden Monday Event Management System",
+  title: DASHBOARD_PRODUCT_NAME_EN,
+  description: DASHBOARD_PRODUCT_NAME_EN,
   icons: {
     icon: [
       { url: "/favicon_io/favicon.ico" },
@@ -51,6 +54,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   // Enable static rendering
   setRequestLocale(locale);
 
+  const [session, messages] = await Promise.all([auth(), getMessages()]);
+
   return (
     <html lang={locale}>
       <body
@@ -58,9 +63,9 @@ export default async function LocaleLayout({ children, params }: Props) {
       >
         <NextTopLoader showSpinner={false} />
 
-        <SessionProvider>
+        <SessionProvider session={session}>
           <ReduxProvider>
-            <NextIntlClientProvider>
+            <NextIntlClientProvider locale={locale} messages={messages}>
               <BreadcrumbProvider>
                 <AuthInitializer>{children}</AuthInitializer>
               </BreadcrumbProvider>

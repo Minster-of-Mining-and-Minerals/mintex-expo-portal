@@ -12,6 +12,8 @@ const DEFAULT_PRIORITIES = [
     sort_order: 1,
     sla_hours: 168,
     auto_escalate_enabled: false,
+    reopen_after_value: 7,
+    reopen_after_unit: "DAY",
   },
   {
     code: "MEDIUM",
@@ -23,6 +25,8 @@ const DEFAULT_PRIORITIES = [
     sla_hours: 48,
     auto_escalate_enabled: true,
     auto_escalate_after_hours: 24,
+    reopen_after_value: 3,
+    reopen_after_unit: "DAY",
   },
   {
     code: "HIGH",
@@ -34,6 +38,8 @@ const DEFAULT_PRIORITIES = [
     auto_escalate_enabled: true,
     auto_escalate_after_hours: 8,
     require_top_department_review: true,
+    reopen_after_value: 1,
+    reopen_after_unit: "DAY",
   },
   {
     code: "CRITICAL",
@@ -45,6 +51,8 @@ const DEFAULT_PRIORITIES = [
     auto_escalate_enabled: true,
     auto_escalate_after_hours: 2,
     require_structure_admin_approval: true,
+    reopen_after_value: 24,
+    reopen_after_unit: "HOUR",
   },
   {
     code: "EMERGENCY",
@@ -57,6 +65,8 @@ const DEFAULT_PRIORITIES = [
     auto_escalate_after_hours: 1,
     require_approval_before_close: true,
     require_structure_admin_approval: true,
+    reopen_after_value: 1,
+    reopen_after_unit: "HOUR",
   },
 ];
 
@@ -89,6 +99,8 @@ module.exports = {
           require_top_department_review: p.require_top_department_review || false,
           require_structure_admin_approval:
             p.require_structure_admin_approval || false,
+          reopen_after_value: p.reopen_after_value ?? null,
+          reopen_after_unit: p.reopen_after_unit ?? null,
           is_active: true,
           sort_order: p.sort_order,
           created_by: null,

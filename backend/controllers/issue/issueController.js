@@ -2,6 +2,7 @@
 
 const issueService = require("../../services/issueEscalationService");
 const { simulateEscalationPath } = require("../../utils/issueEscalationEngine");
+const { assertCanViewIssue } = require("../../utils/issueListAccess");
 const { Issue, IssuePriority } = require("../../models");
 
 const ISSUE_HANDLER_PERMISSIONS = [
@@ -59,6 +60,7 @@ const getIssues = async (req, res) => {
 
 const getIssueById = async (req, res) => {
   try {
+    await assertCanViewIssue(req.params.id, req.user);
     const data = await issueService.getIssueById(req.params.id);
     if (!data) {
       return res.status(404).json({ success: false, message: "Issue not found." });
@@ -69,7 +71,7 @@ const getIssueById = async (req, res) => {
       data,
     });
   } catch (error) {
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
       message: error.message || "Failed to fetch issue.",
     });
@@ -78,6 +80,7 @@ const getIssueById = async (req, res) => {
 
 const getIssueTimeline = async (req, res) => {
   try {
+    await assertCanViewIssue(req.params.id, req.user);
     const issue = await issueService.getIssueById(req.params.id);
     if (!issue) {
       return res.status(404).json({ success: false, message: "Issue not found." });
@@ -91,7 +94,7 @@ const getIssueTimeline = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
       message: error.message || "Failed to fetch timeline.",
     });
@@ -154,20 +157,82 @@ const releaseIssue = async (req, res) => {
 
 const assignIssue = async (req, res) => {
   try {
-    const data = await issueService.assignIssueDown(
-      req.params.id,
-      req.user,
-      req.body
-    );
+    const { assignment_type = "department", to_department_id, to_user_id, note } =
+      req.body;
+    const data =
+      assignment_type === "user"
+        ? await issueService.assignIssueToUser(req.params.id, req.user, {
+            to_user_id,
+            note,
+          })
+        : await issueService.assignIssueDown(req.params.id, req.user, {
+            to_department_id,
+            note,
+          });
     return res.status(200).json({
       success: true,
-      message: "Issue assigned successfully.",
+      message:
+        assignment_type === "user"
+          ? "Issue assigned to user successfully."
+          : "Issue assigned to department successfully.",
       data,
     });
   } catch (error) {
     return res.status(error.status || 500).json({
       success: false,
       message: error.message || "Failed to assign issue.",
+    });
+  }
+};
+
+const getAssignmentOptions = async (req, res) => {
+  try {
+    const data = await issueService.getAssignmentOptions(req.params.id);
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to load assignment options.",
+    });
+  }
+};
+
+const unassignIssueUser = async (req, res) => {
+  try {
+    const data = await issueService.unassignIssueUser(
+      req.params.id,
+      req.user,
+      req.body
+    );
+    return res.status(200).json({
+      success: true,
+      message: "User assignment removed.",
+      data,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to remove user assignment.",
+    });
+  }
+};
+
+const unassignIssueDepartment = async (req, res) => {
+  try {
+    const data = await issueService.unassignIssueDepartment(
+      req.params.id,
+      req.user,
+      req.body
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Department assignment updated.",
+      data,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to remove department assignment.",
     });
   }
 };
@@ -230,11 +295,22 @@ const reopenIssue = async (req, res) => {
 
 const getDashboardStats = async (req, res) => {
   try {
-    const filters = await issueService.parseIssueStatsFilters(req.query);
-    const data = await issueService.getDashboardStats(filters);
+    const { mergeIssueListQuery } = require("../../utils/issueListAccess");
+    const mergedQuery = await mergeIssueListQuery(req.query, req.user);
+
+    if (mergedQuery.__denyAll) {
+      return res.status(200).json({
+        success: true,
+        data: issueService.emptyIssueDashboardStats(),
+      });
+    }
+
+    const where = await issueService.buildIssueListWhereFromQuery(mergedQuery);
+    const data = await issueService.getDashboardStats({ where });
     return res.status(200).json({ success: true, data });
   } catch (error) {
-    return res.status(500).json({
+    const status = error.status || 500;
+    return res.status(status).json({
       success: false,
       message: error.message || "Failed to fetch dashboard stats.",
     });
@@ -299,6 +375,9 @@ module.exports = {
   releaseIssue,
   escalateIssue,
   assignIssue,
+  getAssignmentOptions,
+  unassignIssueUser,
+  unassignIssueDepartment,
   resolveIssue,
   closeIssue,
   reopenIssue,

@@ -33,6 +33,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "marked_by_user_id",
         as: "markedBy",
       });
+      Issue.belongsTo(models.User, {
+        foreignKey: "assigned_to_user_id",
+        as: "assignedTo",
+      });
       Issue.belongsTo(models.IssuePriority, {
         foreignKey: "priority_id",
         as: "priority",
@@ -52,6 +56,10 @@ module.exports = (sequelize, DataTypes) => {
       Issue.hasMany(models.IssueActivityLog, {
         foreignKey: "issue_id",
         as: "activityLogs",
+      });
+      Issue.hasMany(models.IssueUserAssignment, {
+        foreignKey: "issue_id",
+        as: "userAssignments",
       });
     }
   }
@@ -88,6 +96,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: "OPEN",
       },
       marked_by_user_id: { type: DataTypes.UUID, allowNull: true },
+      assigned_to_user_id: { type: DataTypes.UUID, allowNull: true },
       marked_at: { type: DataTypes.DATE, allowNull: true },
       status_before_mark: { type: DataTypes.STRING(50), allowNull: true },
       sla_due_at: { type: DataTypes.DATE, allowNull: true },

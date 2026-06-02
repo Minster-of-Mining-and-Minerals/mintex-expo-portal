@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { usePermissions } from "@/hooks/usePermissions";
 import Loading01 from "@/features/template/component/Loading/Loading01";
+import { HERO_TAGLINE_EN, ORG_NAME_AM, ORG_NAME_EN } from "@/lib/organizationBranding";
 
 export default function BrandingSettingsPage() {
   const { can, isLoading: permLoading } = usePermissions();
@@ -170,7 +171,7 @@ export default function BrandingSettingsPage() {
                   value={systemNameEn}
                   onChange={(e) => setSystemNameEn(e.target.value)}
                   disabled={disabledFields}
-                  placeholder="Land Authority Golden Monday"
+                  placeholder={ORG_NAME_EN}
                   className="w-full min-w-0"
                 />
               </div>
@@ -181,7 +182,7 @@ export default function BrandingSettingsPage() {
                   value={systemNameAm}
                   onChange={(e) => setSystemNameAm(e.target.value)}
                   disabled={disabledFields}
-                  placeholder="የመሬት ባለስልጣን ጎልድን ሰኞ"
+                  placeholder={ORG_NAME_AM}
                   className="w-full min-w-0"
                 />
               </div>
@@ -218,7 +219,7 @@ export default function BrandingSettingsPage() {
                       value={heroTaglineEn}
                       onChange={(e) => setHeroTaglineEn(e.target.value)}
                       disabled={disabledFields}
-                      placeholder="Event Management System"
+                      placeholder={HERO_TAGLINE_EN}
                       className="w-full min-w-0"
                     />
                   </div>

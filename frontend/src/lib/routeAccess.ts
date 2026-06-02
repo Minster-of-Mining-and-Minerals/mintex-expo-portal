@@ -32,6 +32,7 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/issues/create", required: { allPermissions: ["ISSUES:CREATE"] } },
   { prefix: "/issues/all", required: { allPermissions: ["ISSUES:READ_ALL"] } },
   { prefix: "/issues/department", required: { anyPermissions: ["ISSUES:READ"] } },
+  { prefix: "/issues/tasks", required: { anyPermissions: ["ISSUES:READ"] } },
   { prefix: "/issues/mine", required: { anyPermissions: ["ISSUES:READ"] } },
   { prefix: "/issues", required: { anyPermissions: ["ISSUES:READ", "ISSUES:READ_ALL"] } },
   {

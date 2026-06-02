@@ -1,6 +1,7 @@
 const { sendEmail } = require("../utils/sendEmail");
 const { EventParticipant, EventSchedule, User, sequelize } = require("../models");
 const { userCanReceiveSessionLink } = require("../utils/userPermissions");
+const { DEFAULT_APP_NAME } = require("../utils/organizationBranding");
 
 /**
  * Sends an invitation email to a participant and updates their status to SENT.
@@ -68,7 +69,7 @@ Your unique attendance code is: ${participant.attendance_code}
 We look forward to seeing you there.
 
 Best regards,
-${process.env.APP_NAME || "Land Authority Golden Monday Event Management System"}
+${process.env.APP_NAME || DEFAULT_APP_NAME}
         `;
 
         await sendEmail(user.email, subject, text);

@@ -9,6 +9,7 @@ const bodyParser = require("body-parser");
 dotenv.config();
 
 const { swaggerUi, swaggerSpec } = require("./swagger");
+const { DEFAULT_APP_NAME } = require("./utils/organizationBranding");
 
 // ================== Here Import Routes=================
 
@@ -165,7 +166,7 @@ app.use("/api/system-branding", systemBrandingRoutes);
 
 // ================== Root Endpoint ==================
 app.get("/", (req, res) => {
-  res.json({ message: "Welcome to Land Authority Golden Monday Event Management System API 🚀" });
+  res.json({ message: `Welcome to ${process.env.APP_NAME || DEFAULT_APP_NAME} API 🚀` });
 });
 
 // ================== Error Handler ==================

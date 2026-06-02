@@ -3,6 +3,7 @@
 const Joi = require("joi");
 
 const uuid = Joi.string().uuid();
+const reopenAfterUnits = ["HOUR", "DAY", "WEEK"];
 const escalationModes = [
   "NORMAL_FLOW",
   "DIRECT_TO_PARENT",
@@ -40,15 +41,32 @@ const priorityBody = {
   require_approval_before_close: Joi.boolean().optional(),
   require_top_department_review: Joi.boolean().optional(),
   require_structure_admin_approval: Joi.boolean().optional(),
+  reopen_after_value: Joi.number().integer().min(1).optional().allow(null),
+  reopen_after_unit: Joi.string()
+    .valid(...reopenAfterUnits)
+    .optional()
+    .allow(null),
   is_active: Joi.boolean().optional(),
   sort_order: Joi.number().integer().optional(),
 };
 
-const createSchema = Joi.object(priorityBody);
-const updateSchema = Joi.object(priorityBody).fork(
-  ["name", "code"],
-  (s) => s.optional()
-);
+const reopenWindowRule = (obj, helpers) => {
+  const { reopen_after_value: v, reopen_after_unit: u } = obj;
+  const hasValue = v != null && v !== "";
+  const hasUnit = u != null && u !== "";
+  if (hasValue !== hasUnit) {
+    return helpers.error("any.custom", {
+      message:
+        "Reopen waiting period requires both value and unit, or leave both empty.",
+    });
+  }
+  return obj;
+};
+
+const createSchema = Joi.object(priorityBody).custom(reopenWindowRule);
+const updateSchema = Joi.object(priorityBody)
+  .fork(["name", "code"], (s) => s.optional())
+  .custom(reopenWindowRule);
 
 const reorderSchema = Joi.object({
   items: Joi.array()
@@ -76,6 +94,11 @@ const priorityConfigSchema = Joi.object({
   require_approval_before_close: Joi.boolean().optional(),
   require_top_department_review: Joi.boolean().optional(),
   require_structure_admin_approval: Joi.boolean().optional(),
+  reopen_after_value: Joi.number().integer().min(1).optional().allow(null),
+  reopen_after_unit: Joi.string()
+    .valid(...reopenAfterUnits)
+    .optional()
+    .allow(null),
 });
 
 const previewSchema = Joi.object({

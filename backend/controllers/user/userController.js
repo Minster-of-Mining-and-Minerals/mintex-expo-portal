@@ -19,6 +19,7 @@ const { Op } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { generateRandomPassword } = require("../../utils/password");
 const { sendEmail } = require("../../utils/sendEmail");
+const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
 const {
   parsePagination,
@@ -148,7 +149,7 @@ const createUser = async (req, res) => {
     // ====== Send welcome email ======
     await sendEmail(
       email,
-      `Welcome to ${process.env.APP_NAME}!`,
+      `Welcome to ${process.env.APP_NAME || DEFAULT_APP_NAME}!`,
       `
       Dear ${full_name},
       Your account has been successfully created.
@@ -627,7 +628,7 @@ const resetUserPassword = async (req, res) => {
     // Send email notification
     await sendEmail(
       user.email,
-      `Password Reset - ${process.env.APP_NAME}`,
+      `Password Reset - ${process.env.APP_NAME || DEFAULT_APP_NAME}`,
       `
       Dear ${user.full_name},
       Your password has been reset successfully.

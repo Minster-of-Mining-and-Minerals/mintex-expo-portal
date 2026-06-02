@@ -17,6 +17,7 @@ import { PermissionGuard } from "@/utils/PermissionGuard";
 import { CreateStructureModal } from "./modals/CreateStructureModal";
 import { useSession } from "next-auth/react";
 import { GitForkIcon } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
  
 /**
  * Converts a StructureNode to D3Tree format
@@ -44,16 +45,23 @@ const CustomNode: React.FC<CustomNodeProps> = ({
   nodeDatum,
   toggleNode,
   onAddChild,
+  onViewDetail,
   permissions = [],
 }) => {
   const hasChildren = !!nodeDatum.children?.length;
   const isActive = nodeDatum.attributes.is_active;
   const isCollapsed = nodeDatum.__rd3t?.collapsed ?? false;
+  const nodeId = nodeDatum.attributes.node_id;
+
+  const handleViewDetail = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onViewDetail?.(nodeId);
+  };
 
   const handleAddChild = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (onAddChild) {
-      onAddChild(nodeDatum.attributes.node_id);
+      onAddChild(nodeId);
     }
   };
 
@@ -100,15 +108,20 @@ const CustomNode: React.FC<CustomNodeProps> = ({
           )}
 
           <div className="flex flex-row justify-center gap-3">
-            <button className="flex-1 bg-gray-100 hover:bg-gray-200 text-[#073954] font-semibold py-2 rounded-lg transition-colors duration-200 text-xs">
-              Details
+            <button
+              type="button"
+              onClick={handleViewDetail}
+              className="flex-1 bg-gray-100 hover:bg-gray-200 text-[#073954] font-semibold py-2 rounded-lg transition-colors duration-200 text-xs"
+            >
+              View
             </button>
             <PermissionGuard requireAll={permissions}>
               <button
+                type="button"
                 onClick={handleAddChild}
                 className="flex-1 bg-[#073954] hover:bg-[#0a4d70] text-white font-semibold py-2 rounded-lg transition-colors duration-200 text-xs"
               >
-                Add Child
+                Add child
               </button>
             </PermissionGuard>
           </div>
@@ -123,6 +136,7 @@ const StructureHierarchyD3Tree: React.FC<HierarchyD3TreeProps> = ({
   isLoading = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const { data: session } = useSession();
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
@@ -130,6 +144,10 @@ const StructureHierarchyD3Tree: React.FC<HierarchyD3TreeProps> = ({
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedParentId, setSelectedParentId] = useState<string>("");
+
+  const handleViewDetail = (structureId: string) => {
+    router.push(`/structures/${structureId}`);
+  };
 
   const handleAddChild = (parentId: string) => {
     setSelectedParentId(parentId);
@@ -256,6 +274,7 @@ const StructureHierarchyD3Tree: React.FC<HierarchyD3TreeProps> = ({
                   <CustomNode
                     nodeDatum={props.nodeDatum as unknown as D3TreeNode & { __rd3t?: { collapsed?: boolean } }}
                     toggleNode={props.toggleNode}
+                    onViewDetail={handleViewDetail}
                     onAddChild={handleAddChild}
                     permissions={createPermission}
                   />

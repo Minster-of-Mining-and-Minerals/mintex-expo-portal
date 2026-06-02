@@ -1,5 +1,6 @@
 "use client";
 
+import { DASHBOARD_PRODUCT_NAME_EN } from "@/lib/organizationBranding";
 import React, { useRef } from "react";
 import { useParams } from "next/navigation";
 import { useGetParticipantByTokenQuery } from "@/redux/api/eventParticipantApi";
@@ -252,7 +253,7 @@ export default function EventCardPage() {
 
         {/* Footer */}
         <p className="text-center mt-8 text-xs text-gray-400">
-          Powered by Land Authority Golden Monday Event Management System
+          Powered by {DASHBOARD_PRODUCT_NAME_EN}
         </p>
       </div>
     </div>

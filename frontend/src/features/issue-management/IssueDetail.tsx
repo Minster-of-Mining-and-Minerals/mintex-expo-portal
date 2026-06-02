@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useState, useEffect, useMemo } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { AnimatePresence } from "framer-motion";
 import { ArrowLeft, Bookmark, Check, Lock, Unlock } from "lucide-react";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -25,41 +24,31 @@ import { PermissionGuard } from "@/utils/PermissionGuard";
 import { toast } from "sonner";
 import { useGetProfileQuery } from "@/redux/api/userApi";
 import { IssueDetailOverview } from "./components/IssueDetailOverview";
-import { IssueRecordSection } from "./components/IssueRecordSection";
-import { IssueInfoTile } from "./components/IssueInfoTile";
-import { ClosureMediaPreview } from "@/features/event-management/ClosureMediaPreview";
+import { IssueDetailRecords } from "./components/IssueDetailRecords";
 import { ResolutionPreview } from "./panels/ResolutionPreview";
 import { EscalationPreview } from "./panels/EscalationPreview";
 import { AssignPreview } from "./panels/AssignPreview";
 import { IssueHistoryLogPanel } from "./panels/IssueHistoryLogPanel";
 import type { PermissionKey } from "@/lib/permissions";
-import type { IssueEscalationRow, IssueResolutionRow } from "@/redux/types/issue";
-
+import {
+  canReopenIssueNow,
+  formatReopenCountdown,
+  formatReopenWindow,
+  getReopenAvailableAt,
+  getReopenPolicyFromIssue,
+} from "@/utils/issueReopenWindow";
 type IssueAction = "resolve" | "escalate" | "assign" | null;
 
 const TERMINAL_STATUSES = ["RESOLVED", "CLOSED"];
 const MARKABLE_STATUSES = ["OPEN", "IN_PROGRESS", "ASSIGNED", "ESCALATED", "REOPENED"];
 
-function escalationDirectionLabel(direction: IssueEscalationRow["direction"]) {
-  switch (direction) {
-    case "UP":
-      return "Escalated up";
-    case "DOWN":
-      return "Escalated down";
-    case "ASSIGN":
-      return "Assigned";
-    case "AUTO":
-      return "Auto-escalated";
-    default:
-      return direction;
-  }
-}
-
 export default function IssueDetail() {
   const params = useParams();
+  const router = useRouter();
   const issueId = params?.id as string;
   const [selectedAction, setSelectedAction] = useState<IssueAction>(null);
   const [openTimeline, setOpenTimeline] = useState(false);
+  const [reopenTick, setReopenTick] = useState(0);
 
   const { data: profile } = useGetProfileQuery();
   const { data: issue, isLoading } = useGetIssueByIdQuery(issueId, {
@@ -76,14 +65,42 @@ export default function IssueDetail() {
   );
 
   const isCreator = profile?.user_id === issue?.raised_by_user_id;
-  const canClose = isCreator && issue?.status === "RESOLVED";
-  const canReopen = isCreator && ["RESOLVED", "CLOSED"].includes(issue?.status || "");
   const canHandleIssue = canAny([
     "ISSUES:ESCALATE",
     "ISSUES:ASSIGN",
     "ISSUES:RESOLVE",
     "ISSUES:UPDATE",
   ]);
+  const canClose =
+    canHandleIssue && isCreator && issue?.status === "RESOLVED";
+  const canReopenBase =
+    canHandleIssue &&
+    isCreator &&
+    ["RESOLVED", "CLOSED"].includes(issue?.status || "");
+
+  const reopenAvailableAt = useMemo(
+    () => (issue ? getReopenAvailableAt(issue) : null),
+    [issue, reopenTick]
+  );
+
+  const reopenWindowReady = useMemo(
+    () => (issue ? canReopenIssueNow(issue) : true),
+    [issue, reopenTick]
+  );
+
+  const reopenPolicyLabel = useMemo(() => {
+    if (!issue) return null;
+    const { value, unit } = getReopenPolicyFromIssue(issue);
+    return formatReopenWindow(value, unit);
+  }, [issue]);
+
+  const canReopen = canReopenBase && reopenWindowReady;
+
+  useEffect(() => {
+    if (!canReopenBase || reopenWindowReady || !reopenAvailableAt) return;
+    const id = window.setInterval(() => setReopenTick((t) => t + 1), 30_000);
+    return () => window.clearInterval(id);
+  }, [canReopenBase, reopenWindowReady, reopenAvailableAt]);
 
   const isMarkedByMe =
     Boolean(issue?.marked_by_user_id) &&
@@ -113,6 +130,17 @@ export default function IssueDetail() {
     Boolean(issue?.current_assigned_department_id);
 
   const panelOpen = Boolean(selectedAction) || openTimeline;
+
+  const isAssignee = Boolean(
+    issue?.assignedUsers?.some((u) => u.user_id === profile?.user_id)
+  );
+
+  useEffect(() => {
+    if (!issue || !profile || canHandleIssue) return;
+    if (isCreator || isAssignee) {
+      router.replace(`/issues/mine/${issueId}`);
+    }
+  }, [issue, profile, isCreator, isAssignee, canHandleIssue, issueId, router]);
 
   const handleClose = async () => {
     try {
@@ -192,7 +220,6 @@ export default function IssueDetail() {
   const escalations = [...(issue.escalations ?? [])].sort(
     (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
   );
-  const resolutions = issue.resolutions ?? [];
   const lastEscalation = escalations[escalations.length - 1];
   const escalationFrom =
     lastEscalation?.fromDepartment?.name || issue.currentDepartment?.name;
@@ -240,14 +267,13 @@ export default function IssueDetail() {
     },
   ];
 
-  const escalationItems = escalations.map((e) => ({
-    ...e,
-    id: e.escalation_id,
-  }));
-  const resolutionItems = resolutions.map((r) => ({
-    ...r,
-    id: r.resolution_id,
-  }));
+  if (isCreator && !canHandleIssue) {
+    return (
+      <div className="p-6">
+        <p className="text-muted-foreground">Redirecting to your issue view…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 space-y-4 min-h-screen bg-muted/30">
@@ -285,131 +311,37 @@ export default function IssueDetail() {
                   Close issue
                 </Button>
               )}
-              {canReopen && (
-                <Button
-                  variant="outline"
-                  onClick={handleReopen}
-                  disabled={reopening}
-                  size="sm"
-                >
-                  Reopen
-                </Button>
+              {canReopenBase && (
+                <div className="flex flex-col items-end gap-1">
+                  <Button
+                    variant="outline"
+                    onClick={handleReopen}
+                    disabled={reopening || !canReopen}
+                    size="sm"
+                    title={
+                      !reopenWindowReady && reopenAvailableAt
+                        ? `Reopen available ${reopenAvailableAt.toLocaleString()}`
+                        : undefined
+                    }
+                  >
+                    Reopen
+                  </Button>
+                  {!reopenWindowReady && reopenAvailableAt && (
+                    <span className="text-xs text-muted-foreground">
+                      {formatReopenCountdown(reopenAvailableAt)}
+                      {reopenPolicyLabel && reopenPolicyLabel !== "No waiting period"
+                        ? ` · ${reopenPolicyLabel} after closure`
+                        : ""}
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           </div>
 
           <div className="space-y-3">
             <IssueDetailOverview issue={issue} />
-
-            <IssueRecordSection
-              key={`esc-${issue.issue_id}`}
-              title="Escalations"
-              subtitle="Escalation path, reasons, and supporting files"
-              accent="purple"
-              items={escalationItems}
-              defaultExpandedIds={
-                escalations.length
-                  ? [escalations[escalations.length - 1].escalation_id]
-                  : []
-              }
-              attachmentCount={(esc) =>
-                esc.attachments?.filter((a) => a.attachment).length ?? 0
-              }
-              renderHeader={(esc) => (
-                <>
-                  <p className="text-sm font-semibold text-foreground truncate">
-                    {esc.fromDepartment?.name || "—"} → {esc.toDepartment?.name || "—"}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                    <Badge variant="outline" className="text-[10px] h-5 px-1.5">
-                      {escalationDirectionLabel(esc.direction)}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {esc.escalatedBy?.full_name || "System"}
-                      {esc.is_automatic ? " · auto" : ""} ·{" "}
-                      {format(new Date(esc.created_at), "MMM d, h:mm a")}
-                    </span>
-                  </div>
-                </>
-              )}
-              renderBody={(esc) => (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <IssueInfoTile title="Escalation reason">
-                      {esc.escalation_reason}
-                    </IssueInfoTile>
-                    {esc.note ? (
-                      <IssueInfoTile title="Note">{esc.note}</IssueInfoTile>
-                    ) : null}
-                  </div>
-                  {(esc.attachments?.length ?? 0) > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                      {esc.attachments!.map((row) =>
-                        row.attachment ? (
-                          <ClosureMediaPreview
-                            key={row.escalation_attachment_id}
-                            fileName={row.attachment.file_name}
-                            filePath={row.attachment.file_path}
-                            compact
-                          />
-                        ) : null
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            />
-
-            <IssueRecordSection
-              key={`res-${issue.issue_id}`}
-              title="Resolutions"
-              subtitle="All resolution attempts including after reopen"
-              accent="green"
-              items={resolutionItems}
-              defaultExpandedIds={
-                resolutions.length ? [resolutions[0].resolution_id] : []
-              }
-              attachmentCount={(res) =>
-                res.attachments?.filter((a) => a.attachment).length ?? 0
-              }
-              renderHeader={(res, index) => (
-                <>
-                  <p className="text-sm font-semibold text-foreground truncate">
-                    {res.resolvedBy?.full_name || "Unknown"}
-                    {index === 0 ? (
-                      <span className="ml-1.5 text-xs font-normal text-emerald-700 dark:text-emerald-400">
-                        (latest)
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {format(new Date(res.resolved_at), "MMM d, yyyy · h:mm a")}
-                  </p>
-                </>
-              )}
-              renderBody={(res) => (
-                <div className="space-y-2">
-                  <IssueInfoTile title="Action taken">{res.action_taken}</IssueInfoTile>
-                  {res.note ? (
-                    <IssueInfoTile title="Note">{res.note}</IssueInfoTile>
-                  ) : null}
-                  {(res.attachments?.length ?? 0) > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                      {res.attachments!.map((row) =>
-                        row.attachment ? (
-                          <ClosureMediaPreview
-                            key={row.resolution_attachment_id}
-                            fileName={row.attachment.file_name}
-                            filePath={row.attachment.file_path}
-                            compact
-                          />
-                        ) : null
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            />
+            <IssueDetailRecords issue={issue} />
           </div>
 
           {!TERMINAL_STATUSES.includes(issue.status) && canHandleIssue && (

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useState,
   type ReactNode,
 } from "react";
 import { useGetPublicBrandingQuery } from "@/redux/api/brandingApi";
@@ -49,6 +50,11 @@ const BrandingContext = createContext<BrandingContextValue>(defaultValue);
 export function BrandingProvider({ children }: { children: ReactNode }) {
   const { data, isLoading, isFetching } = useGetPublicBrandingQuery();
   const branding = data?.data;
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!branding) return;
@@ -60,29 +66,28 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   }, [branding?.primary_hex, branding?.accent_hex]);
 
   const logoSrc = useMemo(() => {
-    if (!branding?.logo_file_path) return null;
+    if (!hasMounted || !branding?.logo_file_path) return null;
     return getFileUrl(branding.logo_file_path);
-  }, [branding?.logo_file_path]);
+  }, [hasMounted, branding?.logo_file_path]);
 
-  const value = useMemo<BrandingContextValue>(
-    () => ({
+  const value = useMemo<BrandingContextValue>(() => {
+    const active = hasMounted ? branding : null;
+    return {
       isLoading: isLoading || isFetching,
-      primaryHex: branding?.primary_hex ?? defaultValue.primaryHex,
-      accentHex: branding?.accent_hex ?? defaultValue.accentHex,
-      logoAttachmentId: branding?.logo_attachment_id ?? null,
+      primaryHex: active?.primary_hex ?? defaultValue.primaryHex,
+      accentHex: active?.accent_hex ?? defaultValue.accentHex,
+      logoAttachmentId: active?.logo_attachment_id ?? null,
       logoSrc,
-      systemNameEn: branding?.system_name_en ?? null,
-      systemNameAm: branding?.system_name_am ?? null,
-      heroTaglineEn: branding?.hero_tagline_en ?? null,
-      heroTaglineAm: branding?.hero_tagline_am ?? null,
-      heroBadgeEn: branding?.hero_badge_en ?? null,
-      heroBadgeAm: branding?.hero_badge_am ?? null,
-      heroDescriptionEn: branding?.hero_description_en ?? null,
-      heroDescriptionAm: branding?.hero_description_am ?? null,
-    }),
-    [isLoading, isFetching, branding, logoSrc]
-  );
-
+      systemNameEn: active?.system_name_en ?? null,
+      systemNameAm: active?.system_name_am ?? null,
+      heroTaglineEn: active?.hero_tagline_en ?? null,
+      heroTaglineAm: active?.hero_tagline_am ?? null,
+      heroBadgeEn: active?.hero_badge_en ?? null,
+      heroBadgeAm: active?.hero_badge_am ?? null,
+      heroDescriptionEn: active?.hero_description_en ?? null,
+      heroDescriptionAm: active?.hero_description_am ?? null,
+    };
+  }, [hasMounted, isLoading, isFetching, branding, logoSrc]);
   return (
     <BrandingContext.Provider value={value}>
       {children}

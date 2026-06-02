@@ -57,6 +57,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
 import Loading01 from "@/features/template/component/Loading/Loading01";
 import { cn } from "@/lib/utils";
+import { useLocale } from "next-intl";
+import { getDashboardProductName } from "@/lib/organizationBranding";
 
 function scheduleLabel(schedule: EventSchedule) {
   if (schedule.title?.trim()) return schedule.title;
@@ -195,6 +197,8 @@ function LeaderboardCard({
 }
 
 export function DashboardView() {
+  const locale = useLocale();
+  const dashboardTitle = getDashboardProductName(locale);
   const { hasPermission } = useAuth();
   const canView = hasPermission("DASHBOARD:VIEW");
   const canViewIssues = hasPermission("ISSUES:READ");
@@ -418,8 +422,8 @@ export function DashboardView() {
               <p className="text-xs font-semibold uppercase tracking-widest text-[#094C81]/80">
                 Analytics overview
               </p>
-              <h1 className="mt-1 text-3xl font-bold tracking-tight text-golden-dark md:text-4xl">
-                Dashboard
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-golden-dark md:text-3xl">
+                {dashboardTitle}
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">
                 {analyticsDescription}

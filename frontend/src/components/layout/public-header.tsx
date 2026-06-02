@@ -3,12 +3,13 @@
 import React from "react";
 import LocaleSwitcher from "../LanguageSwitcher/LocaleSwitcher";
 import { useBranding } from "@/providers/BrandingProvider";
+import { ORG_NAME_AM, ORG_NAME_EN } from "@/lib/organizationBranding";
 
 const PublicHeader = () => {
   const { logoSrc, systemNameAm, systemNameEn } = useBranding();
   const logo = logoSrc || "/logo-land.png";
-  const lineAm = systemNameAm?.trim() || "የመሬት ባለስልጣን ጎልድን ሰኞ";
-  const lineEn = systemNameEn?.trim() || "Land Authority Golden Monday";
+  const lineAm = systemNameAm?.trim() || ORG_NAME_AM;
+  const lineEn = systemNameEn?.trim() || ORG_NAME_EN;
 
   return (
     <header className="w-full z-20 bg-white/80 backdrop-blur-md shadow-md border-b border-gray-100 fixed top-0 left-0">

@@ -51,7 +51,10 @@ module.exports = (sequelize, DataTypes) => {
           "STATUS_CHANGED",
           "COMMENT",
           "MARKED",
-          "RELEASED"
+          "RELEASED",
+          "ASSIGNED_TO_USER",
+          "USER_UNASSIGNED",
+          "DEPARTMENT_UNASSIGNED"
         ),
         allowNull: false,
       },

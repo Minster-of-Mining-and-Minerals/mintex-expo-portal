@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import type { IssuePriority } from "@/redux/types/issue";
 import { PriorityFormModal } from "./modals/PriorityFormModal";
 import { ESCALATION_MODE_OPTIONS } from "./priority/priorityFormTypes";
+import { formatReopenWindow } from "@/utils/issueReopenWindow";
 import { PermissionGuard } from "@/utils/PermissionGuard";
 
 function modeLabel(mode: string) {
@@ -118,6 +119,7 @@ export default function PriorityManagement() {
                 <th className="text-left p-3">Code</th>
                 <th className="text-left p-3">Escalation</th>
                 <th className="text-left p-3">SLA</th>
+                <th className="text-left p-3">Reopen wait</th>
                 <th className="text-left p-3">Auto</th>
                 <th className="text-left p-3">Policies</th>
                 <th className="text-right p-3">Actions</th>
@@ -126,7 +128,7 @@ export default function PriorityManagement() {
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={9} className="p-4 text-muted-foreground">
+                  <td colSpan={10} className="p-4 text-muted-foreground">
                     Loading…
                   </td>
                 </tr>
@@ -171,6 +173,9 @@ export default function PriorityManagement() {
                     {modeLabel(p.escalation_mode)}
                   </td>
                   <td className="p-3">{p.sla_hours ?? "—"}h</td>
+                  <td className="p-3 text-xs">
+                    {formatReopenWindow(p.reopen_after_value, p.reopen_after_unit)}
+                  </td>
                   <td className="p-3">
                     {p.auto_escalate_enabled ? (
                       <Badge variant="outline" className="text-xs">

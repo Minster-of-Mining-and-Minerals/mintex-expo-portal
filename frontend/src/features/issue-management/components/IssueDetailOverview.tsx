@@ -50,6 +50,12 @@ export function IssueDetailOverview({ issue }: IssueDetailOverviewProps) {
           label="Department"
           value={issue.currentDepartment?.name || issue.originDepartment?.name || "—"}
         />
+        {(issue.assignedUsers?.length ?? 0) > 0 ? (
+          <MetaCell
+            label="Assigned to"
+            value={issue.assignedUsers!.map((u) => u.full_name).join(", ")}
+          />
+        ) : null}
         <MetaCell label="Raised by" value={issue.raisedBy?.full_name || "—"} />
         <MetaCell
           label="Created"

@@ -17,6 +17,7 @@ export interface CustomNodeProps {
   nodeDatum: D3TreeNode & { __rd3t?: { collapsed?: boolean } };
   toggleNode: () => void;
   onAddChild?: (parentId: string) => void;
+  onViewDetail?: (nodeId: string) => void;
   permissions?: string[];
 }
 

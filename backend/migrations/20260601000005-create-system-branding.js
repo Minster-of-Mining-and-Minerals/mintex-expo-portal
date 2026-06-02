@@ -1,6 +1,7 @@
 "use strict";
 
 const BRANDING_ROW_ID = "a0000000-0000-4000-8000-000000000001";
+const { DEFAULT_BRANDING_COPY } = require("../utils/organizationBranding");
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -49,6 +50,7 @@ module.exports = {
         primary_hex: "#0f172a",
         accent_hex: "#1d4ed8",
         logo_attachment_id: null,
+        ...DEFAULT_BRANDING_COPY,
         updated_at: new Date(),
       },
     ]);

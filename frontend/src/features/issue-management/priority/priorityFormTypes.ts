@@ -1,4 +1,4 @@
-import type { EscalationMode, IssuePriority } from "@/redux/types/issue";
+import type { EscalationMode, IssuePriority, ReopenAfterUnit } from "@/redux/types/issue";
 import type { CreatePriorityPayload } from "@/redux/api/issuePriorityApi";
 
 export const ESCALATION_MODE_OPTIONS: {
@@ -38,6 +38,24 @@ export const ESCALATION_MODE_OPTIONS: {
   },
 ];
 
+export const REOPEN_AFTER_UNIT_OPTIONS: { value: ReopenAfterUnit; label: string }[] = [
+  { value: "HOUR", label: "Hours" },
+  { value: "DAY", label: "Days" },
+  { value: "WEEK", label: "Weeks" },
+];
+
+export const REOPEN_WINDOW_PRESETS: {
+  label: string;
+  value: string;
+  reopen_after_value: number;
+  reopen_after_unit: ReopenAfterUnit;
+}[] = [
+  { label: "1 Hour", value: "1_HOUR", reopen_after_value: 1, reopen_after_unit: "HOUR" },
+  { label: "24 Hours", value: "24_HOUR", reopen_after_value: 24, reopen_after_unit: "HOUR" },
+  { label: "3 Days", value: "3_DAY", reopen_after_value: 3, reopen_after_unit: "DAY" },
+  { label: "1 Week", value: "1_WEEK", reopen_after_value: 1, reopen_after_unit: "WEEK" },
+];
+
 export type PriorityFormState = {
   name: string;
   code: string;
@@ -54,6 +72,8 @@ export type PriorityFormState = {
   require_approval_before_close: boolean;
   require_top_department_review: boolean;
   require_structure_admin_approval: boolean;
+  reopen_after_value: string;
+  reopen_after_unit: ReopenAfterUnit | "";
   is_active: boolean;
 };
 
@@ -73,6 +93,8 @@ export const defaultPriorityFormState = (): PriorityFormState => ({
   require_approval_before_close: false,
   require_top_department_review: false,
   require_structure_admin_approval: false,
+  reopen_after_value: "",
+  reopen_after_unit: "",
   is_active: true,
 });
 
@@ -94,6 +116,9 @@ export function priorityToFormState(p: IssuePriority): PriorityFormState {
     require_approval_before_close: p.require_approval_before_close,
     require_top_department_review: p.require_top_department_review,
     require_structure_admin_approval: p.require_structure_admin_approval,
+    reopen_after_value:
+      p.reopen_after_value != null ? String(p.reopen_after_value) : "",
+    reopen_after_unit: p.reopen_after_unit || "",
     is_active: p.is_active,
   };
 }
@@ -117,6 +142,10 @@ export function formStateToPayload(form: PriorityFormState): CreatePriorityPaylo
     require_approval_before_close: form.require_approval_before_close,
     require_top_department_review: form.require_top_department_review,
     require_structure_admin_approval: form.require_structure_admin_approval,
+    reopen_after_value: form.reopen_after_value
+      ? Number(form.reopen_after_value)
+      : null,
+    reopen_after_unit: form.reopen_after_unit || null,
     is_active: form.is_active,
   };
 }
@@ -138,5 +167,9 @@ export function formStateToPreviewConfig(form: PriorityFormState) {
     require_approval_before_close: form.require_approval_before_close,
     require_top_department_review: form.require_top_department_review,
     require_structure_admin_approval: form.require_structure_admin_approval,
+    reopen_after_value: form.reopen_after_value
+      ? Number(form.reopen_after_value)
+      : null,
+    reopen_after_unit: form.reopen_after_unit || null,
   };
 }

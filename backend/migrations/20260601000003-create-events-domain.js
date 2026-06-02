@@ -1,6 +1,8 @@
 "use strict";
 
 const { TIMESTAMPS, dropEnumTypes } = require("../utils/migrationHelpers");
+const { createTable, dropTable } = require("./schema/tableRunner");
+const eventParticipants = require("./schema/tables/eventParticipants");
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -90,60 +92,7 @@ module.exports = {
       ...TIMESTAMPS(Sequelize),
     });
 
-    await queryInterface.createTable("event_participants", {
-      participant_id: {
-        type: Sequelize.UUID,
-        defaultValue: Sequelize.UUIDV4,
-        primaryKey: true,
-        allowNull: false,
-      },
-      user_id: {
-        type: Sequelize.UUID,
-        allowNull: false,
-        references: { model: "users", key: "user_id" },
-        onUpdate: "CASCADE",
-        onDelete: "CASCADE",
-      },
-      schedule_id: {
-        type: Sequelize.UUID,
-        allowNull: false,
-        references: { model: "event_schedules", key: "schedule_id" },
-        onUpdate: "CASCADE",
-        onDelete: "CASCADE",
-      },
-      attendance_code: {
-        type: Sequelize.STRING(20),
-        allowNull: false,
-        unique: true,
-      },
-      qr_token: { type: Sequelize.TEXT, allowNull: false, unique: true },
-      invitation_status: {
-        type: Sequelize.ENUM("PENDING", "SENT", "CONFIRMED", "CANCELLED"),
-        allowNull: false,
-        defaultValue: "PENDING",
-      },
-      attendance_status: {
-        type: Sequelize.ENUM("PRESENT", "ABSENT", "LATE"),
-        allowNull: false,
-        defaultValue: "ABSENT",
-      },
-      is_checked_in: {
-        type: Sequelize.BOOLEAN,
-        allowNull: false,
-        defaultValue: false,
-      },
-      checked_in_at: { type: Sequelize.DATE, allowNull: true },
-      check_in_method: {
-        type: Sequelize.ENUM("QR", "MANUAL"),
-        allowNull: true,
-      },
-      ...TIMESTAMPS(Sequelize),
-    });
-
-    await queryInterface.addIndex("event_participants", ["user_id", "schedule_id"], {
-      unique: true,
-      name: "unique_user_schedule",
-    });
+    await createTable(queryInterface, Sequelize, eventParticipants);
 
     await queryInterface.createTable("event_attendances", {
       attendance_id: {
@@ -227,16 +176,13 @@ module.exports = {
   async down(queryInterface) {
     await queryInterface.dropTable("check_in_logs");
     await queryInterface.dropTable("event_attendances");
-    await queryInterface.dropTable("event_participants");
+    await dropTable(queryInterface, eventParticipants);
     await queryInterface.dropTable("event_schedules");
     await queryInterface.dropTable("events");
 
     await dropEnumTypes(queryInterface, [
       "enum_event_schedules_status",
       "enum_event_schedules_closure_status",
-      "enum_event_participants_invitation_status",
-      "enum_event_participants_attendance_status",
-      "enum_event_participants_check_in_method",
       "enum_event_attendances_attendance_status",
       "enum_event_attendances_check_in_method",
       "enum_check_in_logs_scan_type",

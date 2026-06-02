@@ -81,6 +81,11 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         defaultValue: false,
       },
+      reopen_after_value: { type: DataTypes.INTEGER, allowNull: true },
+      reopen_after_unit: {
+        type: DataTypes.ENUM("HOUR", "DAY", "WEEK"),
+        allowNull: true,
+      },
       is_active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
       sort_order: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       created_by: { type: DataTypes.UUID, allowNull: true },

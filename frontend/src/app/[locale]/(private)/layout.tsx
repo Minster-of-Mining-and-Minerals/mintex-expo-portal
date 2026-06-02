@@ -60,15 +60,6 @@ export default function PrivateLayout({
     return <Loading01 />;
   }
 
-  // Convert "/user/new" → ["User", "New"]
-  const breadcrumb = pathname
-    .split("/")
-    .filter(Boolean)
-    .map((item) => item.charAt(0).toUpperCase() + item.slice(1));
-
-  // If only "/dashboard" → show just "Dashboard"
-  const title = breadcrumb.join(" / ") || "Profile";
-
   const showSidebar =
     !isFirstLogin && isLoaded && permissions.length > 0;
 
@@ -76,7 +67,7 @@ export default function PrivateLayout({
     <SidebarProvider>
       {showSidebar && <AppSidebar />}
       <SidebarInset>
-        <Header title={title} showSidebarTrigger={showSidebar} />
+        <Header showSidebarTrigger={showSidebar} />
         <div className="p-6">{children}</div>
       </SidebarInset>
     </SidebarProvider>

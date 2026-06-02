@@ -67,6 +67,7 @@ export default function StructureIssuesPanel({
     () => ({
       structure_id: structureId,
       include_children: includeChildren,
+      structure_scope: "tree" as const,
     }),
     [structureId, includeChildren]
   );

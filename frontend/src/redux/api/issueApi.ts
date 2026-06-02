@@ -4,6 +4,8 @@ import { transformPaginated } from "../utils/paginatedResponse";
 import type {
   Issue,
   CreateIssuePayload,
+  IssueAssignmentOptions,
+  IssueAssignmentType,
   IssueDashboardStats,
   IssueStatus,
 } from "../types/issue";
@@ -25,6 +27,7 @@ export const issueApi = baseApi.injectEndpoints({
         current_assigned_department_scope?: "exact" | "subtree";
         current_assigned_structure_id?: string;
         raised_by_user_id?: string;
+        assigned_to_user_id?: string;
       } & PaginationParams
     >({
       query: (params) => ({
@@ -91,9 +94,22 @@ export const issueApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, { id }) => [{ type: "Issue", id }, "Issue", "IssueDashboard"],
     }),
 
+    getIssueAssignmentOptions: builder.query<IssueAssignmentOptions, string>({
+      query: (id) => `/issues/${id}/assignment-options`,
+      transformResponse: (response: { data: IssueAssignmentOptions }) =>
+        response.data,
+      providesTags: (_r, _e, id) => [{ type: "Issue", id }],
+    }),
+
     assignIssue: builder.mutation<
       Issue,
-      { id: string; to_department_id: string; note?: string }
+      {
+        id: string;
+        assignment_type?: IssueAssignmentType;
+        to_department_id?: string;
+        to_user_id?: string;
+        note?: string;
+      }
     >({
       query: ({ id, ...body }) => ({
         url: `/issues/${id}/assign`,
@@ -101,7 +117,45 @@ export const issueApi = baseApi.injectEndpoints({
         body,
       }),
       transformResponse: (response: { data: Issue }) => response.data,
-      invalidatesTags: (_r, _e, { id }) => [{ type: "Issue", id }, "Issue", "IssueDashboard"],
+      invalidatesTags: (_r, _e, { id }) => [
+        { type: "Issue", id },
+        "Issue",
+        "IssueDashboard",
+      ],
+    }),
+
+    unassignIssueUser: builder.mutation<
+      Issue,
+      { id: string; to_user_id: string; note?: string }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/issues/${id}/unassign-user`,
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: { data: Issue }) => response.data,
+      invalidatesTags: (_r, _e, { id }) => [
+        { type: "Issue", id },
+        "Issue",
+        "IssueDashboard",
+      ],
+    }),
+
+    unassignIssueDepartment: builder.mutation<
+      Issue,
+      { id: string; note?: string }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/issues/${id}/unassign-department`,
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: { data: Issue }) => response.data,
+      invalidatesTags: (_r, _e, { id }) => [
+        { type: "Issue", id },
+        "Issue",
+        "IssueDashboard",
+      ],
     }),
 
     markIssue: builder.mutation<Issue, string>({
@@ -170,6 +224,11 @@ export const issueApi = baseApi.injectEndpoints({
         structure_id?: string;
         department_id?: string;
         include_children?: boolean;
+        structure_scope?: "origin" | "tree" | "assigned";
+        raised_by_user_id?: string;
+        assigned_to_user_id?: string;
+        current_assigned_department_id?: string;
+        current_assigned_department_scope?: "exact" | "subtree";
         date_from?: string;
         date_to?: string;
       } | void
@@ -180,12 +239,16 @@ export const issueApi = baseApi.injectEndpoints({
           ...(params || {}),
           ...(params?.include_children === false
             ? { include_children: "false" }
-            : {}),
+            : params?.structure_id && params?.include_children !== false
+              ? { include_children: "true" }
+              : {}),
         },
       }),
       transformResponse: (response: { data: IssueDashboardStats }) =>
         response.data,
-      providesTags: ["IssueDashboard"],
+      providesTags: (_result, _error, arg) => [
+        { type: "IssueDashboard", id: JSON.stringify(arg ?? {}) },
+      ],
     }),
 
     getSlaBreachedIssues: builder.query<Issue[], { structure_id?: string; limit?: number } | void>({
@@ -207,7 +270,10 @@ export const {
   useMarkIssueMutation,
   useReleaseIssueMutation,
   useEscalateIssueMutation,
+  useGetIssueAssignmentOptionsQuery,
   useAssignIssueMutation,
+  useUnassignIssueUserMutation,
+  useUnassignIssueDepartmentMutation,
   useResolveIssueMutation,
   useCloseIssueMutation,
   useReopenIssueMutation,

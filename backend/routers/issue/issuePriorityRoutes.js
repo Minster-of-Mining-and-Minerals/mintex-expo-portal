@@ -25,7 +25,7 @@ const {
 
 router.use(authenticateToken);
 
-router.get("/", checkPermission("issue_priorities", "read"), listPriorities);
+router.get("/", listPriorities);
 router.post(
   "/",
   checkPermission("issue_priorities", "create"),

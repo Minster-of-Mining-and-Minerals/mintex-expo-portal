@@ -1,7 +1,14 @@
 "use strict";
 
 const { Op } = require("sequelize");
-const { User, Department, Structure, Issue, Notification } = require("../models");
+const {
+  User,
+  Department,
+  Structure,
+  Issue,
+  IssuePriority,
+  Notification,
+} = require("../models");
 const { sendNotification } = require("../utils/notification");
 const { getUserIdsWithPermission } = require("../utils/userPermissions");
 
@@ -74,9 +81,18 @@ async function loadIssueContext(issueId) {
       { model: Department, as: "currentDepartment", attributes: ["name"] },
       { model: Structure, as: "currentStructure", attributes: ["name"] },
       { model: User, as: "raisedBy", attributes: ["user_id", "full_name"] },
+      {
+        model: IssuePriority,
+        as: "priority",
+        attributes: ["name", "color", "code"],
+      },
     ],
   });
   return issue;
+}
+
+function priorityLabel(issue) {
+  return issue?.priority?.name || "Unprioritized";
 }
 
 function issueLabel(issue) {
@@ -135,6 +151,51 @@ async function notifyIssueEscalated(issueId, { isAutomatic = false, actorUserId 
     recipients,
     prefix,
     `"${issueLabel(issue)}" was escalated to ${deptName}. Please review.`,
+    issueId
+  );
+}
+
+async function notifyIssueAssignedToUser(
+  issueId,
+  { toUserId, actorUserId, previousUserId }
+) {
+  const issue = await loadIssueContext(issueId);
+  if (!issue || !toUserId) return;
+
+  const actor = actorUserId
+    ? await User.findByPk(actorUserId, { attributes: ["full_name"] })
+    : null;
+  const deptName = issue.currentDepartment?.name || "your department";
+  const priority = priorityLabel(issue);
+
+  await dispatch(
+    [toUserId],
+    "Issue assigned to you",
+    `"${issueLabel(issue)}" was assigned to you by ${
+      actor?.full_name || "a colleague"
+    }. Department: ${deptName}. Priority: ${priority}.`,
+    issueId
+  );
+
+  if (previousUserId && previousUserId !== toUserId && previousUserId !== actorUserId) {
+    await dispatch(
+      [previousUserId],
+      "Issue reassigned",
+      `"${issueLabel(issue)}" was reassigned to another team member.`,
+      issueId
+    );
+  }
+}
+
+async function notifyIssueUserUnassigned(issueId, { removedUserId, actorUserId }) {
+  if (!removedUserId || removedUserId === actorUserId) return;
+  const issue = await loadIssueContext(issueId);
+  if (!issue) return;
+
+  await dispatch(
+    [removedUserId],
+    "Issue assignment removed",
+    `You are no longer assigned to "${issueLabel(issue)}".`,
     issueId
   );
 }
@@ -291,6 +352,12 @@ module.exports = {
     fire(() => notifyIssueEscalated(issueId, opts)),
   fireNotifyIssueAssigned: (issueId, opts) =>
     fire(() => notifyIssueAssigned(issueId, opts)),
+  fireNotifyIssueAssignedToUser: (issueId, opts) =>
+    fire(() => notifyIssueAssignedToUser(issueId, opts)),
+  fireNotifyIssueUserUnassigned: (issueId, opts) =>
+    fire(() => notifyIssueUserUnassigned(issueId, opts)),
+  notifyIssueAssignedToUser,
+  notifyIssueUserUnassigned,
   fireNotifyIssueResolved: (issueId, opts) =>
     fire(() => notifyIssueResolved(issueId, opts)),
   fireNotifyIssueClosed: (issueId) => fire(() => notifyIssueClosed(issueId)),

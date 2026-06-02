@@ -1,17 +1,17 @@
 {
   "HomePage": {
-    "badge": "Official Golden Monday Event Management & Performance Evaluation Platform",
+    "badge": "Official ALDAB Golden Monday Event Management & Performance Evaluation Platform",
     "heading": {
-      "line1": "Land Authority Golden Monday",
-      "line2": "Event Management System"
+      "line1": "Addis Ababa Land Development and Administration Bureau",
+      "line2": "Golden Monday Event Management System"
     },
-    "description": "A comprehensive digital platform for the Land Authority Golden Monday program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
+    "description": "A comprehensive digital platform for the Addis Ababa Land Development and Administration Bureau Golden Monday program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
     "actions": {
       "evaluations": "Check Evaluations"
     }
   },
   "PublicHeader": {
-    "logoLine1": "Land Authority Golden Monday"
+    "logoLine1": "Addis Ababa Land Development and Administration Bureau"
   },
   "LocaleSwitcher": {
     "label": "Language",

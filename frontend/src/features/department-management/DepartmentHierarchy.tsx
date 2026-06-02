@@ -16,6 +16,7 @@ import type { Department } from "@/redux/types/department";
 import { PermissionGuard } from "@/utils/PermissionGuard";
 import { CreateDepartmentModal } from "./modals/CreateDepartmentModal";
 import { GitForkIcon } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
 
 function convertToD3Tree(node: Department): D3TreeNode {
   return {
@@ -37,6 +38,7 @@ type CustomNodeProps = {
   nodeDatum: D3TreeNode & { __rd3t?: { collapsed?: boolean } };
   toggleNode: () => void;
   onAddChild?: (parentId: string) => void;
+  onViewDetail?: (departmentId: string) => void;
   permissions?: string[];
 };
 
@@ -44,6 +46,7 @@ const CustomNode: React.FC<CustomNodeProps> = ({
   nodeDatum,
   toggleNode,
   onAddChild,
+  onViewDetail,
   permissions = [],
 }) => {
   const nodeId = nodeDatum.attributes?.node_id as string | undefined;
@@ -51,6 +54,13 @@ const CustomNode: React.FC<CustomNodeProps> = ({
   const hasChildren = !!nodeDatum.children?.length;
   const isActive = nodeDatum.attributes?.is_active ?? true;
   const isCollapsed = nodeDatum.__rd3t?.collapsed ?? false;
+
+  const handleViewDetail = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onViewDetail && nodeId && !isVirtualRoot) {
+      onViewDetail(nodeId);
+    }
+  };
 
   const handleAddChild = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -123,6 +133,13 @@ const CustomNode: React.FC<CustomNodeProps> = ({
             Level {nodeDatum.attributes?.level}
           </p>
           <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={handleViewDetail}
+              className="flex-1 rounded-lg bg-gray-100 py-2 text-xs font-semibold text-[#073954] transition-colors hover:bg-gray-200"
+            >
+              View
+            </button>
             <PermissionGuard requireAll={permissions}>
               <button
                 type="button"
@@ -151,11 +168,16 @@ export default function DepartmentHierarchy({
   isLoading = false,
 }: DepartmentHierarchyProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [selectedRootId, setSelectedRootId] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedParentId, setSelectedParentId] = useState("");
+
+  const handleViewDetail = (departmentId: string) => {
+    router.push(`/structures/${structureId}/departments/${departmentId}`);
+  };
 
   const handleAddChild = (parentId: string) => {
     setSelectedParentId(parentId);
@@ -298,6 +320,7 @@ export default function DepartmentHierarchy({
                       }
                     }
                     toggleNode={props.toggleNode}
+                    onViewDetail={handleViewDetail}
                     onAddChild={handleAddChild}
                     permissions={createPermission}
                   />

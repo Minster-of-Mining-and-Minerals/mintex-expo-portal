@@ -8,6 +8,8 @@ export type IssueStatus =
   | "CLOSED"
   | "PENDING";
 
+export type ReopenAfterUnit = "HOUR" | "DAY" | "WEEK";
+
 export type EscalationMode =
   | "NORMAL_FLOW"
   | "DIRECT_TO_PARENT"
@@ -33,6 +35,8 @@ export interface IssuePriority {
   require_approval_before_close: boolean;
   require_top_department_review: boolean;
   require_structure_admin_approval: boolean;
+  reopen_after_value?: number | null;
+  reopen_after_unit?: ReopenAfterUnit | null;
   is_active: boolean;
   sort_order: number;
 }
@@ -52,6 +56,8 @@ export interface IssuePrioritySnapshot {
   require_approval_before_close?: boolean;
   require_top_department_review?: boolean;
   require_structure_admin_approval?: boolean;
+  reopen_after_value?: number | null;
+  reopen_after_unit?: ReopenAfterUnit | null;
   captured_at?: string;
 }
 
@@ -145,6 +151,18 @@ export interface Issue {
   currentDepartment?: { department_id: string; name: string };
   raisedBy?: { user_id: string; full_name: string; email: string };
   markedBy?: { user_id: string; full_name: string; email?: string };
+  assigned_to_user_id?: string | null;
+  assignedUsers?: {
+    user_id: string;
+    full_name: string;
+    email?: string;
+    department_id?: string;
+  }[];
+  assignedTo?: {
+    user_id: string;
+    full_name: string;
+    email?: string;
+  } | null;
   attachments?: IssueAttachmentRow[];
   escalations?: IssueEscalationRow[];
   resolutions?: IssueResolutionRow[];
@@ -203,6 +221,54 @@ export interface IssueSlaBreachedSummary {
     color: string;
     code: string;
   } | null;
+}
+
+export type IssueAssignmentType = "department" | "user";
+
+export interface IssueAssignmentDepartmentOption {
+  department_id: string;
+  name: string;
+  parent_id: string | null;
+  level: number;
+  path: string;
+  is_current_assignment: boolean;
+}
+
+export interface IssueAssignmentUserOption {
+  user_id: string;
+  full_name: string;
+  email: string;
+  job_title: string | null;
+  department_id: string;
+  department_name: string | null;
+  open_task_count: number;
+  is_assigned: boolean;
+}
+
+export interface IssueAssignmentUsersByDepartment {
+  department_id: string;
+  department_name: string;
+  path: string;
+  users: IssueAssignmentUserOption[];
+}
+
+export interface IssueAssignmentOptions {
+  current: {
+    department_id: string;
+    department_name?: string;
+    department_path?: string | null;
+    can_remove_department: boolean;
+    assigned_to_user_id: string | null;
+    assigned_users: {
+      user_id: string;
+      full_name: string;
+      email?: string;
+    }[];
+    assigned_to: { user_id: string; full_name: string; email?: string } | null;
+  };
+  departments: IssueAssignmentDepartmentOption[];
+  users: IssueAssignmentUserOption[];
+  users_by_department: IssueAssignmentUsersByDepartment[];
 }
 
 export interface IssueDashboardStats {

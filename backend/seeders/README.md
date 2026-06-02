@@ -10,6 +10,12 @@
 | `20260602000004-seed-structure-staff-permission-groups` | Per-structure staff groups + demo staff users (needs structures) |
 | `20260602000005-seed-demo-events` | Sample events/schedules/attendance per structure (optional demo) |
 | `20260602000006-seed-dashboard-demo-data` | Large dashboard analytics dataset (optional) |
+| `20260602000007-seed-issue-permissions` | Issue / priority permissions |
+| `20260602000008-seed-issue-priorities` | Default issue priority levels |
+| `20260602000014-seed-issue-reporting-guideline-permissions` | Reporting guideline permissions |
+| `20260602000015-seed-default-issue-reporting-guidelines` | Default raise-issue checklist |
+| `20260602000016-seed-department-sector-users` | Per-department staff users (needs structures + departments) |
+| `20260602000020-seed-demo-issues` | **All issue statuses** across every department (creates demo org if empty) |
 
 Legacy grant seeders (`grant-session-closure`, `grant-absence-permission`, etc.) are merged into permissions + structure-staff lists. See `seeders/_archive/`.
 

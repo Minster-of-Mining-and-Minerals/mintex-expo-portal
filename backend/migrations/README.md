@@ -2,20 +2,32 @@
 
 ## Layout
 
+```
+migrations/
+  schema/
+    tableRunner.js       # createTable / dropTable helpers
+    tables/              # one complete definition per table (source of truth)
+    README.md
+  20260601000001 … 00013   # domain migrations (orchestration only)
+  _archive/                # legacy / superseded migrations (not run)
+```
+
 | Path | Purpose |
 |------|---------|
-| `20260601000001` … `20260601000011` | **Current** baseline migrations (run on fresh databases) |
-| `../utils/migrationHelpers.js` | Shared column helpers and enum cleanup |
-| `_archive/` | Legacy incremental migrations (historical reference only) |
+| `schema/tables/*.js` | **Complete** table definitions (columns, indexes, enums) |
+| `20260601000001` … `00013` | Baseline domain migrations for fresh databases |
+| `../utils/migrationHelpers.js` | Shared timestamps and enum cleanup |
+| `_archive/` | Historical migrations (reference only) |
+| `_archive/consolidated-incrementals/` | Former `addColumn` migrations merged into baseline |
 
-The archived chain contained duplicate timestamps, event-level closure that was later moved to sessions, and a removed `participant_absence_permissions` table. The baseline set reflects the **final** schema aligned with `backend/models/`.
+Incremental `addColumn` / `ADD VALUE` migrations are **not** used anymore. Changes belong in the table schema file under `schema/tables/`.
 
 ## Fresh database setup
 
 ```bash
 cd backend
 
-# Drop & recreate (development only)
+# Recommended for development (drop, create, migrate, seed)
 npm run db:fresh
 
 # Or step by step
@@ -25,25 +37,34 @@ npm run migrate
 npm run seed
 ```
 
-If `migrate:undo:all` fails because `SequelizeMeta` lists old migration names, use `npm run db:fresh` instead of undo.
+### Existing local databases
+
+If you previously ran migrations `20260602000012`, `00017`, `00018`, or `00019`, those files were consolidated into `00010` / `00011`. SequelizeMeta may still list them.
+
+**Use a fresh database** so the baseline matches the schema:
+
+```bash
+npm run db:fresh
+```
+
+If `migrate:undo:all` fails because `SequelizeMeta` lists removed migration names, use `db:fresh` instead of undo.
 
 ## Migration order
 
 1. Foundation — attachments, structures, permissions, roles, permission groups  
 2. Users & access links — users, role/group junction tables  
-3. Events domain — events, schedules (with session closure), participants, attendances, check-in logs  
+3. Events domain — events, schedules, **event_participants** (full schema), attendances, check-in logs  
 4. Session closure media  
 5. System branding  
 6. User attachments  
-7. Attendance permission categories + absence columns on participants  
+7. Attendance permission categories + FK on `event_participants.absence_permission_category_id`  
 8. Notifications  
 9. Departments + `users.department_id`  
-10. Issue priorities (configurable escalation rules)  
-11. Issue escalation domain (issues, escalations, resolutions, activity logs, attachment links)  
-12. Issue mark / pending status  
-13. Issue reporting guidelines (admin-configurable raise-issue checklist)  
+10. Issue priorities (incl. reopen window)  
+11. Issue domain — issues, assignments, escalations, resolutions, activity logs  
+12. Issue reporting guidelines  
 
-Seeders (after migrate): `20260602000014-seed-issue-reporting-guideline-permissions.js`, `20260602000015-seed-default-issue-reporting-guidelines.js`
+Seeders (after migrate): permissions, priorities, guidelines, demo data, etc. (see `backend/seeders/`).
 
 ## Rollback
 
@@ -51,3 +72,7 @@ Seeders (after migrate): `20260602000014-seed-issue-reporting-guideline-permissi
 npm run migrate:undo        # last migration
 npm run migrate:undo:all    # all baseline migrations (empty DB afterward)
 ```
+
+## Aligning with Sequelize models
+
+When you change `backend/models/`, update the matching file in `migrations/schema/tables/` (or the inline definition in the domain migration). The schema file and model should always agree.

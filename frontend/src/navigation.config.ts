@@ -14,6 +14,7 @@ import {
   GitBranch,
   UserCircle,
   FileText,
+  ListChecks,
 } from "lucide-react";
 
 export type NavItem = {
@@ -61,6 +62,12 @@ export const NAVIGATION: NavItem[] = [
         title: "Department queue",
         url: "/issues/department",
         icon: GitBranch,
+        anyPermissions: ["ISSUES:READ"],
+      },
+      {
+        title: "My tasks",
+        url: "/issues/tasks",
+        icon: ListChecks,
         anyPermissions: ["ISSUES:READ"],
       },
       {
