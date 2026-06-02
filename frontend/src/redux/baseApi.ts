@@ -1,4 +1,10 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query";
+import {
+  handleStartupAuthFailure,
+  isStartupAuthEndpoint,
+  isStartupAuthFailure,
+} from "@/utils/startupAuthFailure";
 
 const baseQuery = fetchBaseQuery({
   baseUrl: `${process.env.NEXT_PUBLIC_BASE_URL}`,
@@ -16,9 +22,25 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
+const baseQueryWithStartupAuthHandling: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
+  const result = await baseQuery(args, api, extraOptions);
+
+  if (isStartupAuthEndpoint(args) && isStartupAuthFailure(result)) {
+    void handleStartupAuthFailure(api.dispatch, () => {
+      api.dispatch(baseApi.util.resetApiState());
+    });
+  }
+
+  return result;
+};
+
 export const baseApi = createApi({
   reducerPath: "api",
-  baseQuery: baseQuery,
+  baseQuery: baseQueryWithStartupAuthHandling,
   tagTypes: [
     "Attachment",
     "User",
