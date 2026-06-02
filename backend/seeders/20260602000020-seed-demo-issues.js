@@ -238,7 +238,7 @@ module.exports = {
     const now = new Date();
 
     const [existing] = await sequelize.query(
-      `SELECT issue_id FROM issues WHERE description LIKE :pat LIMIT 1`,
+      `SELECT issue_id FROM issues WHERE reason LIKE :pat LIMIT 1`,
       { replacements: { pat: `${SEED_MARKER}%` }, type: QueryTypes.SELECT }
     );
     if (existing?.issue_id) {
@@ -268,6 +268,14 @@ module.exports = {
       { type: QueryTypes.SELECT }
     );
     const priorityByCode = new Map(priorities.map((p) => [p.code, p]));
+
+    const categories = await sequelize.query(
+      `SELECT issue_category_id, code, name FROM issue_categories WHERE is_active = true ORDER BY sort_order ASC`,
+      { type: QueryTypes.SELECT }
+    );
+    const categoryByCode = new Map(categories.map((c) => [c.code, c]));
+    const fallbackCategory =
+      categoryByCode.get("OTHER") || categories[0] || null;
 
     const users = await sequelize.query(
       `SELECT user_id, structure_id, department_id, full_name
@@ -350,17 +358,30 @@ module.exports = {
         }
 
         const title = `[Demo] ${dept.department_name} — ${STATUS_LABELS[status]}`;
-        const description = `${SEED_MARKER}${dept.structure_name} / ${dept.department_name} · status=${status} · priority=${priority?.code || "—"}`;
+        const ticketNumber = `TKT-${String(issueIndex + 1).padStart(6, "0")}`;
+        const categoryCodes = ["SYSTEM_ACCESS", "ACCOUNT_ISSUE", "DATA_CORRECTION", "SERVICE_REQUEST", "TECHNICAL_SUPPORT", "OTHER"];
+        const category =
+          categoryByCode.get(categoryCodes[issueIndex % categoryCodes.length]) ||
+          fallbackCategory;
 
         issues.push({
           issue_id: issueId,
+          ticket_number: ticketNumber,
+          customer_full_name: `Demo Customer ${issueIndex + 1}`,
+          customer_phone_number: `+251900${String(issueIndex + 1).padStart(6, "0")}`,
+          issue_category_id: category?.issue_category_id,
           title: title.length > 500 ? `${title.slice(0, 497)}…` : title,
-          reason: `Demo scenario: ${STATUS_LABELS[status]} in ${dept.department_name}.`,
-          description,
-          requested_action: `Please review and action this ${status.toLowerCase()} demo issue.`,
+          reason: `${SEED_MARKER}${dept.structure_name} / ${dept.department_name} · status=${status} · priority=${priority?.code || "—"}`,
+          description: null,
+          requested_action: null,
           structure_id: dept.structure_id,
           department_id: dept.department_id,
           raised_by_user_id: raiser.user_id,
+          submitted_by_full_name: raiser.full_name,
+          submitted_by_sector_name: dept.structure_name,
+          submitted_by_department_name: dept.department_name,
+          submitted_by_role_name: "Demo User",
+          submitted_at: createdAt,
           current_assigned_department_id: currentDeptId,
           current_assigned_structure_id: currentStructId,
           priority_id: priority?.priority_id || null,
@@ -551,6 +572,18 @@ module.exports = {
       await queryInterface.bulkInsert("issue_user_assignments", userAssignments);
     }
 
+    await sequelize.query(
+      `SELECT setval(
+        'issue_ticket_number_seq',
+        GREATEST(
+          (SELECT COALESCE(MAX(CAST(SUBSTRING(ticket_number FROM 5) AS INTEGER)), 0)
+           FROM issues WHERE ticket_number ~ '^TKT-[0-9]+$'),
+          0
+        ),
+        true
+      )`
+    );
+
     console.log(
       `[seed demo-issues] Seeded ${issues.length} issues (${ALL_STATUSES.length} statuses × ${departments.length} departments), ` +
         `${activityLogs.length} activity logs, ${resolutions.length} resolutions, ${userAssignments.length} user assignments.`
@@ -561,7 +594,7 @@ module.exports = {
     const sequelize = queryInterface.sequelize;
 
     const seeded = await sequelize.query(
-      `SELECT issue_id FROM issues WHERE description LIKE :pat`,
+      `SELECT issue_id FROM issues WHERE reason LIKE :pat`,
       { replacements: { pat: `${SEED_MARKER}%` }, type: QueryTypes.SELECT }
     );
     const issueIds = seeded.map((r) => r.issue_id);

@@ -15,22 +15,22 @@ import {
 import { FileUploadField } from "@/components/common/FileUploadField";
 import { useCreateIssueMutation } from "@/redux/api/issueApi";
 import { useGetPrioritiesQuery } from "@/redux/api/issuePriorityApi";
+import { useGetIssueCategoriesQuery } from "@/redux/api/issueCategoryApi";
 import { useGetActiveReportingGuidelinesQuery } from "@/redux/api/issueReportingGuidelineApi";
 import { useGetProfileQuery } from "@/redux/api/userApi";
 import { GuidelinesCard } from "./components/GuidelinesCard";
 import type { GuidelineSection } from "@/redux/types/issueReportingGuideline";
 
-/** Fallback when API returns no active guidelines (e.g. before admin seeds). */
 const FALLBACK_GUIDELINES: GuidelineSection[] = [
   {
     section: "Issue reporting guidelines",
-    intro: "Follow these points to help us resolve your issue faster.",
+    intro: "Follow these points to help us resolve the issue faster.",
     items: [
-      { text: "Use a clear, specific title that summarizes the problem." },
-      { text: "Describe what happened, when it occurred, and who is affected." },
-      { text: "State the action you need from the assigned team." },
+      { text: "Enter the customer’s full name and phone number accurately." },
+      { text: "Choose the issue category that best matches the request." },
+      { text: "Explain the reason clearly — what happened and what is needed." },
       {
-        text: "Select the appropriate priority level.",
+        text: "Select priority only when it materially affects handling time.",
         sub: [
           "Critical — System down or major blocker.",
           "High — Major functionality broken.",
@@ -38,7 +38,7 @@ const FALLBACK_GUIDELINES: GuidelineSection[] = [
           "Low — Minor or cosmetic issue.",
         ],
       },
-      { text: "Attach screenshots, logs, or documents when helpful." },
+      { text: "Attach at least one supporting file (screenshot, document, or log)." },
     ],
   },
 ];
@@ -56,16 +56,17 @@ export function IssueCreationForm({
   showGuidelines = true,
   className = "",
 }: IssueCreationFormProps) {
-  const [title, setTitle] = useState("");
+  const [customerFullName, setCustomerFullName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [issueCategoryId, setIssueCategoryId] = useState("");
   const [reason, setReason] = useState("");
-  const [description, setDescription] = useState("");
-  const [requestedAction, setRequestedAction] = useState("");
   const [priorityId, setPriorityId] = useState("");
   const [attachmentIds, setAttachmentIds] = useState<string[]>([]);
   const [showPriorityConfirm, setShowPriorityConfirm] = useState(false);
   const [tempPriorityId, setTempPriorityId] = useState("");
 
   const { data: priorities = [] } = useGetPrioritiesQuery({ is_active: true });
+  const { data: categories = [] } = useGetIssueCategoriesQuery({ is_active: true });
   const { data: profile } = useGetProfileQuery();
   const {
     data: activeGuidelines,
@@ -85,27 +86,36 @@ export function IssueCreationForm({
   const selectedPriority = priorities.find((p) => p.priority_id === tempPriorityId);
 
   const reset = () => {
-    setTitle("");
+    setCustomerFullName("");
+    setCustomerPhone("");
+    setIssueCategoryId("");
     setReason("");
-    setDescription("");
-    setRequestedAction("");
     setPriorityId("");
     setAttachmentIds([]);
   };
 
   const submit = async () => {
-    if (!title.trim() || !reason.trim() || !description.trim() || !requestedAction.trim()) {
+    if (
+      !customerFullName.trim() ||
+      !customerPhone.trim() ||
+      !issueCategoryId ||
+      !reason.trim()
+    ) {
       toast.error("Please fill all required fields");
+      return;
+    }
+    if (!attachmentIds.length) {
+      toast.error("At least one attachment is required");
       return;
     }
     try {
       await createIssue({
-        title: title.trim(),
+        customer_full_name: customerFullName.trim(),
+        customer_phone_number: customerPhone.trim(),
+        issue_category_id: issueCategoryId,
         reason: reason.trim(),
-        description: description.trim(),
-        requested_action: requestedAction.trim(),
         priority_id: priorityId || undefined,
-        attachment_ids: attachmentIds.length ? attachmentIds : undefined,
+        attachment_ids: attachmentIds,
       }).unwrap();
       toast.success("Issue created");
       reset();
@@ -135,23 +145,24 @@ export function IssueCreationForm({
       )}
       {canRaise && profile?.department?.name && (
         <p className="md:col-span-2 text-sm text-muted-foreground">
-          This issue will be raised from{" "}
+          This issue will be submitted from{" "}
           <span className="font-medium text-foreground">
             {profile.department.name}
           </span>
           {profile.structure?.name ? ` (${profile.structure.name})` : ""}.
+          Your name and role are recorded automatically when you submit.
         </p>
       )}
 
       <div className="flex flex-col gap-2">
         <Label className="text-sm font-medium text-[#094C81]">
-          Title <span className="text-red-500">*</span>
+          Ticket number
         </Label>
         <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="border-gray-300 text-[#094C81]"
-          disabled={!canRaise}
+          value="Auto-generated on submit"
+          readOnly
+          disabled
+          className="border-gray-300 bg-muted/40 text-muted-foreground"
         />
       </div>
 
@@ -183,6 +194,59 @@ export function IssueCreationForm({
         </Select>
       </div>
 
+      <div className="flex flex-col gap-2">
+        <Label className="text-sm font-medium text-[#094C81]">
+          Customer full name <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          value={customerFullName}
+          onChange={(e) => setCustomerFullName(e.target.value)}
+          className="border-gray-300 text-[#094C81]"
+          disabled={!canRaise}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label className="text-sm font-medium text-[#094C81]">
+          Customer phone number <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          value={customerPhone}
+          onChange={(e) => setCustomerPhone(e.target.value)}
+          className="border-gray-300 text-[#094C81]"
+          disabled={!canRaise}
+          placeholder="+251…"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <Label className="text-sm font-medium text-[#094C81]">
+          Issue category <span className="text-red-500">*</span>
+        </Label>
+        <Select
+          value={issueCategoryId}
+          onValueChange={setIssueCategoryId}
+          disabled={!canRaise || !categories.length}
+        >
+          <SelectTrigger className="border-gray-300 bg-white">
+            <SelectValue
+              placeholder={
+                categories.length
+                  ? "Select category"
+                  : "No categories configured"
+              }
+            />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((c) => (
+              <SelectItem key={c.issue_category_id} value={c.issue_category_id}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label className="text-sm font-medium text-[#094C81]">
           Reason <span className="text-red-500">*</span>
@@ -190,46 +254,22 @@ export function IssueCreationForm({
         <Textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          rows={2}
+          rows={4}
           className="border-gray-300"
           disabled={!canRaise}
-        />
-      </div>
-
-      <div className="flex flex-col gap-2 md:col-span-2">
-        <Label className="text-sm font-medium text-[#094C81]">
-          Description <span className="text-red-500">*</span>
-        </Label>
-        <Textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          rows={3}
-          className="border-gray-300"
-          disabled={!canRaise}
-        />
-      </div>
-
-      <div className="flex flex-col gap-2 md:col-span-2">
-        <Label className="text-sm font-medium text-[#094C81]">
-          Requested action <span className="text-red-500">*</span>
-        </Label>
-        <Textarea
-          value={requestedAction}
-          onChange={(e) => setRequestedAction(e.target.value)}
-          rows={2}
-          className="border-gray-300"
-          disabled={!canRaise}
+          placeholder="Describe the issue and what support is needed"
         />
       </div>
 
       <div className="md:col-span-2">
         <FileUploadField
           id="create-issue-attachments"
-          label="Attachments (optional)"
+          label="Attachment(s)"
           value={attachmentIds}
           onChange={setAttachmentIds}
           accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,video/*,audio/*"
           multiple
+          required
           labelClass="text-sm font-medium text-[#094C81]"
         />
       </div>
@@ -247,7 +287,7 @@ export function IssueCreationForm({
         )}
         <button
           type="submit"
-          disabled={isLoading || !canRaise}
+          disabled={isLoading || !canRaise || !categories.length}
           className="px-6 py-2 min-w-[150px] rounded text-white bg-[#094C81] hover:bg-[#07385f] transition disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isLoading ? "Submitting…" : "Submit issue"}

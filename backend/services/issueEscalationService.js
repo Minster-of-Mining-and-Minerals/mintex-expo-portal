@@ -8,6 +8,7 @@ const {
   Issue,
   IssueUserAssignment,
   IssuePriority,
+  IssueCategory,
   IssueEscalation,
   IssueResolution,
   User,
@@ -53,6 +54,7 @@ const { mergeIssueListQuery } = require("../utils/issueListAccess");
 
 const ISSUE_INCLUDES = [
   { model: IssuePriority, as: "priority" },
+  { model: IssueCategory, as: "category" },
   { model: Structure, as: "structure", attributes: ["structure_id", "name"] },
   { model: Structure, as: "currentStructure", attributes: ["structure_id", "name"] },
   { model: Department, as: "originDepartment", attributes: ["department_id", "name"] },
@@ -165,6 +167,27 @@ async function loadPriority(priorityId, transaction) {
   return priority;
 }
 
+async function loadIssueCategory(categoryId, transaction) {
+  const category = await IssueCategory.findOne({
+    where: { issue_category_id: categoryId, is_active: true },
+    transaction,
+  });
+  if (!category) {
+    const err = new Error("Issue category not found or inactive.");
+    err.status = 400;
+    throw err;
+  }
+  return category;
+}
+
+async function generateTicketNumber(transaction) {
+  const [rows] = await sequelize.query(
+    `SELECT CONCAT('TKT-', LPAD(nextval('issue_ticket_number_seq')::text, 6, '0')) AS ticket_number`,
+    { transaction }
+  );
+  return rows?.[0]?.ticket_number;
+}
+
 async function resolveActorForIssue(user) {
   if (user.structure_id && user.department_id) return user;
 
@@ -184,10 +207,10 @@ async function createIssue(user, payload) {
   const t = await sequelize.transaction();
   try {
     const {
-      title,
+      customer_full_name,
+      customer_phone_number,
+      issue_category_id,
       reason,
-      description,
-      requested_action,
       priority_id,
       attachment_ids = [],
     } = payload;
@@ -211,20 +234,44 @@ async function createIssue(user, payload) {
 
     await assertUserCanRaise(actor, structureId, departmentId);
 
+    const category = await loadIssueCategory(issue_category_id, t);
     const priority = await loadPriority(priority_id, t);
     const snapshot = buildPrioritySnapshot(priority);
     const slaDue = calculateSlaDueAt(priority);
+    const ticketNumber = await generateTicketNumber(t);
+    const [currentStructure, currentDepartment] = await Promise.all([
+      Structure.findByPk(structureId, {
+        attributes: ["structure_id", "name"],
+        transaction: t,
+      }),
+      Department.findByPk(departmentId, {
+        attributes: ["department_id", "name"],
+        transaction: t,
+      }),
+    ]);
+    const roleName =
+      Array.isArray(actor.roles) && actor.roles.length ? actor.roles.join(", ") : null;
+    const issueTitle = `${ticketNumber} - ${reason}`.slice(0, 500);
 
     const issue = await Issue.create(
       {
         issue_id: uuidv4(),
-        title,
+        ticket_number: ticketNumber,
+        customer_full_name,
+        customer_phone_number,
+        issue_category_id: category.issue_category_id,
+        title: issueTitle,
         reason,
-        description,
-        requested_action,
+        description: null,
+        requested_action: null,
         structure_id: structureId,
         department_id: departmentId,
         raised_by_user_id: actor.user_id,
+        submitted_by_full_name: actor.full_name || null,
+        submitted_by_sector_name: currentStructure?.name || null,
+        submitted_by_department_name: currentDepartment?.name || null,
+        submitted_by_role_name: roleName,
+        submitted_at: new Date(),
         current_assigned_department_id: departmentId,
         current_assigned_structure_id: structureId,
         priority_id: priority?.priority_id || null,
@@ -246,7 +293,18 @@ async function createIssue(user, payload) {
         to_structure_id: structureId,
         new_status: "OPEN",
         note: "Issue created",
-        metadata: { priority_id: priority?.priority_id },
+        metadata: {
+          priority_id: priority?.priority_id,
+          ticket_number: ticketNumber,
+          issue_category_id: category.issue_category_id,
+          customer_full_name,
+          customer_phone_number,
+          submitted_by_full_name: actor.full_name || null,
+          submitted_by_user_id: actor.user_id,
+          submitted_by_sector_name: currentStructure?.name || null,
+          submitted_by_department_name: currentDepartment?.name || null,
+          submitted_by_role_name: roleName,
+        },
       },
       t
     );
@@ -1293,7 +1351,11 @@ async function listIssues(query, user = null) {
   const { page: p, limit: l, offset } = parsePagination({ page, limit });
   const finalWhere = mergeWhere(
     where,
-    buildSearchCondition(search, ["title", "reason", "description"], Op)
+    buildSearchCondition(
+      search,
+      ["ticket_number", "title", "reason", "customer_full_name", "customer_phone_number"],
+      Op
+    )
   );
 
   const { count, rows } = await Issue.findAndCountAll({
@@ -1405,7 +1467,7 @@ async function getDashboardStats(filters = {}) {
     }),
     Issue.findAll({
       where: slaWhere,
-      attributes: ["issue_id", "title", "sla_due_at", "status"],
+      attributes: ["issue_id", "ticket_number", "title", "sla_due_at", "status"],
       include: [
         {
           model: IssuePriority,
@@ -1462,6 +1524,7 @@ async function getDashboardStats(filters = {}) {
     by_priority,
     sla_breached_recent: slaBreachedRecent.map((i) => ({
       issue_id: i.issue_id,
+      ticket_number: i.ticket_number,
       title: i.title,
       status: i.status,
       sla_due_at: i.sla_due_at,

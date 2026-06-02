@@ -85,6 +85,12 @@ export const NAVIGATION: NavItem[] = [
     anyPermissions: ["ISSUE_PRIORITIES:READ"],
   },
   {
+    title: "Issue categories",
+    url: "/settings/issue-categories",
+    icon: SlidersHorizontal,
+    anyPermissions: ["ISSUE_CATEGORIES:READ"],
+  },
+  {
     title: "Reporting guidelines",
     url: "/settings/issue-reporting-guidelines",
     icon: FileText,

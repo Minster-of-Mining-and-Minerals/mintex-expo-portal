@@ -5,6 +5,7 @@ const {
   dropTablesInReverseOrder,
 } = require("./schema/tableRunner");
 
+const issueCategories = require("./schema/tables/issueCategories");
 const issues = require("./schema/tables/issues");
 const issueAttachments = require("./schema/tables/issueAttachments");
 const issueEscalations = require("./schema/tables/issueEscalations");
@@ -15,6 +16,7 @@ const issueActivityLogs = require("./schema/tables/issueActivityLogs");
 const issueUserAssignments = require("./schema/tables/issueUserAssignments");
 
 const ISSUE_DOMAIN_TABLES = [
+  issueCategories,
   issues,
   issueAttachments,
   issueEscalations,

@@ -19,6 +19,10 @@ const ISSUE_PERMISSIONS = [
   ["issue_priorities", "read"],
   ["issue_priorities", "update"],
   ["issue_priorities", "delete"],
+  ["issue_categories", "create"],
+  ["issue_categories", "read"],
+  ["issue_categories", "update"],
+  ["issue_categories", "delete"],
 ];
 
 module.exports = {

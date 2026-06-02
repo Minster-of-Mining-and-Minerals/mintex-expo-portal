@@ -17,12 +17,12 @@ const validate = (schema, source = "body") => (req, res, next) => {
 };
 
 const createIssueSchema = Joi.object({
-  title: Joi.string().max(500).required(),
+  customer_full_name: Joi.string().max(180).required(),
+  customer_phone_number: Joi.string().max(50).required(),
+  issue_category_id: uuid.required(),
   reason: Joi.string().required(),
-  description: Joi.string().required(),
-  requested_action: Joi.string().required(),
   priority_id: uuid.optional().allow(null),
-  attachment_ids: Joi.array().items(uuid).max(20).optional(),
+  attachment_ids: Joi.array().items(uuid).min(1).max(20).required(),
 });
 
 const escalateSchema = Joi.object({

@@ -61,6 +61,7 @@ export const baseApi = createApi({
     "Issue",
     "IssueDashboard",
     "IssuePriority",
+    "IssueCategory",
     "IssueReportingGuideline",
     "Notification",
   ],

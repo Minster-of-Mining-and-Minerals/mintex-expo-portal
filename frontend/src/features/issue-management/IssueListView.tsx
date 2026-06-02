@@ -180,7 +180,25 @@ export function IssueListView({ queueView }: IssueListViewProps) {
   };
 
   const columns: ColumnDef<Issue>[] = [
-    { accessorKey: "title", header: "Title" },
+    {
+      id: "ticket",
+      header: "Ticket",
+      cell: ({ row }) => (
+        <span className="font-mono text-xs">
+          {row.original.ticket_number || row.original.title}
+        </span>
+      ),
+    },
+    {
+      id: "customer",
+      header: "Customer",
+      cell: ({ row }) => row.original.customer_full_name || "—",
+    },
+    {
+      id: "category",
+      header: "Category",
+      cell: ({ row }) => row.original.category?.name || "—",
+    },
     ...(isTasksView || (queueView === "mine" && mySubView === "tasks")
       ? []
       : [

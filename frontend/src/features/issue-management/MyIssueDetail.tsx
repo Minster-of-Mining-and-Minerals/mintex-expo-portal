@@ -119,7 +119,13 @@ export default function MyIssueDetail() {
                 <ArrowLeft className="h-4 w-4" />{" "}
                 {isAssignee && !isOwner ? "Back to my tasks" : "Back to my issues"}
               </Link>
-              <h1 className="text-2xl font-semibold text-foreground">{issue.title}</h1>
+              <h1 className="text-2xl font-semibold text-foreground font-mono">
+                {issue.ticket_number || issue.title}
+              </h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                {issue.customer_full_name}
+                {issue.category?.name ? ` · ${issue.category.name}` : ""}
+              </p>
               <p className="text-sm text-muted-foreground mt-1">
                 {isAssignee && !isOwner
                   ? "Assigned to you · view only"

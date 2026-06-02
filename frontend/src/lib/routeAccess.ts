@@ -40,6 +40,10 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
     required: { anyPermissions: ["ISSUE_PRIORITIES:READ"] },
   },
   {
+    prefix: "/settings/issue-categories",
+    required: { anyPermissions: ["ISSUE_CATEGORIES:READ"] },
+  },
+  {
     prefix: "/settings/issue-reporting-guidelines",
     required: { anyPermissions: ["ISSUE_REPORTING_GUIDELINES:READ"] },
   },

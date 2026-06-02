@@ -290,9 +290,15 @@ export default function IssueDetail() {
               >
                 <ArrowLeft className="h-4 w-4" /> Back to issues
               </Link>
-              <h1 className="text-2xl font-semibold text-foreground">{issue.title}</h1>
+              <h1 className="text-2xl font-semibold text-foreground font-mono">
+                {issue.ticket_number || issue.title}
+              </h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Raised by {issue.raisedBy?.full_name}
+                {issue.customer_full_name}
+                {issue.category?.name ? ` · ${issue.category.name}` : ""}
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Submitted by {issue.submitted_by_full_name || issue.raisedBy?.full_name}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">

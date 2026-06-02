@@ -18,6 +18,15 @@ export type EscalationMode =
   | "DIRECT_TO_SPECIFIC_DEPARTMENT"
   | "DIRECT_TO_SPECIFIC_STRUCTURE";
 
+export interface IssueCategory {
+  issue_category_id: string;
+  name: string;
+  code: string;
+  description?: string | null;
+  is_active: boolean;
+  sort_order: number;
+}
+
 export interface IssuePriority {
   priority_id: string;
   name: string;
@@ -125,10 +134,19 @@ export interface IssueActivityLogRow {
 
 export interface Issue {
   issue_id: string;
+  ticket_number: string;
+  customer_full_name: string;
+  customer_phone_number: string;
+  issue_category_id: string;
   title: string;
   reason: string;
-  description: string;
-  requested_action: string;
+  description?: string | null;
+  requested_action?: string | null;
+  submitted_by_full_name?: string | null;
+  submitted_by_sector_name?: string | null;
+  submitted_by_department_name?: string | null;
+  submitted_by_role_name?: string | null;
+  submitted_at?: string | null;
   structure_id: string;
   department_id: string;
   raised_by_user_id: string;
@@ -145,6 +163,7 @@ export interface Issue {
   created_at: string;
   updated_at: string;
   priority?: IssuePriority;
+  category?: IssueCategory;
   structure?: { structure_id: string; name: string };
   currentStructure?: { structure_id: string; name: string };
   originDepartment?: { department_id: string; name: string };
@@ -170,12 +189,12 @@ export interface Issue {
 }
 
 export interface CreateIssuePayload {
-  title: string;
+  customer_full_name: string;
+  customer_phone_number: string;
+  issue_category_id: string;
   reason: string;
-  description: string;
-  requested_action: string;
   priority_id?: string;
-  attachment_ids?: string[];
+  attachment_ids: string[];
 }
 
 export interface EscalationPreviewStep {
@@ -212,6 +231,7 @@ export interface IssuePriorityCount {
 
 export interface IssueSlaBreachedSummary {
   issue_id: string;
+  ticket_number?: string;
   title: string;
   status: IssueStatus;
   sla_due_at: string | null;

@@ -6,6 +6,7 @@ import "./api/brandingApi";
 import "./api/sessionClosureApi";
 import "./api/issueApi";
 import "./api/issuePriorityApi";
+import "./api/issueCategoryApi";
 import "./api/issueReportingGuidelineApi";
 import "./api/attachementApi";
 import "./api/notificationApi";

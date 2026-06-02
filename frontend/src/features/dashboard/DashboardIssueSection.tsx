@@ -190,7 +190,9 @@ export function DashboardIssueSection({
                         className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-white/80 px-3 py-2.5 transition-colors hover:border-rose-200 hover:bg-white"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{issue.title}</p>
+                          <p className="truncate text-sm font-medium font-mono">
+                            {issue.ticket_number || issue.title}
+                          </p>
                           <p className="text-xs text-muted-foreground">
                             Due{" "}
                             {issue.sla_due_at
@@ -236,7 +238,7 @@ export function DashboardIssueSection({
                     href={`/issues/${issue.issue_id}`}
                     className="font-medium truncate hover:underline"
                   >
-                    {issue.title}
+                    {issue.ticket_number || issue.title}
                   </Link>
                   <span className="text-muted-foreground shrink-0 text-xs">
                     {issue.sla_due_at

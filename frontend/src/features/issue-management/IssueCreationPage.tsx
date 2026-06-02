@@ -49,7 +49,8 @@ export default function IssueCreationPage() {
         <div className="w-full p-6 bg-white rounded-2xl border border-gray-200 mb-6">
           <h2 className="text-xl font-bold text-[#094C81]">Raise new issue</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Report a problem or request action from your department queue.
+            Capture customer details, category, reason, and supporting attachments.
+            Your submission is recorded automatically for audit.
           </p>
         </div>
 
