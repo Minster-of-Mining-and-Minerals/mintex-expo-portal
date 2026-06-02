@@ -1,6 +1,7 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { formatPermissionResourceLabel } from "@/lib/permissionResourceLabels";
 import { PermissionItem } from "./PermissionItem";
 import { ResourceGroup as ResourceGroupType } from "../../types/permission";
 
@@ -56,8 +57,8 @@ export const ResourceGroup: React.FC<ResourceGroupProps> = ({
             {group.icon}
           </div>
           <div>
-            <h3 className="font-semibold text-[#094C81] capitalize">
-              {group.resource.replace(/_/g, " ")}
+            <h3 className="font-semibold text-[#094C81]">
+              {formatPermissionResourceLabel(group.resource)}
             </h3>
             <p className="text-sm text-[#094C81]">
               {group.totalCount} permissions • {group.activeCount} active

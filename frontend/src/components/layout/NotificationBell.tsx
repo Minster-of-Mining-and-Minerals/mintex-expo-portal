@@ -29,8 +29,8 @@ function notificationHref(
 ): string | null {
   if (n.related_entity_type === "issue" && n.related_entity_id) {
     return options?.useMineDetail
-      ? `/issues/mine/${n.related_entity_id}`
-      : `/issues/${n.related_entity_id}`;
+      ? `/complaints/mine/${n.related_entity_id}`
+      : `/complaints/${n.related_entity_id}`;
   }
   return null;
 }
@@ -69,7 +69,7 @@ export function NotificationBell() {
     }
     const href = notificationHref(n, {
       useMineDetail:
-        !canHandleIssue && n.title !== "Issue assigned to you",
+        !canHandleIssue && n.title !== "Complaint assigned to you",
     });
     if (href) router.push(href);
   };

@@ -105,7 +105,7 @@ export function CategoryFormModal({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {editing ? "Edit issue category" : "Add issue category"}
+            {editing ? "Edit complaint category" : "Add complaint category"}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">

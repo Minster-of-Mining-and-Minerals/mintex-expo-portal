@@ -97,7 +97,7 @@ export function DepartmentTreeSelect({
   if (disabled) {
     return (
       <p className="text-sm text-muted-foreground">
-        Assignment is not available for this issue.
+        Assignment is not available for this complaint.
       </p>
     );
   }

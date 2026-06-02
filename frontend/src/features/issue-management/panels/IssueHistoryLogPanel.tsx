@@ -10,7 +10,7 @@ import type {
 import { IssueSidePanelShell } from "../components/IssueSidePanelShell";
 
 const ACTION_LABELS: Record<string, string> = {
-  CREATED: "Issue created",
+  CREATED: "Complaint created",
   ASSIGNED: "Assigned to department",
   ESCALATED: "Escalated",
   RESOLVED: "Marked resolved",
@@ -71,8 +71,8 @@ export function IssueHistoryLogPanel({
 
   return (
     <IssueSidePanelShell
-      title="Issue timeline"
-      subtitle="View the history of this issue"
+      title="Complaint timeline"
+      subtitle="View the history of this complaint"
       onClose={onClose}
     >
       {sortedLogs.length === 0 ? (

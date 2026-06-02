@@ -26,10 +26,10 @@ export default function IssueCreationPage() {
             href={issuesListHref}
             className="text-sm text-[#094C81] flex items-center gap-1 mb-4"
           >
-            <ArrowLeft className="h-4 w-4" /> Back to issues
+            <ArrowLeft className="h-4 w-4" /> Back to complaints
           </Link>
           <p className="text-muted-foreground">
-            You do not have permission to raise issues.
+            You do not have permission to raise complaints.
           </p>
         </div>
       }
@@ -40,14 +40,14 @@ export default function IssueCreationPage() {
             href={issuesListHref}
             className="hover:text-[#094C81] transition-colors"
           >
-            Issues
+            Complaints
           </Link>
           <span>/</span>
-          <span className="font-medium text-foreground">Raise new issue</span>
+          <span className="font-medium text-foreground">Raise new complaint</span>
         </nav>
 
         <div className="w-full p-6 bg-white rounded-2xl border border-gray-200 mb-6">
-          <h2 className="text-xl font-bold text-[#094C81]">Raise new issue</h2>
+          <h2 className="text-xl font-bold text-[#094C81]">Raise new complaint</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Capture customer details, category, reason, and supporting attachments.
             Your submission is recorded automatically for audit.

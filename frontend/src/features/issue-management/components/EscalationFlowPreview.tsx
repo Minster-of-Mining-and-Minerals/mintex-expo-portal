@@ -47,7 +47,7 @@ export function EscalationFlowPreview({
 
   const startLabel = data.start
     ? `${data.start.department_name || "Department"} · ${data.start.structure_name || "Structure"}`
-    : "Issue origin";
+    : "Complaint origin";
 
   return (
     <div className={cn("rounded-lg border bg-white p-4 space-y-4", className)}>
@@ -57,7 +57,7 @@ export function EscalationFlowPreview({
         </div>
         <div>
           <p className="text-xs font-medium uppercase text-muted-foreground">
-            Issue starts at
+            Complaint starts at
           </p>
           <p className="font-semibold text-[#094C81]">{startLabel}</p>
         </div>

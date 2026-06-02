@@ -18,6 +18,6 @@ export function IssuesIndexRedirect() {
   }, [router, permissions, profile?.department_id]);
 
   return (
-    <p className="text-sm text-muted-foreground">Redirecting to issues…</p>
+    <p className="text-sm text-muted-foreground">Redirecting to complaints…</p>
   );
 }

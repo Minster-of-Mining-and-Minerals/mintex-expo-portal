@@ -72,7 +72,7 @@ export function AppSidebar() {
     ...item,
     children: item.children?.filter((c) => {
       if (!canAccessItem(c, userPermissions)) return false;
-      if (item.url === "/issues") {
+      if (item.url === "/complaints") {
         return isIssueNavChildVisible(c.url, userPermissions, {
           departmentId: profile?.department_id,
         });
@@ -120,7 +120,7 @@ export function AppSidebar() {
               {visibleNav.map((item) => {
                 const hasConfigChildren =
                   item.children && item.children.length > 0;
-                const issuesNav = item.url === "/issues";
+                const issuesNav = item.url === "/complaints";
                 const isGovStructures = item.url === "/structures";
                 const hasDynamicChildren = isGovStructures && structureTree.length > 0;
 
@@ -131,7 +131,7 @@ export function AppSidebar() {
                       asChild
                       defaultOpen={
                         issuesNav
-                          ? pathname.startsWith("/issues")
+                          ? pathname.startsWith("/complaints")
                           : pathname.startsWith(item.url)
                       }
                       className="group/collapsible"

@@ -395,7 +395,7 @@ export function DashboardView() {
 
   const analyticsDescription =
     analyticsTab === "issues"
-      ? "Issue escalation health, SLA compliance, and resolution pipeline for your filtered scope."
+      ? "Complaint escalation health, SLA compliance, and resolution pipeline for your filtered scope."
       : "Event management statistics, attendance analytics, and session health for your filtered scope.";
 
   return (
@@ -443,7 +443,7 @@ export function DashboardView() {
                   className="gap-2 rounded-lg px-4 py-2.5 text-sm data-[state=active]:bg-[#094C81] data-[state=active]:text-white data-[state=active]:shadow-md"
                 >
                   <AlertCircle className="h-4 w-4" />
-                  Issues
+                  Complaints
                 </TabsTrigger>
               </TabsList>
             )}
@@ -744,7 +744,7 @@ export function DashboardView() {
         <TabsContent value="issues" className="mt-0 space-y-8">
           <section className="space-y-4">
             <SectionHeading
-              title="Issue analytics"
+              title="Complaint analytics"
               description="Escalation queues, SLA health, and resolution pipeline"
               icon={AlertCircle}
             />

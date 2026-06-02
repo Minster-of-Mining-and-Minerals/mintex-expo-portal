@@ -138,14 +138,14 @@ export default function IssueDetail() {
   useEffect(() => {
     if (!issue || !profile || canHandleIssue) return;
     if (isCreator || isAssignee) {
-      router.replace(`/issues/mine/${issueId}`);
+      router.replace(`/complaints/mine/${issueId}`);
     }
   }, [issue, profile, isCreator, isAssignee, canHandleIssue, issueId, router]);
 
   const handleClose = async () => {
     try {
       await closeIssue({ id: issueId }).unwrap();
-      toast.success("Issue closed");
+      toast.success("Complaint closed");
     } catch (e: unknown) {
       toast.error(
         (e as { data?: { message?: string } })?.data?.message || "Failed to close"
@@ -156,7 +156,7 @@ export default function IssueDetail() {
   const handleReopen = async () => {
     try {
       await reopenIssue({ id: issueId, note: "Reopened by creator" }).unwrap();
-      toast.success("Issue reopened");
+      toast.success("Complaint reopened");
     } catch (e: unknown) {
       toast.error(
         (e as { data?: { message?: string } })?.data?.message || "Failed to reopen"
@@ -172,11 +172,11 @@ export default function IssueDetail() {
   const handleMark = async () => {
     try {
       await markIssue(issueId).unwrap();
-      toast.success("Issue marked — you can now take action");
+      toast.success("Complaint marked — you can now take action");
       closePanels();
     } catch (e: unknown) {
       toast.error(
-        (e as { data?: { message?: string } })?.data?.message || "Failed to mark issue"
+        (e as { data?: { message?: string } })?.data?.message || "Failed to mark complaint"
       );
     }
   };
@@ -184,19 +184,19 @@ export default function IssueDetail() {
   const handleRelease = async () => {
     try {
       await releaseIssue({ id: issueId }).unwrap();
-      toast.success("Issue released");
+      toast.success("Complaint released");
       closePanels();
     } catch (e: unknown) {
       toast.error(
         (e as { data?: { message?: string } })?.data?.message ||
-        "Failed to release issue"
+        "Failed to release complaint"
       );
     }
   };
 
   const selectAction = (action: IssueAction) => {
     if (!isMarkedByMe) {
-      toast.error("Mark this issue before taking an action");
+      toast.error("Mark this complaint before taking an action");
       return;
     }
     setOpenTimeline(false);
@@ -210,7 +210,7 @@ export default function IssueDetail() {
           href={issuesListHref}
           className="text-sm text-primary flex items-center gap-1 mb-4"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to issues
+          <ArrowLeft className="h-4 w-4" /> Back to complaints
         </Link>
         <p className="text-muted-foreground">Loading…</p>
       </div>
@@ -236,32 +236,32 @@ export default function IssueDetail() {
       key: "assign",
       label: "Assign to department",
       desc: !isMarkedByMe
-        ? "Mark the issue first to assign it."
+        ? "Mark the complaint first to assign it."
         : canAssignAction
-          ? "Delegate this issue to a child department in your structure."
-          : "Assignment is not available for this issue.",
+          ? "Delegate this complaint to a child department in your structure."
+          : "Assignment is not available for this complaint.",
       enabled: Boolean(canAssignAction),
       permission: ["ISSUES:ASSIGN"],
     },
     {
       key: "resolve",
-      label: "Resolve issue",
+      label: "Resolve complaint",
       desc: !isMarkedByMe
-        ? "Mark the issue first to resolve it."
+        ? "Mark the complaint first to resolve it."
         : canResolveAction
-          ? "Document the action taken to mark this issue as resolved."
-          : "Resolution is not available for this issue.",
+          ? "Document the action taken to mark this complaint as resolved."
+          : "Resolution is not available for this complaint.",
       enabled: Boolean(canResolveAction),
       permission: ["ISSUES:RESOLVE"],
     },
     {
       key: "escalate",
-      label: "Escalate issue",
+      label: "Escalate complaint",
       desc: !isMarkedByMe
-        ? "Mark the issue first to escalate it."
+        ? "Mark the complaint first to escalate it."
         : canEscalateAction
-          ? "Escalate when the issue needs attention from a parent department."
-          : "Escalation is not available for this issue.",
+          ? "Escalate when the complaint needs attention from a parent department."
+          : "Escalation is not available for this complaint.",
       enabled: Boolean(canEscalateAction),
       permission: ["ISSUES:ESCALATE"],
     },
@@ -270,7 +270,7 @@ export default function IssueDetail() {
   if (isCreator && !canHandleIssue) {
     return (
       <div className="p-6">
-        <p className="text-muted-foreground">Redirecting to your issue view…</p>
+        <p className="text-muted-foreground">Redirecting to your complaint view…</p>
       </div>
     );
   }
@@ -288,7 +288,7 @@ export default function IssueDetail() {
                 href={issuesListHref}
                 className="text-sm text-primary flex items-center gap-1 mb-2"
               >
-                <ArrowLeft className="h-4 w-4" /> Back to issues
+                <ArrowLeft className="h-4 w-4" /> Back to complaints
               </Link>
               <h1 className="text-2xl font-semibold text-foreground font-mono">
                 {issue.ticket_number || issue.title}
@@ -314,7 +314,7 @@ export default function IssueDetail() {
               )}
               {canClose && (
                 <Button onClick={handleClose} disabled={closing} size="sm">
-                  Close issue
+                  Close complaint
                 </Button>
               )}
               {canReopenBase && (
@@ -356,10 +356,10 @@ export default function IssueDetail() {
                 <div className="rounded-lg border border-border bg-muted px-4 py-3 text-sm">
                   <p className="font-semibold flex items-center gap-2">
                     <Lock className="h-4 w-4" />
-                    Issue in progress by another user
+                    Complaint in progress by another user
                   </p>
                   <p className="mt-1">
-                    {issue.markedBy?.full_name || "Another user"} marked this issue on{" "}
+                    {issue.markedBy?.full_name || "Another user"} marked this complaint on{" "}
                     {issue.marked_at
                       ? new Date(issue.marked_at).toLocaleString()
                       : "—"}
@@ -371,7 +371,7 @@ export default function IssueDetail() {
               {isMarkedByMe && (
                 <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-foreground">You are handling this issue</p>
+                    <p className="font-semibold text-foreground">You are handling this complaint</p>
                     <p className="mt-1 text-muted-foreground">
                       Status is pending. Only you can escalate, assign, or resolve until
                       you release or complete an action.
@@ -394,13 +394,13 @@ export default function IssueDetail() {
                   <div>
                     <p className="font-semibold text-foreground">Mark before acting</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Mark this issue to lock it to you and set status to pending. Other
+                      Mark this complaint to lock it to you and set status to pending. Other
                       users cannot act until you release or finish.
                     </p>
                   </div>
                   <Button onClick={handleMark} disabled={marking}>
                     <Bookmark className="h-4 w-4 mr-1" />
-                    {marking ? "Marking…" : "Mark issue"}
+                    {marking ? "Marking…" : "Mark complaint"}
                   </Button>
                 </div>
               )}

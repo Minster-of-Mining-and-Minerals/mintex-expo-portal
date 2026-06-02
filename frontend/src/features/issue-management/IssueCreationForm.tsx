@@ -23,11 +23,11 @@ import type { GuidelineSection } from "@/redux/types/issueReportingGuideline";
 
 const FALLBACK_GUIDELINES: GuidelineSection[] = [
   {
-    section: "Issue reporting guidelines",
-    intro: "Follow these points to help us resolve the issue faster.",
+    section: "Complaint reporting guidelines",
+    intro: "Follow these points to help us resolve the complaint faster.",
     items: [
       { text: "Enter the customer’s full name and phone number accurately." },
-      { text: "Choose the issue category that best matches the request." },
+      { text: "Choose the complaint category that best matches the request." },
       { text: "Explain the reason clearly — what happened and what is needed." },
       {
         text: "Select priority only when it materially affects handling time.",
@@ -35,7 +35,7 @@ const FALLBACK_GUIDELINES: GuidelineSection[] = [
           "Critical — System down or major blocker.",
           "High — Major functionality broken.",
           "Medium — Partial impact on operations.",
-          "Low — Minor or cosmetic issue.",
+          "Low — Minor or cosmetic complaint.",
         ],
       },
       { text: "Attach at least one supporting file (screenshot, document, or log)." },
@@ -117,13 +117,13 @@ export function IssueCreationForm({
         priority_id: priorityId || undefined,
         attachment_ids: attachmentIds,
       }).unwrap();
-      toast.success("Issue created");
+      toast.success("Complaint created");
       reset();
       onSuccess?.();
     } catch (e: unknown) {
       toast.error(
         (e as { data?: { message?: string } })?.data?.message ||
-          "Failed to create issue"
+        "Failed to create complaint"
       );
     }
   };
@@ -139,13 +139,13 @@ export function IssueCreationForm({
       {!canRaise && (
         <p className="md:col-span-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           {!profile?.structure_id
-            ? "You must belong to a structure before raising an issue."
-            : "You must be assigned to a department before raising an issue."}
+            ? "You must belong to a structure before raising a complaint."
+            : "You must be assigned to a department before raising a complaint."}
         </p>
       )}
       {canRaise && profile?.department?.name && (
         <p className="md:col-span-2 text-sm text-muted-foreground">
-          This issue will be submitted from{" "}
+          This complaint will be submitted from{" "}
           <span className="font-medium text-foreground">
             {profile.department.name}
           </span>
@@ -153,19 +153,33 @@ export function IssueCreationForm({
           Your name and role are recorded automatically when you submit.
         </p>
       )}
-
       <div className="flex flex-col gap-2">
         <Label className="text-sm font-medium text-[#094C81]">
-          Ticket number
+          Complaint category <span className="text-red-500">*</span>
         </Label>
-        <Input
-          value="Auto-generated on submit"
-          readOnly
-          disabled
-          className="border-gray-300 bg-muted/40 text-muted-foreground"
-        />
+        <Select
+          value={issueCategoryId}
+          onValueChange={setIssueCategoryId}
+          disabled={!canRaise || !categories.length}
+        >
+          <SelectTrigger className="border-gray-300 bg-white">
+            <SelectValue
+              placeholder={
+                categories.length
+                  ? "Select category"
+                  : "No categories configured"
+              }
+            />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((c) => (
+              <SelectItem key={c.issue_category_id} value={c.issue_category_id}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-
       <div className="flex flex-col gap-2">
         <Label className="text-sm font-medium text-[#094C81]">Priority</Label>
         <Select
@@ -219,33 +233,7 @@ export function IssueCreationForm({
         />
       </div>
 
-      <div className="flex flex-col gap-2 md:col-span-2">
-        <Label className="text-sm font-medium text-[#094C81]">
-          Issue category <span className="text-red-500">*</span>
-        </Label>
-        <Select
-          value={issueCategoryId}
-          onValueChange={setIssueCategoryId}
-          disabled={!canRaise || !categories.length}
-        >
-          <SelectTrigger className="border-gray-300 bg-white">
-            <SelectValue
-              placeholder={
-                categories.length
-                  ? "Select category"
-                  : "No categories configured"
-              }
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.map((c) => (
-              <SelectItem key={c.issue_category_id} value={c.issue_category_id}>
-                {c.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+
 
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label className="text-sm font-medium text-[#094C81]">
@@ -257,7 +245,7 @@ export function IssueCreationForm({
           rows={4}
           className="border-gray-300"
           disabled={!canRaise}
-          placeholder="Describe the issue and what support is needed"
+          placeholder="Describe the complaint and what support is needed"
         />
       </div>
 
@@ -290,7 +278,7 @@ export function IssueCreationForm({
           disabled={isLoading || !canRaise || !categories.length}
           className="px-6 py-2 min-w-[150px] rounded text-white bg-[#094C81] hover:bg-[#07385f] transition disabled:opacity-70 disabled:cursor-not-allowed"
         >
-          {isLoading ? "Submitting…" : "Submit issue"}
+          {isLoading ? "Submitting…" : "Submit complaint"}
         </button>
       </div>
     </form>
@@ -317,7 +305,7 @@ export function IssueCreationForm({
               Confirm priority selection
             </h3>
             <p className="text-base text-gray-900">
-              Are you sure this issue is{" "}
+              Are you sure this complaint is{" "}
               <span className="font-bold text-red-600">{selectedPriority.name}</span>?
             </p>
             {selectedPriority.description && (

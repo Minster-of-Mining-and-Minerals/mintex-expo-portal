@@ -98,7 +98,7 @@ export function AssignPreview({
         to_department_id: departmentId,
         note: note || undefined,
       }).unwrap();
-      toast.success("Issue assigned to department");
+      toast.success("Complaint assigned to department");
       setPendingDeptId(null);
       await refetch();
     } catch (e: unknown) {
@@ -119,7 +119,7 @@ export function AssignPreview({
         to_user_id: userId,
         note: note || undefined,
       }).unwrap();
-      toast.success("User added to this issue");
+      toast.success("User added to this complaint");
       setPendingUserId(null);
       await refetch();
     } catch (e: unknown) {
@@ -134,7 +134,7 @@ export function AssignPreview({
   const handleRemoveUser = async (userId: string, userName?: string) => {
     if (
       !window.confirm(
-        `Remove ${userName || "this user"} from this issue? They will no longer see it in their tasks.`
+        `Remove ${userName || "this user"} from this complaint? They will no longer see it in their tasks.`
       )
     ) {
       return;
@@ -158,7 +158,7 @@ export function AssignPreview({
   const handleRemoveDepartment = async () => {
     if (
       !window.confirm(
-        "Move this issue back to the parent department? Current department assignment will be removed."
+        "Move this complaint back to the parent department? Current department assignment will be removed."
       )
     ) {
       return;
@@ -186,7 +186,7 @@ export function AssignPreview({
 
   return (
     <IssueSidePanelShell
-      title="Assign issue"
+      title="Assign complaint"
       subtitle={
         currentDepartmentName
           ? `From ${currentDepartmentName} — assign department and users together`

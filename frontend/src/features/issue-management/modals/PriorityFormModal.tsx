@@ -469,7 +469,7 @@ export function PriorityFormModal({
             <div className="rounded-md border p-4 space-y-3">
               <p className="text-sm font-medium">Reopen waiting period</p>
               <p className="text-xs text-muted-foreground">
-                Minimum time after an issue is closed (or resolved) before the
+                Minimum time after a complaint is closed (or resolved) before the
                 creator can reopen it. Leave empty to allow immediate reopen.
               </p>
               <div className="space-y-2">
@@ -564,7 +564,7 @@ export function PriorityFormModal({
 
           <TabsContent value="preview" className="space-y-4 mt-4">
             <p className="text-sm text-muted-foreground">
-              Simulate how an issue would escalate from a starting department using
+              Simulate how a complaint would escalate from a starting department using
               the current form settings (saved or unsaved).
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

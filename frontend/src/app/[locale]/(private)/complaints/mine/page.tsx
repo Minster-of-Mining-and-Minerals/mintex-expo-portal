@@ -13,7 +13,7 @@ export default function MyIssuesPage() {
 
   useEffect(() => {
     if (userIsIssueTasksPrimaryUser(permissions)) {
-      router.replace("/issues/tasks");
+      router.replace("/complaints/tasks");
     }
   }, [router, permissions]);
 

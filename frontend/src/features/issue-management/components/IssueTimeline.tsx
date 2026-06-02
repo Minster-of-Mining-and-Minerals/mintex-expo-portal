@@ -25,7 +25,7 @@ interface IssueTimelineProps {
 }
 
 const ACTION_LABELS: Record<string, string> = {
-  CREATED: "Issue created",
+  CREATED: "Complaint created",
   ASSIGNED: "Assigned to department",
   ESCALATED: "Escalated",
   RESOLVED: "Marked resolved",

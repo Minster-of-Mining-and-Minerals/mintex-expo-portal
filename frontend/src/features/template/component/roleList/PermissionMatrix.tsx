@@ -15,6 +15,7 @@ import {
   Building,
   FileText,
 } from "lucide-react";
+import { formatPermissionResourceLabel } from "@/lib/permissionResourceLabels";
 import { Permission, ResourceGroup } from "../../types/role";
 
 interface PermissionMatrixProps {
@@ -146,8 +147,8 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
                       )}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-[#094C81] capitalize">
-                        {group.resource.replace(/_/g, " ")}
+                      <h3 className="font-semibold text-[#094C81]">
+                        {formatPermissionResourceLabel(group.resource)}
                       </h3>
                       <p className="text-sm text-[#094C81]">
                         {group.permissions.length} permissions available

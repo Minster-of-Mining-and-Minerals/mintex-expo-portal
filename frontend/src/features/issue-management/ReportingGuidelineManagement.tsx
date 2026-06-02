@@ -80,8 +80,8 @@ export default function ReportingGuidelineManagement() {
   return (
     <>
       <TableLayout
-        title="Issue reporting guidelines"
-        description="Configure the checklist shown beside the raise-issue form. Active sections appear to users with permission to create issues."
+        title="Complaint reporting guidelines"
+        description="Configure the checklist shown beside the raise-complaint form. Active sections appear to users with permission to create complaints."
         actions={[
           {
             label: "Add section",

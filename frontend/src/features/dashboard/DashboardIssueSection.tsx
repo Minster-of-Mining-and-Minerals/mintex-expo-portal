@@ -41,7 +41,7 @@ function StatCardSkeleton() {
 interface DashboardIssueSectionProps {
   data?: IssueDashboardStats;
   isLoading?: boolean;
-  /** Compact layout for issue management page */
+  /** Compact layout for complaint management page */
   compact?: boolean;
   /** Hide section title when analytics tabs provide context (main dashboard) */
   embedded?: boolean;
@@ -58,7 +58,7 @@ export function DashboardIssueSection({
   const { data: profile } = useGetProfileQuery();
   const canReadAll = userCanReadAllIssues(permissions);
   const issuesHubHref = canReadAll
-    ? "/issues/all"
+    ? "/complaints/all"
     : getDefaultIssuesListPath(permissions, profile?.department_id);
 
   return (
@@ -67,10 +67,10 @@ export function DashboardIssueSection({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-[#094C81]/80">
-              Issue escalation
+              Complaint escalation
             </p>
             <h2 className="text-lg font-semibold text-golden-dark tracking-tight">
-              Issue management
+              Complaint management
             </h2>
             <p className="text-sm text-muted-foreground">
               Escalation queues, SLA health, and resolution pipeline
@@ -78,7 +78,7 @@ export function DashboardIssueSection({
           </div>
           <Button variant="outline" size="sm" asChild className="gap-1.5">
             <Link href={issuesHubHref}>
-              {canReadAll ? "View all issues" : "Open issues"}
+              {canReadAll ? "View all complaints" : "Open complaints"}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </Button>
@@ -89,7 +89,7 @@ export function DashboardIssueSection({
         <div className="flex justify-end">
           <Button variant="outline" size="sm" asChild className="gap-1.5">
             <Link href={issuesHubHref}>
-              {canReadAll ? "View all issues" : "Open issues"}
+              {canReadAll ? "View all complaints" : "Open complaints"}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </Button>
@@ -118,7 +118,7 @@ export function DashboardIssueSection({
         >
           {!compact && (
             <DashboardStatCard
-              title="Total issues"
+              title="Total complaints"
               value={fmt(data?.total)}
               icon={Layers}
               variant="issue-total"
@@ -186,7 +186,7 @@ export function DashboardIssueSection({
                   {data!.sla_breached_recent.map((issue) => (
                     <li key={issue.issue_id}>
                       <Link
-                        href={`/issues/${issue.issue_id}`}
+                        href={`/complaints/${issue.issue_id}`}
                         className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-white/80 px-3 py-2.5 transition-colors hover:border-rose-200 hover:bg-white"
                       >
                         <div className="min-w-0 flex-1">
@@ -227,7 +227,7 @@ export function DashboardIssueSection({
           <CardHeader>
             <CardTitle className="text-red-700 flex items-center gap-2 text-sm">
               <AlertTriangle className="h-4 w-4" />
-              SLA breached issues
+              SLA breached complaints
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -235,7 +235,7 @@ export function DashboardIssueSection({
               {data!.sla_breached_recent.slice(0, 5).map((issue) => (
                 <li key={issue.issue_id} className="flex justify-between gap-4">
                   <Link
-                    href={`/issues/${issue.issue_id}`}
+                    href={`/complaints/${issue.issue_id}`}
                     className="font-medium truncate hover:underline"
                   >
                     {issue.ticket_number || issue.title}

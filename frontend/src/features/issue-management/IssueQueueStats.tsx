@@ -15,7 +15,7 @@ import {
 interface IssueQueueStatsProps {
   queueView: IssueQueueView;
   mySubView?: MyIssuesSubView;
-  /** Sector filter on the "all issues" queue (defaults to all sectors). */
+  /** Sector filter on the "all complaints" queue (defaults to all sectors). */
   sectorFilterId?: string;
 }
 
@@ -49,14 +49,14 @@ export function IssueQueueStats({
 
   const scopeHint =
     queueView === "tasks"
-      ? "Counts reflect issues assigned directly to you."
+      ? "Counts reflect complaints assigned directly to you."
       : queueView === "mine"
       ? mySubView === "tasks"
-        ? "Counts reflect issues assigned directly to you."
-        : "Counts reflect issues you have raised."
+        ? "Counts reflect complaints assigned directly to you."
+        : "Counts reflect complaints you have raised."
       : queueView === "department"
-        ? "Counts reflect issues assigned to your department."
-        : "Counts reflect issues in your permitted structure scope.";
+        ? "Counts reflect complaints assigned to your department."
+        : "Counts reflect complaints in your permitted structure scope.";
 
   return (
     <div className="space-y-2">

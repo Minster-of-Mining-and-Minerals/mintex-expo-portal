@@ -88,8 +88,8 @@ export default function CategoryManagement() {
   return (
     <>
       <TableLayout
-        title="Issue categories"
-        description="Configure categories shown on the issue creation form. Only active categories are selectable by users."
+        title="Complaint categories"
+        description="Configure categories shown on the complaint creation form. Only active categories are selectable by users."
         actions={[
           {
             label: "Add category",

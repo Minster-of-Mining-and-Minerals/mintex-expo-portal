@@ -35,7 +35,7 @@ export function ResolutionPreview({ issueId, onClose }: ResolutionPreviewProps) 
         note: note || undefined,
         attachment_ids: attachmentIds.length ? attachmentIds : undefined,
       }).unwrap();
-      toast.success("Issue resolved — awaiting creator review");
+      toast.success("Complaint resolved — awaiting creator review");
       setActionTaken("");
       setNote("");
       setAttachmentIds([]);
@@ -43,22 +43,22 @@ export function ResolutionPreview({ issueId, onClose }: ResolutionPreviewProps) 
     } catch (e: unknown) {
       toast.error(
         (e as { data?: { message?: string } })?.data?.message ||
-          "Failed to resolve issue"
+          "Failed to resolve complaint"
       );
     }
   };
 
   return (
     <IssueSidePanelShell
-      title="Resolve issue"
-      subtitle="Document how this issue was resolved"
+      title="Resolve complaint"
+      subtitle="Document how this complaint was resolved"
       onClose={onClose}
     >
       <div className="space-y-2">
         <Label>Action taken</Label>
         <textarea
           className={cn(panelTextareaClass, "min-h-28")}
-          placeholder="Explain how this issue was resolved"
+          placeholder="Explain how this complaint was resolved"
           value={actionTaken}
           onChange={(e) => setActionTaken(e.target.value)}
         />

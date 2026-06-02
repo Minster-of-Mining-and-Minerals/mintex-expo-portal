@@ -59,7 +59,7 @@ export function ReportingGuidelineFormModal({
       setIsActive(editing.is_active);
     } else {
       setTitle("");
-      setIntro("Follow these points to help us resolve your issue faster.");
+      setIntro("Follow these points to help us resolve your complaint faster.");
       setItems([emptyItem()]);
       setIsActive(true);
     }
@@ -167,7 +167,7 @@ export function ReportingGuidelineFormModal({
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Issue reporting guidelines"
+              placeholder="Complaint reporting guidelines"
             />
           </div>
           <div className="space-y-2">
@@ -176,12 +176,12 @@ export function ReportingGuidelineFormModal({
               value={intro}
               onChange={(e) => setIntro(e.target.value)}
               rows={2}
-              placeholder="Shown below the section title on the raise-issue form"
+              placeholder="Shown below the section title on the raise-complaint form"
             />
           </div>
           <div className="flex items-center gap-2">
             <Switch checked={isActive} onCheckedChange={setIsActive} id="active" />
-            <Label htmlFor="active">Active (visible when raising issues)</Label>
+            <Label htmlFor="active">Active (visible when raising complaints)</Label>
           </div>
 
           <div className="space-y-3">

@@ -49,7 +49,7 @@ export function EscalationPreview({
         note: note || undefined,
         attachment_ids: attachmentIds.length ? attachmentIds : undefined,
       }).unwrap();
-      toast.success("Issue escalated");
+      toast.success("Complaint escalated");
       setReason("");
       setNote("");
       setAttachmentIds([]);
@@ -57,14 +57,14 @@ export function EscalationPreview({
     } catch (e: unknown) {
       toast.error(
         (e as { data?: { message?: string } })?.data?.message ||
-          "Failed to escalate issue"
+          "Failed to escalate complaint"
       );
     }
   };
 
   return (
     <IssueSidePanelShell
-      title="Escalate issue"
+      title="Escalate complaint"
       subtitle={pathSubtitle}
       onClose={onClose}
     >
@@ -72,7 +72,7 @@ export function EscalationPreview({
         <Label>Escalation reason</Label>
         <textarea
           className={cn(panelTextareaClass, "min-h-28")}
-          placeholder="Explain why this issue needs escalation"
+          placeholder="Explain why this complaint needs escalation"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />

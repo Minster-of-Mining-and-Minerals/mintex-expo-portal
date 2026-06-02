@@ -52,7 +52,7 @@ export default function StructureIssuesPanel({
   const { permissions } = usePermissions();
   const { data: profile } = useGetProfileQuery();
   const issuesHubHref = userCanReadAllIssues(permissions)
-    ? "/issues/all"
+    ? "/complaints/all"
     : getDefaultIssuesListPath(permissions, profile?.department_id);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -145,7 +145,7 @@ export default function StructureIssuesPanel({
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => router.push(`/issues/${row.original.issue_id}`)}
+          onClick={() => router.push(`/complaints/${row.original.issue_id}`)}
         >
           <Eye className="h-4 w-4" />
         </Button>
@@ -202,7 +202,7 @@ export default function StructureIssuesPanel({
 
   const tableActions: ActionButton[] = [
     {
-      label: "Open issues hub",
+      label: "Open complaints hub",
       variant: "outline",
       onClick: () => router.push(issuesHubHref),
     },
@@ -234,17 +234,17 @@ export default function StructureIssuesPanel({
       </div>
 
       <TableLayout
-        title="Issues"
+        title="Complaints"
         description={
           structureName
-            ? `Issues for ${structureName}${
+            ? `Complaints for ${structureName}${
                 isLoading || isFetching
                   ? " — loading…"
                   : ` — ${response?.meta?.total ?? 0} total`
               }`
             : isLoading || isFetching
               ? "Loading…"
-              : `${response?.meta?.total ?? 0} issue(s)`
+              : `${response?.meta?.total ?? 0} complaint(s)`
         }
         filters={filters}
         filterColumnsPerRow={3}
@@ -254,9 +254,9 @@ export default function StructureIssuesPanel({
         <PermissionGuard requireAll={["ISSUES:CREATE"]}>
           <div className="mb-4 flex justify-end">
             <Button variant="default" size="sm" asChild className="gap-1.5">
-              <Link href="/issues/create">
+              <Link href="/complaints/create">
                 <Plus className="h-4 w-4" />
-                Raise issue
+                Raise complaint
               </Link>
             </Button>
           </div>

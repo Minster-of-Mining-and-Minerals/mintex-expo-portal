@@ -51,13 +51,13 @@ export function IssueStatusBarChart({
 
   return (
     <DashboardChartCard
-      title="Issues by status"
+      title="Complaints by status"
       description="Distribution across workflow states"
       icon={BarChart3}
     >
       {chartData.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          No issues in this scope.
+          No complaints in this scope.
         </p>
       ) : (
         <ResponsiveContainer width="100%" height={260}>
@@ -106,7 +106,7 @@ export function IssuePriorityPieChart({
 
   return (
     <DashboardChartCard
-      title="Issues by priority"
+      title="Complaints by priority"
       description="Volume per priority level"
       icon={PieChartIcon}
     >

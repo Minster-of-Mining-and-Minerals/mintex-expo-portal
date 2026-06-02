@@ -51,7 +51,7 @@ export default function StructureDetail({ id }: StructureDetailProps) {
         ...(canViewIssues
             ? [
                   {
-                      label: "Issues",
+                      label: "Complaints",
                       icon: <CircleAlert className="h-4 w-4" />,
                       variant:
                           activeTab === "issues" ? ("default" as const) : ("outline" as const),

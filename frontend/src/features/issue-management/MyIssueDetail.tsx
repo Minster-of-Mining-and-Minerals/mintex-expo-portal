@@ -49,7 +49,7 @@ export default function MyIssueDetail() {
   );
 
   const listHref = userIsIssueTasksPrimaryUser(permissions)
-    ? "/issues/tasks"
+    ? "/complaints/tasks"
     : getDefaultIssuesListPath(permissions, profile?.department_id);
 
   const canView = isOwner || isAssignee;
@@ -57,7 +57,7 @@ export default function MyIssueDetail() {
   useEffect(() => {
     if (!isLoading && issue && profile) {
       if (isAssignee && canHandleIssue) {
-        router.replace(`/issues/${issueId}`);
+        router.replace(`/complaints/${issueId}`);
         return;
       }
       if (!canView) {
@@ -85,10 +85,10 @@ export default function MyIssueDetail() {
           className="text-sm text-primary flex items-center gap-1 mb-4"
         >
           <ArrowLeft className="h-4 w-4" />{" "}
-          {isAssignee && !isOwner ? "Back to my tasks" : "Back to my issues"}
+          {isAssignee && !isOwner ? "Back to my tasks" : "Back to my complaints"}
         </Link>
         <p className="text-muted-foreground">
-          {isError ? "Unable to load this issue." : "Loading…"}
+          {isError ? "Unable to load this complaint." : "Loading…"}
         </p>
       </div>
     );
@@ -117,7 +117,7 @@ export default function MyIssueDetail() {
                 className="text-sm text-primary flex items-center gap-1 mb-2"
               >
                 <ArrowLeft className="h-4 w-4" />{" "}
-                {isAssignee && !isOwner ? "Back to my tasks" : "Back to my issues"}
+                {isAssignee && !isOwner ? "Back to my tasks" : "Back to my complaints"}
               </Link>
               <h1 className="text-2xl font-semibold text-foreground font-mono">
                 {issue.ticket_number || issue.title}
@@ -129,7 +129,7 @@ export default function MyIssueDetail() {
               <p className="text-sm text-muted-foreground mt-1">
                 {isAssignee && !isOwner
                   ? "Assigned to you · view only"
-                  : "Issue you raised · view only"}
+                  : "Complaint you raised · view only"}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -146,8 +146,8 @@ export default function MyIssueDetail() {
 
           <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground mb-4">
             {isAssignee && !isOwner
-              ? "This issue was assigned to you. You can track progress here; operational actions are handled by your department."
-              : "You can track progress here. Marking, escalation, resolution, and closing are handled by your department. When an issue is resolved, your team will complete closure."}
+              ? "This complaint was assigned to you. You can track progress here; operational actions are handled by your department."
+              : "You can track progress here. Marking, escalation, resolution, and closing are handled by your department. When a complaint is resolved, your team will complete closure."}
           </div>
 
           <div className="space-y-3">

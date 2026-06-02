@@ -99,7 +99,7 @@ export default function PriorityManagement() {
   return (
     <>
       <TableLayout
-        title="Issue priorities"
+        title="Complaint priorities"
         description="Configure dynamic escalation rules, SLA timings, and resolution policies. Drag order controls display priority in lists."
         actions={[
           {

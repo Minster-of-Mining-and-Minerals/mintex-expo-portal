@@ -2,7 +2,7 @@ import type { Structure } from "@/redux/types/structure";
 
 export type IssueQueueView = "all" | "department" | "mine" | "tasks";
 
-/** Sub-view on the My issues page */
+/** Sub-view on the My complaints page */
 export type MyIssuesSubView = "raised" | "tasks";
 
 export const ISSUE_FILTER_ALL = "__all__" as const;
@@ -117,17 +117,17 @@ export function getSelectableSectors(
 export function getDefaultIssuesListPath(
   permissions: readonly string[],
   departmentId?: string | null
-): "/issues/all" | "/issues/department" | "/issues/mine" | "/issues/tasks" {
-  if (userCanReadAllIssues(permissions)) return "/issues/all";
-  if (userIsIssueTasksPrimaryUser(permissions)) return "/issues/tasks";
+): "/complaints/all" | "/complaints/department" | "/complaints/mine" | "/complaints/tasks" {
+  if (userCanReadAllIssues(permissions)) return "/complaints/all";
+  if (userIsIssueTasksPrimaryUser(permissions)) return "/complaints/tasks";
   if (departmentId && userHasIssueHandlerPermissions(permissions)) {
-    return "/issues/department";
+    return "/complaints/department";
   }
-  if (departmentId) return "/issues/department";
-  return "/issues/mine";
+  if (departmentId) return "/complaints/department";
+  return "/complaints/mine";
 }
 
-/** Whether a nav child under Issues should be shown for this user. */
+/** Whether a nav child under Complaints should be shown for this user. */
 export function isIssueNavChildVisible(
   childUrl: string,
   permissions: readonly string[],
@@ -136,11 +136,11 @@ export function isIssueNavChildVisible(
   const { departmentId } = options ?? {};
   const tasksPrimary = userIsIssueTasksPrimaryUser(permissions);
 
-  if (childUrl === "/issues/tasks") return true;
+  if (childUrl === "/complaints/tasks") return true;
   if (tasksPrimary) return false;
-  if (childUrl === "/issues/all") return userCanReadAllIssues(permissions);
-  if (childUrl === "/issues/department") return Boolean(departmentId);
-  if (childUrl === "/issues/mine") return true;
+  if (childUrl === "/complaints/all") return userCanReadAllIssues(permissions);
+  if (childUrl === "/complaints/department") return Boolean(departmentId);
+  if (childUrl === "/complaints/mine") return true;
   return true;
 }
 

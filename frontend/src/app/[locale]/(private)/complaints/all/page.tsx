@@ -7,7 +7,7 @@ export default function AllIssuesPage() {
   return (
     <IssueRouteGuard
       allPermissions={["ISSUES:READ_ALL"]}
-      fallbackHref="/issues/mine"
+      fallbackHref="/complaints/mine"
     >
       <IssueListView queueView="all" />
     </IssueRouteGuard>

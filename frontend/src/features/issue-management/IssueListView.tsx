@@ -38,20 +38,20 @@ const QUEUE_META: Record<
   { title: string; description: string }
 > = {
   all: {
-    title: "All issues",
-    description: "Issues across your permitted structure scope.",
+    title: "All complaints",
+    description: "Complaints across your permitted structure scope.",
   },
   department: {
     title: "Department queue",
-    description: "Issues assigned to your department.",
+    description: "Complaints assigned to your department.",
   },
   mine: {
-    title: "My issues",
-    description: "Issues you have raised.",
+    title: "My complaints",
+    description: "Complaints you have raised.",
   },
   tasks: {
     title: "My tasks",
-    description: "Issues assigned directly to you.",
+    description: "Complaints assigned directly to you.",
   },
 };
 
@@ -168,15 +168,15 @@ export function IssueListView({ queueView }: IssueListViewProps) {
 
   const issueDetailHref = (issue: Issue) => {
     if (isTasksView || tasksPrimary) {
-      return `/issues/mine/${issue.issue_id}`;
+      return `/complaints/mine/${issue.issue_id}`;
     }
     if (queueView === "mine" && mySubView === "raised") {
-      return `/issues/mine/${issue.issue_id}`;
+      return `/complaints/mine/${issue.issue_id}`;
     }
     if (queueView === "mine" && mySubView === "tasks" && !canHandleIssue) {
-      return `/issues/mine/${issue.issue_id}`;
+      return `/complaints/mine/${issue.issue_id}`;
     }
-    return `/issues/${issue.issue_id}`;
+    return `/complaints/${issue.issue_id}`;
   };
 
   const columns: ColumnDef<Issue>[] = [
@@ -335,31 +335,31 @@ export function IssueListView({ queueView }: IssueListViewProps) {
     queueView === "all"
       ? isGlobalViewer
         ? sectorFilter === FILTER_ALL
-          ? "Viewing all issues across every sector."
+          ? "Viewing all complaints across every sector."
           : `Filtering to sector: ${
               selectableSectors.find((s) => s.structure_id === sectorFilter)
                 ?.name || "selected"
             }.`
         : canReadAll
           ? sectorFilter === FILTER_ALL
-            ? "Viewing all issues in your structure and child structures."
-            : "Viewing issues in the selected sector and its child structures."
-          : "Viewing issues in your sector only."
+            ? "Viewing all complaints in your structure and child structures."
+            : "Viewing complaints in the selected sector and its child structures."
+          : "Viewing complaints in your sector only."
       : queueView === "department"
         ? canReadAll && isRootDept
-          ? "Issues assigned to your department and all departments below it."
-          : "Issues currently assigned to your department."
+          ? "Complaints assigned to your department and all departments below it."
+          : "Complaints currently assigned to your department."
         : isTasksView
-          ? "Only issues assigned directly to you are listed here."
-          : "Issues you have raised.";
+          ? "Only complaints assigned directly to you are listed here."
+          : "Complaints you have raised.";
 
   const actions: ActionButton[] = canCreateIssue
     ? [
         {
-          label: "Raise issue",
+          label: "Raise complaint",
           icon: <Plus className="h-4 w-4" />,
           variant: "default",
-          onClick: () => router.push("/issues/create"),
+          onClick: () => router.push("/complaints/create"),
         },
       ]
     : [];
@@ -414,7 +414,7 @@ export function IssueListView({ queueView }: IssueListViewProps) {
         description={
           isLoading || isFetching
             ? "Loading…"
-            : `${response?.meta?.total ?? 0} issue(s) · ${meta.description}`
+            : `${response?.meta?.total ?? 0} complaint(s) · ${meta.description}`
         }
         filters={filters}
         filterColumnsPerRow={queueView === "all" ? 3 : 2}
