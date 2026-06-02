@@ -42,6 +42,7 @@ export default {
             name: user.full_name,
             is_first_logged_in: user.is_first_logged_in,
             structure: user.structure,
+            apk_role: user.apk_role ?? null,
           };
         } catch (err) {
           console.error("Authorize error:", err);

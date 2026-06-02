@@ -23,11 +23,28 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           accessToken: user.accessToken,
           is_first_logged_in: user.is_first_logged_in,
           structure: user.structure,
+          apk_role: user.apk_role ?? null,
         };
       }
       if (token.exp && token.exp < Date.now() / 1000) {
         console.log("Token expired");
         return null;
+      }
+      if (token.accessToken && token.apk_role === undefined) {
+        try {
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_BASE_URL}/auth/me`,
+            {
+              headers: { Authorization: `Bearer ${token.accessToken}` },
+            }
+          );
+          const data = await res.json();
+          if (data?.success && data?.data?.user) {
+            token.apk_role = data.data.user.apk_role ?? null;
+          }
+        } catch {
+          token.apk_role = null;
+        }
       }
       return token;
     },
@@ -40,6 +57,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           id: token.id as string,
           is_first_logged_in: token.is_first_logged_in,
           structure: token.structure,
+          apk_role: token.apk_role ?? null,
         },
       };
     },
@@ -53,6 +71,7 @@ declare module "next-auth" {
     id: string;
     is_first_logged_in?: boolean;
     structure?: any;
+    apk_role?: "admin" | "event_manager" | "agent" | null;
   }
 
   interface Session {
@@ -64,6 +83,7 @@ declare module "next-auth" {
       image?: string | null;
       is_first_logged_in?: boolean;
       structure?: any;
+      apk_role?: "admin" | "event_manager" | "agent" | null;
     };
   }
 }
@@ -74,5 +94,6 @@ declare module "next-auth/jwt" {
     accessToken?: string;
     is_first_logged_in?: boolean;
     structure?: any;
+    apk_role?: "admin" | "event_manager" | "agent" | null;
   }
 }

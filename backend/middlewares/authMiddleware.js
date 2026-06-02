@@ -1,6 +1,9 @@
 const jwt = require("jsonwebtoken");
 const db = require("../models");
-const { collectPermissionKeysFromUser } = require("../utils/userPermissions");
+const {
+  getUserWithPermissionSources,
+  collectPermissionKeysFromUser,
+} = require("../utils/userPermissions");
 
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -16,43 +19,9 @@ const authenticateToken = async (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Fetch user with roles, permission groups, and their permissions
-    const user = await db.User.findByPk(decoded.user_id, {
+    const user = await getUserWithPermissionSources(decoded.user_id, {
       attributes: { exclude: ["password"] },
-      include: [
-        {
-          model: db.Role,
-          as: "roles",
-          through: { attributes: [] },
-          include: [
-            {
-              model: db.RolePermission,
-              as: "rolePermissions",
-              include: [
-                {
-                  model: db.Permission,
-                  as: "permission",
-                  attributes: ["resource", "action", "is_active"],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          model: db.PermissionGroup,
-          as: "permissionGroups",
-          through: { attributes: [] },
-          where: { is_active: true },
-          required: false,
-          include: [
-            {
-              model: db.Permission,
-              as: "permissions",
-              attributes: ["resource", "action", "is_active"],
-              through: { attributes: [] },
-            },
-          ],
-        },
+      extraIncludes: [
         {
           model: db.Structure,
           as: "structure",
@@ -83,6 +52,7 @@ const authenticateToken = async (req, res, next) => {
       full_name: user.full_name,
       roles,
       permissions,
+      apk_role: user.apk_role ?? null,
       structure_id: user.structure_id ?? user.structure?.structure_id ?? null,
       department_id: user.department_id ?? user.department?.department_id ?? null,
     };

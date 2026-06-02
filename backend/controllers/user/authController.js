@@ -76,6 +76,7 @@ const login = async (req, res) => {
           is_first_logged_in: userPayload.is_first_logged_in,
           structure_id: userPayload.structure_id ?? null,
           structure: user.structure ? user.structure : [],
+          apk_role: userPayload.apk_role ?? null,
         },
       },
     });
@@ -101,8 +102,7 @@ const logout = async (req, res) => {
 // Get current user profile (lean)
 const getMe = async (req, res) => {
   try {
-    const user = await User.findOne({
-      where: { user_id: req.user.user_id },
+    const user = await getUserWithPermissionSources(req.user.user_id, {
       attributes: [
         "user_id",
         "full_name",
@@ -112,13 +112,20 @@ const getMe = async (req, res) => {
         "is_first_logged_in",
         "structure_id",
         "department_id",
+        "apk_role",
       ],
-      include: [
+      extraIncludes: [
         { model: Structure, as: "structure", attributes: ["structure_id", "name"] },
         {
           model: Department,
           as: "department",
           attributes: ["department_id", "name"],
+          required: false,
+        },
+        {
+          model: db.MobileApkRole,
+          as: "mobileApkRole",
+          attributes: ["code", "display_name"],
           required: false,
         },
         getProfileImageInclude(Attachment),
@@ -153,6 +160,13 @@ const getMe = async (req, res) => {
                 name: user.department.name,
               }
             : null,
+          apk_role: userPayload.apk_role ?? null,
+          mobile_apk_role: user.mobileApkRole
+            ? {
+                code: user.mobileApkRole.code,
+                display_name: user.mobileApkRole.display_name,
+              }
+            : null,
         },
       },
     });
@@ -182,6 +196,7 @@ const getMyPermissions = async (req, res) => {
       data: {
         permissions: Array.from(permissionsSet).map((p) => p.toUpperCase()),
         roles: user.roles?.map((r) => r.name) || [],
+        apk_role: user.apk_role ?? null,
       },
     });
   } catch (error) {

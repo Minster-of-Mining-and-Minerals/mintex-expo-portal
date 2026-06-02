@@ -6,16 +6,21 @@ const {
     PermissionGroup,
     Structure,
     Department,
+    MobileApkRole,
 } = require("../models");
 
 const RECEIVE_SESSION_LINK_PERMISSION = "event_schedules:receive_session_link";
 const AUTO_PRESENT_PERMISSION = "event_schedules:auto_present";
 
 /**
- * Loads a user with roles (and role permissions) and permission groups (and group permissions).
+ * Loads a user with roles (and role permissions), permission groups (and group permissions),
+ * and mobile APK role permissions when `users.apk_role` is set.
  */
-async function getUserWithPermissionSources(userId) {
+async function getUserWithPermissionSources(userId, options = {}) {
+    const { attributes, extraIncludes = [] } = options;
+
     return User.findByPk(userId, {
+        ...(attributes !== undefined ? { attributes } : {}),
         include: [
             {
                 model: Role,
@@ -50,12 +55,26 @@ async function getUserWithPermissionSources(userId) {
                     },
                 ],
             },
+            {
+                model: MobileApkRole,
+                as: "mobileApkRole",
+                required: false,
+                include: [
+                    {
+                        model: Permission,
+                        as: "permissions",
+                        attributes: ["resource", "action", "is_active"],
+                        through: { attributes: [] },
+                    },
+                ],
+            },
+            ...extraIncludes,
         ],
     });
 }
 
 /**
- * Aggregates permission keys from roles and permission groups (lowercase resource:action).
+ * Aggregates permission keys from roles, permission groups, and mobile APK role (lowercase resource:action).
  */
 function collectPermissionKeysFromUser(user) {
     const permissionsSet = new Set();
@@ -79,6 +98,12 @@ function collectPermissionKeysFromUser(user) {
                 );
             }
         });
+    });
+
+    user?.mobileApkRole?.permissions?.forEach((perm) => {
+        if (perm && perm.is_active !== false) {
+            permissionsSet.add(`${perm.resource}:${perm.action}`.toLowerCase());
+        }
     });
 
     return permissionsSet;

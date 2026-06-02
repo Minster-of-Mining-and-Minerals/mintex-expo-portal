@@ -16,6 +16,8 @@ export interface MeResponse {
       department_id?: string | null;
       structure?: { structure_id: string; name: string } | null;
       department?: { department_id: string; name: string } | null;
+      apk_role?: "admin" | "event_manager" | "agent" | null;
+      mobile_apk_role?: { code: string; display_name: string } | null;
     };
   };
 }
@@ -25,6 +27,7 @@ export interface PermissionsResponse {
   data: {
     permissions: string[];
     roles: string[];
+    apk_role?: string | null;
   };
 }
 
