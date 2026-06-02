@@ -12,6 +12,28 @@ export const mobileApkRoleApi = baseApi.injectEndpoints({
       providesTags: ["MobileApkRole"],
     }),
 
+    getMobileApkRoleByCode: builder.query<MobileApkRole, MobileApkRoleCode>({
+      query: (code) => `/mobile-apk-roles/${code}`,
+      transformResponse: (response: { data: MobileApkRole }) => response.data,
+      providesTags: (_r, _e, code) => [{ type: "MobileApkRole", id: code }],
+    }),
+
+    updateMobileApkRolePermissions: builder.mutation<
+      MobileApkRole,
+      { code: MobileApkRoleCode; permission_ids: string[] }
+    >({
+      query: ({ code, permission_ids }) => ({
+        url: `/mobile-apk-roles/${code}/permissions`,
+        method: "PUT",
+        body: { permission_ids },
+      }),
+      transformResponse: (response: { data: MobileApkRole }) => response.data,
+      invalidatesTags: (_r, _e, { code }) => [
+        { type: "MobileApkRole", id: code },
+        "MobileApkRole",
+      ],
+    }),
+
     getMobileApkRoleUsers: builder.query<
       PaginatedResponse<User>,
       ({
@@ -26,6 +48,39 @@ export const mobileApkRoleApi = baseApi.injectEndpoints({
       transformResponse: (response: unknown): PaginatedResponse<User> =>
         transformPaginated<User>(response),
       providesTags: ["MobileApkRole", "User"],
+    }),
+
+    addUsersToMobileApkRole: builder.mutation<
+      MobileApkRole,
+      { code: MobileApkRoleCode; user_ids: string[] }
+    >({
+      query: ({ code, user_ids }) => ({
+        url: `/mobile-apk-roles/${code}/users`,
+        method: "POST",
+        body: { user_ids },
+      }),
+      transformResponse: (response: { data: MobileApkRole }) => response.data,
+      invalidatesTags: (_r, _e, { code }) => [
+        { type: "MobileApkRole", id: code },
+        "MobileApkRole",
+        "User",
+      ],
+    }),
+
+    removeUserFromMobileApkRole: builder.mutation<
+      MobileApkRole,
+      { code: MobileApkRoleCode; userId: string }
+    >({
+      query: ({ code, userId }) => ({
+        url: `/mobile-apk-roles/${code}/users/${userId}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: { data: MobileApkRole }) => response.data,
+      invalidatesTags: (_r, _e, { code }) => [
+        { type: "MobileApkRole", id: code },
+        "MobileApkRole",
+        "User",
+      ],
     }),
 
     assignMobileApkRole: builder.mutation<
@@ -54,7 +109,11 @@ export const mobileApkRoleApi = baseApi.injectEndpoints({
 
 export const {
   useGetMobileApkRolesQuery,
+  useGetMobileApkRoleByCodeQuery,
+  useUpdateMobileApkRolePermissionsMutation,
   useGetMobileApkRoleUsersQuery,
+  useAddUsersToMobileApkRoleMutation,
+  useRemoveUserFromMobileApkRoleMutation,
   useAssignMobileApkRoleMutation,
   useClearMobileApkRoleMutation,
 } = mobileApkRoleApi;

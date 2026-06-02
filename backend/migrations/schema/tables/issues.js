@@ -139,5 +139,8 @@ module.exports = {
       name: "issues_ticket_number_unique",
     });
     await queryInterface.addIndex("issues", ["sla_due_at"]);
+    await queryInterface.addIndex("issues", ["is_group_complaint"], {
+      name: "issues_is_group_complaint_idx",
+    });
   },
 };

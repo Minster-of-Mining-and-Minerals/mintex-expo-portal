@@ -1,10 +1,15 @@
 "use strict";
 
 const { TIMESTAMPS } = require("../utils/migrationHelpers");
+const { createTable, dropTable } = require("./schema/tableRunner");
+const mobileApkRoles = require("./schema/tables/mobileApkRoles");
+const mobileApkRolePermissions = require("./schema/tables/mobileApkRolePermissions");
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
+    await createTable(queryInterface, Sequelize, mobileApkRoles);
+
     await queryInterface.createTable("users", {
       user_id: {
         type: Sequelize.UUID,
@@ -38,10 +43,21 @@ module.exports = {
         onUpdate: "CASCADE",
         onDelete: "SET NULL",
       },
+      apk_role: {
+        type: Sequelize.STRING(32),
+        allowNull: true,
+        references: { model: "mobile_apk_roles", key: "code" },
+        onUpdate: "CASCADE",
+        onDelete: "SET NULL",
+      },
       otp: { type: Sequelize.STRING, allowNull: true },
       otp_expiry: { type: Sequelize.DATE, allowNull: true },
       ...TIMESTAMPS(Sequelize),
       deleted_at: { type: Sequelize.DATE, allowNull: true },
+    });
+
+    await queryInterface.addIndex("users", ["apk_role"], {
+      name: "users_apk_role_idx",
     });
 
     await queryInterface.addConstraint("attachments", {
@@ -210,9 +226,12 @@ module.exports = {
       ["structure_id", "permission_group_id"],
       { unique: true, name: "structure_permission_groups_unique" }
     );
+
+    await createTable(queryInterface, Sequelize, mobileApkRolePermissions);
   },
 
   async down(queryInterface) {
+    await dropTable(queryInterface, mobileApkRolePermissions);
     await queryInterface.dropTable("structure_permission_groups");
     await queryInterface.dropTable("user_permission_groups");
     await queryInterface.dropTable("permission_group_permissions");
@@ -222,6 +241,8 @@ module.exports = {
       "attachments",
       "attachments_uploaded_by_fkey"
     );
+    await queryInterface.removeIndex("users", "users_apk_role_idx").catch(() => {});
     await queryInterface.dropTable("users");
+    await dropTable(queryInterface, mobileApkRoles);
   },
 };

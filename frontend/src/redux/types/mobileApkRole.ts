@@ -6,6 +6,13 @@ export interface MobileApkRole {
   description?: string | null;
   sort_order: number;
   member_count?: number;
+  permissions?: Array<{
+    permission_id: string;
+    resource: string;
+    action: string;
+    is_active?: boolean;
+  }>;
+  users?: import("./user").User[];
 }
 
 export const MOBILE_APK_ROLE_LABELS: Record<MobileApkRoleCode, string> = {

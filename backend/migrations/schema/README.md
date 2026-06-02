@@ -22,7 +22,7 @@ Domain migration files call `tableRunner` and run tables in foreign-key order.
 | `eventParticipants.js` | `event_participants` (+ `absenceCategoryForeignKey` in migration 07) |
 | `issuePriorities.js` | `issue_priorities` |
 | `issueCategories.js` | `issue_categories` |
-| `issues.js` | `issues` (ticket_number: `ALDAB-YYYY-RANDOM6`) |
+| `issues.js` | `issues` (ticket_number: `ALDAB-YYYY-RANDOM6`, `is_group_complaint`) |
 | `issueUserAssignments.js` | `issue_user_assignments` |
 | `issueAttachments.js` | `issue_attachments` |
 | `issueEscalations.js` | `issue_escalations` |
@@ -31,8 +31,10 @@ Domain migration files call `tableRunner` and run tables in foreign-key order.
 | `issueResolutionAttachments.js` | `issue_resolution_attachments` |
 | `issueActivityLogs.js` | `issue_activity_logs` |
 | `issueReportingGuidelines.js` | `issue_reporting_guidelines` |
+| `mobileApkRoles.js` | `mobile_apk_roles` |
+| `mobileApkRolePermissions.js` | `mobile_apk_role_permissions` |
 
-Other tables (attachments, structures, events, users, etc.) are defined inline in their domain migration until extracted the same way. **New tables must** use `schema/tables/`.
+Other tables (attachments, structures, events, users junction tables, etc.) are defined inline in their domain migration until extracted the same way. **New tables must** use `schema/tables/`.
 
 ## Deferred constraints
 

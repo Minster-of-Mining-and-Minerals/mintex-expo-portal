@@ -10,6 +10,13 @@ module.exports = (sequelize, DataTypes) => {
         sourceKey: "code",
         as: "users",
       });
+
+      MobileApkRole.belongsToMany(models.Permission, {
+        through: models.MobileApkRolePermission,
+        foreignKey: "apk_role",
+        otherKey: "permission_id",
+        as: "permissions",
+      });
     }
   }
 

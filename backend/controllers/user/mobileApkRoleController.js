@@ -18,6 +18,41 @@ const listRoles = async (req, res) => {
   }
 };
 
+const getRoleByCode = async (req, res) => {
+  try {
+    const data = await mobileApkRoleService.getMobileApkRoleByCode(req.params.code);
+    return res.status(200).json({
+      success: true,
+      message: "Mobile APK role fetched successfully.",
+      data,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to fetch mobile APK role.",
+    });
+  }
+};
+
+const updateRolePermissions = async (req, res) => {
+  try {
+    const data = await mobileApkRoleService.updateMobileApkRolePermissions(
+      req.params.code,
+      req.body.permission_ids
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Mobile APK role permissions updated successfully.",
+      data,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to update mobile APK role permissions.",
+    });
+  }
+};
+
 const listUsers = async (req, res) => {
   try {
     const result = await mobileApkRoleService.listMobileApkRoleUsers(req.query);
@@ -31,6 +66,44 @@ const listUsers = async (req, res) => {
     return res.status(error.status || 500).json({
       success: false,
       message: error.message || "Failed to fetch users.",
+    });
+  }
+};
+
+const addUsersToRole = async (req, res) => {
+  try {
+    const data = await mobileApkRoleService.addUsersToMobileApkRole(
+      req.params.code,
+      req.body.user_ids
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Users assigned to mobile APK role successfully.",
+      data,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to assign users.",
+    });
+  }
+};
+
+const removeUserFromRole = async (req, res) => {
+  try {
+    const data = await mobileApkRoleService.removeUserFromMobileApkRole(
+      req.params.code,
+      req.params.userId
+    );
+    return res.status(200).json({
+      success: true,
+      message: "User removed from mobile APK role successfully.",
+      data,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to remove user from role.",
     });
   }
 };
@@ -75,7 +148,11 @@ const clearApkRole = async (req, res) => {
 
 module.exports = {
   listRoles,
+  getRoleByCode,
+  updateRolePermissions,
   listUsers,
+  addUsersToRole,
+  removeUserFromRole,
   assignApkRole,
   clearApkRole,
 };

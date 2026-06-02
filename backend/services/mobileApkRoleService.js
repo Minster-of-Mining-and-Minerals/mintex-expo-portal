@@ -1,7 +1,16 @@
 "use strict";
 
 const { Op } = require("sequelize");
-const { User, MobileApkRole, Structure, Department, Attachment } = require("../models");
+const {
+  User,
+  MobileApkRole,
+  MobileApkRolePermission,
+  Permission,
+  Structure,
+  Department,
+  Attachment,
+  sequelize,
+} = require("../models");
 const {
   parsePagination,
   buildMeta,
@@ -13,6 +22,21 @@ const {
   getProfileImageInclude,
 } = require("../utils/userProfileImage");
 const { isValidMobileApkRole } = require("../constants/mobileApkRoles");
+
+async function getRoleOrThrow(code) {
+  if (!isValidMobileApkRole(code)) {
+    const err = new Error("Mobile APK role not found.");
+    err.status = 404;
+    throw err;
+  }
+  const role = await MobileApkRole.findByPk(code);
+  if (!role) {
+    const err = new Error("Mobile APK role not found.");
+    err.status = 404;
+    throw err;
+  }
+  return role;
+}
 
 async function listMobileApkRoles() {
   const roles = await MobileApkRole.findAll({
@@ -40,6 +64,64 @@ async function listMobileApkRoles() {
       member_count: countMap.get(plain.code) || 0,
     };
   });
+}
+
+async function getMobileApkRoleByCode(code) {
+  await getRoleOrThrow(code);
+
+  const role = await MobileApkRole.findByPk(code, {
+    include: [
+      { model: Permission, as: "permissions", through: { attributes: [] } },
+      {
+        model: User,
+        as: "users",
+        include: [getProfileImageInclude(Attachment)],
+      },
+    ],
+  });
+
+  const plain = role.get({ plain: true });
+  plain.users = (plain.users || []).map((u) => formatUserWithProfileImage(u));
+  plain.member_count = plain.users.length;
+  return plain;
+}
+
+async function updateMobileApkRolePermissions(code, permissionIds = []) {
+  await getRoleOrThrow(code);
+  const t = await sequelize.transaction();
+  try {
+    await MobileApkRolePermission.destroy({
+      where: { apk_role: code },
+      transaction: t,
+    });
+
+    if (permissionIds.length > 0) {
+      const uniqueIds = [...new Set(permissionIds)];
+      const permissions = await Permission.findAll({
+        where: { permission_id: uniqueIds, is_active: true },
+        transaction: t,
+      });
+      if (permissions.length !== uniqueIds.length) {
+        const err = new Error("One or more permissions are invalid or inactive.");
+        err.status = 400;
+        throw err;
+      }
+      await MobileApkRolePermission.bulkCreate(
+        uniqueIds.map((permission_id) => ({
+          apk_role: code,
+          permission_id,
+          created_at: new Date(),
+        })),
+        { transaction: t }
+      );
+    }
+
+    await t.commit();
+    return getMobileApkRoleByCode(code);
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    throw error;
+  }
 }
 
 async function listMobileApkRoleUsers({
@@ -102,6 +184,43 @@ async function listMobileApkRoleUsers({
   };
 }
 
+async function addUsersToMobileApkRole(code, userIds = []) {
+  await getRoleOrThrow(code);
+  if (!Array.isArray(userIds) || userIds.length === 0) {
+    const err = new Error("At least one user_id is required.");
+    err.status = 400;
+    throw err;
+  }
+
+  const uniqueIds = [...new Set(userIds)];
+  const users = await User.findAll({ where: { user_id: uniqueIds } });
+  if (users.length !== uniqueIds.length) {
+    const err = new Error("One or more users were not found.");
+    err.status = 400;
+    throw err;
+  }
+
+  await User.update({ apk_role: code }, { where: { user_id: uniqueIds } });
+  return getMobileApkRoleByCode(code);
+}
+
+async function removeUserFromMobileApkRole(code, userId) {
+  await getRoleOrThrow(code);
+  const user = await User.findByPk(userId);
+  if (!user) {
+    const err = new Error("User not found.");
+    err.status = 404;
+    throw err;
+  }
+  if (user.apk_role !== code) {
+    const err = new Error("User is not assigned to this mobile APK role.");
+    err.status = 400;
+    throw err;
+  }
+  await user.update({ apk_role: null });
+  return getMobileApkRoleByCode(code);
+}
+
 async function assignMobileApkRole(userId, apkRole) {
   const user = await User.findByPk(userId);
   if (!user) {
@@ -121,13 +240,7 @@ async function assignMobileApkRole(userId, apkRole) {
     throw err;
   }
 
-  const role = await MobileApkRole.findByPk(apkRole);
-  if (!role) {
-    const err = new Error("Mobile APK role not found.");
-    err.status = 400;
-    throw err;
-  }
-
+  await getRoleOrThrow(apkRole);
   await user.update({ apk_role: apkRole });
   return getUserWithApkRole(userId);
 }
@@ -156,6 +269,10 @@ async function getUserWithApkRole(userId) {
 
 module.exports = {
   listMobileApkRoles,
+  getMobileApkRoleByCode,
+  updateMobileApkRolePermissions,
   listMobileApkRoleUsers,
+  addUsersToMobileApkRole,
+  removeUserFromMobileApkRole,
   assignMobileApkRole,
 };
