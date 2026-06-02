@@ -1540,9 +1540,135 @@ async function getDashboardStats(filters = {}) {
   };
 }
 
+function mapPublicTrackStatus(status) {
+  switch (status) {
+    case "RESOLVED":
+    case "CLOSED":
+      return "resolved";
+    case "IN_PROGRESS":
+      return "in_progress";
+    default:
+      return "pending";
+  }
+}
+
+function mapPublicTrackAttachments(rows = []) {
+  return rows
+    .filter((row) => row?.attachment)
+    .map((row) => ({
+      attachment_id: row.attachment.attachment_id,
+      file_name: row.attachment.file_name,
+      file_path: row.attachment.file_path,
+      created_at: row.created_at,
+    }));
+}
+
+function toPublicTrackPayload(issue) {
+  const plain = issue.get ? issue.get({ plain: true }) : issue;
+  const sector =
+    plain.currentStructure?.name || plain.structure?.name || null;
+  return {
+    issue_id: plain.issue_id,
+    ticket_number: plain.ticket_number,
+    status: mapPublicTrackStatus(plain.status),
+    workflow_status: plain.status,
+    created_at: plain.submitted_at || plain.created_at,
+    reason: plain.reason,
+    customer_full_name: plain.customer_full_name,
+    customer_phone_number: plain.customer_phone_number,
+    category: plain.category ? { name: plain.category.name } : null,
+    assigned_sector: sector ? { name: sector } : null,
+    assigned_department: plain.currentDepartment
+      ? { name: plain.currentDepartment.name }
+      : null,
+    priority: plain.priority
+      ? {
+          name: plain.priority.name,
+          color: plain.priority.color,
+        }
+      : null,
+    attachments: mapPublicTrackAttachments(plain.attachments),
+    resolutions: (plain.resolutions || []).map((res) => ({
+      resolution_id: res.resolution_id,
+      summary: res.action_taken,
+      note: res.note || null,
+      resolved_at: res.resolved_at,
+      resolver: res.resolvedBy
+        ? { full_name: res.resolvedBy.full_name }
+        : null,
+      attachments: mapPublicTrackAttachments(res.attachments),
+    })),
+  };
+}
+
+async function getIssueByTicketNumber(ticketNumber) {
+  const normalized = String(ticketNumber || "")
+    .trim()
+    .toUpperCase();
+  if (!normalized) {
+    const err = new Error("Ticket number is required.");
+    err.status = 400;
+    throw err;
+  }
+
+  const row = await Issue.findOne({
+    where: { ticket_number: normalized },
+    include: [
+      { model: IssueCategory, as: "category", attributes: ["name"] },
+      { model: Structure, as: "structure", attributes: ["name"] },
+      {
+        model: Structure,
+        as: "currentStructure",
+        attributes: ["name"],
+      },
+      {
+        model: Department,
+        as: "currentDepartment",
+        attributes: ["name"],
+      },
+      {
+        model: IssuePriority,
+        as: "priority",
+        attributes: ["name", "color", "code"],
+      },
+      {
+        model: IssueAttachment,
+        as: "attachments",
+        include: [{ model: Attachment, as: "attachment" }],
+      },
+      {
+        model: IssueResolution,
+        as: "resolutions",
+        include: [
+          {
+            model: User,
+            as: "resolvedBy",
+            attributes: ["user_id", "full_name"],
+          },
+          {
+            model: IssueResolutionAttachment,
+            as: "attachments",
+            include: [{ model: Attachment, as: "attachment" }],
+          },
+        ],
+        order: [["resolved_at", "DESC"]],
+      },
+    ],
+  });
+
+  if (!row) {
+    const err = new Error("Complaint not found for this ticket number.");
+    err.status = 404;
+    throw err;
+  }
+
+  return toPublicTrackPayload(row);
+}
+
 module.exports = {
   createIssue,
   getIssueById,
+  getIssueByTicketNumber,
   listIssues,
   markIssue,
   releaseIssue,

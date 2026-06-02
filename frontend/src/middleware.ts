@@ -9,6 +9,7 @@ const publicRoutes = [
   "/login",
   "/forgot-password",
   "/change-password",
+  "/track-complaint",
 ];
 const authRoutes = ["/login"];
 

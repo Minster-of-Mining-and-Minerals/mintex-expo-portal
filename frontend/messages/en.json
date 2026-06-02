@@ -7,7 +7,8 @@
     },
     "description": "A comprehensive digital platform for the Addis Ababa Land Development and Administration Bureau Golden Monday program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
     "actions": {
-      "evaluations": "Check Evaluations"
+      "checkEvent": "Check Event",
+      "trackComplaint": "Track Complaint"
     }
   },
   "PublicHeader": {

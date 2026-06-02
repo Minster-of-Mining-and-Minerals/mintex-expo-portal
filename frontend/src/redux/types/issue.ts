@@ -303,3 +303,38 @@ export interface IssueDashboardStats {
   by_priority: IssuePriorityCount[];
   sla_breached_recent: IssueSlaBreachedSummary[];
 }
+
+export type PublicTrackedComplaintStatus = "pending" | "in_progress" | "resolved";
+
+export interface PublicTrackedAttachment {
+  attachment_id: string;
+  file_name: string;
+  file_path: string;
+  created_at?: string;
+}
+
+export interface PublicTrackedResolution {
+  resolution_id: string;
+  summary: string;
+  note?: string | null;
+  resolved_at: string;
+  resolver?: { full_name: string } | null;
+  attachments?: PublicTrackedAttachment[];
+}
+
+export interface PublicTrackedComplaint {
+  issue_id: string;
+  ticket_number: string;
+  status: PublicTrackedComplaintStatus;
+  workflow_status: IssueStatus;
+  created_at: string;
+  reason: string;
+  customer_full_name: string;
+  customer_phone_number: string;
+  category?: { name: string } | null;
+  assigned_sector?: { name: string } | null;
+  assigned_department?: { name: string } | null;
+  priority?: { name: string; color: string } | null;
+  attachments?: PublicTrackedAttachment[];
+  resolutions?: PublicTrackedResolution[];
+}

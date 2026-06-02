@@ -58,6 +58,22 @@ const getIssues = async (req, res) => {
   }
 };
 
+const trackIssueByTicket = async (req, res) => {
+  try {
+    const data = await issueService.getIssueByTicketNumber(req.params.ticketNumber);
+    return res.status(200).json({
+      success: true,
+      message: "Complaint fetched successfully.",
+      data,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || "Failed to fetch complaint.",
+    });
+  }
+};
+
 const getIssueById = async (req, res) => {
   try {
     await assertCanViewIssue(req.params.id, req.user);
@@ -369,6 +385,7 @@ const getSlaBreachedIssues = async (req, res) => {
 module.exports = {
   createIssue,
   getIssues,
+  trackIssueByTicket,
   getIssueById,
   getIssueTimeline,
   markIssue,

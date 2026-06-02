@@ -1,10 +1,10 @@
-import ComplaintTrackPage from '@/features/issue-management/ComplaintTrackPage'
-import React from 'react'
+import { Suspense } from "react";
+import ComplaintTrackPage from "@/features/issue-management/ComplaintTrackPage";
 
-const TrackComplaint = () => {
+export default function TrackComplaintPage() {
   return (
-    <ComplaintTrackPage />
-  )
+    <Suspense fallback={<div className="min-h-screen pt-28 px-6 text-slate-600">Loading…</div>}>
+      <ComplaintTrackPage />
+    </Suspense>
+  );
 }
-
-export default TrackComplaint

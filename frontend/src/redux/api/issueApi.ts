@@ -8,6 +8,7 @@ import type {
   IssueAssignmentType,
   IssueDashboardStats,
   IssueStatus,
+  PublicTrackedComplaint,
 } from "../types/issue";
 
 export const issueApi = baseApi.injectEndpoints({
@@ -259,6 +260,14 @@ export const issueApi = baseApi.injectEndpoints({
       transformResponse: (response: { data: Issue[] }) => response.data ?? [],
       providesTags: ["Issue"],
     }),
+
+    /** Public track by ticket number — no auth required */
+    getIssueByTicketNumber: builder.query<PublicTrackedComplaint, string>({
+      query: (ticketNumber) =>
+        `/issues/track/${encodeURIComponent(ticketNumber.trim())}`,
+      transformResponse: (response: { data: PublicTrackedComplaint }) =>
+        response.data,
+    }),
   }),
 });
 
@@ -279,4 +288,5 @@ export const {
   useReopenIssueMutation,
   useGetIssueDashboardStatsQuery,
   useGetSlaBreachedIssuesQuery,
+  useGetIssueByTicketNumberQuery,
 } = issueApi;

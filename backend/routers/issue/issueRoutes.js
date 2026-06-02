@@ -22,6 +22,7 @@ const {
 const {
   createIssue,
   getIssues,
+  trackIssueByTicket,
   getIssueById,
   getIssueTimeline,
   markIssue,
@@ -38,6 +39,9 @@ const {
   previewEscalationPath,
   getSlaBreachedIssues,
 } = require("../../controllers/issue/issueController");
+
+/** Public — no authentication required */
+router.get("/track/:ticketNumber", trackIssueByTicket);
 
 router.use(authenticateToken);
 
