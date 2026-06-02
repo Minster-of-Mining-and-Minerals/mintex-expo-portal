@@ -18,6 +18,8 @@ Shared helpers: `utils/seedHelpers.js` (not loaded as seeders by Sequelize CLI).
 | 12 | `seed-department-sector-users` | Per-department staff users |
 | 13 | `seed-system-branding-defaults` | Landing page branding |
 | 14 | `seed-demo-issues` | Demo issues across departments (ticket numbers use `ALDAB-YYYY-RANDOM6`) |
+| 15 | `seed-grant-group-complaint-to-super-admin` | Grants `group_complaint` permissions to Super Admin role |
+| 16 | `seed-group-complaint-create-permission` | Ensures `group_complaint:create` exists and grants it to Super Admin (existing DBs) |
 
 Former seeders `07` (issue permissions), `14` (guideline permissions), and `24` (category permissions) are merged into `01` and archived under `seeders/_archive/`.
 

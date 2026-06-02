@@ -4,6 +4,7 @@ const PERMISSION_RESOURCE_LABELS: Record<string, string> = {
   issue_priorities: "Complaint priorities",
   issue_categories: "Complaint categories",
   issue_reporting_guidelines: "Complaint reporting guidelines",
+  group_complaint: "Group complaints",
 };
 
 export function formatPermissionResourceLabel(resource: string): string {

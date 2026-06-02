@@ -157,9 +157,16 @@ async function assertCanViewIssue(issueId, user) {
       "raised_by_user_id",
       "structure_id",
       "current_assigned_department_id",
+      "is_group_complaint",
     ],
   });
   if (!issue) {
+    const err = new Error("Issue not found.");
+    err.status = 404;
+    throw err;
+  }
+
+  if (issue.is_group_complaint) {
     const err = new Error("Issue not found.");
     err.status = 404;
     throw err;

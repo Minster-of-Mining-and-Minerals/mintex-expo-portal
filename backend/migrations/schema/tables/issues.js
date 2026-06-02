@@ -15,6 +15,11 @@ module.exports = {
     },
     /** Format: ALDAB-YYYY-RANDOM6 (e.g. ALDAB-2026-A8F3K9) */
     ticket_number: { type: Sequelize.STRING(32), allowNull: false, unique: true },
+    is_group_complaint: {
+      type: Sequelize.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     customer_full_name: { type: Sequelize.STRING(180), allowNull: false },
     customer_phone_number: { type: Sequelize.STRING(50), allowNull: false },
     title: { type: Sequelize.STRING(500), allowNull: false },

@@ -76,6 +76,11 @@ module.exports = (sequelize, DataTypes) => {
         primaryKey: true,
       },
       ticket_number: { type: DataTypes.STRING(32), allowNull: false, unique: true },
+      is_group_complaint: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
       customer_full_name: { type: DataTypes.STRING(180), allowNull: false },
       customer_phone_number: { type: DataTypes.STRING(50), allowNull: false },
       title: { type: DataTypes.STRING(500), allowNull: false },

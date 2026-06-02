@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { FileUploadField } from "@/components/common/FileUploadField";
 import { useCreateIssueMutation } from "@/redux/api/issueApi";
+import { useCreateGroupComplaintMutation } from "@/redux/api/groupComplaintApi";
 import { useGetPrioritiesQuery } from "@/redux/api/issuePriorityApi";
 import { useGetIssueCategoriesQuery } from "@/redux/api/issueCategoryApi";
 import { useGetActiveReportingGuidelinesQuery } from "@/redux/api/issueReportingGuidelineApi";
@@ -48,6 +49,8 @@ interface IssueCreationFormProps {
   onCancel?: () => void;
   showGuidelines?: boolean;
   className?: string;
+  /** When true, submits to the isolated group-complaint API. */
+  isGroupComplaint?: boolean;
 }
 
 export function IssueCreationForm({
@@ -55,6 +58,7 @@ export function IssueCreationForm({
   onCancel,
   showGuidelines = true,
   className = "",
+  isGroupComplaint = false,
 }: IssueCreationFormProps) {
   const [customerFullName, setCustomerFullName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -65,20 +69,33 @@ export function IssueCreationForm({
   const [showPriorityConfirm, setShowPriorityConfirm] = useState(false);
   const [tempPriorityId, setTempPriorityId] = useState("");
 
-  const { data: priorities = [] } = useGetPrioritiesQuery({ is_active: true });
+  const { data: priorities = [] } = useGetPrioritiesQuery(
+    { is_active: true },
+    { skip: isGroupComplaint }
+  );
   const { data: categories = [] } = useGetIssueCategoriesQuery({ is_active: true });
   const { data: profile } = useGetProfileQuery();
   const {
     data: activeGuidelines,
     isLoading: guidelinesLoading,
   } = useGetActiveReportingGuidelinesQuery(undefined, { skip: !showGuidelines });
-  const [createIssue, { isLoading }] = useCreateIssueMutation();
+  const [createIssue, { isLoading: creatingStandard }] = useCreateIssueMutation();
+  const [createGroupComplaint, { isLoading: creatingGroup }] =
+    useCreateGroupComplaintMutation();
+  const isLoading = isGroupComplaint ? creatingGroup : creatingStandard;
 
-  const displayGuidelines = useMemo(
-    () =>
-      activeGuidelines?.length ? activeGuidelines : FALLBACK_GUIDELINES,
-    [activeGuidelines]
-  );
+  const displayGuidelines = useMemo(() => {
+    const source = activeGuidelines?.length ? activeGuidelines : FALLBACK_GUIDELINES;
+    if (!isGroupComplaint) return source;
+    return source.map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) =>
+          !item.text.toLowerCase().includes("priority") &&
+          !item.text.toLowerCase().includes("handling time")
+      ),
+    }));
+  }, [activeGuidelines, isGroupComplaint]);
 
   const canRaise =
     Boolean(profile?.structure_id) && Boolean(profile?.department_id);
@@ -109,15 +126,24 @@ export function IssueCreationForm({
       return;
     }
     try {
-      await createIssue({
+      const payload = {
         customer_full_name: customerFullName.trim(),
         customer_phone_number: customerPhone.trim(),
         issue_category_id: issueCategoryId,
         reason: reason.trim(),
-        priority_id: priorityId || undefined,
         attachment_ids: attachmentIds,
-      }).unwrap();
-      toast.success("Complaint created");
+        ...(!isGroupComplaint && priorityId
+          ? { priority_id: priorityId }
+          : {}),
+      };
+      if (isGroupComplaint) {
+        await createGroupComplaint(payload).unwrap();
+      } else {
+        await createIssue(payload).unwrap();
+      }
+      toast.success(
+        isGroupComplaint ? "Group complaint created" : "Complaint created"
+      );
       reset();
       onSuccess?.();
     } catch (e: unknown) {
@@ -180,33 +206,38 @@ export function IssueCreationForm({
           </SelectContent>
         </Select>
       </div>
-      <div className="flex flex-col gap-2">
-        <Label className="text-sm font-medium text-[#094C81]">Priority</Label>
-        <Select
-          value={priorityId}
-          onValueChange={(value) => {
-            const p = priorities.find((x) => x.priority_id === value);
-            if (p?.code === "CRITICAL" || p?.name?.toLowerCase().includes("critical")) {
-              setTempPriorityId(value);
-              setShowPriorityConfirm(true);
-            } else {
-              setPriorityId(value);
-            }
-          }}
-          disabled={!canRaise}
-        >
-          <SelectTrigger className="border-gray-300 bg-white">
-            <SelectValue placeholder="Select priority (optional)" />
-          </SelectTrigger>
-          <SelectContent>
-            {priorities.map((p) => (
-              <SelectItem key={p.priority_id} value={p.priority_id}>
-                {p.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {!isGroupComplaint && (
+        <div className="flex flex-col gap-2">
+          <Label className="text-sm font-medium text-[#094C81]">Priority</Label>
+          <Select
+            value={priorityId}
+            onValueChange={(value) => {
+              const p = priorities.find((x) => x.priority_id === value);
+              if (
+                p?.code === "CRITICAL" ||
+                p?.name?.toLowerCase().includes("critical")
+              ) {
+                setTempPriorityId(value);
+                setShowPriorityConfirm(true);
+              } else {
+                setPriorityId(value);
+              }
+            }}
+            disabled={!canRaise}
+          >
+            <SelectTrigger className="border-gray-300 bg-white">
+              <SelectValue placeholder="Select priority (optional)" />
+            </SelectTrigger>
+            <SelectContent>
+              {priorities.map((p) => (
+                <SelectItem key={p.priority_id} value={p.priority_id}>
+                  {p.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <Label className="text-sm font-medium text-[#094C81]">
@@ -298,7 +329,7 @@ export function IssueCreationForm({
         formBody
       )}
 
-      {showPriorityConfirm && selectedPriority && (
+      {!isGroupComplaint && showPriorityConfirm && selectedPriority && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-2xl shadow-2xl max-w-md w-full border border-gray-200">
             <h3 className="text-xl font-semibold text-[#094C81] mb-4">

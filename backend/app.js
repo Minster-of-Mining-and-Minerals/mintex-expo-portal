@@ -146,6 +146,7 @@ app.use("/api/permission-groups", permissionGroupRoute);
 app.use("/api/structures", structureRoutes);
 app.use("/api/departments", departmentRoutes);
 app.use("/api/issues", issueRoutes);
+app.use("/api/group-complaints", require("./routers/issue/groupComplaintRoutes"));
 app.use("/api/issue-priorities", issuePriorityRoutes);
 app.use("/api/issue-categories", issueCategoryRoutes);
 app.use("/api/issue-reporting-guidelines", issueReportingGuidelineRoutes);

@@ -363,6 +363,7 @@ const getSlaBreachedIssues = async (req, res) => {
     const { Op } = require("sequelize");
     const rows = await Issue.findAll({
       where: {
+        is_group_complaint: false,
         sla_due_at: { [Op.lte]: new Date() },
         status: { [Op.notIn]: ["CLOSED", "RESOLVED"] },
         ...(req.query.structure_id

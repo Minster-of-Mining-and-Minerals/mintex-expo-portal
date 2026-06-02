@@ -132,9 +132,23 @@ export interface IssueActivityLogRow {
   toDepartment?: { name: string };
 }
 
+export interface GroupComplaintHandler {
+  user_id: string;
+  full_name: string;
+  email: string;
+  phone_number?: string | null;
+  is_active: boolean;
+  structure_id?: string | null;
+  department_id?: string | null;
+  sector?: { name: string } | null;
+  department?: { name: string } | null;
+  roles: string[];
+}
+
 export interface Issue {
   issue_id: string;
   ticket_number: string;
+  is_group_complaint?: boolean;
   customer_full_name: string;
   customer_phone_number: string;
   issue_category_id: string;

@@ -131,12 +131,17 @@ async function getAssignedUserIds(issueId, transaction) {
   return rows.map((r) => r.user_id);
 }
 
-async function getIssueOrThrow(issueId, transaction) {
+async function getIssueOrThrow(issueId, transaction, { allowGroup = false } = {}) {
   const issue = await Issue.findByPk(issueId, {
     transaction,
     lock: transaction?.LOCK?.UPDATE,
   });
   if (!issue) {
+    const err = new Error("Issue not found.");
+    err.status = 404;
+    throw err;
+  }
+  if (issue.is_group_complaint && !allowGroup) {
     const err = new Error("Issue not found.");
     err.status = 404;
     throw err;
@@ -214,9 +219,18 @@ async function resolveActorForIssue(user) {
   };
 }
 
-async function createIssue(user, payload) {
+async function createIssue(user, payload, options = {}) {
   const t = await sequelize.transaction();
   try {
+    const isGroupComplaint = Boolean(options.isGroupComplaint);
+    if (payload?.is_group_complaint && !isGroupComplaint) {
+      const err = new Error(
+        "Group complaints must be created through the group complaint API."
+      );
+      err.status = 400;
+      throw err;
+    }
+
     const {
       customer_full_name,
       customer_phone_number,
@@ -246,9 +260,10 @@ async function createIssue(user, payload) {
     await assertUserCanRaise(actor, structureId, departmentId);
 
     const category = await loadIssueCategory(issue_category_id, t);
-    const priority = await loadPriority(priority_id, t);
-    const snapshot = buildPrioritySnapshot(priority);
-    const slaDue = calculateSlaDueAt(priority);
+    const effectivePriorityId = isGroupComplaint ? null : priority_id;
+    const priority = await loadPriority(effectivePriorityId, t);
+    const snapshot = isGroupComplaint ? null : buildPrioritySnapshot(priority);
+    const slaDue = isGroupComplaint ? null : calculateSlaDueAt(priority);
     const [currentStructure, currentDepartment] = await Promise.all([
       Structure.findByPk(structureId, {
         attributes: ["structure_id", "name"],
@@ -297,6 +312,7 @@ async function createIssue(user, payload) {
             issue_id: uuidv4(),
             ticket_number: ticketNumber,
             title: issueTitle,
+            is_group_complaint: isGroupComplaint,
           },
           { transaction: t }
         );
@@ -320,7 +336,7 @@ async function createIssue(user, payload) {
     await logIssueActivity(
       {
         issue_id: issue.issue_id,
-        action: "CREATED",
+        action: isGroupComplaint ? "GROUP_CREATED" : "CREATED",
         actor_user_id: actor.user_id,
         to_department_id: departmentId,
         to_structure_id: structureId,
@@ -1379,6 +1395,7 @@ async function listIssues(query, user = null) {
   } = mergedQuery;
 
   const where = await buildIssueListWhereFromQuery(mergedQuery);
+  where.is_group_complaint = false;
 
   const { parsePagination, buildMeta, buildSearchCondition, mergeWhere } = require("../utils/pagination");
   const { page: p, limit: l, offset } = parsePagination({ page, limit });
@@ -1432,7 +1449,7 @@ async function parseIssueStatsFilters(query = {}) {
 }
 
 function buildIssueStatsWhere(filters = {}) {
-  const where = {};
+  const where = { is_group_complaint: false };
   const andClauses = [];
 
   if (filters.structureIds?.length) {
@@ -1699,6 +1716,9 @@ async function getIssueByTicketNumber(ticketNumber) {
 }
 
 module.exports = {
+  ISSUE_INCLUDES,
+  serializeIssue,
+  getIssueOrThrow,
   createIssue,
   getIssueById,
   getIssueByTicketNumber,

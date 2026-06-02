@@ -63,6 +63,7 @@ export const baseApi = createApi({
     "IssuePriority",
     "IssueCategory",
     "IssueReportingGuideline",
+    "GroupComplaint",
     "Notification",
   ],
   endpoints: () => ({}),

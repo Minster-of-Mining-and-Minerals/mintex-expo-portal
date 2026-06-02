@@ -34,6 +34,16 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/complaints/department", required: { anyPermissions: ["ISSUES:READ"] } },
   { prefix: "/complaints/tasks", required: { anyPermissions: ["ISSUES:READ"] } },
   { prefix: "/complaints/mine", required: { anyPermissions: ["ISSUES:READ"] } },
+  {
+    prefix: "/complaints/group/create",
+    required: {
+      anyPermissions: ["GROUP_COMPLAINT:CREATE", "GROUP_COMPLAINT:ACCESS"],
+    },
+  },
+  {
+    prefix: "/complaints/group",
+    required: { allPermissions: ["GROUP_COMPLAINT:ACCESS"] },
+  },
   { prefix: "/complaints", required: { anyPermissions: ["ISSUES:READ", "ISSUES:READ_ALL"] } },
   {
     prefix: "/settings/complaint-priorities",

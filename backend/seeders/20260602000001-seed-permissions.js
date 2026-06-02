@@ -130,6 +130,11 @@ module.exports = {
       { resource: "issue_reporting_guidelines", action: "read" },
       { resource: "issue_reporting_guidelines", action: "update" },
       { resource: "issue_reporting_guidelines", action: "delete" },
+
+      // Group complaint handling (isolated workflow)
+      { resource: "group_complaint", action: "access" },
+      { resource: "group_complaint", action: "create" },
+      { resource: "group_complaint", action: "resolve" },
     ];
 
     for (const perm of permissions) {

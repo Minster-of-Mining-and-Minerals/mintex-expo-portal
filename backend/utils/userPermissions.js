@@ -4,6 +4,8 @@ const {
     RolePermission,
     Permission,
     PermissionGroup,
+    Structure,
+    Department,
 } = require("../models");
 
 const RECEIVE_SESSION_LINK_PERMISSION = "event_schedules:receive_session_link";
@@ -156,6 +158,86 @@ async function userHasAutoPresentOnSchedule(userId) {
     return userHasPermission(userId, "event_schedules", "auto_present");
 }
 
+/**
+ * Active users who have resource:action via roles or permission groups.
+ */
+async function listUsersWithPermission(resource, action, { search, page = 1, limit = 50 } = {}) {
+    const { Op } = require("sequelize");
+    const { parsePagination, buildMeta } = require("./pagination");
+    const { page: p, limit: l, offset } = parsePagination({ page, limit });
+
+    const users = await User.findAll({
+        where: {
+            is_active: true,
+            deleted_at: null,
+            ...(search
+                ? {
+                      [Op.or]: [
+                          { full_name: { [Op.iLike]: `%${search}%` } },
+                          { email: { [Op.iLike]: `%${search}%` } },
+                      ],
+                  }
+                : {}),
+        },
+        attributes: [
+            "user_id",
+            "full_name",
+            "email",
+            "phone_number",
+            "is_active",
+            "structure_id",
+            "department_id",
+        ],
+        include: [
+            {
+                model: Structure,
+                as: "structure",
+                attributes: ["structure_id", "name"],
+                required: false,
+            },
+            {
+                model: Department,
+                as: "department",
+                attributes: ["department_id", "name"],
+                required: false,
+            },
+            {
+                model: Role,
+                as: "roles",
+                through: { attributes: [] },
+                attributes: ["role_id", "name"],
+                required: false,
+            },
+        ],
+        order: [["full_name", "ASC"]],
+    });
+
+    const required = `${resource}:${action}`.toLowerCase();
+    const matched = [];
+    for (const user of users) {
+        const full = await getUserWithPermissionSources(user.user_id);
+        if (!full) continue;
+        if (!collectPermissionKeysFromUser(full).has(required)) continue;
+        const plain = user.get({ plain: true });
+        matched.push({
+            user_id: plain.user_id,
+            full_name: plain.full_name,
+            email: plain.email,
+            phone_number: plain.phone_number,
+            is_active: plain.is_active,
+            structure_id: plain.structure_id,
+            department_id: plain.department_id,
+            sector: plain.structure ? { name: plain.structure.name } : null,
+            department: plain.department ? { name: plain.department.name } : null,
+            roles: (plain.roles || []).map((r) => r.name),
+        });
+    }
+
+    const total = matched.length;
+    const data = matched.slice(offset, offset + l);
+    return { data, meta: buildMeta(total, p, l) };
+}
+
 module.exports = {
     RECEIVE_SESSION_LINK_PERMISSION,
     AUTO_PRESENT_PERMISSION,
@@ -166,4 +248,5 @@ module.exports = {
     userCanReceiveSessionLink,
     getUserIdsWithPermission,
     userHasAutoPresentOnSchedule,
+    listUsersWithPermission,
 };

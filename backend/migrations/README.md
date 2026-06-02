@@ -38,6 +38,7 @@ Incremental `addColumn` migrations are **not** used. Schema changes belong in `s
 | 10 | `create-issue-priorities` | issue_priorities |
 | 11 | `create-issue-escalation-domain` | issue_categories, issues, attachments, escalations, resolutions, activity logs, user assignments |
 | 12 | `create-issue-reporting-guidelines` | issue_reporting_guidelines |
+| 13 | `add-issues-is-group-complaint` | `issues.is_group_complaint` column + index |
 
 Parent tables are always created before child tables. Junction tables run after both sides exist.
 

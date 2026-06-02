@@ -15,6 +15,7 @@ import {
   UserCircle,
   FileText,
   ListChecks,
+  UsersRound,
 } from "lucide-react";
 
 export type NavItem = {
@@ -75,6 +76,12 @@ export const NAVIGATION: NavItem[] = [
         url: "/complaints/mine",
         icon: UserCircle,
         anyPermissions: ["ISSUES:READ"],
+      },
+      {
+        title: "Group complaints",
+        url: "/complaints/group",
+        icon: UsersRound,
+        allPermissions: ["GROUP_COMPLAINT:ACCESS"],
       },
     ],
   },

@@ -8,6 +8,7 @@ import "./api/issueApi";
 import "./api/issuePriorityApi";
 import "./api/issueCategoryApi";
 import "./api/issueReportingGuidelineApi";
+import "./api/groupComplaintApi";
 import "./api/attachementApi";
 import "./api/notificationApi";
 
