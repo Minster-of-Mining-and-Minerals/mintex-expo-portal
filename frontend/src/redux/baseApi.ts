@@ -65,6 +65,7 @@ export const baseApi = createApi({
     "IssueReportingGuideline",
     "GroupComplaint",
     "Notification",
+    "MobileApkRole",
   ],
   endpoints: () => ({}),
 });

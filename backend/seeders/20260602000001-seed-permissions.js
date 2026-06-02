@@ -135,6 +135,10 @@ module.exports = {
       { resource: "group_complaint", action: "access" },
       { resource: "group_complaint", action: "create" },
       { resource: "group_complaint", action: "resolve" },
+
+      // Mobile APK role management (static roles only)
+      { resource: "mobile_apk_roles", action: "read" },
+      { resource: "mobile_apk_roles", action: "assign" },
     ];
 
     for (const perm of permissions) {

@@ -9,6 +9,7 @@ import "./api/issuePriorityApi";
 import "./api/issueCategoryApi";
 import "./api/issueReportingGuidelineApi";
 import "./api/groupComplaintApi";
+import "./api/mobileApkRoleApi";
 import "./api/attachementApi";
 import "./api/notificationApi";
 

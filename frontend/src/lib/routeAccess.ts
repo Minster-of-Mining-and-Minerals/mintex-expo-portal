@@ -64,6 +64,7 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   },
   { prefix: "/users/roles", required: { allPermissions: ["ROLES:READ"] } },
   { prefix: "/users/permission-groups", required: { allPermissions: ["PERMISSION_GROUPS:READ"] } },
+  { prefix: "/users/apk-roles", required: { allPermissions: ["MOBILE_APK_ROLES:READ"] } },
   { prefix: "/users/permissions", required: { allPermissions: ["PERMISSIONS:READ"] } },
   { prefix: "/users/list", required: { allPermissions: ["USERS:READ"] } },
 ];

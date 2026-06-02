@@ -30,6 +30,12 @@ module.exports = (sequelize, DataTypes) => {
         as: "department",
       });
 
+      User.belongsTo(models.MobileApkRole, {
+        foreignKey: "apk_role",
+        targetKey: "code",
+        as: "mobileApkRole",
+      });
+
       User.belongsToMany(models.EventSchedule, {
         through: models.EventParticipant,
         foreignKey: "user_id",
@@ -106,6 +112,10 @@ module.exports = (sequelize, DataTypes) => {
       },
       department_id: {
         type: DataTypes.UUID,
+        allowNull: true,
+      },
+      apk_role: {
+        type: DataTypes.STRING(32),
         allowNull: true,
       },
       otp: {

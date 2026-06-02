@@ -140,6 +140,7 @@ app.use("/api/auth/forgot-password", forgotPasswordRoutes);
 app.use("/api/change-password", changePasswordRoutes);
 app.use("/api/permissions", permissionRoute);
 app.use("/api/permission-groups", permissionGroupRoute);
+app.use("/api/mobile-apk-roles", require("./routers/user/mobileApkRoleRoutes"));
 
 
 // Structure Routes

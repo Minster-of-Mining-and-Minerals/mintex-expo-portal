@@ -61,6 +61,11 @@ export interface User {
     parent_id?: string | null;
     level?: number;
   };
+  apk_role?: "admin" | "event_manager" | "agent" | null;
+  mobileApkRole?: {
+    code: string;
+    display_name: string;
+  } | null;
 }
 
 // Payloads

@@ -16,6 +16,7 @@ import {
   FileText,
   ListChecks,
   UsersRound,
+  Smartphone,
 } from "lucide-react";
 
 export type NavItem = {
@@ -138,6 +139,12 @@ export const NAVIGATION: NavItem[] = [
         url: "/users/permission-groups",
         icon: Shield,
         allPermissions: ["PERMISSION_GROUPS:READ"],
+      },
+      {
+        title: "Mobile APK Role Management",
+        url: "/users/apk-roles",
+        icon: Smartphone,
+        allPermissions: ["MOBILE_APK_ROLES:READ"],
       },
       {
         title: "Permission Management",
