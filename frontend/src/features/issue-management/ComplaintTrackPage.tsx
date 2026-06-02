@@ -196,7 +196,7 @@ export default function ComplaintTrackPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-slate-900">Track Your Complaint</h1>
         <p className="text-slate-600 mt-2">
-          Enter your ticket number (e.g. TKT-000001) to view status and resolution details.
+          Enter your ticket number (e.g. ALDAB-2026-A8F3K9) to view status and resolution details.
         </p>
       </div>
 
@@ -207,7 +207,7 @@ export default function ComplaintTrackPage() {
             value={trackingId}
             onChange={(e) => setTrackingId(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === "Enter" && handleTrack()}
-            placeholder="TKT-000001"
+            placeholder="ALDAB-2026-A8F3K9"
             className="mt-2 h-11 border-slate-200 font-mono uppercase"
           />
           <Button

@@ -1,7 +1,7 @@
 "use strict";
 
 const { v4: uuidv4 } = require("uuid");
-const { Op, fn, col } = require("sequelize");
+const { Op, fn, col, UniqueConstraintError } = require("sequelize");
 const { getDescendantStructureIds } = require("../utils/structureTree");
 const { getDescendantDepartmentIds } = require("../utils/departmentTree");
 const {
@@ -22,6 +22,10 @@ const {
   sequelize,
 } = require("../models");
 const { logIssueActivity } = require("./issueActivityLogService");
+const {
+  generateUniqueTicketNumber,
+  MAX_TICKET_GENERATION_ATTEMPTS,
+} = require("../utils/issueTicketNumber");
 const {
   linkIssueAttachments,
   linkEscalationAttachments,
@@ -180,12 +184,19 @@ async function loadIssueCategory(categoryId, transaction) {
   return category;
 }
 
-async function generateTicketNumber(transaction) {
-  const [rows] = await sequelize.query(
-    `SELECT CONCAT('TKT-', LPAD(nextval('issue_ticket_number_seq')::text, 6, '0')) AS ticket_number`,
-    { transaction }
-  );
-  return rows?.[0]?.ticket_number;
+async function ticketNumberExists(ticketNumber, transaction) {
+  const existing = await Issue.findOne({
+    where: { ticket_number: ticketNumber },
+    attributes: ["issue_id"],
+    transaction,
+  });
+  return Boolean(existing);
+}
+
+async function allocateUniqueTicketNumber(transaction) {
+  return generateUniqueTicketNumber({
+    existsChecker: (ticketNumber) => ticketNumberExists(ticketNumber, transaction),
+  });
 }
 
 async function resolveActorForIssue(user) {
@@ -238,7 +249,6 @@ async function createIssue(user, payload) {
     const priority = await loadPriority(priority_id, t);
     const snapshot = buildPrioritySnapshot(priority);
     const slaDue = calculateSlaDueAt(priority);
-    const ticketNumber = await generateTicketNumber(t);
     const [currentStructure, currentDepartment] = await Promise.all([
       Structure.findByPk(structureId, {
         attributes: ["structure_id", "name"],
@@ -251,36 +261,59 @@ async function createIssue(user, payload) {
     ]);
     const roleName =
       Array.isArray(actor.roles) && actor.roles.length ? actor.roles.join(", ") : null;
-    const issueTitle = `${ticketNumber} - ${reason}`.slice(0, 500);
 
-    const issue = await Issue.create(
-      {
-        issue_id: uuidv4(),
-        ticket_number: ticketNumber,
-        customer_full_name,
-        customer_phone_number,
-        issue_category_id: category.issue_category_id,
-        title: issueTitle,
-        reason,
-        description: null,
-        requested_action: null,
-        structure_id: structureId,
-        department_id: departmentId,
-        raised_by_user_id: actor.user_id,
-        submitted_by_full_name: actor.full_name || null,
-        submitted_by_sector_name: currentStructure?.name || null,
-        submitted_by_department_name: currentDepartment?.name || null,
-        submitted_by_role_name: roleName,
-        submitted_at: new Date(),
-        current_assigned_department_id: departmentId,
-        current_assigned_structure_id: structureId,
-        priority_id: priority?.priority_id || null,
-        status: "OPEN",
-        sla_due_at: slaDue,
-        escalation_rule_snapshot: snapshot,
-      },
-      { transaction: t }
-    );
+    let issue;
+    let ticketNumber;
+    const issuePayloadBase = {
+      customer_full_name,
+      customer_phone_number,
+      issue_category_id: category.issue_category_id,
+      reason,
+      description: null,
+      requested_action: null,
+      structure_id: structureId,
+      department_id: departmentId,
+      raised_by_user_id: actor.user_id,
+      submitted_by_full_name: actor.full_name || null,
+      submitted_by_sector_name: currentStructure?.name || null,
+      submitted_by_department_name: currentDepartment?.name || null,
+      submitted_by_role_name: roleName,
+      submitted_at: new Date(),
+      current_assigned_department_id: departmentId,
+      current_assigned_structure_id: structureId,
+      priority_id: priority?.priority_id || null,
+      status: "OPEN",
+      sla_due_at: slaDue,
+      escalation_rule_snapshot: snapshot,
+    };
+
+    for (let attempt = 0; attempt < MAX_TICKET_GENERATION_ATTEMPTS; attempt++) {
+      ticketNumber = await allocateUniqueTicketNumber(t);
+      const issueTitle = `${ticketNumber} - ${reason}`.slice(0, 500);
+      try {
+        issue = await Issue.create(
+          {
+            ...issuePayloadBase,
+            issue_id: uuidv4(),
+            ticket_number: ticketNumber,
+            title: issueTitle,
+          },
+          { transaction: t }
+        );
+        break;
+      } catch (error) {
+        if (error instanceof UniqueConstraintError && attempt < MAX_TICKET_GENERATION_ATTEMPTS - 1) {
+          continue;
+        }
+        throw error;
+      }
+    }
+
+    if (!issue) {
+      const err = new Error("Failed to generate a unique ticket number. Please try again.");
+      err.status = 500;
+      throw err;
+    }
 
     await linkIssueAttachments(issue.issue_id, attachment_ids, actor.user_id, t);
 

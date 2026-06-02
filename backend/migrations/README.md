@@ -8,71 +8,68 @@ migrations/
     tableRunner.js       # createTable / dropTable helpers
     tables/              # one complete definition per table (source of truth)
     README.md
-  20260601000001 … 00013   # domain migrations (orchestration only)
-  _archive/                # legacy / superseded migrations (not run)
+  20260601000001 … 00012   # baseline domain migrations (orchestration only)
+  _archive/                # legacy / superseded migrations (not run by CLI)
 ```
 
 | Path | Purpose |
 |------|---------|
 | `schema/tables/*.js` | **Complete** table definitions (columns, indexes, enums) |
-| `20260601000001` … `00013` | Baseline domain migrations for fresh databases |
+| `20260601000001` … `00012` | Baseline migrations for fresh databases |
 | `../utils/migrationHelpers.js` | Shared timestamps and enum cleanup |
 | `_archive/` | Historical migrations (reference only) |
-| `_archive/consolidated-incrementals/` | Former `addColumn` migrations merged into baseline |
+| `_archive/consolidated-incrementals/` | Former incremental migrations merged into baseline |
 
-Incremental `addColumn` / `ADD VALUE` migrations are **not** used anymore. Changes belong in the table schema file under `schema/tables/`.
+Incremental `addColumn` migrations are **not** used. Schema changes belong in `schema/tables/`.
+
+## Baseline migration order
+
+| # | File | Creates |
+|---|------|---------|
+| 01 | `create-foundation-tables` | attachments, structures, permissions, roles, permission_groups |
+| 02 | `create-users-and-access-links` | users, role_permissions, user_roles, permission_group_permissions, user_permission_groups, structure_permission_groups |
+| 03 | `create-events-domain` | events, event_schedules, event_participants, event_attendances, check_in_logs |
+| 04 | `create-session-closure-media` | session closure media tables |
+| 05 | `create-system-branding` | system_branding |
+| 06 | `create-user-attachments` | user_attachments |
+| 07 | `create-attendance-permission-categories` | attendance_permission_categories + FK on event_participants |
+| 08 | `create-notifications` | notifications |
+| 09 | `create-departments` | departments + users.department_id |
+| 10 | `create-issue-priorities` | issue_priorities |
+| 11 | `create-issue-escalation-domain` | issue_categories, issues, attachments, escalations, resolutions, activity logs, user assignments |
+| 12 | `create-issue-reporting-guidelines` | issue_reporting_guidelines |
+
+Parent tables are always created before child tables. Junction tables run after both sides exist.
 
 ## Fresh database setup
 
 ```bash
 cd backend
-
-# Recommended for development (drop, create, migrate, seed)
 npm run db:fresh
+```
 
-# Or step by step
+Or step by step:
+
+```bash
 npm run db:drop
 npm run db:create
 npm run migrate
 npm run seed
 ```
 
-### Existing local databases
+### Upgrading old databases
 
-If you previously ran migrations `20260602000012`, `00017`, `00018`, or `00019`, those files were consolidated into `00010` / `00011`. SequelizeMeta may still list them.
-
-**Use a fresh database** so the baseline matches the schema:
-
-```bash
-npm run db:fresh
-```
-
-If `migrate:undo:all` fails because `SequelizeMeta` lists removed migration names, use `db:fresh` instead of undo.
-
-## Migration order
-
-1. Foundation — attachments, structures, permissions, roles, permission groups  
-2. Users & access links — users, role/group junction tables  
-3. Events domain — events, schedules, **event_participants** (full schema), attendances, check-in logs  
-4. Session closure media  
-5. System branding  
-6. User attachments  
-7. Attendance permission categories + FK on `event_participants.absence_permission_category_id`  
-8. Notifications  
-9. Departments + `users.department_id`  
-10. Issue priorities (incl. reopen window)  
-11. Issue domain — issues, assignments, escalations, resolutions, activity logs  
-12. Issue reporting guidelines  
-
-Seeders (after migrate): permissions, priorities, guidelines, demo data, etc. (see `backend/seeders/`).
+If `SequelizeMeta` lists removed migration names (`20260602000012`–`00022`, etc.), use **`npm run db:fresh`** for local development rather than incremental undo.
 
 ## Rollback
 
 ```bash
 npm run migrate:undo        # last migration
-npm run migrate:undo:all    # all baseline migrations (empty DB afterward)
+npm run migrate:undo:all  # all 12 baseline migrations
 ```
+
+Tables drop in **reverse** dependency order inside each migration via `dropTablesInReverseOrder`.
 
 ## Aligning with Sequelize models
 
-When you change `backend/models/`, update the matching file in `migrations/schema/tables/` (or the inline definition in the domain migration). The schema file and model should always agree.
+When you change `backend/models/`, update the matching file in `migrations/schema/tables/` (or the inline definition in the domain migration). The schema file and model must agree.

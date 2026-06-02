@@ -13,6 +13,7 @@ module.exports = {
       primaryKey: true,
       allowNull: false,
     },
+    /** Format: ALDAB-YYYY-RANDOM6 (e.g. ALDAB-2026-A8F3K9) */
     ticket_number: { type: Sequelize.STRING(32), allowNull: false, unique: true },
     customer_full_name: { type: Sequelize.STRING(180), allowNull: false },
     customer_phone_number: { type: Sequelize.STRING(50), allowNull: false },

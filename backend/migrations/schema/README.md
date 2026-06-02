@@ -2,9 +2,9 @@
 
 Each file under `tables/` is the **complete, authoritative** definition for one database table (columns, indexes, constraints, and PostgreSQL enum types to drop on rollback).
 
-Domain migration files in `migrations/` are thin orchestrators: they call `tableRunner` and run tables in foreign-key order.
+Domain migration files call `tableRunner` and run tables in foreign-key order.
 
-## Why this layout
+## Goals
 
 | Goal | How |
 |------|-----|
@@ -21,7 +21,8 @@ Domain migration files in `migrations/` are thin orchestrators: they call `table
 | `departments.js` | `departments` (+ `usersDepartmentColumn` alter) |
 | `eventParticipants.js` | `event_participants` (+ `absenceCategoryForeignKey` in migration 07) |
 | `issuePriorities.js` | `issue_priorities` |
-| `issues.js` | `issues` |
+| `issueCategories.js` | `issue_categories` |
+| `issues.js` | `issues` (ticket_number: `ALDAB-YYYY-RANDOM6`) |
 | `issueUserAssignments.js` | `issue_user_assignments` |
 | `issueAttachments.js` | `issue_attachments` |
 | `issueEscalations.js` | `issue_escalations` |
@@ -31,20 +32,20 @@ Domain migration files in `migrations/` are thin orchestrators: they call `table
 | `issueActivityLogs.js` | `issue_activity_logs` |
 | `issueReportingGuidelines.js` | `issue_reporting_guidelines` |
 
-Other tables (attachments, structures, events, users, etc.) still live inline in their domain migration until extracted the same way. New tables **must** be added under `schema/tables/`.
+Other tables (attachments, structures, events, users, etc.) are defined inline in their domain migration until extracted the same way. **New tables must** use `schema/tables/`.
 
 ## Deferred constraints
 
 When migration order requires a table to exist before a foreign key target:
 
-1. Define the column in the schema file without `references`.
+1. Define the column in the schema file without `references`, or with references to an already-created table.
 2. Export an `*.ForeignKey` helper (see `eventParticipants.absenceCategoryForeignKey`, `departments.usersDepartmentColumn`).
 3. Apply it in the migration that creates the referenced table.
 
 ## Adding a new table
 
 1. Create `schema/tables/myTable.js` exporting `{ tableName, columns, indexes?, constraints?, enumTypes? }`.
-2. Add `createTable` / `dropTable` to the appropriate domain migration (or a new numbered migration).
+2. Add `createTable` / `dropTable` to the appropriate numbered domain migration (or add `00013` if a new domain is needed).
 3. Mirror the definition in `backend/models/`.
 
 Do **not** add follow-up `addColumn` migrations for the same table.

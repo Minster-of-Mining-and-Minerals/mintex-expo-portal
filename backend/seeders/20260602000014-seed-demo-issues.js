@@ -8,13 +8,15 @@
  * - Includes resolutions, user assignments, mark/pending, and activity logs.
  *
  * Marker: description starts with `SEED:demo-issues|`
- * Run after: seed-permissions, seed-issue-priorities, optionally seed-department-sector-users.
+ * Run after: seed-permissions, seed-issue-priorities, seed-issue-categories,
+ * optionally seed-department-sector-users.
  */
 
 const { v4: uuidv4 } = require("uuid");
 const bcrypt = require("bcrypt");
 const { QueryTypes } = require("sequelize");
 const { resolvePermissionIds, grantGroupPermissions } = require("../utils/seedHelpers");
+const { generateUniqueTicketNumber } = require("../utils/issueTicketNumber");
 
 const SEED_MARKER = "SEED:demo-issues|";
 const STRUCT_NAME_PREFIX = "[Demo Issues] ";
@@ -277,6 +279,13 @@ module.exports = {
     const fallbackCategory =
       categoryByCode.get("OTHER") || categories[0] || null;
 
+    if (!fallbackCategory?.issue_category_id) {
+      console.log(
+        "[seed demo-issues] No issue categories found; run seed-issue-categories first. Skip."
+      );
+      return;
+    }
+
     const users = await sequelize.query(
       `SELECT user_id, structure_id, department_id, full_name
        FROM users
@@ -296,6 +305,15 @@ module.exports = {
     const activityLogs = [];
     const resolutions = [];
     const userAssignments = [];
+    const reservedTicketNumbers = new Set();
+
+    const ticketExistsInDb = async (ticketNumber) => {
+      const [row] = await sequelize.query(
+        `SELECT issue_id FROM issues WHERE ticket_number = :ticketNumber LIMIT 1`,
+        { replacements: { ticketNumber }, type: QueryTypes.SELECT }
+      );
+      return Boolean(row?.issue_id);
+    };
 
     let issueIndex = 0;
 
@@ -358,7 +376,10 @@ module.exports = {
         }
 
         const title = `[Demo] ${dept.department_name} — ${STATUS_LABELS[status]}`;
-        const ticketNumber = `TKT-${String(issueIndex + 1).padStart(6, "0")}`;
+        const ticketNumber = await generateUniqueTicketNumber({
+          existsChecker: ticketExistsInDb,
+          reserved: reservedTicketNumbers,
+        });
         const categoryCodes = ["SYSTEM_ACCESS", "ACCOUNT_ISSUE", "DATA_CORRECTION", "SERVICE_REQUEST", "TECHNICAL_SUPPORT", "OTHER"];
         const category =
           categoryByCode.get(categoryCodes[issueIndex % categoryCodes.length]) ||
@@ -369,7 +390,8 @@ module.exports = {
           ticket_number: ticketNumber,
           customer_full_name: `Demo Customer ${issueIndex + 1}`,
           customer_phone_number: `+251900${String(issueIndex + 1).padStart(6, "0")}`,
-          issue_category_id: category?.issue_category_id,
+          issue_category_id:
+            category?.issue_category_id || fallbackCategory.issue_category_id,
           title: title.length > 500 ? `${title.slice(0, 497)}…` : title,
           reason: `${SEED_MARKER}${dept.structure_name} / ${dept.department_name} · status=${status} · priority=${priority?.code || "—"}`,
           description: null,
@@ -571,18 +593,6 @@ module.exports = {
     if (userAssignments.length) {
       await queryInterface.bulkInsert("issue_user_assignments", userAssignments);
     }
-
-    await sequelize.query(
-      `SELECT setval(
-        'issue_ticket_number_seq',
-        GREATEST(
-          (SELECT COALESCE(MAX(CAST(SUBSTRING(ticket_number FROM 5) AS INTEGER)), 0)
-           FROM issues WHERE ticket_number ~ '^TKT-[0-9]+$'),
-          0
-        ),
-        true
-      )`
-    );
 
     console.log(
       `[seed demo-issues] Seeded ${issues.length} issues (${ALL_STATUSES.length} statuses × ${departments.length} departments), ` +
