@@ -13,6 +13,7 @@ router.post("/forgot-password", validateMobileForgotPassword, authController.for
 
 router.post("/logout", ...authenticateMobile, authController.logout);
 router.get("/me", ...authenticateMobile, authController.getMe);
+router.get("/capabilities", ...authenticateMobile, authController.getCapabilities);
 router.post("/password", ...authenticateMobile, validateMobileChangePassword, authController.changePassword);
 
 module.exports = router;

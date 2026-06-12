@@ -1,332 +1,95 @@
 const {
+    CheckInLog,
     EventParticipant,
     EventSchedule,
-    CheckInLog,
     User,
-    sequelize
 } = require("../../models");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
+const {
+    checkInByCode: checkInByCodeService,
+    checkInByQr: checkInByQrService,
+    CheckInError,
+} = require("../../services/checkInService");
 
-// Check-in participant via QR code
+function mapWebScanner(user) {
+    return {
+        user_id: user.user_id,
+        apk_role: user.apk_role ?? null,
+        structure_id: user.structure_id ?? null,
+    };
+}
+
+function sendCheckInError(res, error) {
+    if (error instanceof CheckInError) {
+        return res.status(error.status).json({
+            success: false,
+            message: error.message,
+            code: error.code,
+            ...error.extra,
+        });
+    }
+    console.error("Check-in error:", error);
+    return res.status(500).json({
+        success: false,
+        message: "Failed to process check-in",
+        error: error.message,
+    });
+}
+
 const checkInByQR = async (req, res) => {
-    const t = await sequelize.transaction();
     try {
         const { qr_token, device_info, ip_address } = req.body;
-        const scanned_by = req.user?.user_id;
-
-        // Find participant by QR token
-        const participant = await EventParticipant.findOne({
-            where: { qr_token },
-            include: [
-                {
-                    model: EventSchedule,
-                    as: "schedule",
-                },
-            ],
-            transaction: t,
-        });
-
-        if (!participant) {
-            await t.rollback();
-
-            // Log failed attempt
-            await CheckInLog.create({
-                log_id: uuidv4(),
-                scan_type: "QR",
-                scan_result: "INVALID",
-                scanned_at: new Date(),
-                device_info,
-                ip_address,
-            }, { transaction: t });
-
-            await t.commit();
-
-            return res.status(404).json({
-                success: false,
-                message: "Invalid QR code",
-            });
-        }
-
-        // Check if already checked in
-        if (participant.is_checked_in) {
-            await t.rollback();
-
-            await CheckInLog.create({
-                log_id: uuidv4(),
-                participant_id: participant.participant_id,
-                scanned_by,
-                scan_type: "QR",
-                scan_result: "ALREADY_USED",
-                scanned_at: new Date(),
-                device_info,
-                ip_address,
-            }, { transaction: t });
-
-            await t.commit();
-
-            return res.status(400).json({
-                success: false,
-                message: "Already checked in",
-            });
-        }
-
-        // Check if schedule is active for check-in
-        const now = new Date();
-        const schedule = participant.schedule;
-        const checkInStart = new Date(schedule.check_in_start);
-        const checkInEnd = new Date(schedule.check_in_end);
-
-        if (schedule.status !== "ONGOING") {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: `Check-in is only allowed for ongoing schedules. Current status: ${schedule.status}`,
-            });
-        }
-        
-        // Calculate absolute deadline
-        let checkInDeadline = checkInEnd;
-        if (schedule.allow_late_check_in) {
-            checkInDeadline = new Date(checkInEnd.getTime() + (schedule.late_after_minutes * 60000));
-        }
-
-        if (now < checkInStart) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Check-in hasn't started yet",
-            });
-        }
-
-        if (now > checkInDeadline) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: schedule.allow_late_check_in 
-                    ? "Check-in period (including late window) has ended" 
-                    : "Check-in period has ended",
-            });
-        }
-
-        // Determine attendance status
-        let attendanceStatus = "PRESENT";
-        // If it's after the normal check-in end but before the deadline, it's LATE
-        // Or if it's after the event start date (if start_date is before check_in_end)
-        const lateThreshold = new Date(schedule.start_date);
-        
-        if (now > checkInEnd || now > lateThreshold) {
-            attendanceStatus = "LATE";
-        }
-
-        // Update participant
-        await participant.update(
-            {
-                attendance_status: attendanceStatus,
-                is_checked_in: true,
-                checked_in_at: now,
-                check_in_method: "QR",
-                updated_at: new Date(),
-            },
-            { transaction: t }
-        );
-
-        // Log successful check-in
-        const checkInLog = await CheckInLog.create({
-            log_id: uuidv4(),
-            participant_id: participant.participant_id,
-            scanned_by,
-            scan_type: "QR",
-            scan_result: "SUCCESS",
-            scanned_at: now,
+        const result = await checkInByQrService({
+            qr_token,
+            scanned_by: req.user.user_id,
+            scanner: mapWebScanner(req.user),
             device_info,
             ip_address,
-        }, { transaction: t });
-
-        await t.commit();
+        });
 
         return res.status(200).json({
             success: true,
-            message: `Check-in successful (${attendanceStatus})`,
+            message: `Check-in successful (${result.attendanceStatus})`,
             data: {
-                participant_id: participant.participant_id,
-                user: participant.user,
-                schedule: schedule,
-                attendance_status: attendanceStatus,
-                checked_in_at: now,
-                log: checkInLog,
+                participant_id: result.participant.participant_id,
+                user: result.participant.user,
+                schedule: result.schedule,
+                attendance_status: result.attendanceStatus,
+                checked_in_at: result.checkedInAt,
+                log: result.checkInLog,
             },
         });
     } catch (error) {
-        if (!t.finished) await t.rollback();
-        console.error("Error during QR check-in:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Failed to process check-in",
-            error: error.message,
-        });
+        return sendCheckInError(res, error);
     }
 };
 
-// Check-in participant via manual code
 const checkInByCode = async (req, res) => {
-    const t = await sequelize.transaction();
     try {
         const { attendance_code, device_info, ip_address } = req.body;
-        const scanned_by = req.user?.user_id;
-
-        // Find participant by attendance code
-        const participant = await EventParticipant.findOne({
-            where: { attendance_code },
-            include: [
-                {
-                    model: EventSchedule,
-                    as: "schedule",
-                },
-                {
-                    model: User,
-                    as: "user",
-                    attributes: ["user_id", "full_name", "email", "phone_number"],
-                },
-            ],
-            transaction: t,
-        });
-
-        if (!participant) {
-            await t.rollback();
-
-            await CheckInLog.create({
-                log_id: uuidv4(),
-                scan_type: "MANUAL",
-                scan_result: "INVALID",
-                scanned_at: new Date(),
-                device_info,
-                ip_address,
-            }, { transaction: t });
-
-            await t.commit();
-
-            return res.status(404).json({
-                success: false,
-                message: "Invalid attendance code",
-            });
-        }
-
-        // Check if already checked in
-        if (participant.is_checked_in) {
-            await t.rollback();
-
-            await CheckInLog.create({
-                log_id: uuidv4(),
-                participant_id: participant.participant_id,
-                scanned_by,
-                scan_type: "MANUAL",
-                scan_result: "ALREADY_USED",
-                scanned_at: new Date(),
-                device_info,
-                ip_address,
-            }, { transaction: t });
-
-            await t.commit();
-
-            return res.status(400).json({
-                success: false,
-                message: "Already checked in",
-            });
-        }
-
-        // Check schedule check-in window
-        const now = new Date();
-        const schedule = participant.schedule;
-        const checkInStart = new Date(schedule.check_in_start);
-        const checkInEnd = new Date(schedule.check_in_end);
-
-        if (schedule.status !== "ONGOING") {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: `Check-in is only allowed for ongoing schedules. Current status: ${schedule.status}`,
-            });
-        }
-        
-        // Calculate absolute deadline
-        let checkInDeadline = checkInEnd;
-        if (schedule.allow_late_check_in) {
-            checkInDeadline = new Date(checkInEnd.getTime() + (schedule.late_after_minutes * 60000));
-        }
-
-        if (now < checkInStart) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Check-in hasn't started yet",
-            });
-        }
-
-        if (now > checkInDeadline) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: schedule.allow_late_check_in 
-                    ? "Check-in period (including late window) has ended" 
-                    : "Check-in period has ended",
-            });
-        }
-
-        // Determine attendance status
-        let attendanceStatus = "PRESENT";
-        const lateThreshold = new Date(schedule.start_date);
-        
-        if (now > checkInEnd || now > lateThreshold) {
-            attendanceStatus = "LATE";
-        }
-
-        // Update participant
-        await participant.update(
-            {
-                attendance_status: attendanceStatus,
-                is_checked_in: true,
-                checked_in_at: now,
-                check_in_method: "MANUAL",
-                updated_at: new Date(),
-            },
-            { transaction: t }
-        );
-
-        // Log successful check-in
-        const checkInLog = await CheckInLog.create({
-            log_id: uuidv4(),
-            participant_id: participant.participant_id,
-            scanned_by,
-            scan_type: "MANUAL",
-            scan_result: "SUCCESS",
-            scanned_at: now,
+        const result = await checkInByCodeService({
+            attendance_code,
+            scanned_by: req.user.user_id,
+            scanner: mapWebScanner(req.user),
             device_info,
             ip_address,
-        }, { transaction: t });
-
-        await t.commit();
+        });
 
         return res.status(200).json({
             success: true,
-            message: `Manual check-in successful (${attendanceStatus})`,
+            message: `Manual check-in successful (${result.attendanceStatus})`,
             data: {
-                participant_id: participant.participant_id,
-                user: participant.user,
-                schedule: schedule,
-                attendance_status: attendanceStatus,
-                checked_in_at: now,
-                log: checkInLog,
+                participant_id: result.participant.participant_id,
+                user: result.participant.user,
+                schedule: result.schedule,
+                attendance_status: result.attendanceStatus,
+                checked_in_at: result.checkedInAt,
+                log: result.checkInLog,
             },
         });
     } catch (error) {
-        if (!t.finished) await t.rollback();
-        console.error("Error during manual check-in:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Failed to process check-in",
-            error: error.message,
-        });
+        return sendCheckInError(res, error);
     }
 };
 

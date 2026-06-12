@@ -4,10 +4,14 @@ const { User } = require("../../models");
 const { sendEmail } = require("../../utils/sendEmail");
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { sendMobileError } = require("../../utils/mobile/mobileErrors");
-const { formatMobileUser } = require("../../utils/mobile/formatMobileUser");
 const {
   getUserWithPermissionSources,
 } = require("../../utils/userPermissions");
+const {
+  buildMobileUserWithPermissions,
+  buildMobileCapabilities,
+  getUserPermissionKeys,
+} = require("../../utils/mobile/mobilePermissions");
 
 async function findUserForMobileLogin(email) {
   return User.findOne({
@@ -23,6 +27,21 @@ async function findUserForMobileLogin(email) {
       "structure_id",
       "created_at",
       "is_first_logged_in",
+    ],
+  });
+}
+
+async function loadMobileAuthUser(userId) {
+  return getUserWithPermissionSources(userId, {
+    attributes: [
+      "user_id",
+      "full_name",
+      "email",
+      "phone_number",
+      "is_active",
+      "apk_role",
+      "structure_id",
+      "created_at",
     ],
   });
 }
@@ -69,7 +88,8 @@ const login = async (req, res) => {
       );
     }
 
-    const mobileUser = formatMobileUser(user);
+    const fullUser = await loadMobileAuthUser(user.user_id);
+    const mobileUser = buildMobileUserWithPermissions(fullUser);
     if (!mobileUser) {
       return sendMobileError(
         res,
@@ -113,18 +133,7 @@ const logout = async (_req, res) => {
 
 const getMe = async (req, res) => {
   try {
-    const user = await getUserWithPermissionSources(req.user.user_id, {
-      attributes: [
-        "user_id",
-        "full_name",
-        "email",
-        "phone_number",
-        "is_active",
-        "apk_role",
-        "structure_id",
-        "created_at",
-      ],
-    });
+    const user = await loadMobileAuthUser(req.user.user_id);
 
     if (!user) {
       return sendMobileError(res, 404, "account_not_found", "Account not found.");
@@ -139,7 +148,7 @@ const getMe = async (req, res) => {
       );
     }
 
-    const mobileUser = formatMobileUser(user);
+    const mobileUser = buildMobileUserWithPermissions(user);
     if (!mobileUser) {
       return sendMobileError(
         res,
@@ -152,6 +161,25 @@ const getMe = async (req, res) => {
     return res.status(200).json({ user: mobileUser });
   } catch (error) {
     console.error("Mobile getMe error:", error);
+    return sendMobileError(
+      res,
+      500,
+      "internal_error",
+      "Internal server error."
+    );
+  }
+};
+
+const getCapabilities = async (req, res) => {
+  try {
+    const keys = await getUserPermissionKeys(req.user.user_id);
+    const permissions = Array.from(keys).sort();
+    return res.status(200).json({
+      permissions,
+      capabilities: buildMobileCapabilities(permissions),
+    });
+  } catch (error) {
+    console.error("Mobile getCapabilities error:", error);
     return sendMobileError(
       res,
       500,
@@ -260,6 +288,7 @@ module.exports = {
   login,
   logout,
   getMe,
+  getCapabilities,
   forgotPassword,
   changePassword,
 };
