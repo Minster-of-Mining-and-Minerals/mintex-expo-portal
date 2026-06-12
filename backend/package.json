@@ -16,6 +16,7 @@
     "db:reset:seed": "sequelize-cli db:migrate:undo:all && sequelize-cli db:migrate && sequelize-cli db:seed:all",
     "db:fresh": "sequelize-cli db:drop && sequelize-cli db:create && sequelize-cli db:migrate && sequelize-cli db:seed:all",
     "seed": "sequelize-cli db:seed:all",
+    "seed:admin": "node scripts/reseedAdminUser.js",
     "seed:undo": "sequelize-cli db:seed:undo:all",
     "test:sms": "node scripts/testSmsGateway.js",
     "make:migration": "sequelize-cli migration:generate --name",

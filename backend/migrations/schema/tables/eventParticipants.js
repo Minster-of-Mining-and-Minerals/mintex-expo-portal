@@ -82,9 +82,14 @@ module.exports = {
 };
 
 /** Applied after `attendance_permission_categories` exists (migration 07). */
+const {
+  safeAddConstraint,
+  safeRemoveConstraint,
+} = require("../../../utils/migrationHelpers");
+
 module.exports.absenceCategoryForeignKey = {
   async up(queryInterface) {
-    await queryInterface.addConstraint("event_participants", {
+    await safeAddConstraint(queryInterface, "event_participants", {
       fields: ["absence_permission_category_id"],
       type: "foreign key",
       name: "event_participants_absence_category_id_fkey",
@@ -97,7 +102,8 @@ module.exports.absenceCategoryForeignKey = {
     });
   },
   async down(queryInterface) {
-    await queryInterface.removeConstraint(
+    await safeRemoveConstraint(
+      queryInterface,
       "event_participants",
       "event_participants_absence_category_id_fkey"
     );

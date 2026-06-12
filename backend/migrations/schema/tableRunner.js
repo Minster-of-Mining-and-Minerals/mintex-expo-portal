@@ -1,6 +1,13 @@
 "use strict";
 
-const { dropEnumTypes } = require("../../utils/migrationHelpers");
+const {
+  tableExists,
+  safeCreateTable,
+  safeDropTable,
+  safeAddIndex,
+  safeAddConstraint,
+  dropEnumTypes,
+} = require("../../utils/migrationHelpers");
 
 /**
  * @typedef {object} TableDefinition
@@ -12,24 +19,30 @@ const { dropEnumTypes } = require("../../utils/migrationHelpers");
  */
 
 /**
- * Create one table from a complete schema definition.
+ * Create one table from a complete schema definition (idempotent).
  * @param {import("sequelize").QueryInterface} queryInterface
  * @param {import("sequelize").Sequelize} Sequelize
  * @param {TableDefinition} tableDef
  */
 async function createTable(queryInterface, Sequelize, tableDef) {
-  await queryInterface.createTable(tableDef.tableName, tableDef.columns(Sequelize));
+  const created = await safeCreateTable(
+    queryInterface,
+    tableDef.tableName,
+    tableDef.columns(Sequelize)
+  );
+  if (!created) return;
   if (tableDef.indexes) await tableDef.indexes(queryInterface);
   if (tableDef.constraints) await tableDef.constraints(queryInterface);
 }
 
 /**
- * Drop one table (and optional enum types).
+ * Drop one table (and optional enum types). Idempotent.
  * @param {import("sequelize").QueryInterface} queryInterface
  * @param {TableDefinition} tableDef
  */
 async function dropTable(queryInterface, tableDef) {
-  await queryInterface.dropTable(tableDef.tableName);
+  if (!(await tableExists(queryInterface, tableDef.tableName))) return;
+  await safeDropTable(queryInterface, tableDef.tableName);
   if (tableDef.enumTypes?.length) {
     await dropEnumTypes(queryInterface, tableDef.enumTypes);
   }
@@ -58,4 +71,6 @@ module.exports = {
   dropTable,
   createTablesInOrder,
   dropTablesInReverseOrder,
+  safeAddIndex,
+  safeAddConstraint,
 };

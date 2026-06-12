@@ -43,9 +43,14 @@ module.exports = {
 };
 
 /** Adds `users.department_id` after departments exist (FK-safe). */
+const {
+  safeAddColumn,
+  safeRemoveColumn,
+} = require("../../../utils/migrationHelpers");
+
 module.exports.usersDepartmentColumn = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("users", "department_id", {
+    await safeAddColumn(queryInterface, "users", "department_id", {
       type: Sequelize.UUID,
       allowNull: true,
       references: { model: "departments", key: "department_id" },
@@ -54,6 +59,6 @@ module.exports.usersDepartmentColumn = {
     });
   },
   async down(queryInterface) {
-    await queryInterface.removeColumn("users", "department_id");
+    await safeRemoveColumn(queryInterface, "users", "department_id");
   },
 };
