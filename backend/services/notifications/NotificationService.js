@@ -117,7 +117,8 @@ class NotificationService {
     };
   }
 
-  static async deliverSync(job) {
+  static async deliverSync(job, options = {}) {
+    const throwOnFailure = options.throwOnFailure !== false;
     const log = await createLogEntry({
       channel: job.channel,
       provider: job.providerInstance.name,
@@ -137,6 +138,9 @@ class NotificationService {
           requestPayload: result.requestPayload,
           responsePayload: result.responsePayload,
         });
+        if (!throwOnFailure) {
+          return result;
+        }
         throw new Error(result.error || "Notification delivery failed");
       }
 
@@ -147,6 +151,13 @@ class NotificationService {
     return result;
     } catch (error) {
       await markLogFailed(log, error.message);
+      if (!throwOnFailure) {
+        return {
+          success: false,
+          error: error.message,
+          provider: job.providerInstance.name,
+        };
+      }
       throw error;
     }
   }
@@ -188,7 +199,9 @@ class NotificationService {
       createdBy: input.createdBy,
     });
 
-    return NotificationService.deliverSync(job);
+    return NotificationService.deliverSync(job, {
+      throwOnFailure: input.throwOnFailure,
+    });
   }
 }
 

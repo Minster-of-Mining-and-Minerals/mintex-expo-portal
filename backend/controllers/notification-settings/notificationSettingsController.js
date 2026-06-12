@@ -2,6 +2,10 @@
 
 const { Op } = require("sequelize");
 const NotificationService = require("../../services/notifications/NotificationService");
+const {
+  checkSmsGatewayConnection,
+  isSmsConnectivityError,
+} = require("../../services/notifications/smsGatewayHealth");
 const { NotificationLog } = require("../../models");
 const {
   getNotificationSettings,
@@ -120,12 +124,37 @@ const sendTestNotification = async (req, res) => {
           message: "phone is required for test SMS",
         });
       }
+      const reachable = await checkSmsGatewayConnection();
+      if (!reachable) {
+        return res.status(503).json({
+          success: false,
+          message:
+            "SMS gateway is unreachable from this server. Connect via VPN or run the backend on the same network as http://10.32.141.16:13013.",
+          errorType: "UNREACHABLE",
+          gateway: process.env.SMS_BASE_URL || null,
+        });
+      }
+
       const result = await NotificationService.sendViaChannel("SMS", {
         type: "TEST_SMS",
         phone,
         message: testMessage,
         createdBy: req.user?.user_id,
+        throwOnFailure: false,
       });
+
+      if (result.success === false) {
+        const status = isSmsConnectivityError(result.error) ? 503 : 502;
+        return res.status(status).json({
+          success: false,
+          message: result.error,
+          error: result.error,
+          errorType: result.errorType ?? null,
+          messageId: result.messageId ?? null,
+          provider: result.provider ?? "SMS_GATEWAY",
+        });
+      }
+
       return res.status(200).json({
         success: true,
         message: "Test SMS sent successfully",

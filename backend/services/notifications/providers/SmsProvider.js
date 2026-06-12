@@ -9,6 +9,7 @@ const {
   validatePhoneNumber,
   validateSmsMessage,
 } = require("../utils/formatPhoneNumber");
+const { classifySmsNetworkError } = require("../smsGatewayHealth");
 
 const SMS_TIMEOUT_MS = parseInt(process.env.SMS_TIMEOUT_MS || "15000", 10);
 
@@ -144,17 +145,14 @@ class SmsProvider extends NotificationProvider {
         responsePayload,
       };
     } catch (error) {
-      const errMsg =
-        error.code === "ECONNABORTED"
-          ? `SMS gateway timeout after ${SMS_TIMEOUT_MS}ms`
-          : error.message || "SMS gateway request failed";
-
-      logger.error(`SmsProvider: ${errMsg}`);
+      const classified = classifySmsNetworkError(error, SMS_TIMEOUT_MS);
+      logger.error(`SmsProvider: [${classified.type}] ${classified.message}`);
 
       return {
         success: false,
         provider: "SMS_GATEWAY",
-        error: errMsg,
+        error: classified.message,
+        errorType: classified.type,
         messageId,
         requestPayload,
       };
