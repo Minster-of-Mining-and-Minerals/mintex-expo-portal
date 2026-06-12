@@ -1,11 +1,21 @@
 const { v4: uuidv4, validate: isUuid } = require("uuid");
+const { Op } = require("sequelize");
 const { Structure, sequelize } = require("../../models");
 const { sendMobileError } = require("../../utils/mobile/mobileErrors");
 const { formatMobileBranch } = require("../../utils/mobile/formatMobileBranch");
+const { isApkEventManager } = require("../../utils/mobile/mobileRoles");
+const { getManagerSectorStructureIds } = require("../../utils/mobile/mobileUserSector");
 
-const listBranches = async (_req, res) => {
+const listBranches = async (req, res) => {
   try {
+    const where = {};
+    if (isApkEventManager(req.user?.apk_role) && req.user?.structure_id) {
+      const sectorIds = await getManagerSectorStructureIds(req.user.structure_id);
+      where.structure_id = { [Op.in]: sectorIds };
+    }
+
     const structures = await Structure.findAll({
+      where,
       order: [["name", "ASC"]],
     });
     return res.status(200).json(structures.map(formatMobileBranch));

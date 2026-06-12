@@ -78,6 +78,10 @@ function formatMobileParticipant(participant, markedByMap) {
     payload.code = participant.attendance_code;
   }
 
+  if (participant.invitation_status) {
+    payload.invitationStatus = participant.invitation_status;
+  }
+
   return payload;
 }
 

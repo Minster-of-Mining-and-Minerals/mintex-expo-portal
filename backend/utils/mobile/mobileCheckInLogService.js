@@ -5,6 +5,7 @@ const {
   CheckInLog,
   EventParticipant,
   EventSchedule,
+  Event,
   User,
 } = require("../../models");
 const { getDescendantStructureIds } = require("../structureTree");
@@ -37,6 +38,12 @@ async function listMyCheckInLogs(userId, options = {}) {
           },
         ],
       },
+      {
+        model: User,
+        as: "agent",
+        attributes: ["user_id", "full_name"],
+        required: false,
+      },
     ],
     order: [["scanned_at", "DESC"]],
   });
@@ -65,12 +72,85 @@ function formatMobileCheckInLog(log) {
       : undefined,
     participantId: participant?.participant_id ?? null,
     participantName: participant?.user?.full_name ?? "Unknown participant",
+    scannedByUserId: plain.scanned_by ?? undefined,
+    scannedByName: plain.agent?.full_name ?? undefined,
     scanType: plain.scan_type,
     scanResult: plain.scan_result,
     scannedAt: plain.scanned_at
       ? new Date(plain.scanned_at).toISOString()
       : new Date().toISOString(),
   };
+}
+
+async function listBranchCheckInLogs(branchId, options = {}) {
+  const { sessionId = null } = options;
+  const structureIds = await getDescendantStructureIds(branchId);
+
+  const participants = await EventParticipant.findAll({
+    attributes: ["participant_id"],
+    include: [
+      {
+        model: User,
+        as: "user",
+        attributes: ["user_id", "structure_id"],
+        where: { structure_id: { [Op.in]: structureIds } },
+        required: true,
+      },
+    ],
+  });
+
+  const participantIds = participants.map((p) => p.participant_id);
+  if (participantIds.length === 0) return [];
+
+  const where = { participant_id: { [Op.in]: participantIds } };
+  if (sessionId) {
+    const sessionParticipants = await EventParticipant.findAll({
+      where: { schedule_id: sessionId, participant_id: { [Op.in]: participantIds } },
+      attributes: ["participant_id"],
+    });
+    const ids = sessionParticipants.map((p) => p.participant_id);
+    if (ids.length === 0) return [];
+    where.participant_id = { [Op.in]: ids };
+  }
+
+  const logs = await CheckInLog.findAll({
+    where,
+    include: [
+      {
+        model: EventParticipant,
+        as: "participant",
+        required: false,
+        include: [
+          {
+            model: User,
+            as: "user",
+            attributes: ["user_id", "full_name"],
+          },
+          {
+            model: EventSchedule,
+            as: "schedule",
+            attributes: ["schedule_id", "title", "start_date", "event_id"],
+            include: [
+              {
+                model: Event,
+                as: "event",
+                attributes: ["event_id", "title"],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        model: User,
+        as: "agent",
+        attributes: ["user_id", "full_name"],
+        required: false,
+      },
+    ],
+    order: [["scanned_at", "DESC"]],
+  });
+
+  return logs.map((log) => formatMobileCheckInLog(log));
 }
 
 async function listBranchCheckInStaff(branchId) {
@@ -116,5 +196,6 @@ async function listBranchCheckInStaff(branchId) {
 
 module.exports = {
   listMyCheckInLogs,
+  listBranchCheckInLogs,
   listBranchCheckInStaff,
 };

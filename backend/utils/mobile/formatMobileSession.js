@@ -9,10 +9,12 @@ function formatMobileSession(schedule, event, options = {}) {
   const plainSchedule = schedule.get ? schedule.get({ plain: true }) : schedule;
   const plainEvent = event?.get ? event.get({ plain: true }) : event;
 
-  const title =
-    plainSchedule.title?.trim() ||
-    plainEvent?.title?.trim() ||
-    undefined;
+  const scheduleTitle = plainSchedule.title?.trim() || undefined;
+  const eventTitle = plainEvent?.title?.trim() || undefined;
+  const title = scheduleTitle || eventTitle || undefined;
+
+  const eventId =
+    plainEvent?.event_id ?? plainSchedule.event_id ?? null;
 
   const sessionLink = includeMeetingLink
     ? plainSchedule.session_link || ""
@@ -27,10 +29,21 @@ function formatMobileSession(schedule, event, options = {}) {
     createdAt: new Date(plainSchedule.created_at).toISOString(),
   };
 
+  if (eventId) payload.eventId = eventId;
+  if (eventTitle) payload.eventTitle = eventTitle;
+  if (scheduleTitle) payload.scheduleTitle = scheduleTitle;
   if (title) payload.title = title;
 
   const notes = plainEvent?.description?.trim();
   if (notes) payload.notes = notes;
+
+  if (plainSchedule.status) payload.webStatus = plainSchedule.status;
+  if (plainSchedule.closure_status) {
+    payload.closureStatus = plainSchedule.closure_status;
+  }
+  payload.isReadyForClosure =
+    plainSchedule.status === "COMPLETED" &&
+    plainSchedule.closure_status === "PENDING_CLOSURE";
 
   return payload;
 }

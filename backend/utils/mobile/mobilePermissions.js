@@ -33,6 +33,11 @@ function buildMobileCapabilities(permissions) {
     canViewCheckInStats: set.has("check_in:read_stats"),
     canUploadSessionPhotos: set.has("session_closure:upload_photos"),
     canViewSessionPhotos: set.has("session_closure:view_submissions"),
+    canViewSessionClosure:
+      set.has("session_closure:access") ||
+      set.has("session_closure:view_submissions") ||
+      set.has("session_closure:upload_photos"),
+    canUpdateInvitation: set.has("event_participants:update_invitation"),
     canReceiveSessionLink: set.has("event_schedules:receive_session_link"),
   };
 }

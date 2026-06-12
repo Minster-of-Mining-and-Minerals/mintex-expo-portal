@@ -18,11 +18,15 @@ router.get(
 router.get("/:id", userController.getUser);
 router.post(
   "/",
-  requireApkRoles("admin"),
+  requireApkRoles("admin", "event_manager"),
   validateCreateUser,
   userController.createUser
 );
 router.patch("/:id", validateUpdateUser, userController.updateUser);
-router.delete("/:id", requireApkRoles("admin"), userController.deleteUser);
+router.delete(
+  "/:id",
+  requireApkRoles("admin", "event_manager"),
+  userController.deleteUser
+);
 
 module.exports = router;

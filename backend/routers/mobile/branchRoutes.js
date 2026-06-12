@@ -10,11 +10,17 @@ const {
 } = require("../../validators/mobile/branchValidator");
 const { authenticateMobile } = require("../../middlewares/mobileAuthMiddleware");
 const { requireApkRoles } = require("../../utils/mobile/mobileRoles");
+const { requireMobilePermission } = require("../../middlewares/mobilePermissionMiddleware");
 
 router.use(...authenticateMobile);
 
 router.get("/", branchController.listBranches);
 router.get("/:branchId/check-in-staff", checkInController.listBranchCheckInStaffHandler);
+router.get(
+  "/:branchId/check-in-logs",
+  requireMobilePermission("check_in", "read_logs"),
+  checkInController.listBranchCheckInLogsHandler
+);
 router.get("/:branchId/participants", participantController.listForBranch);
 router.get("/:branchId/attendees", participantController.listForBranch);
 router.get("/:branchId/attendance", attendanceController.listBranchSessionAttendance);

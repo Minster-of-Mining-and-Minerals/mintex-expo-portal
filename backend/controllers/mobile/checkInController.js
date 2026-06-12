@@ -13,6 +13,7 @@ const {
 } = require("../../utils/mobile/mobileAttendanceService");
 const {
   listMyCheckInLogs,
+  listBranchCheckInLogs,
   listBranchCheckInStaff,
 } = require("../../utils/mobile/mobileCheckInLogService");
 
@@ -132,9 +133,39 @@ const listBranchCheckInStaffHandler = async (req, res) => {
   }
 };
 
+const listBranchCheckInLogsHandler = async (req, res) => {
+  try {
+    const { branchId } = req.params;
+    const { sessionId } = req.query;
+
+    if (!isUuid(branchId)) {
+      return sendMobileError(res, 400, "validation_error", "Invalid branch id.");
+    }
+    if (sessionId && !isUuid(sessionId)) {
+      return sendMobileError(res, 400, "validation_error", "Invalid session id.");
+    }
+
+    if (!canViewBranch(req.user, branchId)) {
+      return sendMobileError(
+        res,
+        403,
+        "forbidden",
+        "You can only view check-in logs for your own branch."
+      );
+    }
+
+    const logs = await listBranchCheckInLogs(branchId, { sessionId });
+    return res.status(200).json(logs);
+  } catch (error) {
+    console.error("Mobile listBranchCheckInLogs error:", error);
+    return sendMobileError(res, 500, "internal_error", "Internal server error.");
+  }
+};
+
 module.exports = {
   checkInByCodeHandler,
   checkInByQrHandler,
   listMyLogs,
+  listBranchCheckInLogsHandler,
   listBranchCheckInStaffHandler,
 };
