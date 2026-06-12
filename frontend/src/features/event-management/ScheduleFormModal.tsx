@@ -25,9 +25,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EventSchedule } from "@/redux/types/event";
 import { format, isValid } from "date-fns";
-import { toDatetimeLocalValue, MIN_SCHEDULE_DURATION_HOURS } from "./scheduleCalendarUtils";
-
-const MIN_DURATION_MS = MIN_SCHEDULE_DURATION_HOURS * 60 * 60 * 1000;
+import {
+  toDatetimeLocalValue,
+  isSameCalendarDay,
+  maxScheduleEnd,
+  isValidScheduleWindow,
+  MAX_SCHEDULE_DURATION_HOURS,
+} from "./scheduleCalendarUtils";
 
 const scheduleSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").optional().or(z.literal("")),
@@ -43,14 +47,19 @@ const scheduleSchema = z.object({
   allow_late_check_in: z.boolean().default(true),
   late_after_minutes: z.number().min(0).default(15),
 }).refine((data) => new Date(data.end_date) > new Date(data.start_date), {
-  message: "End date must be after start date",
+  message: "End time must be after start time",
   path: ["end_date"],
 }).refine(
   (data) =>
-    new Date(data.end_date).getTime() - new Date(data.start_date).getTime() >=
-    MIN_DURATION_MS,
+    isSameCalendarDay(new Date(data.start_date), new Date(data.end_date)),
   {
-    message: `Schedule must span at least ${MIN_SCHEDULE_DURATION_HOURS} hours`,
+    message: "Session must start and end on the same calendar day",
+    path: ["end_date"],
+  }
+).refine(
+  (data) => isValidScheduleWindow(new Date(data.start_date), new Date(data.end_date)),
+  {
+    message: `Session cannot exceed ${MAX_SCHEDULE_DURATION_HOURS} hours or extend past the end of the day`,
     path: ["end_date"],
   }
 );
@@ -241,6 +250,10 @@ function ScheduleFormModalBody({
                       <FormControl>
                         <Input type="datetime-local" {...field} />
                       </FormControl>
+                      <FormDescription>
+                        Must be the same day as start, at most {MAX_SCHEDULE_DURATION_HOURS} hours,
+                        and no later than midnight.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}

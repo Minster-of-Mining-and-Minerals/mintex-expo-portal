@@ -199,7 +199,7 @@ export default function EventDetail({ id }: EventDetailProps) {
 
       <TableLayout
         title="Event Schedules"
-        description="Click an empty calendar slot to create a schedule, or click an existing one to view details."
+        description="Click an empty calendar slot to create a same-day session (up to 24 hours, ending before midnight)."
       >
         <ScheduleCalendar
           schedules={schedules}

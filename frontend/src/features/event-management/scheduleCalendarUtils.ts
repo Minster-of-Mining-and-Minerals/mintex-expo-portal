@@ -1,4 +1,4 @@
-import { addHours, format } from "date-fns";
+import { addHours, endOfDay, format, isSameDay } from "date-fns";
 import type { EventSchedule } from "@/redux/types/event";
 
 export type CalendarScheduleEvent = {
@@ -13,14 +13,47 @@ export function scheduleDisplayTitle(schedule: EventSchedule): string {
   return schedule.title?.trim() || "General Schedule";
 }
 
-export const MIN_SCHEDULE_DURATION_HOURS = 24;
+/** Max session length when it fits inside the start day (24h cap, same-day only). */
+export const MAX_SCHEDULE_DURATION_HOURS = 24;
+
+/** @deprecated use MAX_SCHEDULE_DURATION_HOURS */
+export const MIN_SCHEDULE_DURATION_HOURS = MAX_SCHEDULE_DURATION_HOURS;
+
+export function isSameCalendarDay(start: Date, end: Date): boolean {
+  return isSameDay(start, end);
+}
+
+export function endOfCalendarDay(date: Date): Date {
+  return endOfDay(date);
+}
+
+/** Latest allowed end: min(start + 24h, end of start day). */
+export function maxScheduleEnd(start: Date): Date {
+  const twentyFourHoursLater = addHours(start, MAX_SCHEDULE_DURATION_HOURS);
+  const dayEnd = endOfDay(start);
+  return twentyFourHoursLater.getTime() < dayEnd.getTime()
+    ? twentyFourHoursLater
+    : dayEnd;
+}
 
 export function normalizeScheduleSlot(start: Date, end: Date): { start: Date; end: Date } {
-  const minEnd = addHours(start, MIN_SCHEDULE_DURATION_HOURS);
-  return {
-    start,
-    end: end.getTime() < minEnd.getTime() ? minEnd : end,
-  };
+  const cappedMax = maxScheduleEnd(start);
+  let normalizedEnd = end;
+
+  if (!isSameCalendarDay(start, end) || end.getTime() > cappedMax.getTime()) {
+    normalizedEnd = cappedMax;
+  }
+  if (normalizedEnd.getTime() <= start.getTime()) {
+    normalizedEnd = cappedMax;
+  }
+
+  return { start, end: normalizedEnd };
+}
+
+export function isValidScheduleWindow(start: Date, end: Date): boolean {
+  if (end.getTime() <= start.getTime()) return false;
+  if (!isSameCalendarDay(start, end)) return false;
+  return end.getTime() <= maxScheduleEnd(start).getTime();
 }
 
 export function toDatetimeLocalValue(date: Date): string {

@@ -7,10 +7,8 @@ const {
 const { syncSessionClosureStatus } = require("../../services/sessionClosureService");
 const {
     parseScheduleDate,
-    ensureMinimumScheduleDuration,
-    isValidScheduleDuration,
+    isValidScheduleWindow,
     resolveScheduleStatus,
-    MIN_SCHEDULE_DURATION_HOURS,
 } = require("../../utils/scheduleStatus");
 const {
     parsePagination,
@@ -65,11 +63,12 @@ const createSchedule = async (req, res) => {
             });
         }
 
-        if (!isValidScheduleDuration(start, end)) {
+        if (!isValidScheduleWindow(start, end)) {
             await t.rollback();
             return res.status(400).json({
                 success: false,
-                message: `Schedule duration must be at least ${MIN_SCHEDULE_DURATION_HOURS} hours.`,
+                message:
+                    "Session must stay within the same calendar day and cannot exceed 24 hours (whichever ends first).",
             });
         }
 
@@ -289,11 +288,12 @@ const updateSchedule = async (req, res) => {
             });
         }
 
-        if (!isValidScheduleDuration(nextStart, nextEnd)) {
+        if (!isValidScheduleWindow(nextStart, nextEnd)) {
             await t.rollback();
             return res.status(400).json({
                 success: false,
-                message: `Schedule duration must be at least ${MIN_SCHEDULE_DURATION_HOURS} hours.`,
+                message:
+                    "Session must stay within the same calendar day and cannot exceed 24 hours (whichever ends first).",
             });
         }
 

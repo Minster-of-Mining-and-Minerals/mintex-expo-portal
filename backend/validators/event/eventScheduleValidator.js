@@ -1,17 +1,30 @@
 const Joi = require("joi");
-const { MIN_SCHEDULE_DURATION_MS } = require("../../utils/scheduleStatus");
+const {
+  isSameCalendarDay,
+  maxScheduleEnd,
+  isValidScheduleWindow,
+} = require("../../utils/scheduleStatus");
 
-const MIN_DURATION_MS = MIN_SCHEDULE_DURATION_MS;
-
-function validateMinDuration(value, helpers) {
+function validateScheduleWindow(value, helpers) {
   const { start_date, end_date } = helpers.state.ancestors[0] || {};
   if (!start_date || !end_date) return value;
+
   const start = new Date(start_date);
   const end = new Date(end_date);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return value;
-  if (end.getTime() - start.getTime() < MIN_DURATION_MS) {
-    return helpers.error("duration.min24h");
+
+  if (!isSameCalendarDay(start, end)) {
+    return helpers.error("duration.sameDay");
   }
+
+  if (end.getTime() > maxScheduleEnd(start).getTime()) {
+    return helpers.error("duration.maxWithinDay");
+  }
+
+  if (!isValidScheduleWindow(start, end)) {
+    return helpers.error("duration.invalidWindow");
+  }
+
   return value;
 }
 
@@ -25,11 +38,14 @@ const createScheduleSchema = Joi.object({
         "date.base": "Start date must be a valid date.",
         "any.required": "Start date is required.",
     }),
-    end_date: Joi.date().required().greater(Joi.ref("start_date")).custom(validateMinDuration).messages({
+    end_date: Joi.date().required().greater(Joi.ref("start_date")).custom(validateScheduleWindow).messages({
         "date.base": "End date must be a valid date.",
         "date.greater": "End date must be after start date.",
         "any.required": "End date is required.",
-        "duration.min24h": "Schedule duration must be at least 24 hours.",
+        "duration.sameDay": "Session must start and end on the same calendar day.",
+        "duration.maxWithinDay":
+            "Session cannot exceed 24 hours and must end before the day is over.",
+        "duration.invalidWindow": "Invalid session time window.",
     }),
     check_in_start: Joi.date().iso().allow(null).optional(),
     check_in_end: Joi.date().iso().allow(null).optional(),
@@ -53,13 +69,22 @@ const updateScheduleSchema = Joi.object({
     if (start_date && end_date) {
         const start = new Date(start_date);
         const end = new Date(end_date);
-        if (end.getTime() - start.getTime() < MIN_DURATION_MS) {
-            return helpers.error("duration.min24h");
+        if (!isSameCalendarDay(start, end)) {
+            return helpers.error("duration.sameDay");
+        }
+        if (end.getTime() > maxScheduleEnd(start).getTime()) {
+            return helpers.error("duration.maxWithinDay");
+        }
+        if (!isValidScheduleWindow(start, end)) {
+            return helpers.error("duration.invalidWindow");
         }
     }
     return value;
 }).messages({
-    "duration.min24h": "Schedule duration must be at least 24 hours.",
+    "duration.sameDay": "Session must start and end on the same calendar day.",
+    "duration.maxWithinDay":
+        "Session cannot exceed 24 hours and must end before the day is over.",
+    "duration.invalidWindow": "Invalid session time window.",
 });
 
 exports.validateCreateSchedule = (req, res, next) => {

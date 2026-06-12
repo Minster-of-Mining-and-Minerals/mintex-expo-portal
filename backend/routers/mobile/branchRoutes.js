@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const branchController = require("../../controllers/mobile/branchController");
+const attendanceController = require("../../controllers/mobile/attendanceController");
+const participantController = require("../../controllers/mobile/participantController");
 const {
   validateCreateBranch,
   validateUpdateBranch,
@@ -11,6 +13,9 @@ const { requireApkRoles } = require("../../utils/mobile/mobileRoles");
 router.use(...authenticateMobile);
 
 router.get("/", branchController.listBranches);
+router.get("/:branchId/participants", participantController.listForBranch);
+router.get("/:branchId/attendees", participantController.listForBranch);
+router.get("/:branchId/attendance", attendanceController.listBranchSessionAttendance);
 router.get("/:id", branchController.getBranch);
 router.post(
   "/",

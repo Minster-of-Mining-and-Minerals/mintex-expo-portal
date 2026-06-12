@@ -34,8 +34,9 @@ import {
   findOverlappingSchedule,
   mapSchedulesToCalendarEvents,
   normalizeScheduleSlot,
+  maxScheduleEnd,
   scheduleDisplayTitle,
-  MIN_SCHEDULE_DURATION_HOURS,
+  MAX_SCHEDULE_DURATION_HOURS,
   SCHEDULE_STATUS_STYLES,
 } from "./scheduleCalendarUtils";
 import { ScheduleStatusLegend } from "./scheduleUiUtils";
@@ -68,8 +69,8 @@ function ScheduleEventContent({ event }: EventProps<CalendarScheduleEvent>) {
 
   return (
     <div className={`schedule-event-chip ${style.eventClass}`}>
-      <span className="font-semibold truncate">{event.title}</span>
-      <span className="truncate opacity-80">
+      <span className="schedule-event-chip-title font-semibold">{event.title}</span>
+      <span className="schedule-event-chip-meta opacity-80">
         {style.label}
         {closure}
       </span>
@@ -107,14 +108,14 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
 
     let { start, end } = slotInfo;
 
-    // Month view: anchor at 9:00 AM on the selected day, then apply 24h minimum window.
+    // Month view: 9:00 AM start, end capped at same day (max 24h).
     if (
       view === "month" &&
       !isSameDay(start, end) &&
       differenceInMinutes(end, start) >= 24 * 60 - 1
     ) {
       start = addHours(start, 9);
-      end = addHours(start, 24);
+      end = maxScheduleEnd(start);
     } else {
       ({ start, end } = normalizeScheduleSlot(start, end));
     }
@@ -184,7 +185,8 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        Click an empty slot to create a schedule (minimum {MIN_SCHEDULE_DURATION_HOURS}-hour window). Click an existing schedule to view details and actions.
+        Click an empty slot to create a session for that day (up to {MAX_SCHEDULE_DURATION_HOURS}{" "}
+        hours, always ending before midnight). Click an existing session for details.
       </p>
     </div>
   );
