@@ -3,6 +3,7 @@ import { setupListeners } from "@reduxjs/toolkit/query";
 import { baseApi } from "./baseApi";
 import authReducer from "./slices/authSlice";
 import "./api/brandingApi";
+import "./api/notificationSettingsApi";
 import "./api/sessionClosureApi";
 import "./api/issueApi";
 import "./api/issuePriorityApi";

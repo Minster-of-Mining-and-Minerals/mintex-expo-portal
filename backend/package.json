@@ -17,6 +17,7 @@
     "db:fresh": "sequelize-cli db:drop && sequelize-cli db:create && sequelize-cli db:migrate && sequelize-cli db:seed:all",
     "seed": "sequelize-cli db:seed:all",
     "seed:undo": "sequelize-cli db:seed:undo:all",
+    "test:sms": "node scripts/testSmsGateway.js",
     "make:migration": "sequelize-cli migration:generate --name",
     "make:seed": "sequelize-cli seed:generate --name",
     "make:model": "sequelize-cli model:generate --name"
@@ -25,6 +26,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "axios": "^1.17.0",
     "bcrypt": "^6.0.0",
     "body-parser": "^2.2.0",
     "cors": "^2.8.5",

@@ -6,6 +6,7 @@ import {
   Key,
   Building2,
   ListTree,
+  Bell,
   Palette,
   ClipboardList,
   AlertCircle,
@@ -109,6 +110,12 @@ export const NAVIGATION: NavItem[] = [
     url: "/settings/branding",
     icon: Palette,
     anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"],
+  },
+  {
+    title: "Notifications",
+    url: "/settings/notifications",
+    icon: Bell,
+    anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"],
   },
   {
     title: "Absence categories",

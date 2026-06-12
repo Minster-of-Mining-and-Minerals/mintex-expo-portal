@@ -1,7 +1,7 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { User } = require("../../models");
-const { sendEmail } = require("../../utils/sendEmail");
+const NotificationService = require("../../services/notifications/NotificationService");
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { sendMobileError } = require("../../utils/mobile/mobileErrors");
 const {
@@ -207,9 +207,15 @@ const forgotPassword = async (req, res) => {
       const text = `Your OTP for password reset is: ${otp}. It will expire in 10 minutes.`;
 
       try {
-        await sendEmail(email, subject, text);
+        await NotificationService.sendSync({
+          type: "MOBILE_PASSWORD_RESET_OTP",
+          recipient: email,
+          phone: user.phone_number || undefined,
+          subject,
+          message: text,
+        });
       } catch (emailError) {
-        console.error("Mobile forgot-password email error:", emailError);
+        console.error("Mobile forgot-password notification error:", emailError);
       }
     }
 

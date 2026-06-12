@@ -59,6 +59,10 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   },
   { prefix: "/settings/branding", required: { anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] } },
   {
+    prefix: "/settings/notifications",
+    required: { anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"] },
+  },
+  {
     prefix: "/settings/attendance-permission-categories",
     required: { anyPermissions: ["ATTENDANCE_PERMISSION_CATEGORY:READ"] },
   },

@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const { User } = require("../../models");
-const { sendEmail } = require("../../utils/sendEmail");
+const NotificationService = require("../../services/notifications/NotificationService");
 const { Op } = require("sequelize");
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 
@@ -39,7 +39,13 @@ const requestOTP = async (req, res) => {
     const subject = `Password Reset OTP - ${process.env.APP_NAME || DEFAULT_APP_NAME}`;
     const text = `Your OTP for password reset is: ${otp}. It will expire in 10 minutes.`;
 
-    await sendEmail(email, subject, text);
+    await NotificationService.sendSync({
+      type: "PASSWORD_RESET_OTP",
+      recipient: email,
+      phone: user.phone_number || undefined,
+      subject,
+      message: text,
+    });
 
     return res.status(200).json({
       success: true,

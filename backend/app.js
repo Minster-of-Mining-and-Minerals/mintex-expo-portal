@@ -41,6 +41,9 @@ const { onlineUsers, setSocketIo } = require("./utils/socketRegistry");
 // ================== Attachment Routes ==========================
 const attachmentRoute = require("./routers/attachment-routes/attachmentRoute");
 const systemBrandingRoutes = require("./routers/system-branding/systemBrandingRoutes");
+const notificationSettingsRoutes = require("./routers/notification-settings/notificationSettingsRoutes");
+const adminRoutes = require("./routers/admin/adminRoutes");
+const { checkSmsGatewayConnection } = require("./services/notifications/smsGatewayHealth");
 
 // Event Management Routes
 const eventRoute = require("./routers/event/eventRoutes");
@@ -133,10 +136,10 @@ const { sequelize } = require("./models");
 
 sequelize
   .authenticate()
-  .then(() => {
+  .then(async () => {
     console.log(" Database connected successfully");
-    // Initialize Cron Jobs
     initCronJobs();
+    await checkSmsGatewayConnection();
   })
   .catch((err) => console.error(" Database connection error:", err));
 
@@ -183,6 +186,8 @@ app.use("/api/dashboard", dashboardRoutes);
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);
 app.use("/api/system-branding", systemBrandingRoutes);
+app.use("/api/notification-settings", notificationSettingsRoutes);
+app.use("/api/admin", adminRoutes);
 
 // ================== Root Endpoint ==================
 app.get("/", (req, res) => {

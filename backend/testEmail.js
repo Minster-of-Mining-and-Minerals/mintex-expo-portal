@@ -1,18 +1,18 @@
 require("dotenv").config();
-const { sendEmail } = require("./utils/sendEmail");
+const NotificationService = require("./services/notifications/NotificationService");
 
-(async () => {
+async function testEmail() {
   try {
-    console.log("🔍 Testing email configuration...");
-
-    await sendEmail(
-      process.env.EMAIL_USER, 
-      "✅ Email Configuration Test",
-      "This is a test email from your Issue Tracking System."
-    );
-
-    console.log("✅ Email sent successfully!");
+    await NotificationService.sendViaChannel("EMAIL", {
+      type: "CONFIG_TEST",
+      recipient: process.env.EMAIL_USER,
+      subject: "Email configuration test",
+      message: "This is a test email from your notification service.",
+    });
+    console.log("Test email sent successfully!");
   } catch (error) {
-    console.error("❌ Email test failed:", error.message);
+    console.error("Test email failed:", error.message);
   }
-})();
+}
+
+testEmail();

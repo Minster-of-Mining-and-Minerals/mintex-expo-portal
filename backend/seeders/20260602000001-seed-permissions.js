@@ -43,6 +43,11 @@ module.exports = {
       { resource: "system_branding", action: "read" },
       { resource: "system_branding", action: "update" },
 
+      // Notification delivery settings
+      { resource: "notification_settings", action: "read" },
+      { resource: "notification_settings", action: "update" },
+      { resource: "notification_logs", action: "read" },
+
       // Structure Management
       { resource: "structures", action: "create" },
       { resource: "structures", action: "read" },

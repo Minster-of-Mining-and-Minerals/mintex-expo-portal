@@ -1,10 +1,11 @@
-const { sendEmail } = require("../utils/sendEmail");
+const NotificationService = require("./notifications/NotificationService");
 const { EventParticipant, EventSchedule, User, sequelize } = require("../models");
 const { userCanReceiveSessionLink } = require("../utils/userPermissions");
 const { DEFAULT_APP_NAME } = require("../utils/organizationBranding");
 
 /**
- * Sends an invitation email to a participant and updates their status to SENT.
+ * Sends an invitation to a participant (email and/or SMS per system settings)
+ * and updates their status to SENT.
  * @param {string} participantId - The UUID of the participant.
  * @returns {Promise<boolean>} - True if successful.
  */
@@ -15,7 +16,7 @@ const sendInvitationEmail = async (participantId) => {
                 {
                     model: User,
                     as: "user",
-                    attributes: ["user_id", "full_name", "email"],
+                    attributes: ["user_id", "full_name", "email", "phone_number"],
                 },
                 {
                     model: EventSchedule,
@@ -70,11 +71,21 @@ We look forward to seeing you there.
 
 Best regards,
 ${process.env.APP_NAME || DEFAULT_APP_NAME}
-        `;
+        `.trim();
 
-        await sendEmail(user.email, subject, text);
+        await NotificationService.send({
+            type: "EVENT_INVITATION",
+            recipient: user.email,
+            phone: user.phone_number || undefined,
+            subject,
+            message: text,
+            metadata: {
+                participantId,
+                scheduleId: schedule.schedule_id,
+                eventId: event.event_id,
+            },
+        });
 
-        // Update status to SENT
         await participant.update({
             invitation_status: "SENT",
             updated_at: new Date()

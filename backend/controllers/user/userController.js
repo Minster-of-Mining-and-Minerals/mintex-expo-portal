@@ -18,7 +18,7 @@ const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { generateRandomPassword } = require("../../utils/password");
-const { sendEmail } = require("../../utils/sendEmail");
+const NotificationService = require("../../services/notifications/NotificationService");
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
 const {
@@ -147,17 +147,14 @@ const createUser = async (req, res) => {
     await t.commit();
 
     // ====== Send welcome email ======
-    await sendEmail(
-      email,
-      `Welcome to ${process.env.APP_NAME || DEFAULT_APP_NAME}!`,
-      `
-      Dear ${full_name},
-      Your account has been successfully created.
-      Email: ${email}
-      Temporary Password: ${password}
-      Please change your password after first login.
-    `
-    );
+    await NotificationService.send({
+      type: "USER_CREATED",
+      recipient: email,
+      phone: phone_number || undefined,
+      subject: `Welcome to ${process.env.APP_NAME || DEFAULT_APP_NAME}!`,
+      message: `Dear ${full_name},\nYour account has been successfully created.\nEmail: ${email}\nTemporary Password: ${password}\nPlease change your password after first login.`,
+      createdBy: req.user?.user_id,
+    });
 
     return res.status(201).json({
       success: true,
@@ -626,17 +623,14 @@ const resetUserPassword = async (req, res) => {
     await t.commit();
 
     // Send email notification
-    await sendEmail(
-      user.email,
-      `Password Reset - ${process.env.APP_NAME || DEFAULT_APP_NAME}`,
-      `
-      Dear ${user.full_name},
-      Your password has been reset successfully.
-      Email: ${user.email}
-      New Temporary Password: ${newPassword}
-      Please change your password after logging in.
-      `
-    );
+    await NotificationService.send({
+      type: "ADMIN_PASSWORD_RESET",
+      recipient: user.email,
+      phone: user.phone_number || undefined,
+      subject: `Password Reset - ${process.env.APP_NAME || DEFAULT_APP_NAME}`,
+      message: `Dear ${user.full_name},\nYour password has been reset successfully.\nEmail: ${user.email}\nNew Temporary Password: ${newPassword}\nPlease change your password after logging in.`,
+      createdBy: req.user?.user_id,
+    });
 
     return res.status(200).json({
       success: true,
