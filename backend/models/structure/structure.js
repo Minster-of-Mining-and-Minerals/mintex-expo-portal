@@ -68,6 +68,11 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.BOOLEAN,
                 defaultValue: true,
             },
+
+            location: {
+                type: DataTypes.STRING(500),
+                allowNull: true,
+            },
         },
         {
             sequelize,

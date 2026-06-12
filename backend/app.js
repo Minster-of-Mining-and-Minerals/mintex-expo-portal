@@ -103,10 +103,25 @@ const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:4000",
+  "http://localhost:8081",
   process.env.FRONTEND_URL,
-];
+  ...(process.env.MOBILE_APP_ORIGINS
+    ? process.env.MOBILE_APP_ORIGINS.split(",").map((o) => o.trim())
+    : []),
+].filter(Boolean);
 const corsOptions = {
-  origin: true, // Allow all origins for development
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    // Expo Go / dev clients often send no Origin or a LAN IP — allow in development.
+    if (process.env.NODE_ENV !== "production") {
+      callback(null, true);
+      return;
+    }
+    callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
   credentials: true,
   optionsSuccessStatus: 204,
@@ -141,6 +156,7 @@ app.use("/api/change-password", changePasswordRoutes);
 app.use("/api/permissions", permissionRoute);
 app.use("/api/permission-groups", permissionGroupRoute);
 app.use("/api/mobile-apk-roles", require("./routers/user/mobileApkRoleRoutes"));
+app.use("/api/mobile", require("./routers/mobile"));
 
 
 // Structure Routes
@@ -184,8 +200,9 @@ app.use((err, req, res, next) => {
 
 // ================== Start App Server ==================
 const appPort = process.env.PORT || 4000;
-appServer.listen(appPort, () => {
-  console.log(` App server running at http://localhost:${appPort}`);
+const appHost = process.env.HOST || "0.0.0.0";
+appServer.listen(appPort, appHost, () => {
+  console.log(` App server running at http://localhost:${appPort} (bound to ${appHost})`);
 });
 
 // ================== Socket.IO Setup ==================

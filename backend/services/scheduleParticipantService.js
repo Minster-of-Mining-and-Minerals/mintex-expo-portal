@@ -5,9 +5,7 @@ const { EventParticipant, User } = require("../models");
 const { getDescendantStructureIds } = require("../utils/structureTree");
 const { getUserIdsWithPermission } = require("../utils/userPermissions");
 const { sendInvitationEmail } = require("./broadcastService");
-
-const generateAttendanceCode = () =>
-    crypto.randomBytes(8).toString("hex").toUpperCase();
+const { generateUniqueAttendanceCode } = require("../utils/attendanceCode");
 
 const generateQRToken = (userId, scheduleId) => {
     const data = `${userId}:${scheduleId}:${Date.now()}`;
@@ -55,11 +53,13 @@ async function autoRegisterAndBroadcastForSchedule(scheduleId, eventStructureId)
 
             const autoPresent = autoPresentUserIds.has(user.user_id);
 
+            const attendanceCode = await generateUniqueAttendanceCode(EventParticipant);
+
             const participant = await EventParticipant.create({
                 participant_id: uuidv4(),
                 user_id: user.user_id,
                 schedule_id: scheduleId,
-                attendance_code: generateAttendanceCode(),
+                attendance_code: attendanceCode,
                 qr_token: generateQRToken(user.user_id, scheduleId),
                 invitation_status: "PENDING",
                 attendance_status: autoPresent ? "PRESENT" : "ABSENT",

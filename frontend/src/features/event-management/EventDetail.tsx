@@ -1,27 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
-import { usePaginatedTable } from "@/hooks/usePaginatedTable";
+import React, { useCallback, useState } from "react";
 import { useGetEventByIdQuery } from "@/redux/api/eventApi";
 import {
   useGetSchedulesQuery,
   useCreateScheduleMutation,
   useUpdateScheduleMutation,
   useDeleteScheduleMutation,
-  useUpdateScheduleStatusMutation
+  useUpdateScheduleStatusMutation,
 } from "@/redux/api/eventScheduleApi";
-import { Calendar, Info, Plus, ChevronLeft } from "lucide-react";
+import { Calendar, Info, ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { ScheduleTable } from "./ScheduleTable";
 import { ScheduleFormModal } from "./ScheduleFormModal";
+import { ScheduleCalendar, getInitialCalendarRange } from "./ScheduleCalendar";
+import { ScheduleDetailModal } from "./ScheduleDetailModal";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import Link from "next/link";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
-import { ActionButton } from "@/types/tableLayout";
 import { EventSchedule } from "@/redux/types/event";
+import { findOverlappingSchedule } from "./scheduleCalendarUtils";
 
 interface EventDetailProps {
   id: string;
@@ -30,23 +30,51 @@ interface EventDetailProps {
 export default function EventDetail({ id }: EventDetailProps) {
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<EventSchedule | null>(null);
-  const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([id]);
+  const [detailSchedule, setDetailSchedule] = useState<EventSchedule | null>(null);
+  const [slotSelection, setSlotSelection] = useState<{ start: Date; end: Date } | null>(null);
+  const [calendarRange, setCalendarRange] = useState(() => getInitialCalendarRange());
 
   const { data: event, isLoading: isEventLoading, isError: isEventError } = useGetEventByIdQuery(id);
-  const { data: schedulesResponse } = useGetSchedulesQuery({ event_id: id, ...queryParams });
+  const { data: schedulesResponse, isLoading: isSchedulesLoading } = useGetSchedulesQuery({
+    event_id: id,
+    from_date: calendarRange.from.toISOString(),
+    to_date: calendarRange.to.toISOString(),
+    page: 1,
+    limit: 500,
+  });
   const schedules = schedulesResponse?.data ?? [];
-  const totalPages = schedulesResponse?.meta?.totalPages ?? 1;
 
   const [createSchedule, { isLoading: isCreating }] = useCreateScheduleMutation();
   const [updateSchedule, { isLoading: isUpdating }] = useUpdateScheduleMutation();
   const [deleteSchedule] = useDeleteScheduleMutation();
   const [updateStatus] = useUpdateScheduleStatusMutation();
 
-  const handleAddSchedule = () => {
-    setSelectedSchedule(null);
-    setIsModalOpen(true);
+  const closeFormModal = () => {
+    setIsModalOpen(false);
+    setSlotSelection(null);
   };
+
+  const handleSelectEmptySlot = useCallback(
+    (start: Date, end: Date) => {
+      const occupied = findOverlappingSchedule(schedules, start, end);
+      if (occupied) {
+        setDetailSchedule(occupied);
+        setIsDetailOpen(true);
+        return;
+      }
+      setSelectedSchedule(null);
+      setSlotSelection({ start, end });
+      setIsModalOpen(true);
+    },
+    [schedules]
+  );
+
+  const handleSelectSchedule = useCallback((schedule: EventSchedule) => {
+    setDetailSchedule(schedule);
+    setIsDetailOpen(true);
+  }, []);
 
   const handleManageParticipants = (scheduleId: string) => {
     router.push(`/events/${id}/schedules/${scheduleId}`);
@@ -54,6 +82,7 @@ export default function EventDetail({ id }: EventDetailProps) {
 
   const handleEditSchedule = (schedule: EventSchedule) => {
     setSelectedSchedule(schedule);
+    setSlotSelection(null);
     setIsModalOpen(true);
   };
 
@@ -83,6 +112,21 @@ export default function EventDetail({ id }: EventDetailProps) {
         await updateSchedule({ id: selectedSchedule.schedule_id, data }).unwrap();
         toast.success("Schedule updated successfully");
       } else {
+        if (slotSelection) {
+          const occupied = findOverlappingSchedule(
+            schedules,
+            slotSelection.start,
+            slotSelection.end
+          );
+          if (occupied) {
+            toast.error("This time slot is already occupied.");
+            setDetailSchedule(occupied);
+            setIsDetailOpen(true);
+            closeFormModal();
+            return;
+          }
+        }
+
         const result = await createSchedule({ ...data, event_id: id }).unwrap();
         const count = result?.broadcast?.registered_count;
         toast.success(
@@ -91,21 +135,11 @@ export default function EventDetail({ id }: EventDetailProps) {
             : "Schedule created successfully"
         );
       }
-      setIsModalOpen(false);
+      closeFormModal();
     } catch (error: any) {
       toast.error(error?.data?.message || "Failed to save schedule");
     }
   };
-
-  const actions: ActionButton[] = [
-    {
-      label: "Add Schedule",
-      icon: <Plus className="h-4 w-4" />,
-      variant: "default",
-      onClick: handleAddSchedule,
-      disabled: event?.is_active === false,
-    },
-  ];
 
   if (isEventLoading) {
     return (
@@ -130,7 +164,6 @@ export default function EventDetail({ id }: EventDetailProps) {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Header */}
       <div className="bg-white p-6 rounded-lg border shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
@@ -166,30 +199,37 @@ export default function EventDetail({ id }: EventDetailProps) {
 
       <TableLayout
         title="Event Schedules"
-        description="Manage session times and links for this event."
-        actions={actions}
+        description="Click an empty calendar slot to create a schedule, or click an existing one to view details."
       >
-        <ScheduleTable
-          data={schedules}
-          totalPageCount={Math.max(1, totalPages)}
-          eventId={id}
+        <ScheduleCalendar
+          schedules={schedules}
+          isLoading={isSchedulesLoading}
           isEventInactive={event?.is_active === false}
-          onEdit={handleEditSchedule}
-          onDelete={handleDeleteSchedule}
-          onUpdateStatus={handleUpdateStatus}
-          onManageParticipants={handleManageParticipants}
-          currentIndex={pageIndex}
-          tablePageSize={pageSize}
-          handlePagination={handlePagination}
+          onSelectEmptySlot={handleSelectEmptySlot}
+          onSelectSchedule={handleSelectSchedule}
+          onRangeChange={(from, to) => setCalendarRange({ from, to })}
         />
       </TableLayout>
 
       <ScheduleFormModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={closeFormModal}
         onSubmit={handleSubmitSchedule}
         initialData={selectedSchedule}
+        slotSelection={slotSelection}
         loading={isCreating || isUpdating}
+      />
+
+      <ScheduleDetailModal
+        isOpen={isDetailOpen}
+        onClose={() => setIsDetailOpen(false)}
+        schedule={detailSchedule}
+        eventId={id}
+        isEventInactive={event?.is_active === false}
+        onEdit={handleEditSchedule}
+        onDelete={handleDeleteSchedule}
+        onUpdateStatus={handleUpdateStatus}
+        onManageParticipants={handleManageParticipants}
       />
     </div>
   );

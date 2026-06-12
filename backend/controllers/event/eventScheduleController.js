@@ -6,6 +6,13 @@ const {
 } = require("../../services/scheduleParticipantService");
 const { syncSessionClosureStatus } = require("../../services/sessionClosureService");
 const {
+    parseScheduleDate,
+    ensureMinimumScheduleDuration,
+    isValidScheduleDuration,
+    resolveScheduleStatus,
+    MIN_SCHEDULE_DURATION_HOURS,
+} = require("../../utils/scheduleStatus");
+const {
     parsePagination,
     buildMeta,
     buildSearchCondition,
@@ -39,7 +46,18 @@ const createSchedule = async (req, res) => {
         }
 
         // Validate dates
-        if (new Date(start_date) >= new Date(end_date)) {
+        const start = parseScheduleDate(start_date);
+        let end = parseScheduleDate(end_date);
+
+        if (!start || !end) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Start date and end date must be valid.",
+            });
+        }
+
+        if (start >= end) {
             await t.rollback();
             return res.status(400).json({
                 success: false,
@@ -47,22 +65,26 @@ const createSchedule = async (req, res) => {
             });
         }
 
+        if (!isValidScheduleDuration(start, end)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: `Schedule duration must be at least ${MIN_SCHEDULE_DURATION_HOURS} hours.`,
+            });
+        }
+
         const now = new Date();
-        const start = new Date(start_date);
-        const end = new Date(end_date);
-        let initialStatus = "UPCOMING";
-        if (now >= start && now <= end) initialStatus = "ONGOING";
-        else if (now > end) initialStatus = "COMPLETED";
+        const initialStatus = resolveScheduleStatus(start, end, now);
 
         const schedule = await EventSchedule.create(
             {
                 schedule_id: uuidv4(),
                 event_id,
                 title: title || event.title,
-                start_date,
-                end_date,
-                check_in_start: check_in_start || start_date,
-                check_in_end: check_in_end || end_date,
+                start_date: start,
+                end_date: end,
+                check_in_start: check_in_start ? parseScheduleDate(check_in_start) : start,
+                check_in_end: check_in_end ? parseScheduleDate(check_in_end) : end,
                 session_link,
                 status: initialStatus,
                 allow_late_check_in: allow_late_check_in ?? true,
@@ -244,7 +266,22 @@ const updateSchedule = async (req, res) => {
         }
 
         // Validate dates if provided
-        if (start_date && end_date && new Date(start_date) >= new Date(end_date)) {
+        const nextStart = start_date
+            ? parseScheduleDate(start_date)
+            : parseScheduleDate(schedule.start_date);
+        const nextEnd = end_date
+            ? parseScheduleDate(end_date)
+            : parseScheduleDate(schedule.end_date);
+
+        if (!nextStart || !nextEnd) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Start date and end date must be valid.",
+            });
+        }
+
+        if (nextStart >= nextEnd) {
             await t.rollback();
             return res.status(400).json({
                 success: false,
@@ -252,27 +289,41 @@ const updateSchedule = async (req, res) => {
             });
         }
 
-        // Auto-update status based on dates if not manually set to CANCELLED
-        let updatedStatus = status;
-        if (status !== "CANCELLED" && (start_date || end_date)) {
-            const now = new Date();
-            const start = new Date(start_date || schedule.start_date);
-            const end = new Date(end_date || schedule.end_date);
+        if (!isValidScheduleDuration(nextStart, nextEnd)) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: `Schedule duration must be at least ${MIN_SCHEDULE_DURATION_HOURS} hours.`,
+            });
+        }
 
-            if (now < start) updatedStatus = "UPCOMING";
-            else if (now >= start && now <= end) updatedStatus = "ONGOING";
-            else if (now > end) updatedStatus = "COMPLETED";
+        // Recalculate status from dates unless cancelled; COMPLETED stays until dates change.
+        let updatedStatus;
+        if (schedule.status === "CANCELLED") {
+            updatedStatus = "CANCELLED";
+        } else if (
+            schedule.status === "COMPLETED" &&
+            !start_date &&
+            !end_date
+        ) {
+            updatedStatus = "COMPLETED";
+        } else {
+            updatedStatus = resolveScheduleStatus(nextStart, nextEnd);
         }
 
         await schedule.update(
             {
                 title: title ?? schedule.title,
-                start_date: start_date ?? schedule.start_date,
-                end_date: end_date ?? schedule.end_date,
-                check_in_start: check_in_start ?? schedule.check_in_start,
-                check_in_end: check_in_end ?? schedule.check_in_end,
+                start_date: nextStart,
+                end_date: nextEnd,
+                check_in_start: check_in_start
+                    ? parseScheduleDate(check_in_start)
+                    : schedule.check_in_start,
+                check_in_end: check_in_end
+                    ? parseScheduleDate(check_in_end)
+                    : schedule.check_in_end,
                 session_link: session_link ?? schedule.session_link,
-                status: updatedStatus ?? schedule.status,
+                status: updatedStatus,
                 allow_late_check_in: allow_late_check_in ?? schedule.allow_late_check_in,
                 late_after_minutes: late_after_minutes ?? schedule.late_after_minutes,
                 updated_at: new Date(),
@@ -370,6 +421,18 @@ const updateScheduleStatus = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Schedule not found",
+            });
+        }
+
+        if (
+            (status === "COMPLETED" || status === "CANCELLED") &&
+            req.user?.permissions &&
+            !req.user.permissions.includes("event_schedules:update_status")
+        ) {
+            await t.rollback();
+            return res.status(403).json({
+                success: false,
+                message: "You do not have permission to update schedule status.",
             });
         }
 

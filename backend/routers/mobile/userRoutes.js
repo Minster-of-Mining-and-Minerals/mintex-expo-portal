@@ -1,0 +1,28 @@
+const express = require("express");
+const router = express.Router();
+const userController = require("../../controllers/mobile/userController");
+const {
+  validateCreateUser,
+  validateUpdateUser,
+} = require("../../validators/mobile/userValidator");
+const { authenticateMobile } = require("../../middlewares/mobileAuthMiddleware");
+const { requireApkRoles } = require("../../utils/mobile/mobileRoles");
+
+router.use(...authenticateMobile);
+
+router.get(
+  "/",
+  requireApkRoles("admin", "event_manager"),
+  userController.listUsers
+);
+router.get("/:id", userController.getUser);
+router.post(
+  "/",
+  requireApkRoles("admin"),
+  validateCreateUser,
+  userController.createUser
+);
+router.patch("/:id", validateUpdateUser, userController.updateUser);
+router.delete("/:id", requireApkRoles("admin"), userController.deleteUser);
+
+module.exports = router;

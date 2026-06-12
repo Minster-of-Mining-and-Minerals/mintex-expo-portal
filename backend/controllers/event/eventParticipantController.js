@@ -47,11 +47,6 @@ async function maskParticipantSessionLink(participant) {
     return data;
 }
 
-// Helper function to generate unique attendance code
-const generateAttendanceCode = () => {
-    return crypto.randomBytes(8).toString('hex').toUpperCase();
-};
-
 // Helper function to generate QR token
 const generateQRToken = (userId, scheduleId) => {
     const data = `${userId}:${scheduleId}:${Date.now()}`;

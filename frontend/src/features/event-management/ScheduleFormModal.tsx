@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -23,8 +23,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { EventSchedule, CreateSchedulePayload, UpdateSchedulePayload } from "@/redux/types/event";
-import { format } from "date-fns";
+import { EventSchedule } from "@/redux/types/event";
+import { format, isValid } from "date-fns";
+import { toDatetimeLocalValue, MIN_SCHEDULE_DURATION_HOURS } from "./scheduleCalendarUtils";
+
+const MIN_DURATION_MS = MIN_SCHEDULE_DURATION_HOURS * 60 * 60 * 1000;
 
 const scheduleSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").optional().or(z.literal("")),
@@ -42,9 +45,70 @@ const scheduleSchema = z.object({
 }).refine((data) => new Date(data.end_date) > new Date(data.start_date), {
   message: "End date must be after start date",
   path: ["end_date"],
-});
+}).refine(
+  (data) =>
+    new Date(data.end_date).getTime() - new Date(data.start_date).getTime() >=
+    MIN_DURATION_MS,
+  {
+    message: `Schedule must span at least ${MIN_SCHEDULE_DURATION_HOURS} hours`,
+    path: ["end_date"],
+  }
+);
 
 type ScheduleFormValues = z.infer<typeof scheduleSchema>;
+
+function formatSlotLabel(value: string, fallback?: Date): string {
+  if (value) {
+    const parsed = new Date(value);
+    if (isValid(parsed)) return format(parsed, "PPP p");
+  }
+  if (fallback && isValid(fallback)) return format(fallback, "PPP p");
+  return "—";
+}
+
+function buildDefaultValues(
+  initialData?: EventSchedule | null,
+  slotSelection?: { start: Date; end: Date } | null
+): ScheduleFormValues {
+  if (initialData) {
+    return {
+      title: initialData.title || "",
+      start_date: format(new Date(initialData.start_date), "yyyy-MM-dd'T'HH:mm"),
+      end_date: format(new Date(initialData.end_date), "yyyy-MM-dd'T'HH:mm"),
+      session_link: initialData.session_link || "",
+      check_in_start: initialData.check_in_start
+        ? format(new Date(initialData.check_in_start), "yyyy-MM-dd'T'HH:mm")
+        : "",
+      check_in_end: initialData.check_in_end
+        ? format(new Date(initialData.check_in_end), "yyyy-MM-dd'T'HH:mm")
+        : "",
+      allow_late_check_in: initialData.allow_late_check_in,
+      late_after_minutes: initialData.late_after_minutes,
+    };
+  }
+  if (slotSelection) {
+    return {
+      title: "",
+      start_date: toDatetimeLocalValue(slotSelection.start),
+      end_date: toDatetimeLocalValue(slotSelection.end),
+      session_link: "",
+      check_in_start: "",
+      check_in_end: "",
+      allow_late_check_in: true,
+      late_after_minutes: 15,
+    };
+  }
+  return {
+    title: "",
+    start_date: "",
+    end_date: "",
+    session_link: "",
+    check_in_start: "",
+    check_in_end: "",
+    allow_late_check_in: true,
+    late_after_minutes: 15,
+  };
+}
 
 interface ScheduleFormModalProps {
   isOpen: boolean;
@@ -52,6 +116,8 @@ interface ScheduleFormModalProps {
   onSubmit: (data: any) => void;
   initialData?: EventSchedule | null;
   loading?: boolean;
+  /** When set (calendar slot click), start/end are prefilled and date pickers are hidden for create. */
+  slotSelection?: { start: Date; end: Date } | null;
 }
 
 export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
@@ -60,46 +126,60 @@ export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
   onSubmit,
   initialData,
   loading,
+  slotSelection,
 }) => {
+  const lockDateFields = !initialData && Boolean(slotSelection);
+
+  const formKey = useMemo(() => {
+    if (!isOpen) return "closed";
+    if (initialData) return `edit-${initialData.schedule_id}`;
+    if (slotSelection) {
+      return `slot-${slotSelection.start.getTime()}-${slotSelection.end.getTime()}`;
+    }
+    return "create";
+  }, [isOpen, initialData, slotSelection]);
+
+  const defaultValues = useMemo(
+    () => buildDefaultValues(initialData, slotSelection),
+    [initialData, slotSelection]
+  );
+
+  return (
+    <ScheduleFormModalBody
+      key={formKey}
+      isOpen={isOpen}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      initialData={initialData}
+      loading={loading}
+      slotSelection={slotSelection}
+      lockDateFields={lockDateFields}
+      defaultValues={defaultValues}
+    />
+  );
+};
+
+function ScheduleFormModalBody({
+  isOpen,
+  onClose,
+  onSubmit,
+  initialData,
+  loading,
+  slotSelection,
+  lockDateFields,
+  defaultValues,
+}: ScheduleFormModalProps & {
+  lockDateFields: boolean;
+  defaultValues: ScheduleFormValues;
+}) {
   const form = useForm<ScheduleFormValues>({
     resolver: zodResolver(scheduleSchema),
-    defaultValues: {
-      title: "",
-      start_date: "",
-      end_date: "",
-      session_link: "",
-      check_in_start: "",
-      check_in_end: "",
-      allow_late_check_in: true,
-      late_after_minutes: 15,
-    },
+    defaultValues,
   });
 
   useEffect(() => {
-    if (initialData) {
-      form.reset({
-        title: initialData.title || "",
-        start_date: format(new Date(initialData.start_date), "yyyy-MM-dd'T'HH:mm"),
-        end_date: format(new Date(initialData.end_date), "yyyy-MM-dd'T'HH:mm"),
-        session_link: initialData.session_link || "",
-        check_in_start: initialData.check_in_start ? format(new Date(initialData.check_in_start), "yyyy-MM-dd'T'HH:mm") : "",
-        check_in_end: initialData.check_in_end ? format(new Date(initialData.check_in_end), "yyyy-MM-dd'T'HH:mm") : "",
-        allow_late_check_in: initialData.allow_late_check_in,
-        late_after_minutes: initialData.late_after_minutes,
-      });
-    } else {
-      form.reset({
-        title: "",
-        start_date: "",
-        end_date: "",
-        session_link: "",
-        check_in_start: "",
-        check_in_end: "",
-        allow_late_check_in: true,
-        late_after_minutes: 15,
-      });
-    }
-  }, [initialData, form, isOpen]);
+    form.reset(defaultValues);
+  }, [defaultValues, form]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -123,34 +203,50 @@ export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="start_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Start Date & Time</FormLabel>
-                    <FormControl>
-                      <Input type="datetime-local" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="end_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>End Date & Time</FormLabel>
-                    <FormControl>
-                      <Input type="datetime-local" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            {lockDateFields ? (
+              <div className="rounded-md border bg-muted/40 p-4 text-sm space-y-2">
+                <p className="font-medium text-foreground">Selected time slot</p>
+                <p className="text-muted-foreground">
+                  <span className="font-medium text-foreground">Start:</span>{" "}
+                  {formatSlotLabel(form.watch("start_date"), slotSelection?.start)}
+                </p>
+                <p className="text-muted-foreground">
+                  <span className="font-medium text-foreground">End:</span>{" "}
+                  {formatSlotLabel(form.watch("end_date"), slotSelection?.end)}
+                </p>
+                <input type="hidden" {...form.register("start_date")} />
+                <input type="hidden" {...form.register("end_date")} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="start_date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Start Date & Time</FormLabel>
+                      <FormControl>
+                        <Input type="datetime-local" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="end_date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>End Date & Time</FormLabel>
+                      <FormControl>
+                        <Input type="datetime-local" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            )}
 
             <FormField
               control={form.control}
@@ -258,4 +354,4 @@ export const ScheduleFormModal: React.FC<ScheduleFormModalProps> = ({
       </DialogContent>
     </Dialog>
   );
-};
+}
