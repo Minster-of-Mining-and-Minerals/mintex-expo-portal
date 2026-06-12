@@ -1,4 +1,10 @@
 "use strict";
+
+/**
+ * System bootstrap: default admin account, core roles, and Super Admin permission grants.
+ * Idempotent — safe to re-run on fresh or partial installs.
+ */
+
 const { v4: uuidv4 } = require("uuid");
 const bcrypt = require("bcrypt");
 const { QueryTypes } = require("sequelize");
@@ -45,7 +51,7 @@ module.exports = {
         },
       ]);
     } else {
-      console.log("[demo-users] Admin user already exists; skip insert.");
+      console.log("[system-users] Admin user already exists; skip insert.");
     }
 
     const rolesToInsert = [
