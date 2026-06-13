@@ -10,6 +10,7 @@ RUN npm ci
 
 FROM base AS runner
 ENV NODE_ENV=production
+ENV TZ=UTC
 
 RUN addgroup --system --gid 1001 appgroup \
   && adduser --system --uid 1001 --ingroup appgroup appuser

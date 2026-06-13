@@ -16,6 +16,10 @@ module.exports = {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT || 5432,
     dialect: process.env.DB_DIALECT || "postgres",
+    timezone: "+00:00",
+    dialectOptions: {
+      useUTC: true,
+    },
     pool,
   },
   test: {
@@ -25,6 +29,10 @@ module.exports = {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT || 5432,
     dialect: process.env.DB_DIALECT || "postgres",
+    timezone: "+00:00",
+    dialectOptions: {
+      useUTC: true,
+    },
     pool,
   },
   production: {
@@ -34,6 +42,10 @@ module.exports = {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT || 5432,
     dialect: process.env.DB_DIALECT || "postgres",
+    timezone: "+00:00",
+    dialectOptions: {
+      useUTC: true,
+    },
     pool,
   },
 };

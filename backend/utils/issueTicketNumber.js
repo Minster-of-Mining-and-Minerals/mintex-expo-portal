@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
+const { getZonedParts } = require("./datetime");
 
 const TICKET_PREFIX = "ALDAB";
 const TICKET_RANDOM_LENGTH = 6;
@@ -24,7 +25,7 @@ function randomTicketSuffix(length = TICKET_RANDOM_LENGTH) {
  * @returns {string}
  */
 function buildTicketNumber(date = new Date()) {
-  const year = date.getFullYear();
+  const { year } = getZonedParts(date);
   return `${TICKET_PREFIX}-${year}-${randomTicketSuffix()}`;
 }
 

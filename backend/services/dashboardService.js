@@ -8,6 +8,7 @@ const {
 } = require("../models");
 const { Op, fn, col, literal } = require("sequelize");
 const { getDescendantStructureIds } = require("../utils/structureTree");
+const { parseFilterDateStart, parseFilterDateEnd } = require("../utils/datetime");
 
 const ATTENDANCE_STATUSES = ["PRESENT", "ABSENT", "LATE"];
 const SCHEDULE_STATUSES = ["UPCOMING", "ONGOING", "COMPLETED", "CANCELLED"];
@@ -34,12 +35,23 @@ async function parseFilters(query = {}) {
         : await getDescendantStructureIds(structure_id);
   }
 
+  let dateFrom = null;
+  let dateTo = null;
+
+  if (date_from) {
+    dateFrom = parseFilterDateStart(date_from);
+  }
+
+  if (date_to) {
+    dateTo = parseFilterDateEnd(date_to);
+  }
+
   return {
     structureIds,
     eventId: event_id || null,
     scheduleId: schedule_id || null,
-    dateFrom: date_from ? new Date(date_from) : null,
-    dateTo: date_to ? new Date(date_to) : null,
+    dateFrom,
+    dateTo,
     attendanceStatus: attendance_status || null,
     issueStatus: issue_status || null,
     issueCategoryId: issue_category_id || null,

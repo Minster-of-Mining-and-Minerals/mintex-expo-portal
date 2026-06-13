@@ -23,7 +23,10 @@ class CheckInError extends Error {
 
 function resolveAttendanceStatus(schedule, now, checkInEnd) {
   let attendanceStatus = "PRESENT";
-  const lateThreshold = new Date(schedule.start_date);
+  const lateThreshold = new Date(
+    new Date(schedule.start_date).getTime() +
+      Number(schedule.late_after_minutes || 0) * 60000
+  );
   if (now > checkInEnd || now > lateThreshold) {
     attendanceStatus = "LATE";
   }

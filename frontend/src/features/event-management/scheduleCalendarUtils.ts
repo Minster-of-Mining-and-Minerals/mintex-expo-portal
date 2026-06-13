@@ -1,5 +1,6 @@
-import { addHours, endOfDay, format, isSameDay } from "date-fns";
+import { addHours, endOfDay, isSameDay } from "date-fns";
 import type { EventSchedule } from "@/redux/types/event";
+import { schedulesOverlap } from "@/utils/datetime";
 
 export type CalendarScheduleEvent = {
   id: string;
@@ -56,17 +57,11 @@ export function isValidScheduleWindow(start: Date, end: Date): boolean {
   return end.getTime() <= maxScheduleEnd(start).getTime();
 }
 
-export function toDatetimeLocalValue(date: Date): string {
-  return format(date, "yyyy-MM-dd'T'HH:mm");
-}
+export { schedulesOverlap } from "@/utils/datetime";
 
-export function schedulesOverlap(
-  aStart: Date,
-  aEnd: Date,
-  bStart: Date,
-  bEnd: Date
-): boolean {
-  return aStart < bEnd && aEnd > bStart;
+export function toDatetimeLocalValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function findOverlappingSchedule(

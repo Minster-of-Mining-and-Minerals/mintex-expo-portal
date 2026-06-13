@@ -10,12 +10,40 @@ const {
     isValidScheduleWindow,
     resolveScheduleStatus,
 } = require("../../utils/scheduleStatus");
+const { schedulesOverlap, parseUtcIso } = require("../../utils/datetime");
 const {
     parsePagination,
     buildMeta,
     buildSearchCondition,
     mergeWhere,
 } = require("../../utils/pagination");
+
+async function assertNoScheduleOverlap(eventId, start, end, excludeScheduleId, transaction) {
+    const candidates = await EventSchedule.findAll({
+        where: {
+            event_id: eventId,
+            status: { [Op.ne]: "CANCELLED" },
+            ...(excludeScheduleId ? { schedule_id: { [Op.ne]: excludeScheduleId } } : {}),
+        },
+        transaction,
+    });
+
+    for (const existing of candidates) {
+        const existingStart = parseScheduleDate(existing.start_date);
+        const existingEnd = parseScheduleDate(existing.end_date);
+        if (
+            existingStart &&
+            existingEnd &&
+            schedulesOverlap(start, end, existingStart, existingEnd)
+        ) {
+            const err = new Error(
+                "This session overlaps an existing schedule for this event."
+            );
+            err.status = 409;
+            throw err;
+        }
+    }
+}
 
 // Create schedule for an event
 const createSchedule = async (req, res) => {
@@ -72,6 +100,8 @@ const createSchedule = async (req, res) => {
             });
         }
 
+        await assertNoScheduleOverlap(event_id, start, end, null, t);
+
         const now = new Date();
         const initialStatus = resolveScheduleStatus(start, end, now);
 
@@ -116,6 +146,9 @@ const createSchedule = async (req, res) => {
         });
     } catch (error) {
         if (!t.finished) await t.rollback();
+        if (error.status === 409) {
+            return res.status(409).json({ success: false, message: error.message });
+        }
         console.error("Error creating schedule:", error);
         return res.status(500).json({
             success: false,
@@ -137,10 +170,24 @@ const getSchedules = async (req, res) => {
         if (session_link) whereClause.session_link = { [Op.iLike]: `%${session_link}%` };
 
         if (from_date) {
-            whereClause.start_date = { [Op.gte]: new Date(from_date) };
+            const parsed = parseUtcIso(from_date);
+            if (!parsed) {
+                return res.status(400).json({
+                    success: false,
+                    message: "from_date must be ISO-8601 UTC.",
+                });
+            }
+            whereClause.start_date = { [Op.gte]: parsed };
         }
         if (to_date) {
-            whereClause.end_date = { ...whereClause.end_date, [Op.lte]: new Date(to_date) };
+            const parsed = parseUtcIso(to_date);
+            if (!parsed) {
+                return res.status(400).json({
+                    success: false,
+                    message: "to_date must be ISO-8601 UTC.",
+                });
+            }
+            whereClause.end_date = { ...whereClause.end_date, [Op.lte]: parsed };
         }
 
         const searchCond = buildSearchCondition(
@@ -297,6 +344,14 @@ const updateSchedule = async (req, res) => {
             });
         }
 
+        await assertNoScheduleOverlap(
+            schedule.event_id,
+            nextStart,
+            nextEnd,
+            schedule.schedule_id,
+            t
+        );
+
         // Recalculate status from dates unless cancelled; COMPLETED stays until dates change.
         let updatedStatus;
         if (schedule.status === "CANCELLED") {
@@ -340,6 +395,9 @@ const updateSchedule = async (req, res) => {
         });
     } catch (error) {
         if (!t.finished) await t.rollback();
+        if (error.status === 409) {
+            return res.status(409).json({ success: false, message: error.message });
+        }
         console.error("Error updating schedule:", error);
         return res.status(500).json({
             success: false,

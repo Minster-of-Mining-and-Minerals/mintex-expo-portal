@@ -6,6 +6,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
+      TZ: UTC
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -26,6 +27,7 @@ services:
       - .env
     environment:
       NODE_ENV: production
+      TZ: UTC
       DB_HOST: db
       DB_PORT: 5432
       DB_DIALECT: postgres
@@ -42,6 +44,7 @@ services:
       BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-http://goldenmonday.addisland.gov.et}
       PUBLIC_SERVER_IP: ${PUBLIC_SERVER_IP:-10.32.141.22}
       APP_DOMAIN: ${APP_DOMAIN:-goldenmonday.addisland.gov.et}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Africa/Addis_Ababa}
       RUN_DB_MIGRATIONS: ${RUN_DB_MIGRATIONS:-true}
       RUN_DB_SEEDERS: ${RUN_DB_SEEDERS:-false}
     ports:
@@ -79,6 +82,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      TZ: UTC
       HOSTNAME: 0.0.0.0
       AUTH_SECRET: ${AUTH_SECRET}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}

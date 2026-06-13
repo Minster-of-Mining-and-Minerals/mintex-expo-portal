@@ -22,6 +22,7 @@ import Link from "next/link";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { EventSchedule } from "@/redux/types/event";
 import { findOverlappingSchedule } from "./scheduleCalendarUtils";
+import { normalizeSchedulePayload } from "@/utils/datetime";
 
 interface EventDetailProps {
   id: string;
@@ -108,8 +109,9 @@ export default function EventDetail({ id }: EventDetailProps) {
 
   const handleSubmitSchedule = async (data: any) => {
     try {
+      const payload = normalizeSchedulePayload(data);
       if (selectedSchedule) {
-        await updateSchedule({ id: selectedSchedule.schedule_id, data }).unwrap();
+        await updateSchedule({ id: selectedSchedule.schedule_id, data: payload }).unwrap();
         toast.success("Schedule updated successfully");
       } else {
         if (slotSelection) {
@@ -127,7 +129,7 @@ export default function EventDetail({ id }: EventDetailProps) {
           }
         }
 
-        const result = await createSchedule({ ...data, event_id: id }).unwrap();
+        const result = await createSchedule({ ...payload, event_id: id }).unwrap();
         const count = result?.broadcast?.registered_count;
         toast.success(
           count != null

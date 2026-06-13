@@ -1,5 +1,7 @@
 "use strict";
 
+const { addHoursUtc } = require("./datetime");
+
 const {
   loadDepartmentsForStructure,
   loadAllStructures,
@@ -39,9 +41,7 @@ function buildPrioritySnapshot(priority) {
 
 function calculateSlaDueAt(priority) {
   if (!priority?.sla_hours) return null;
-  const due = new Date();
-  due.setHours(due.getHours() + Number(priority.sla_hours));
-  return due;
+  return addHoursUtc(new Date(), Number(priority.sla_hours));
 }
 
 /**

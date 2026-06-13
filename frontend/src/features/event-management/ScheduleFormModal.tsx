@@ -26,11 +26,15 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { EventSchedule } from "@/redux/types/event";
 import { format, isValid } from "date-fns";
 import {
-  toDatetimeLocalValue,
+  utcIsoToDatetimeLocal,
+  parseDatetimeLocal,
+} from "@/utils/datetime";
+import {
   isSameCalendarDay,
   maxScheduleEnd,
   isValidScheduleWindow,
   MAX_SCHEDULE_DURATION_HOURS,
+  toDatetimeLocalValue,
 } from "./scheduleCalendarUtils";
 
 const scheduleSchema = z.object({
@@ -46,18 +50,29 @@ const scheduleSchema = z.object({
   check_in_end: z.string().optional(),
   allow_late_check_in: z.boolean(),
   late_after_minutes: z.number().min(0),
-}).refine((data) => new Date(data.end_date) > new Date(data.start_date), {
+}).refine((data) => {
+  const start = parseDatetimeLocal(data.start_date);
+  const end = parseDatetimeLocal(data.end_date);
+  return end > start;
+}, {
   message: "End time must be after start time",
   path: ["end_date"],
 }).refine(
-  (data) =>
-    isSameCalendarDay(new Date(data.start_date), new Date(data.end_date)),
+  (data) => {
+    const start = parseDatetimeLocal(data.start_date);
+    const end = parseDatetimeLocal(data.end_date);
+    return isSameCalendarDay(start, end);
+  },
   {
     message: "Session must start and end on the same calendar day",
     path: ["end_date"],
   }
 ).refine(
-  (data) => isValidScheduleWindow(new Date(data.start_date), new Date(data.end_date)),
+  (data) => {
+    const start = parseDatetimeLocal(data.start_date);
+    const end = parseDatetimeLocal(data.end_date);
+    return isValidScheduleWindow(start, end);
+  },
   {
     message: `Session cannot exceed ${MAX_SCHEDULE_DURATION_HOURS} hours or extend past the end of the day`,
     path: ["end_date"],
@@ -82,14 +97,14 @@ function buildDefaultValues(
   if (initialData) {
     return {
       title: initialData.title || "",
-      start_date: format(new Date(initialData.start_date), "yyyy-MM-dd'T'HH:mm"),
-      end_date: format(new Date(initialData.end_date), "yyyy-MM-dd'T'HH:mm"),
+      start_date: utcIsoToDatetimeLocal(initialData.start_date),
+      end_date: utcIsoToDatetimeLocal(initialData.end_date),
       session_link: initialData.session_link || "",
       check_in_start: initialData.check_in_start
-        ? format(new Date(initialData.check_in_start), "yyyy-MM-dd'T'HH:mm")
+        ? utcIsoToDatetimeLocal(initialData.check_in_start)
         : "",
       check_in_end: initialData.check_in_end
-        ? format(new Date(initialData.check_in_end), "yyyy-MM-dd'T'HH:mm")
+        ? utcIsoToDatetimeLocal(initialData.check_in_end)
         : "",
       allow_late_check_in: initialData.allow_late_check_in,
       late_after_minutes: initialData.late_after_minutes,

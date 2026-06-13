@@ -34,12 +34,14 @@ const createScheduleSchema = Joi.object({
         "string.guid": "Event ID must be a valid UUID.",
     }),
     title: Joi.string().max(255).allow(null, "").optional(),
-    start_date: Joi.date().required().messages({
-        "date.base": "Start date must be a valid date.",
+    start_date: Joi.date().iso().required().messages({
+        "date.base": "Start date must be a valid ISO-8601 UTC datetime.",
+        "date.format": "Start date must be ISO-8601 UTC (e.g. 2024-06-13T11:00:00.000Z).",
         "any.required": "Start date is required.",
     }),
-    end_date: Joi.date().required().greater(Joi.ref("start_date")).custom(validateScheduleWindow).messages({
-        "date.base": "End date must be a valid date.",
+    end_date: Joi.date().iso().required().greater(Joi.ref("start_date")).custom(validateScheduleWindow).messages({
+        "date.base": "End date must be a valid ISO-8601 UTC datetime.",
+        "date.format": "End date must be ISO-8601 UTC (e.g. 2024-06-13T13:00:00.000Z).",
         "date.greater": "End date must be after start date.",
         "any.required": "End date is required.",
         "duration.sameDay": "Session must start and end on the same calendar day.",
@@ -56,8 +58,8 @@ const createScheduleSchema = Joi.object({
 
 const updateScheduleSchema = Joi.object({
     title: Joi.string().max(255).allow(null, "").optional(),
-    start_date: Joi.date().optional(),
-    end_date: Joi.date().optional(),
+    start_date: Joi.date().iso().optional(),
+    end_date: Joi.date().iso().optional(),
     check_in_start: Joi.date().iso().allow(null).optional(),
     check_in_end: Joi.date().iso().allow(null).optional(),
     session_link: Joi.string().uri().max(255).allow(null, "").optional(),

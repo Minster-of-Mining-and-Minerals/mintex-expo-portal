@@ -65,6 +65,16 @@ const markAbsentParticipants = async () => {
 
         // Find participants who are not checked in for ended schedules
         // We use a subquery to find schedule IDs that have ended
+        const endedSchedules = await EventSchedule.findAll({
+            attributes: ["schedule_id"],
+            where: {
+                end_date: { [Op.lte]: now },
+            },
+        });
+        const endedScheduleIds = endedSchedules.map((s) => s.schedule_id);
+
+        if (endedScheduleIds.length === 0) return;
+
         const [absentCount] = await EventParticipant.update(
             { 
                 attendance_status: "ABSENT",
@@ -74,9 +84,7 @@ const markAbsentParticipants = async () => {
                 where: {
                     is_checked_in: false,
                     attendance_status: { [Op.ne]: "ABSENT" },
-                    schedule_id: {
-                        [Op.in]: sequelize.literal(`(SELECT schedule_id FROM event_schedules WHERE end_date <= '${now.toISOString()}')`)
-                    }
+                    schedule_id: { [Op.in]: endedScheduleIds },
                 }
             }
         );

@@ -14,6 +14,10 @@ let sequelize;
 const poolConfig = {
   dialect: "postgres",
   logging: false,
+  timezone: "+00:00",
+  dialectOptions: {
+    useUTC: true,
+  },
   pool: {
     max: 10,
     min: 0,

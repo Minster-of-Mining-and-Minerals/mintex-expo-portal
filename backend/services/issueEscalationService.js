@@ -39,6 +39,7 @@ const {
   simulateEscalationPath,
   TERMINAL_STATUSES,
 } = require("../utils/issueEscalationEngine");
+const { addHoursUtc, parseFilterDateStart, parseFilterDateEnd } = require("../utils/datetime");
 const {
   fireNotifyIssueCreated,
   fireNotifyIssueEscalated,
@@ -1260,8 +1261,7 @@ async function runAutoEscalations() {
     if (!hours) continue;
 
     const reference = issue.last_escalated_at || issue.created_at;
-    const due = new Date(reference);
-    due.setHours(due.getHours() + Number(hours));
+    const due = addHoursUtc(new Date(reference), Number(hours));
     if (due > now) continue;
 
     const slaBreached = issue.sla_due_at && issue.sla_due_at <= now;
@@ -1444,8 +1444,8 @@ async function parseIssueStatsFilters(query = {}) {
   return {
     structureIds,
     department_id: department_id || null,
-    dateFrom: date_from ? new Date(date_from) : null,
-    dateTo: date_to ? new Date(date_to) : null,
+    dateFrom: date_from ? parseFilterDateStart(date_from) : null,
+    dateTo: date_to ? parseFilterDateEnd(date_to) : null,
   };
 }
 

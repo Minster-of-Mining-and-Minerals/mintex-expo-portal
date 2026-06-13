@@ -11,6 +11,7 @@ const {
     checkInByQr: checkInByQrService,
     CheckInError,
 } = require("../../services/checkInService");
+const { parseFilterDateStart, parseFilterDateEnd } = require("../../utils/datetime");
 
 function mapWebScanner(user) {
     return {
@@ -118,8 +119,14 @@ const getScheduleCheckInLogs = async (req, res) => {
 
         if (from_date || to_date) {
             whereClause.scanned_at = {};
-            if (from_date) whereClause.scanned_at[Op.gte] = new Date(from_date);
-            if (to_date) whereClause.scanned_at[Op.lte] = new Date(to_date);
+            if (from_date) {
+                const start = parseFilterDateStart(from_date);
+                if (start) whereClause.scanned_at[Op.gte] = start;
+            }
+            if (to_date) {
+                const end = parseFilterDateEnd(to_date);
+                if (end) whereClause.scanned_at[Op.lte] = end;
+            }
         }
 
         if (scan_result) whereClause.scan_result = scan_result;

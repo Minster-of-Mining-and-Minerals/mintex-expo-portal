@@ -21,7 +21,8 @@
     "test:sms": "node scripts/testSmsGateway.js",
     "make:migration": "sequelize-cli migration:generate --name",
     "make:seed": "sequelize-cli seed:generate --name",
-    "make:model": "sequelize-cli model:generate --name"
+    "make:model": "sequelize-cli model:generate --name",
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [],
   "author": "",

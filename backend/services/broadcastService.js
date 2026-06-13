@@ -1,4 +1,4 @@
-const NotificationService = require("./notifications/NotificationService");
+const { formatDisplayInZone } = require("../utils/datetime");
 const { EventParticipant, EventSchedule, User, sequelize } = require("../models");
 const { userCanReceiveSessionLink } = require("../utils/userPermissions");
 const { DEFAULT_APP_NAME } = require("../utils/organizationBranding");
@@ -62,8 +62,8 @@ You have been invited to attend the following event:
 
 Event: ${event.title}
 Session: ${schedule.title || "General Session"}
-${sessionLinkLines}Start Date: ${new Date(schedule.start_date).toLocaleString()}
-End Date: ${new Date(schedule.end_date).toLocaleString()}
+${sessionLinkLines}Start Date: ${formatDisplayInZone(schedule.start_date)}
+End Date: ${formatDisplayInZone(schedule.end_date)}
 
 Please find your digital event card and QR code for check-in at the following link:
 ${eventCardUrl}

@@ -1,6 +1,7 @@
 "use strict";
 
 const { Op } = require("sequelize");
+const { formatDisplayInZone } = require("../utils/datetime");
 const {
   User,
   Department,
@@ -304,7 +305,7 @@ async function notifySlaBreached(issueId) {
     recipients.push(issue.raised_by_user_id);
   }
 
-  const due = new Date(issue.sla_due_at).toLocaleString();
+  const due = formatDisplayInZone(issue.sla_due_at);
   await dispatch(
     recipients,
     SLA_BREACH_TITLE,
