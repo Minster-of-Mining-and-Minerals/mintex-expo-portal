@@ -30,9 +30,23 @@ services:
       DB_PORT: 5432
       DB_DIALECT: postgres
       PORT: 4000
+      HOST: 0.0.0.0
       SOCKET_PORT: 5000
+      SOCKET_HOST: 0.0.0.0
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      APP_URL: ${APP_URL:-http://goldenmonday.aalb.gov.et}
+      AUTH_URL: ${AUTH_URL:-http://goldenmonday.aalb.gov.et}
+      FRONTEND_URL: ${FRONTEND_URL:-http://goldenmonday.aalb.gov.et}
+      BASE_URL: ${BASE_URL:-http://goldenmonday.aalb.gov.et}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://goldenmonday.aalb.gov.et}
+      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-http://goldenmonday.aalb.gov.et}
+      PUBLIC_SERVER_IP: ${PUBLIC_SERVER_IP:-10.32.141.22}
+      APP_DOMAIN: ${APP_DOMAIN:-goldenmonday.aalb.gov.et}
       RUN_DB_MIGRATIONS: ${RUN_DB_MIGRATIONS:-true}
       RUN_DB_SEEDERS: ${RUN_DB_SEEDERS:-false}
+    ports:
+      - "${BACKEND_PUBLISH_PORT:-4000}:4000"
+      - "${SOCKET_PUBLISH_PORT:-5000}:5000"
     volumes:
       - backend_uploads:/app/uploads
       - backend_public_uploads:/app/public/uploads
@@ -57,6 +71,8 @@ services:
         NEXT_PUBLIC_FILE_URL: ${NEXT_PUBLIC_FILE_URL}
         NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL}
         NEXT_PUBLIC_SOCKET_PORT: ${NEXT_PUBLIC_SOCKET_PORT:-5000}
+        NEXT_PUBLIC_FRONTEND_URL: ${FRONTEND_URL}
+        NEXT_PUBLIC_DEPLOYMENT_MODE: ${DEPLOYMENT_MODE:-nginx}
     restart: unless-stopped
     env_file:
       - .env
@@ -66,7 +82,9 @@ services:
       HOSTNAME: 0.0.0.0
       AUTH_SECRET: ${AUTH_SECRET}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
-      AUTH_URL: ${AUTH_URL}
+      AUTH_URL: ${AUTH_URL:-http://goldenmonday.aalb.gov.et}
+    ports:
+      - "${FRONTEND_PUBLISH_PORT:-3000}:3000"
     depends_on:
       backend:
         condition: service_healthy

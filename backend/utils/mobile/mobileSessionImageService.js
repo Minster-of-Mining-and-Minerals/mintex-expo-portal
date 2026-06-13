@@ -36,7 +36,9 @@ function buildPublicFileUrl(filePath) {
   const base =
     process.env.API_PUBLIC_URL ||
     process.env.BACKEND_PUBLIC_URL ||
-    `http://localhost:${process.env.PORT || 4000}`;
+    process.env.BASE_URL ||
+    process.env.APP_URL ||
+    "http://goldenmonday.aalb.gov.et";
   const trimmed = base.replace(/\/+$/, "");
   if (normalized.startsWith("/")) return `${trimmed}${normalized}`;
   return `${trimmed}/${normalized}`;

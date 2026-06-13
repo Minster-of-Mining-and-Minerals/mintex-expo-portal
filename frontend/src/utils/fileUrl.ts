@@ -1,11 +1,10 @@
+const DEFAULT_FILE_BASE =
+  process.env.NEXT_PUBLIC_FILE_URL || "http://goldenmonday.aalb.gov.et";
+
 export const getFileUrl = (filePath: string) => {
-  // const apiBase =
-  //   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
-  const apiBase = process.env.NEXT_PUBLIC_FILE_URL || "http://localhost:4000";
+  const apiBase = process.env.NEXT_PUBLIC_FILE_URL || DEFAULT_FILE_BASE;
 
-  // const serverBase = apiBase.replace(/\/api\/?$/, "");
-
-  return `${apiBase}/${filePath.replace(/\\/g, "/")}`;
+  return `${apiBase.replace(/\/+$/, "")}/${filePath.replace(/\\/g, "/").replace(/^\/+/, "")}`;
 };
 
 export const getFileType = (fileName: string): string => {

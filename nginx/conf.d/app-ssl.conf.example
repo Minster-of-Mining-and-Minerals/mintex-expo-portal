@@ -1,0 +1,11 @@
+# HTTPS virtual host — copy to app-ssl.conf when TLS certificates are ready.
+# See nginx/ssl/README.md
+
+server {
+    listen 443 ssl http2;
+    server_name goldenmonday.aalb.gov.et 10.32.141.22;
+
+    include /etc/nginx/snippets/ssl.conf;
+    include /etc/nginx/snippets/security-headers.conf;
+    include /etc/nginx/snippets/app-locations.conf;
+}

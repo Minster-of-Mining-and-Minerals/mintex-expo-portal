@@ -43,7 +43,10 @@ const sendInvitationEmail = async (participantId) => {
 
         const subject = `Invitation: ${event.title} - ${schedule.title || "Session"}`;
 
-        const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "") || "http://localhost:3000";
+        const frontendUrl =
+          process.env.FRONTEND_URL?.replace(/\/+$/, "") ||
+          process.env.APP_URL?.replace(/\/+$/, "") ||
+          "http://goldenmonday.aalb.gov.et";
         const eventCardUrl = `${frontendUrl}/event-card/${participant.qr_token}`;
 
         const includeSessionLink = await userCanReceiveSessionLink(user.user_id);

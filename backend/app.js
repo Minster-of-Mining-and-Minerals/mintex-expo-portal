@@ -56,6 +56,10 @@ const dashboardRoutes = require("./routers/dashboardRoutes");
 const app = express();
 const appServer = http.createServer(app);
 
+if (process.env.TRUST_PROXY === "true" || process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(
   express.json({
     verify: (req, res, buf) => {
@@ -102,19 +106,52 @@ app.use(
 );
 
 // ================== CORS Configuration ==================
+const APP_DOMAIN = process.env.APP_DOMAIN || "goldenmonday.aalb.gov.et";
+const PUBLIC_SERVER_IP = process.env.PUBLIC_SERVER_IP || "10.32.141.22";
+const SERVER_PUBLIC_ORIGIN = process.env.FRONTEND_URL || `http://${APP_DOMAIN}`;
+const SERVER_API_ORIGIN = process.env.BASE_URL || `http://${APP_DOMAIN}`;
+
+const domainOrigins = [
+  `http://${APP_DOMAIN}`,
+  `https://${APP_DOMAIN}`,
+  `http://${APP_DOMAIN}:3000`,
+  `https://${APP_DOMAIN}:3000`,
+  `http://${PUBLIC_SERVER_IP}`,
+  `https://${PUBLIC_SERVER_IP}`,
+  `http://${PUBLIC_SERVER_IP}:3000`,
+  `http://${PUBLIC_SERVER_IP}:4000`,
+  `http://${PUBLIC_SERVER_IP}:5000`,
+];
+
 const allowedOrigins = [
+  ...domainOrigins,
+  "http://10.32.141.22",
+  "http://10.32.141.22:3000",
+  "http://10.32.141.22:4000",
+  "http://10.32.141.22:5000",
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:4000",
+  "http://localhost:5000",
   "http://localhost:8081",
+  SERVER_PUBLIC_ORIGIN,
+  SERVER_API_ORIGIN,
   process.env.FRONTEND_URL,
+  process.env.BASE_URL,
+  process.env.APP_URL,
+  process.env.AUTH_URL,
+  ...(process.env.CORS_ALLOWED_ORIGINS
+    ? process.env.CORS_ALLOWED_ORIGINS.split(",").map((o) => o.trim())
+    : []),
   ...(process.env.MOBILE_APP_ORIGINS
     ? process.env.MOBILE_APP_ORIGINS.split(",").map((o) => o.trim())
     : []),
 ].filter(Boolean);
+
+const uniqueOrigins = [...new Set(allowedOrigins)];
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || uniqueOrigins.includes(origin)) {
       callback(null, true);
       return;
     }
@@ -206,8 +243,12 @@ app.use((err, req, res, next) => {
 // ================== Start App Server ==================
 const appPort = process.env.PORT || 4000;
 const appHost = process.env.HOST || "0.0.0.0";
+const publicServerIp = process.env.PUBLIC_SERVER_IP || "10.32.141.22";
+const appDomain = process.env.APP_DOMAIN || "goldenmonday.aalb.gov.et";
 appServer.listen(appPort, appHost, () => {
-  console.log(` App server running at http://localhost:${appPort} (bound to ${appHost})`);
+  console.log(
+    ` App server running at http://${appDomain} (LAN: http://${publicServerIp}:${appPort}, bound to ${appHost})`
+  );
 });
 
 // ================== Socket.IO Setup ==================
@@ -233,8 +274,11 @@ io.on("connection", (socket) => {
 });
 
 const socketPort = process.env.SOCKET_PORT || 5000;
-socketServer.listen(socketPort, () => {
-  console.log(`Socket.IO server running at http://localhost:${socketPort}`);
+const socketHost = process.env.SOCKET_HOST || process.env.HOST || "0.0.0.0";
+socketServer.listen(socketPort, socketHost, () => {
+  console.log(
+    `Socket.IO server running at http://${appDomain}/socket.io/ (direct: http://${publicServerIp}:${socketPort}, bound to ${socketHost})`
+  );
 });
 
 // Make Socket.IO accessible globally
