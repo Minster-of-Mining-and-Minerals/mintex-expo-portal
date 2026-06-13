@@ -44,8 +44,8 @@ const scheduleSchema = z.object({
     .or(z.literal("")),
   check_in_start: z.string().optional(),
   check_in_end: z.string().optional(),
-  allow_late_check_in: z.boolean().default(true),
-  late_after_minutes: z.number().min(0).default(15),
+  allow_late_check_in: z.boolean(),
+  late_after_minutes: z.number().min(0),
 }).refine((data) => new Date(data.end_date) > new Date(data.start_date), {
   message: "End time must be after start time",
   path: ["end_date"],

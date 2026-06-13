@@ -38,7 +38,7 @@ export default function LocaleSwitcher() {
     if (
       storedLocale &&
       storedLocale !== locale &&
-      routing.locales.includes(storedLocale)
+      routing.locales.includes(storedLocale as (typeof routing.locales)[number])
     ) {
       startTransition(() => {
         router.replace(

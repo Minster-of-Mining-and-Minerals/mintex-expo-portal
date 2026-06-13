@@ -69,7 +69,7 @@ export function IssueListView({ queueView }: IssueListViewProps) {
   const [pageSize, setPageSize] = useState(10);
   const [statusFilter, setStatusFilter] = useState(FILTER_ALL);
   const [priorityFilter, setPriorityFilter] = useState(FILTER_ALL);
-  const [sectorFilter, setSectorFilter] = useState(FILTER_ALL);
+  const [sectorFilter, setSectorFilter] = useState<string>(FILTER_ALL);
   const [mySubView, setMySubView] = useState<MyIssuesSubView>("raised");
 
   const router = useRouter();

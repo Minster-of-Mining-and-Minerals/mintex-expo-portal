@@ -39,6 +39,7 @@ export type IssueDashboardStatsParams = {
   include_children?: boolean;
   structure_scope?: "origin" | "tree" | "assigned";
   raised_by_user_id?: string;
+  assigned_to_user_id?: string;
   current_assigned_department_id?: string;
   current_assigned_department_scope?: "exact" | "subtree";
 };

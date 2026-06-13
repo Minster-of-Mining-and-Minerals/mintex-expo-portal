@@ -47,7 +47,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
   getSelectedPermissionsCount,
   getTotalPermissionsCount,
 }) => {
-  const resourceIcons: { [key: string]: JSX.Element } = {
+  const resourceIcons: { [key: string]: React.JSX.Element } = {
     dashboard: <Home className="h-4 w-4" />,
     users: <Users className="h-4 w-4" />,
     roles: <Shield className="h-4 w-4" />,

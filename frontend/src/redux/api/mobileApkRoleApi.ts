@@ -1,5 +1,5 @@
 import { baseApi } from "../baseApi";
-import type { PaginatedResponse, PaginationParams } from "../types/pagination";
+import type { PaginatedResponse, PaginationParams, PaginatedMeta } from "../types/pagination";
 import type { User } from "../types/user";
 import type { MobileApkRole, MobileApkRoleCode } from "../types/mobileApkRole";
 import { transformPaginated } from "../utils/paginatedResponse";
@@ -46,7 +46,9 @@ export const mobileApkRoleApi = baseApi.injectEndpoints({
         params: params || {},
       }),
       transformResponse: (response: unknown): PaginatedResponse<User> =>
-        transformPaginated<User>(response),
+        transformPaginated<User>(
+          response as { data?: User[]; meta?: PaginatedMeta | unknown },
+        ),
       providesTags: ["MobileApkRole", "User"],
     }),
 

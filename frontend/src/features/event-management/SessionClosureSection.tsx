@@ -247,7 +247,12 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
     hasScheduleRecording ||
     structureSections.some((s) => s.photos.length > 0);
 
-  const checklistItems = [
+  const checklistItems: Array<{
+    id: string;
+    done: boolean;
+    label: string;
+    detail?: string;
+  }> = [
     {
       id: "recording",
       done: recordingDone,

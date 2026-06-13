@@ -16,13 +16,13 @@ import {
   FileText,
 } from "lucide-react";
 import { formatPermissionResourceLabel } from "@/lib/permissionResourceLabels";
-import { Permission, ResourceGroup } from "../../types/role";
+import { Permission, ResourceGroup, PermissionMatrix as PermissionMatrixType } from "../../types/role";
 
 interface PermissionMatrixProps {
   loadingPermissions: boolean;
   resourceGroups: ResourceGroup[];
   expandedResource: string | null;
-  permissionMatrix: PermissionMatrix;
+  permissionMatrix: PermissionMatrixType;
   toggleResource: (resource: string) => void;
   togglePermission: (resource: string, action: string) => void;
   selectAllInResource: (resource: string, select: boolean) => void;
@@ -47,7 +47,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
   getSelectedPermissionsCount,
   getTotalPermissionsCount,
 }) => {
-  const resourceIcons: { [key: string]: JSX.Element } = {
+  const resourceIcons: { [key: string]: React.JSX.Element } = {
     dashboard: <Home className="h-4 w-4" />,
     users: <Users className="h-4 w-4" />,
     roles: <Shield className="h-4 w-4" />,

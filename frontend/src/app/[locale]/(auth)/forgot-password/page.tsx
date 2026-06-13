@@ -19,6 +19,11 @@ import { useRouter } from "@/i18n/navigation";
 import { ArrowLeftIcon, Mail, ShieldCheck, Lock, EyeIcon, EyeOffIcon } from "lucide-react";
 import { AuthBrandingTitle } from "@/components/layout/AuthBrandingTitle";
 import { useBranding } from "@/providers/BrandingProvider";
+import {
+  useRequestOTPMutation,
+  useVerifyOTPMutation,
+  useResetPasswordMutation,
+} from "@/redux/api/authApi";
 
 const emailSchema = z.object({
   email: z.string().email("Invalid email address"),

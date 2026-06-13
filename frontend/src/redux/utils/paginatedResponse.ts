@@ -1,13 +1,14 @@
 import type { PaginatedMeta, PaginatedResponse } from "../types/pagination";
 
 export function transformPaginated<T>(
-  response: { data?: T[]; meta?: PaginatedMeta },
+  response: { data?: T[]; meta?: PaginatedMeta | unknown },
   fallbackLimit = 10
 ): PaginatedResponse<T> {
   const data = response.data ?? [];
+  const meta = response.meta as PaginatedMeta | undefined;
   return {
     data,
-    meta: response.meta ?? {
+    meta: meta ?? {
       page: 1,
       limit: fallbackLimit,
       total: data.length,

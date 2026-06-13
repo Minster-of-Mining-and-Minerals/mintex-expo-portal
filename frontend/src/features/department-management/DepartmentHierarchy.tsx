@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { D3TreeNode } from "@/types/d3treeNode";
+import { PermissionKey } from "@/lib/permissions";
 import { buildDepartmentTree } from "@/utils/buildDepartmentTree";
 import type { Department } from "@/redux/types/department";
 import { PermissionGuard } from "@/utils/PermissionGuard";
@@ -39,7 +40,7 @@ type CustomNodeProps = {
   toggleNode: () => void;
   onAddChild?: (parentId: string) => void;
   onViewDetail?: (departmentId: string) => void;
-  permissions?: string[];
+  permissions?: PermissionKey[];
 };
 
 const CustomNode: React.FC<CustomNodeProps> = ({
@@ -230,6 +231,7 @@ export default function DepartmentHierarchy({
         name: "All departments",
         attributes: {
           node_id: "__root__",
+          parent_id: null,
           level: 0,
           is_active: true,
         },
@@ -251,7 +253,7 @@ export default function DepartmentHierarchy({
     return () => window.removeEventListener("resize", updateDimensions);
   }, [selectedTree]);
 
-  const createPermission = ["DEPARTMENTS:CREATE"];
+  const createPermission: PermissionKey[] = ["DEPARTMENTS:CREATE"];
 
   if (isLoading) {
     return (
@@ -315,7 +317,7 @@ export default function DepartmentHierarchy({
                 renderCustomNodeElement={(props) => (
                   <CustomNode
                     nodeDatum={
-                      props.nodeDatum as D3TreeNode & {
+                      props.nodeDatum as unknown as D3TreeNode & {
                         __rd3t?: { collapsed?: boolean };
                       }
                     }

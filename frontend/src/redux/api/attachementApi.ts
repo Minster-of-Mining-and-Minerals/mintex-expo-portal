@@ -46,7 +46,7 @@ export const attachmentApi = baseApi.injectEndpoints({
           url: `/attachments`,
           method: "POST",
           body: formData,
-          prepareHeaders: (headers) => {
+          prepareHeaders: (headers: Headers) => {
             headers.delete("content-type");
             return headers;
           },

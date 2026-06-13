@@ -240,7 +240,7 @@ export const issueApi = baseApi.injectEndpoints({
           ...(params || {}),
           ...(params?.include_children === false
             ? { include_children: "false" }
-            : params?.structure_id && params?.include_children !== false
+            : params?.structure_id
               ? { include_children: "true" }
               : {}),
         },

@@ -21,6 +21,7 @@ import { useSession } from "next-auth/react";
 import { Lock, ArrowLeftIcon, EyeIcon, EyeOffIcon, AlertCircle } from "lucide-react";
 import { performLogout } from "@/utils/logout";
 import { useBranding } from "@/providers/BrandingProvider";
+import { useChangePasswordMutation } from "@/redux/api/userApi";
 
 const passwordSchema = z.object({
   current_password: z.string().min(1, "Current password is required"),

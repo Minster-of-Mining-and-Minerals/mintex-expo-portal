@@ -18,16 +18,27 @@ const badgeVariants = cva(
         outline:
           "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
       },
+      status: {
+        active: "border-transparent bg-green-600 text-white",
+        inactive: "border-transparent bg-gray-500 text-white",
+      },
     },
     defaultVariants: {
       variant: "default",
     },
+    compoundVariants: [
+      {
+        status: ["active", "inactive"],
+        className: "text-white",
+      },
+    ],
   }
 )
 
 function Badge({
   className,
   variant,
+  status,
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> &
@@ -37,7 +48,7 @@ function Badge({
   return (
     <Comp
       data-slot="badge"
-      className={cn(badgeVariants({ variant }), className)}
+      className={cn(badgeVariants({ variant, status }), className)}
       {...props}
     />
   )

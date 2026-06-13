@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { shortenText } from "@/utils/shortenText";
 import { CustomNodeProps, D3TreeNode, HierarchyD3TreeProps } from "@/types/d3treeNode";
+import { PermissionKey } from "@/lib/permissions";
 import { buildStructureTree } from "@/utils/buildStructureTree";
 import { PermissionGuard } from "@/utils/PermissionGuard";
 import { CreateStructureModal } from "./modals/CreateStructureModal";
@@ -204,7 +205,7 @@ const StructureHierarchyD3Tree: React.FC<HierarchyD3TreeProps> = ({
     return () => window.removeEventListener("resize", updateDimensions);
   }, [selectedTree]);
 
-  const createPermission = ["STRUCTURES:CREATE"];
+  const createPermission: PermissionKey[] = ["STRUCTURES:CREATE"];
 
   if (isLoading) {
     return (

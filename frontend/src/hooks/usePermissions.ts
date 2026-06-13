@@ -17,7 +17,8 @@ export function usePermissions() {
   // console.log("generatedPermissions", generatedPermissions);
   // console.log("permissions", generatedPermissions?.data?.permissions);
   // const userPermissions = normalizePermissions(generatedPermissions?.data?.permissions || []);
-  const userPermissions = generatedPermissions?.data?.permissions || [];
+  const userPermissions = (generatedPermissions?.data?.permissions ||
+    []) as PermissionKey[];
   // console.log("userPermissions", userPermissions);
 
   const checkPermission = (required: {
