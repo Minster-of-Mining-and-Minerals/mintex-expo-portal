@@ -33,14 +33,20 @@ const login = async (req, res) => {
     });
 
     if (!user)
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
     if (!user.is_active)
-      return res.status(403).json({ message: "User is inactive" });
+      return res
+        .status(403)
+        .json({ success: false, message: "User is inactive" });
 
     // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch)
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
 
     // ===== Generate JWT Token (lean - no roles/permissions to avoid cookie bloat) =====
     const token = jwt.sign(

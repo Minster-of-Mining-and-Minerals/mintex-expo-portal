@@ -46,13 +46,11 @@
     "pg": "^8.16.3",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.7",
+    "sequelize-cli": "^6.6.3",
     "smpp": "^0.6.0-rc.4",
     "socket.io": "^4.8.1",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
     "twilio": "^5.10.4"
-  },
-  "devDependencies": {
-    "sequelize-cli": "^6.6.3"
   }
 }

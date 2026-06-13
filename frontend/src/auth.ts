@@ -1,11 +1,12 @@
 import NextAuth from "next-auth";
 import authConfig from "./auth.config";
 import { JWT } from "next-auth/jwt";
+import { getServerApiBaseUrl } from "@/lib/serverApiUrl";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   trustHost: true,
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
     maxAge: 7 * 24 * 60 * 60, // 7 days to match backend JWT
@@ -33,12 +34,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       if (token.accessToken && token.apk_role === undefined) {
         try {
-          const res = await fetch(
-            `${process.env.NEXT_PUBLIC_BASE_URL}/auth/me`,
-            {
-              headers: { Authorization: `Bearer ${token.accessToken}` },
-            }
-          );
+          const res = await fetch(`${getServerApiBaseUrl()}/auth/me`, {
+            headers: { Authorization: `Bearer ${token.accessToken}` },
+          });
           const data = await res.json();
           if (data?.success && data?.data?.user) {
             token.apk_role = data.data.user.apk_role ?? null;

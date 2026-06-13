@@ -83,6 +83,10 @@ services:
       AUTH_SECRET: ${AUTH_SECRET}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       AUTH_URL: ${AUTH_URL:-http://goldenmonday.addisland.gov.et}
+      NEXTAUTH_URL: ${AUTH_URL:-http://goldenmonday.addisland.gov.et}
+      AUTH_TRUST_HOST: "true"
+      # Server-side API calls from the frontend container (NextAuth login)
+      INTERNAL_API_URL: http://backend:4000/api
     ports:
       - "${FRONTEND_PUBLISH_PORT:-3000}:3000"
     depends_on:

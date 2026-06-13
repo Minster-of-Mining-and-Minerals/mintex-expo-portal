@@ -2,7 +2,7 @@
 
 FROM node:20-alpine AS base
 WORKDIR /app
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache libc6-compat python3 make g++
 
 FROM base AS deps
 COPY package.json package-lock.json ./
@@ -15,8 +15,7 @@ RUN addgroup --system --gid 1001 appgroup \
   && adduser --system --uid 1001 --ingroup appgroup appuser
 
 COPY package.json package-lock.json ./
-RUN npm ci && npm cache clean --force
-
+COPY --from=deps /app/node_modules ./node_modules
 COPY --chown=appuser:appgroup . .
 
 RUN chmod +x docker-entrypoint.sh \

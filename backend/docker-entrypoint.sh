@@ -1,6 +1,11 @@
 #!/bin/sh
 set -e
 
+if [ -z "$JWT_SECRET" ]; then
+  echo "ERROR: JWT_SECRET is not set. Authentication will not work."
+  exit 1
+fi
+
 echo "Waiting for database at ${DB_HOST:-db}:${DB_PORT:-5432}..."
 
 node <<'EOF'
@@ -52,12 +57,12 @@ mkdir -p /app/public/uploads/solutions
 
 if [ "${RUN_DB_MIGRATIONS:-true}" = "true" ]; then
   echo "Running database migrations..."
-  npx sequelize-cli db:migrate
+  npx sequelize-cli db:migrate --env production
 fi
 
 if [ "${RUN_DB_SEEDERS:-false}" = "true" ]; then
   echo "Running database seeders..."
-  npx sequelize-cli db:seed:all
+  npx sequelize-cli db:seed:all --env production
 fi
 
 echo "Starting backend application..."
