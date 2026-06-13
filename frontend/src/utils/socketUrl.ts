@@ -1,5 +1,5 @@
 /** Resolve public URLs from environment (nginx or direct-port deployment). */
-const DEFAULT_DOMAIN = "goldenmonday.aalb.gov.et";
+const DEFAULT_DOMAIN = "goldenmonday.addisland.gov.et";
 const DEFAULT_IP = "10.32.141.22";
 
 function getPublicOrigin(): string {

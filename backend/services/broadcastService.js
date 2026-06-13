@@ -46,7 +46,7 @@ const sendInvitationEmail = async (participantId) => {
         const frontendUrl =
           process.env.FRONTEND_URL?.replace(/\/+$/, "") ||
           process.env.APP_URL?.replace(/\/+$/, "") ||
-          "http://goldenmonday.aalb.gov.et";
+          "http://goldenmonday.addisland.gov.et";
         const eventCardUrl = `${frontendUrl}/event-card/${participant.qr_token}`;
 
         const includeSessionLink = await userCanReceiveSessionLink(user.user_id);

@@ -106,7 +106,7 @@ app.use(
 );
 
 // ================== CORS Configuration ==================
-const APP_DOMAIN = process.env.APP_DOMAIN || "goldenmonday.aalb.gov.et";
+const APP_DOMAIN = process.env.APP_DOMAIN || "goldenmonday.addisland.gov.et";
 const PUBLIC_SERVER_IP = process.env.PUBLIC_SERVER_IP || "10.32.141.22";
 const SERVER_PUBLIC_ORIGIN = process.env.FRONTEND_URL || `http://${APP_DOMAIN}`;
 const SERVER_API_ORIGIN = process.env.BASE_URL || `http://${APP_DOMAIN}`;
@@ -244,7 +244,7 @@ app.use((err, req, res, next) => {
 const appPort = process.env.PORT || 4000;
 const appHost = process.env.HOST || "0.0.0.0";
 const publicServerIp = process.env.PUBLIC_SERVER_IP || "10.32.141.22";
-const appDomain = process.env.APP_DOMAIN || "goldenmonday.aalb.gov.et";
+const appDomain = process.env.APP_DOMAIN || "goldenmonday.addisland.gov.et";
 appServer.listen(appPort, appHost, () => {
   console.log(
     ` App server running at http://${appDomain} (LAN: http://${publicServerIp}:${appPort}, bound to ${appHost})`

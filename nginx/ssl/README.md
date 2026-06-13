@@ -9,6 +9,6 @@
 #   docker compose restart nginx
 #
 # Obtain certificates (example with certbot on the host):
-#   certbot certonly --standalone -d goldenmonday.aalb.gov.et
-#   cp /etc/letsencrypt/live/goldenmonday.aalb.gov.et/fullchain.pem .
-#   cp /etc/letsencrypt/live/goldenmonday.aalb.gov.et/privkey.pem .
+#   certbot certonly --standalone -d goldenmonday.addisland.gov.et
+#   cp /etc/letsencrypt/live/goldenmonday.addisland.gov.et/fullchain.pem .
+#   cp /etc/letsencrypt/live/goldenmonday.addisland.gov.et/privkey.pem .

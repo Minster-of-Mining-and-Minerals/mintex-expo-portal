@@ -34,14 +34,14 @@ services:
       SOCKET_PORT: 5000
       SOCKET_HOST: 0.0.0.0
       TRUST_PROXY: ${TRUST_PROXY:-true}
-      APP_URL: ${APP_URL:-http://goldenmonday.aalb.gov.et}
-      AUTH_URL: ${AUTH_URL:-http://goldenmonday.aalb.gov.et}
-      FRONTEND_URL: ${FRONTEND_URL:-http://goldenmonday.aalb.gov.et}
-      BASE_URL: ${BASE_URL:-http://goldenmonday.aalb.gov.et}
-      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://goldenmonday.aalb.gov.et}
-      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-http://goldenmonday.aalb.gov.et}
+      APP_URL: ${APP_URL:-http://goldenmonday.addisland.gov.et}
+      AUTH_URL: ${AUTH_URL:-http://goldenmonday.addisland.gov.et}
+      FRONTEND_URL: ${FRONTEND_URL:-http://goldenmonday.addisland.gov.et}
+      BASE_URL: ${BASE_URL:-http://goldenmonday.addisland.gov.et}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://goldenmonday.addisland.gov.et}
+      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-http://goldenmonday.addisland.gov.et}
       PUBLIC_SERVER_IP: ${PUBLIC_SERVER_IP:-10.32.141.22}
-      APP_DOMAIN: ${APP_DOMAIN:-goldenmonday.aalb.gov.et}
+      APP_DOMAIN: ${APP_DOMAIN:-goldenmonday.addisland.gov.et}
       RUN_DB_MIGRATIONS: ${RUN_DB_MIGRATIONS:-true}
       RUN_DB_SEEDERS: ${RUN_DB_SEEDERS:-false}
     ports:
@@ -82,7 +82,7 @@ services:
       HOSTNAME: 0.0.0.0
       AUTH_SECRET: ${AUTH_SECRET}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
-      AUTH_URL: ${AUTH_URL:-http://goldenmonday.aalb.gov.et}
+      AUTH_URL: ${AUTH_URL:-http://goldenmonday.addisland.gov.et}
     ports:
       - "${FRONTEND_PUBLISH_PORT:-3000}:3000"
     depends_on:

@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-12  
 **Server IP:** `10.32.141.22`  
-**Domain:** `goldenmonday.aalb.gov.et`
+**Domain:** `goldenmonday.addisland.gov.et`
 
 ---
 
@@ -11,7 +11,7 @@
 ```
                     ┌─────────────────────────────────────────┐
                     │  Nginx (:80 / :443)                     │
-                    │  goldenmonday.aalb.gov.et               │
+                    │  goldenmonday.addisland.gov.et               │
                     │  10.32.141.22                           │
                     └──────────┬──────────────────────────────┘
                                │
@@ -42,7 +42,7 @@
 
 | Issue | Fix |
 |-------|-----|
-| Nginx `server_name _` only — no domain routing | Added `goldenmonday.aalb.gov.et` and `10.32.141.22` |
+| Nginx `server_name _` only — no domain routing | Added `goldenmonday.addisland.gov.et` and `10.32.141.22` |
 | Duplicated nginx location blocks | Extracted to `snippets/app-locations.conf` |
 | Duplicate upstream defs when enabling SSL | Moved to `conf.d/00-upstreams.conf` |
 | HTTPS not configured for domain | Added `app-ssl.conf.example` + `nginx/ssl/README.md` |
@@ -94,12 +94,12 @@
 | Variable | Nginx mode value |
 |----------|------------------|
 | `DEPLOYMENT_MODE` | `nginx` |
-| `APP_DOMAIN` | `goldenmonday.aalb.gov.et` |
-| `APP_URL` / `AUTH_URL` / `FRONTEND_URL` | `http://goldenmonday.aalb.gov.et` |
-| `BASE_URL` / `API_PUBLIC_URL` | `http://goldenmonday.aalb.gov.et` |
-| `NEXT_PUBLIC_BASE_URL` | `http://goldenmonday.aalb.gov.et/api` |
-| `NEXT_PUBLIC_FILE_URL` | `http://goldenmonday.aalb.gov.et` |
-| `NEXT_PUBLIC_SOCKET_URL` | `http://goldenmonday.aalb.gov.et` |
+| `APP_DOMAIN` | `goldenmonday.addisland.gov.et` |
+| `APP_URL` / `AUTH_URL` / `FRONTEND_URL` | `http://goldenmonday.addisland.gov.et` |
+| `BASE_URL` / `API_PUBLIC_URL` | `http://goldenmonday.addisland.gov.et` |
+| `NEXT_PUBLIC_BASE_URL` | `http://goldenmonday.addisland.gov.et/api` |
+| `NEXT_PUBLIC_FILE_URL` | `http://goldenmonday.addisland.gov.et` |
+| `NEXT_PUBLIC_SOCKET_URL` | `http://goldenmonday.addisland.gov.et` |
 | `DB_HOST` | `localhost` (bare-metal) / `db` (Docker override) |
 | `SMS_BASE_URL` | `http://10.32.141.16:13013/cgi-bin/sendsms` (unchanged) |
 | `TRUST_PROXY` | `true` |
@@ -187,8 +187,8 @@ cd frontend && npm run dev
 
 ## Validation Checklist
 
-- [ ] http://goldenmonday.aalb.gov.et — frontend loads
-- [ ] http://goldenmonday.aalb.gov.et/api — API responds
+- [ ] http://goldenmonday.addisland.gov.et — frontend loads
+- [ ] http://goldenmonday.addisland.gov.et/api — API responds
 - [ ] http://10.32.141.22 — nginx routes correctly
 - [ ] http://10.32.141.22:3000 — direct frontend (if ports published)
 - [ ] http://10.32.141.22:4000 — direct API
