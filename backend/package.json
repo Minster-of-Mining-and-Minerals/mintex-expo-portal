@@ -19,6 +19,8 @@
     "seed:admin": "node scripts/reseedAdminUser.js",
     "seed:undo": "sequelize-cli db:seed:undo:all",
     "test:sms": "node scripts/testSmsGateway.js",
+    "fix:schedule-times": "node scripts/fixLegacyScheduleTimes.js",
+    "fix:schedule-times:apply": "node scripts/fixLegacyScheduleTimes.js --apply",
     "make:migration": "sequelize-cli migration:generate --name",
     "make:seed": "sequelize-cli seed:generate --name",
     "make:model": "sequelize-cli model:generate --name",

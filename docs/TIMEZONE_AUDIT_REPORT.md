@@ -136,11 +136,35 @@ Existing schedule columns (`start_date`, `end_date`, `check_in_start`, `check_in
 
 ## Remaining risks
 
-1. **Legacy schedule rows** — Created before this fix may have incorrect UTC values if the server was not UTC.
+1. **Legacy schedule rows** — Created before the UTC fix may show times offset by `APP_TIMEZONE` (typically +3h for Addis). Run `npm run fix:schedule-times` (dry-run) then `npm run fix:schedule-times:apply` after review, or re-save schedules in the web UI.
 2. **Frontend display consistency** — Some issue/SLA views still use inline `toLocaleString()`; they display in browser local time (acceptable for display) but are not centralized on `formatUtcForDisplay`.
-3. **Mobile clients** — Must adopt the same ISO UTC API contract; not audited in this pass.
+3. **Mobile clients** — Audited 2026-06-12. Mobile reads/writes ISO UTC on the shared contract; see below.
 4. **Seeders in `_archive`** — Still use `setHours`; archived only, not used in production migrations.
 5. **Org vs user timezone** — Same-day schedule rule uses `APP_TIMEZONE`, not the user’s browser TZ. A user in another timezone sees correct local times but same-day validation follows org rules (intentional for this deployment).
+
+---
+
+## Mobile client audit (2026-06-12)
+
+| Area | Finding | Status |
+|------|---------|--------|
+| API contract | `api-needed.md` documents ISO-8601 UTC for all timestamps | OK |
+| Session reads | Backend `formatMobileSession.js` emits `startsAt`/`endsAt` via `.toISOString()` | OK |
+| Session display | `src/utils/datetime.ts` + `sessionFormat.ts` parse UTC ISO, display in device local TZ | OK |
+| Check-in writes | Mobile sends code/QR only; `markedAt`/`scannedAt` set server-side in UTC | OK |
+| Schedule writes | Mobile app does not create/edit schedules (web only) | N/A |
+| Attendance optimistic UI | Local `toISOString()` for optimistic row; replaced by server response | OK |
+| `DateTimePickerField` | Unused; when wired, must call `toUtcIso()` before API submit | Note |
+
+**Mobile module:** `Golden-Monday-Mobile-App/src/utils/datetime.ts` — mirrors web `datetime.ts` contract (`parseUtcIso`, `toUtcIso`, `formatUtcForDisplay`).
+
+**Legacy data:** If mobile session times look wrong after deploy, run the backend correction script (same root cause as web pre-fix rows):
+
+```bash
+cd backend
+npm run fix:schedule-times          # preview
+npm run fix:schedule-times:apply    # after ops approval
+```
 
 ---
 

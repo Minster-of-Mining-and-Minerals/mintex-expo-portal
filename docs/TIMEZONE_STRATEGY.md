@@ -58,6 +58,15 @@ APP_TIMEZONE=Africa/Addis_Ababa
 - `dateOnlyToUtcStart/End` — Optional client-side filter conversion (dashboard sends date-only; backend handles org TZ).
 - `formatUtcForDisplay` — UI labels.
 
+### Mobile — `Golden-Monday-Mobile-App/src/utils/datetime.ts`
+
+- `parseUtcIso` / `isUtcIsoString` — Validate API timestamps (reject timezone-less strings).
+- `toUtcIso` — Serialize `Date` for any future write endpoints.
+- `formatUtcForDisplay` / `formatMarkedAt` — Device-local display of UTC instants.
+- `sessionFormat.ts` / `session.ts` — Session status and lock rules use `parseUtcIso`.
+
+Mobile does not create schedules; check-in timestamps are server-authoritative. Never send timezone-less datetimes to the API.
+
 ## Data flow (schedule create)
 
 ```
