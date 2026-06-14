@@ -17,6 +17,8 @@
     "db:fresh": "sequelize-cli db:drop && sequelize-cli db:create && sequelize-cli db:migrate && sequelize-cli db:seed:all",
     "seed": "sequelize-cli db:seed:all",
     "seed:admin": "node scripts/reseedAdminUser.js",
+    "seed:attendance-users": "node scripts/seedUsersFromAttendanceCsv.js --dry-run",
+    "seed:attendance-users:apply": "node scripts/seedUsersFromAttendanceCsv.js --apply",
     "seed:undo": "sequelize-cli db:seed:undo:all",
     "test:sms": "node scripts/testSmsGateway.js",
     "fix:schedule-times": "node scripts/fixLegacyScheduleTimes.js",
