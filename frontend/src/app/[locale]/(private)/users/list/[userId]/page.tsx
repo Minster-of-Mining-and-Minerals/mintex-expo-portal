@@ -50,7 +50,7 @@ import Image from "next/image";
 
 const userFormSchema = z.object({
   full_name: z.string().min(2, "Full name must be at least 2 characters"),
-  gender: z.enum(["MALE", "FEMALE"], { required_error: "Gender is required" }),
+  gender: z.enum(["MALE", "FEMALE"], { message: "Gender is required" }),
   email: z.string().email("Invalid email address"),
   phone_number: z.string().optional().nullable(),
   is_active: z.boolean(),
