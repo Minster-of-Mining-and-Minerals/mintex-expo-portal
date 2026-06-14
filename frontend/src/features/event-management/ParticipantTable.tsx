@@ -25,6 +25,7 @@ import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { toast } from "sonner";
 import { ActionButton, FilterField } from "@/types/tableLayout";
 import { UserNameCell } from "@/components/common/UserNameCell";
+import { ParticipantAttendanceSummaryCard } from "./ParticipantAttendanceSummaryCard";
 
 interface ParticipantTableProps {
   scheduleId?: string;
@@ -101,6 +102,71 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   const participants = participantsResponse?.data ?? [];
   const totalPages = participantsResponse?.meta?.totalPages ?? 1;
   const totalCount = participantsResponse?.meta?.total ?? 0;
+
+  const countFilterBase = useMemo(
+    () => ({
+      schedule_id: scheduleId as string,
+      page: 1,
+      limit: 1,
+      ...(filterStructureId ? { structure_id: filterStructureId } : {}),
+      ...(queryParams.search ? { search: queryParams.search } : {}),
+      ...(absencePermissionFilter === "permitted" ||
+      absencePermissionFilter === "not_permitted"
+        ? {
+            absence_permission_status: absencePermissionFilter as
+              | "permitted"
+              | "not_permitted",
+          }
+        : {}),
+    }),
+    [
+      scheduleId,
+      filterStructureId,
+      queryParams.search,
+      absencePermissionFilter,
+    ]
+  );
+
+  const skipCounts = !scheduleId;
+
+  const { data: allCountResponse, isFetching: isAllCountLoading } =
+    useGetScheduleParticipantsQuery(countFilterBase, { skip: skipCounts });
+  const { data: presentCountResponse, isFetching: isPresentCountLoading } =
+    useGetScheduleParticipantsQuery(
+      { ...countFilterBase, attendance_status: "PRESENT" },
+      { skip: skipCounts }
+    );
+  const { data: absentCountResponse, isFetching: isAbsentCountLoading } =
+    useGetScheduleParticipantsQuery(
+      { ...countFilterBase, attendance_status: "ABSENT" },
+      { skip: skipCounts }
+    );
+  const { data: lateCountResponse, isFetching: isLateCountLoading } =
+    useGetScheduleParticipantsQuery(
+      { ...countFilterBase, attendance_status: "LATE" },
+      { skip: skipCounts }
+    );
+
+  const attendanceCounts = useMemo(
+    () => ({
+      all: allCountResponse?.meta?.total ?? 0,
+      PRESENT: presentCountResponse?.meta?.total ?? 0,
+      ABSENT: absentCountResponse?.meta?.total ?? 0,
+      LATE: lateCountResponse?.meta?.total ?? 0,
+    }),
+    [
+      allCountResponse?.meta?.total,
+      presentCountResponse?.meta?.total,
+      absentCountResponse?.meta?.total,
+      lateCountResponse?.meta?.total,
+    ]
+  );
+
+  const isCountsLoading =
+    isAllCountLoading ||
+    isPresentCountLoading ||
+    isAbsentCountLoading ||
+    isLateCountLoading;
 
   const [broadcastInvitation, { isLoading: isBroadcasting }] =
     useBroadcastInvitationMutation();
@@ -375,14 +441,26 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       filters={filters}
       filterColumnsPerRow={Math.min(3, Math.max(1, filters.length))}
     >
-      <DataTable
-        columns={columns}
-        data={participants}
-        totalPageCount={Math.max(1, totalPages)}
-        currentIndex={pageIndex}
-        tablePageSize={pageSize}
-        handlePagination={handlePagination}
-      />
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <div className="flex-1 min-w-0 w-full">
+          <DataTable
+            columns={columns}
+            data={participants}
+            totalPageCount={Math.max(1, totalPages)}
+            currentIndex={pageIndex}
+            tablePageSize={pageSize}
+            handlePagination={handlePagination}
+          />
+        </div>
+
+        <ParticipantAttendanceSummaryCard
+          activeFilter={attendanceStatusFilter}
+          filteredTotal={totalCount}
+          counts={attendanceCounts}
+          permissionFilter={absencePermissionFilter}
+          isLoading={isLoading || isCountsLoading}
+        />
+      </div>
 
       <GrantAbsencePermissionDialog
         participant={grantTarget}

@@ -1,8 +1,8 @@
-const { formatDisplayInZone } = require("../utils/datetime");
+const { formatSessionInvitationDateTimeRange } = require("../utils/datetime");
 const { EventParticipant, EventSchedule, User, sequelize } = require("../models");
 const { userCanReceiveSessionLink } = require("../utils/userPermissions");
-const { DEFAULT_APP_NAME } = require("../utils/organizationBranding");
 const NotificationService = require("./notifications/NotificationService");
+const { eventInvitation } = require("./notifications/templates");
 
 /**
  * Sends an invitation to a participant (email and/or SMS per system settings)
@@ -42,8 +42,6 @@ const sendInvitationEmail = async (participantId) => {
             throw new Error("Required information (user, schedule, or event) is missing");
         }
 
-        const subject = `Invitation: ${event.title} - ${schedule.title || "Session"}`;
-
         const frontendUrl =
           process.env.FRONTEND_URL?.replace(/\/+$/, "") ||
           process.env.APP_URL?.replace(/\/+$/, "") ||
@@ -51,38 +49,33 @@ const sendInvitationEmail = async (participantId) => {
         const eventCardUrl = `${frontendUrl}/event-card/${participant.qr_token}`;
 
         const includeSessionLink = await userCanReceiveSessionLink(user.user_id);
-        const sessionLinkLines =
-            includeSessionLink && schedule.session_link
-                ? `Session link: ${schedule.session_link}\n`
-                : "";
+        const sessionTopic =
+            schedule.topic?.trim() ||
+            schedule.title?.trim() ||
+            "General Session";
 
-        const text = `
-Dear ${user.full_name},
-
-You have been invited to attend the following event:
-
-Event: ${event.title}
-Session: ${schedule.title || "General Session"}
-${sessionLinkLines}Start Date: ${formatDisplayInZone(schedule.start_date)}
-End Date: ${formatDisplayInZone(schedule.end_date)}
-
-Please find your digital event card and QR code for check-in at the following link:
-${eventCardUrl}
-
-Your unique attendance code is: ${participant.attendance_code}
-
-We look forward to seeing you there.
-
-Best regards,
-${process.env.APP_NAME || DEFAULT_APP_NAME}
-        `.trim();
+        const { subject, message } = eventInvitation({
+            eventTitle: event.title,
+            sessionTopic,
+            presenter: schedule.presenter,
+            sessionLink:
+                includeSessionLink && schedule.session_link
+                    ? schedule.session_link
+                    : "",
+            startDateTimeRange: formatSessionInvitationDateTimeRange(
+                schedule.start_date,
+                schedule.end_date
+            ),
+            eventCardUrl,
+            attendanceCode: participant.attendance_code,
+        });
 
         await NotificationService.send({
             type: "EVENT_INVITATION",
             recipient: user.email,
             phone: user.phone_number || undefined,
             subject,
-            message: text,
+            message,
             metadata: {
                 participantId,
                 scheduleId: schedule.schedule_id,

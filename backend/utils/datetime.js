@@ -189,6 +189,40 @@ function formatDisplayInZone(
   });
 }
 
+/**
+ * e.g. "June 15, 2026, at 9:00 AM - 11:59 PM" for invitation messages.
+ */
+function formatSessionInvitationDateTimeRange(
+  startValue,
+  endValue,
+  timeZone = getAppTimeZone()
+) {
+  const start = startValue instanceof Date ? startValue : parseUtcIso(startValue);
+  const end = endValue instanceof Date ? endValue : parseUtcIso(endValue);
+  if (!start || !end) return "—";
+
+  const datePart = start.toLocaleString("en-US", {
+    timeZone,
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  const startTime = start.toLocaleString("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+  const endTime = end.toLocaleString("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+
+  return `${datePart}, at ${startTime} - ${endTime}`;
+}
+
 function parseFilterDateStart(value) {
   const parsed = parseUtcIso(value);
   if (parsed) return parsed;
@@ -220,4 +254,5 @@ module.exports = {
   parseFilterDateEnd,
   schedulesOverlap,
   formatDisplayInZone,
+  formatSessionInvitationDateTimeRange,
 };

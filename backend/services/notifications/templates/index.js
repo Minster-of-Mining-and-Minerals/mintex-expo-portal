@@ -2,6 +2,9 @@
 
 const { DEFAULT_APP_NAME } = require("../../../utils/organizationBranding");
 
+const INVITATION_SIGNOFF_NAME =
+  process.env.INVITATION_SIGNOFF_NAME || "Land Authority Event Management";
+
 function welcomeUser({ name, email, password, appName = process.env.APP_NAME || DEFAULT_APP_NAME }) {
   return {
     subject: `Welcome to ${appName}!`,
@@ -17,38 +20,45 @@ function passwordResetOtp({ otp, appName = process.env.APP_NAME || DEFAULT_APP_N
 }
 
 function eventInvitation({
-  fullName,
   eventTitle,
-  sessionTitle,
-  sessionLinkLines = "",
-  startDate,
-  endDate,
+  sessionTopic,
+  presenter = "",
+  sessionLink = "",
+  startDateTimeRange,
   eventCardUrl,
   attendanceCode,
-  appName = process.env.APP_NAME || DEFAULT_APP_NAME,
+  signOffName = INVITATION_SIGNOFF_NAME,
 }) {
+  const lines = [eventTitle, "", `Topic: ${sessionTopic}`];
+
+  const presenterName = String(presenter || "").trim();
+  if (presenterName) {
+    lines.push("", `Presenter: ${presenterName}`);
+  }
+
+  const link = String(sessionLink || "").trim();
+  if (link) {
+    lines.push("", `Session Link: ${link}`);
+  }
+
+  lines.push(
+    "",
+    `Start Date & Time: ${startDateTimeRange}`,
+    "",
+    "Please find your QR code for check-in at the following link:",
+    "",
+    eventCardUrl,
+    "",
+    `Attendee Code: ${attendanceCode}`,
+    "",
+    "Best regards,",
+    "",
+    signOffName
+  );
+
   return {
-    subject: `Invitation: ${eventTitle} - ${sessionTitle || "Session"}`,
-    message: `
-Dear ${fullName},
-
-You have been invited to attend the following event:
-
-Event: ${eventTitle}
-Session: ${sessionTitle || "General Session"}
-${sessionLinkLines}Start Date: ${startDate}
-End Date: ${endDate}
-
-Please find your digital event card and QR code for check-in at the following link:
-${eventCardUrl}
-
-Your unique attendance code is: ${attendanceCode}
-
-We look forward to seeing you there.
-
-Best regards,
-${appName}
-    `.trim(),
+    subject: eventTitle,
+    message: lines.join("\n"),
   };
 }
 
@@ -56,4 +66,5 @@ module.exports = {
   welcomeUser,
   passwordResetOtp,
   eventInvitation,
+  INVITATION_SIGNOFF_NAME,
 };
