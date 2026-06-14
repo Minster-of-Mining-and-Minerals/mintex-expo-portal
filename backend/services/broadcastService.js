@@ -2,6 +2,7 @@ const { formatDisplayInZone } = require("../utils/datetime");
 const { EventParticipant, EventSchedule, User, sequelize } = require("../models");
 const { userCanReceiveSessionLink } = require("../utils/userPermissions");
 const { DEFAULT_APP_NAME } = require("../utils/organizationBranding");
+const NotificationService = require("./notifications/NotificationService");
 
 /**
  * Sends an invitation to a participant (email and/or SMS per system settings)

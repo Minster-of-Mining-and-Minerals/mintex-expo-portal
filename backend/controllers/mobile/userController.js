@@ -14,6 +14,8 @@ const NotificationService = require("../../services/notifications/NotificationSe
 
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 
+const { generateRandomPassword } = require("../../utils/password");
+
 const { sendMobileError } = require("../../utils/mobile/mobileErrors");
 
 const {
@@ -390,7 +392,7 @@ const createUser = async (req, res) => {
 
 
 
-    const password = "password";
+    const password = generateRandomPassword();
 
     const hashedPassword = await bcrypt.hash(password, 10);
 

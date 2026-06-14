@@ -6,10 +6,14 @@ import { TableLayout } from "@/features/template/component/tableList/TableLayout
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Download, Plus, Eye } from "lucide-react";
+import { Download, Plus, Eye, UserCheck, UserX } from "lucide-react";
 
 import type { FilterField, ActionButton } from "@/types/tableLayout";
-import { useExportUsersMutation, useGetUsersQuery } from "@/redux/api/userApi";
+import {
+  useExportUsersMutation,
+  useGetUsersQuery,
+  useToggleUserStatusMutation,
+} from "@/redux/api/userApi";
 import { useGetDepartmentsQuery } from "@/redux/api/departmentApi";
 import { User } from "@/redux/types/user";
 import { CreateUserModal } from "@/components/common/modals/CreateUserModal";
@@ -19,6 +23,8 @@ import { UserNameCell } from "@/components/common/UserNameCell";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/i18n/navigation";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 const FILTER_ALL = "__all__";
 
@@ -31,6 +37,8 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const { user: currentUser, hasPermission } = useAuth();
+  const canUpdateUsers = hasPermission("USERS:UPDATE");
 
   const searchQuery = searchParams.get("search") || "";
   const pageFromUrl = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
@@ -119,6 +127,40 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
   const totalCount = usersResponse?.meta?.total ?? 0;
 
   const [exportUsers, { isLoading: exportLoading }] = useExportUsersMutation();
+  const [toggleUserStatus, { isLoading: isTogglingStatus }] =
+    useToggleUserStatusMutation();
+
+  const handleToggleActive = useCallback(
+    async (userId: string, fullName: string, activate: boolean) => {
+      if (currentUser?.user_id === userId) {
+        toast.error("You cannot change your own account status.");
+        return;
+      }
+
+      const action = activate ? "reactivate" : "deactivate";
+      if (
+        !window.confirm(
+          `${activate ? "Reactivate" : "Deactivate"} ${fullName}?`,
+        )
+      ) {
+        return;
+      }
+
+      try {
+        await toggleUserStatus({
+          id: userId,
+          data: { is_active: activate },
+        }).unwrap();
+        toast.success(
+          `User ${activate ? "reactivated" : "deactivated"} successfully`,
+        );
+      } catch (error: unknown) {
+        const err = error as { data?: { message?: string } };
+        toast.error(err?.data?.message || `Failed to ${action} user`);
+      }
+    },
+    [currentUser?.user_id, toggleUserStatus],
+  );
 
   const updateUrlPagination = useCallback(
     (index: number, size: number) => {
@@ -217,20 +259,52 @@ export default function UserTable({ sideActions, structure_id }: UserTableProps)
       {
         id: "actions",
         header: "Actions",
-        cell: ({ row }) => (
-          <div className="flex items-center">
-            <Button
-              onClick={() => router.push(`/users/list/${row.original.user_id}`)}
-              variant="ghost"
-              size="icon"
-            >
-              <Eye className="h-4 w-4" />
-            </Button>
-          </div>
-        ),
+        cell: ({ row }) => {
+          const user = row.original;
+          const isActive = user.is_active;
+
+          return (
+            <div className="flex items-center gap-1">
+              <Button
+                onClick={() => router.push(`/users/list/${user.user_id}`)}
+                variant="ghost"
+                size="icon"
+                title="View user"
+              >
+                <Eye className="h-4 w-4" />
+              </Button>
+              {canUpdateUsers && !isActive ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  title="Reactivate user"
+                  disabled={isTogglingStatus}
+                  onClick={() =>
+                    handleToggleActive(user.user_id, user.full_name, true)
+                  }
+                >
+                  <UserCheck className="h-4 w-4 text-green-600" />
+                </Button>
+              ) : null}
+              {canUpdateUsers && isActive ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  title="Deactivate user"
+                  disabled={isTogglingStatus}
+                  onClick={() =>
+                    handleToggleActive(user.user_id, user.full_name, false)
+                  }
+                >
+                  <UserX className="h-4 w-4 text-red-500" />
+                </Button>
+              ) : null}
+            </div>
+          );
+        },
       },
     ],
-    [router, structure_id]
+    [router, canUpdateUsers, handleToggleActive, isTogglingStatus]
   );
 
   const filters: FilterField[] = [

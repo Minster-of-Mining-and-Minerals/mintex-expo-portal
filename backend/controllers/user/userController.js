@@ -106,8 +106,7 @@ const createUser = async (req, res) => {
     }
 
     // ====== Generate password ======
-    // const password = generateRandomPassword();
-    const password = "password";
+    const password = generateRandomPassword();
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // ====== Create User ======

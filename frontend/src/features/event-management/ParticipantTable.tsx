@@ -9,7 +9,7 @@ import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Mail, ExternalLink, CheckCircle2, Pencil, Eye } from "lucide-react";
+import { Mail, CheckCircle2, Pencil, Eye } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   GrantAbsencePermissionDialog,
@@ -24,7 +24,6 @@ import { useGetScheduleByIdQuery } from "@/redux/api/eventScheduleApi";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { toast } from "sonner";
 import { ActionButton, FilterField } from "@/types/tableLayout";
-import Link from "next/link";
 import { UserNameCell } from "@/components/common/UserNameCell";
 
 interface ParticipantTableProps {
@@ -346,26 +345,19 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
         const p = row.original;
         const canResend = p.invitation_status === "PENDING";
         return (
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              title={
-                canResend
-                  ? "Resend invitation"
-                  : "Invitation already sent — resend if delivery failed"
-              }
-              onClick={() => handleResend(p.participant_id)}
-              disabled={isScheduleInactive || isBroadcasting}
-            >
-              <Mail className="h-4 w-4" />
-            </Button>
-            <Button variant="ghost" size="icon" title="View Public Card" asChild>
-              <Link href={`/event-card/${p.qr_token}`} target="_blank">
-                <ExternalLink className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            title={
+              canResend
+                ? "Resend invitation"
+                : "Invitation already sent — resend if delivery failed"
+            }
+            onClick={() => handleResend(p.participant_id)}
+            disabled={isScheduleInactive || isBroadcasting}
+          >
+            <Mail className="h-4 w-4" />
+          </Button>
         );
       },
     },

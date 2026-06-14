@@ -44,6 +44,7 @@ function formatMobileSession(schedule, event, options = {}) {
   payload.isReadyForClosure =
     plainSchedule.status === "COMPLETED" &&
     plainSchedule.closure_status === "PENDING_CLOSURE";
+  payload.isClosed = plainSchedule.closure_status === "CLOSED";
 
   return payload;
 }
