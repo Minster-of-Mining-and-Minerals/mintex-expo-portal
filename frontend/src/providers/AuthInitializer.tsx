@@ -6,6 +6,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { setUser, setPermissions, clearUserProfile } from "@/redux/slices/authSlice";
 import { useGetMeQuery, useGetMyPermissionsQuery } from "@/redux/api/authApi";
 import { RootState } from "@/redux/store";
+import { usePathname } from "@/i18n/navigation";
+import { isPublicAppRoute } from "@/lib/publicRoutes";
 
 /**
  * AuthInitializer
@@ -26,22 +28,36 @@ export default function AuthInitializer({
   const { data: session, status } = useSession();
   const dispatch = useDispatch();
   const isLoaded = useSelector((state: RootState) => state.auth.isLoaded);
+  const pathname = usePathname();
+  const isPublicPage = isPublicAppRoute(pathname);
+
+  // Public invitation pages must not bootstrap or persist private-session state.
+  useEffect(() => {
+    if (!isPublicPage) return;
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("user");
+  }, [isPublicPage]);
 
   // Step 1: When session is ready, persist the accessToken to localStorage
   useEffect(() => {
+    if (isPublicPage) return;
     if (session?.accessToken) {
       localStorage.setItem("authToken", session.accessToken);
     }
-  }, [session?.accessToken]);
+  }, [session?.accessToken, isPublicPage]);
 
   // Step 2: Fetch user profile from /me
   const { data: meData } = useGetMeQuery(undefined, {
-    skip: status !== "authenticated" || !session?.accessToken,
+    skip: isPublicPage || status !== "authenticated" || !session?.accessToken,
   });
 
   // Step 3: Fetch roles + permissions from /permissions
   const { data: permissionsData } = useGetMyPermissionsQuery(undefined, {
-    skip: status !== "authenticated" || !session?.accessToken || isLoaded,
+    skip:
+      isPublicPage ||
+      status !== "authenticated" ||
+      !session?.accessToken ||
+      isLoaded,
   });
 
   // Step 4: Populate Redux when data responds
@@ -57,7 +73,7 @@ export default function AuthInitializer({
     }
   }, [permissionsData, dispatch]);
 
-  // Step 5: Clear on logout
+  // Step 5: Clear on logout (skip redirect side-effects on public invitation pages)
   useEffect(() => {
     if (status === "unauthenticated") {
       localStorage.removeItem("authToken");

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { isPublicAppRoute } from "./lib/publicRoutes";
+import { isPublicPathname } from "./lib/publicRoutes";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -27,14 +27,19 @@ export default function middleware(req: NextRequest) {
   const intlResponse = intlMiddleware(req);
 
   const locale =
-    routing.locales.find((l) => pathname.startsWith(`/${l}`)) ??
-    routing.defaultLocale;
+    routing.locales.find(
+      (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`),
+    ) ?? routing.defaultLocale;
 
   const pathnameWithoutLocale =
-    pathname.replace(new RegExp(`^/${locale}`), "") || "/";
+    pathname === `/${locale}`
+      ? "/"
+      : pathname.startsWith(`/${locale}/`)
+        ? pathname.slice(`/${locale}`.length) || "/"
+        : pathname;
 
   const hasSessionToken = hasSessionCookie(req);
-  const isPublicRoute = isPublicAppRoute(pathnameWithoutLocale);
+  const isPublicRoute = isPublicPathname(pathname);
   const isAuthRoute = authRoutes.includes(pathnameWithoutLocale);
 
   if (isAuthRoute && hasSessionToken) {

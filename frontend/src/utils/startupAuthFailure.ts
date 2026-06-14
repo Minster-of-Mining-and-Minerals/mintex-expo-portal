@@ -1,6 +1,7 @@
 import type { Dispatch, UnknownAction } from "@reduxjs/toolkit";
 import { clearUserProfile } from "@/redux/slices/authSlice";
 import { performLogout } from "@/utils/logout";
+import { isPublicPathname } from "@/lib/publicRoutes";
 
 const STARTUP_AUTH_PATHS = ["/auth/me", "/auth/permissions"] as const;
 
@@ -52,6 +53,7 @@ export function isStartupAuthFailure(result: {
 /**
  * Clears auth storage, Redux auth state, RTK Query cache, and redirects to login.
  * Only call after confirming the failed request was a startup auth endpoint.
+ * On public pages, stale auth is cleared silently so invitation links stay accessible.
  */
 export async function handleStartupAuthFailure(
   dispatch: Dispatch<UnknownAction>,
@@ -67,6 +69,10 @@ export async function handleStartupAuthFailure(
     if (typeof window !== "undefined") {
       localStorage.removeItem("authToken");
       localStorage.removeItem("user");
+    }
+
+    if (typeof window !== "undefined" && isPublicPathname(window.location.pathname)) {
+      return;
     }
 
     await performLogout("/login");

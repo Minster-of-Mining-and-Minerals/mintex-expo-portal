@@ -5,12 +5,16 @@ import {
   isStartupAuthEndpoint,
   isStartupAuthFailure,
 } from "@/utils/startupAuthFailure";
+import { PUBLIC_API_ENDPOINTS } from "@/lib/publicRoutes";
 
 const baseQuery = fetchBaseQuery({
   baseUrl: `${process.env.NEXT_PUBLIC_BASE_URL}`,
-  prepareHeaders: (headers) => {
-    // Read token from localStorage (set during login via authApi or NextAuth flow)
-    if (typeof window !== "undefined") {
+  prepareHeaders: (headers, { endpoint }) => {
+    const isPublicEndpoint =
+      typeof endpoint === "string" && PUBLIC_API_ENDPOINTS.has(endpoint);
+
+    // Public invitation / tracking APIs must work without a logged-in session.
+    if (!isPublicEndpoint && typeof window !== "undefined") {
       const token = localStorage.getItem("authToken");
       if (token) {
         headers.set("authorization", `Bearer ${token}`);
