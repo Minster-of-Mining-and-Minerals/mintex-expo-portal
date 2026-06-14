@@ -11,6 +11,10 @@ const { v4: uuidv4 } = require("uuid");
 const { getDescendantStructureIds } = require("../utils/structureTree");
 const { isApkAdmin } = require("../utils/mobile/mobileRoles");
 
+function isApkCheckInStaff(apkRole) {
+  return apkRole === "event_manager" || apkRole === "agent";
+}
+
 class CheckInError extends Error {
   constructor(status, code, message, extra = {}) {
     super(message);
@@ -211,6 +215,78 @@ async function performCheckIn({
   }
 }
 
+/**
+ * When an event manager or agent checks someone in, mark them present too —
+ * they are physically at the session running check-in.
+ */
+async function tryAutoCheckInScannerStaff({
+  checkedInParticipantId,
+  scheduleId,
+  scanned_by,
+  scanner,
+  scan_type,
+  device_info,
+  ip_address,
+}) {
+  if (!scanned_by || !scanner?.apk_role || isApkAdmin(scanner.apk_role)) {
+    return;
+  }
+  if (!isApkCheckInStaff(scanner.apk_role)) {
+    return;
+  }
+
+  const selfParticipant = await EventParticipant.findOne({
+    where: {
+      schedule_id: scheduleId,
+      user_id: scanned_by,
+    },
+    include: [
+      {
+        model: EventSchedule,
+        as: "schedule",
+      },
+      {
+        model: User,
+        as: "user",
+        attributes: [
+          "user_id",
+          "full_name",
+          "email",
+          "phone_number",
+          "structure_id",
+        ],
+      },
+    ],
+  });
+
+  if (!selfParticipant || selfParticipant.is_checked_in) {
+    return;
+  }
+  if (selfParticipant.participant_id === checkedInParticipantId) {
+    return;
+  }
+
+  try {
+    await performCheckIn({
+      participant: selfParticipant,
+      scan_type,
+      scanned_by,
+      scanner,
+      device_info,
+      ip_address,
+    });
+  } catch (error) {
+    if (error instanceof CheckInError && error.code === "already_checked_in") {
+      return;
+    }
+    if (error instanceof CheckInError) {
+      console.warn("Scanner auto check-in skipped:", error.message);
+      return;
+    }
+    throw error;
+  }
+}
+
 async function loadParticipantByCode(attendance_code, schedule_id = null) {
   const where = { attendance_code };
   if (schedule_id) {
@@ -291,7 +367,7 @@ async function checkInByCode({
     throw new CheckInError(404, "invalid_code", "Invalid attendance code");
   }
 
-  return performCheckIn({
+  const result = await performCheckIn({
     participant,
     scan_type: "MANUAL",
     scanned_by,
@@ -299,6 +375,18 @@ async function checkInByCode({
     device_info,
     ip_address,
   });
+
+  await tryAutoCheckInScannerStaff({
+    checkedInParticipantId: result.participant.participant_id,
+    scheduleId: result.schedule.schedule_id,
+    scanned_by,
+    scanner,
+    scan_type: "MANUAL",
+    device_info,
+    ip_address,
+  });
+
+  return result;
 }
 
 async function checkInByQr({
@@ -329,7 +417,7 @@ async function checkInByQr({
     throw new CheckInError(404, "invalid_qr", "Invalid QR code");
   }
 
-  return performCheckIn({
+  const result = await performCheckIn({
     participant,
     scan_type: "QR",
     scanned_by,
@@ -337,6 +425,18 @@ async function checkInByQr({
     device_info,
     ip_address,
   });
+
+  await tryAutoCheckInScannerStaff({
+    checkedInParticipantId: result.participant.participant_id,
+    scheduleId: result.schedule.schedule_id,
+    scanned_by,
+    scanner,
+    scan_type: "QR",
+    device_info,
+    ip_address,
+  });
+
+  return result;
 }
 
 module.exports = {
