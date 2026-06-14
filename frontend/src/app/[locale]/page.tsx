@@ -55,6 +55,12 @@ export default function Home() {
 
           <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
             <Link
+              href="/events"
+              className="px-8 py-4 bg-primary text-white font-semibold rounded-xl border border-primary hover:bg-primary/90 transition-all duration-200 text-lg"
+            >
+              {t("actions.browseEvents")}
+            </Link>
+            <Link
               href="/login"
               className="px-8 py-4 bg-white text-primary font-semibold rounded-xl border border-primary/20 hover:border-primary/40 hover:bg-golden-metallic transition-all duration-200 text-lg"
             >
@@ -62,7 +68,7 @@ export default function Home() {
             </Link>
             <Link
               href="/track-complaint"
-              className="px-8 py-4 bg-primary text-white font-semibold rounded-xl border border-primary hover:bg-primary/90 transition-all duration-200 text-lg"
+              className="px-8 py-4 bg-white text-primary font-semibold rounded-xl border border-primary/20 hover:border-primary/40 hover:bg-golden-metallic transition-all duration-200 text-lg"
             >
               {t("actions.trackComplaint")}
             </Link>

@@ -8,7 +8,48 @@
     "description": "A comprehensive digital platform for the Addis Ababa Land Development and Administration Bureau Golden Monday program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
     "actions": {
       "checkEvent": "Check Event",
+      "browseEvents": "Browse Events & Sessions",
       "trackComplaint": "Track Complaint"
+    }
+  },
+  "PublicEvents": {
+    "title": "Events & Sessions",
+    "subtitle": "Browse Golden Monday sessions grouped by event — upcoming, live, and completed sessions with closure materials when available.",
+    "backHome": "Back to home",
+    "error": "Could not load events. Please try again.",
+    "retry": "Retry",
+    "empty": "No sessions match this filter.",
+    "filters": {
+      "all": "All",
+      "live": "Live",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "status": {
+      "upcoming": "Upcoming",
+      "live": "Live",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "event": {
+      "label": "Event",
+      "host": "Host structure",
+      "sessionCount": "{count, plural, one {# session} other {# sessions}}"
+    },
+    "session": {
+      "defaultTitle": "Session",
+      "presenter": "Presenter",
+      "showDetails": "Tap for session details",
+      "hideDetails": "Tap to collapse",
+      "scheduleStatus": "Schedule status",
+      "closureStatus": "Closure status",
+      "closedAt": "Closed at",
+      "joinLive": "Join live session",
+      "meetingLink": "Meeting link",
+      "closureFiles": "Session closure files",
+      "recording": "Session recording",
+      "photos": "Session photos",
+      "noAttachments": "This session is closed but no files were published."
     }
   },
   "PublicHeader": {

@@ -38,7 +38,8 @@ import {
 } from "./scheduleCalendarUtils";
 
 const scheduleSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters").optional().or(z.literal("")),
+  topic: z.string().trim().min(1, "Session topic is required"),
+  presenter: z.string().trim().optional().or(z.literal("")),
   start_date: z.string().min(1, "Start date is required"),
   end_date: z.string().min(1, "End date is required"),
   session_link: z
@@ -96,7 +97,8 @@ function buildDefaultValues(
 ): ScheduleFormValues {
   if (initialData) {
     return {
-      title: initialData.title || "",
+      topic: initialData.topic || initialData.title || "",
+      presenter: initialData.presenter || "",
       start_date: utcIsoToDatetimeLocal(initialData.start_date),
       end_date: utcIsoToDatetimeLocal(initialData.end_date),
       session_link: initialData.session_link || "",
@@ -112,7 +114,8 @@ function buildDefaultValues(
   }
   if (slotSelection) {
     return {
-      title: "",
+      topic: "",
+      presenter: "",
       start_date: toDatetimeLocalValue(slotSelection.start),
       end_date: toDatetimeLocalValue(slotSelection.end),
       session_link: "",
@@ -123,7 +126,8 @@ function buildDefaultValues(
     };
   }
   return {
-    title: "",
+    topic: "",
+    presenter: "",
     start_date: "",
     end_date: "",
     session_link: "",
@@ -215,12 +219,26 @@ function ScheduleFormModalBody({
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
-              name="title"
+              name="topic"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Schedule Title (Optional)</FormLabel>
+                  <FormLabel>Session Topic</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Day 1 Session" {...field} />
+                    <Input placeholder="e.g. Land registration quarterly review" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="presenter"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Presenter (Optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Dr. Abebe Kebede" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

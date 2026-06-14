@@ -23,8 +23,7 @@ const mobileCheckInByCodeSchema = Joi.object({
     .messages({
       "string.empty": "Attendance code is required.",
       "code.length": `Attendance code must be exactly ${ATTENDANCE_CODE_LENGTH} characters.`,
-      "code.pattern":
-        "Attendance code must use uppercase letters and numbers (excluding 0, O, 1, I).",
+      "code.pattern": "Attendance code must be exactly 4 digits (0–9).",
     }),
   sessionId: Joi.string()
     .custom((value, helpers) => {

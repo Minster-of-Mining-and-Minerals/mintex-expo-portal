@@ -16,6 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { scheduleDisplayTitle } from "./scheduleCalendarUtils";
 import { format } from "date-fns";
 
 interface ScheduleTableProps {
@@ -65,16 +66,21 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
 
   const columns: ColumnDef<EventSchedule>[] = [
     {
-      accessorKey: "title",
-      header: "Schedule Title",
+      accessorKey: "topic",
+      header: "Session Topic",
       cell: ({ row }) => (
         <Link 
           href={`/events/${eventId}/schedules/${row.original.schedule_id}`}
           className="font-medium text-blue-600 hover:underline"
         >
-          {row.getValue("title") || "General Schedule"}
+          {scheduleDisplayTitle(row.original)}
         </Link>
       ),
+    },
+    {
+      accessorKey: "presenter",
+      header: "Presenter",
+      cell: ({ row }) => row.original.presenter?.trim() || "—",
     },
     {
       accessorKey: "start_date",

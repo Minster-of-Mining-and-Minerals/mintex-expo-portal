@@ -2,13 +2,10 @@
 
 const crypto = require("crypto");
 
-/**
- * SMS-friendly alphabet — uppercase letters and digits without
- * ambiguous `0`, `O`, `1`, `I`.
- */
-const ATTENDANCE_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/** Four-digit numeric attendance codes (0–9). */
+const ATTENDANCE_CODE_ALPHABET = "0123456789";
 const ATTENDANCE_CODE_LENGTH = 4;
-const ATTENDANCE_CODE_PATTERN = /^[A-HJ-NP-Z2-9]{4}$/;
+const ATTENDANCE_CODE_PATTERN = /^\d{4}$/;
 
 function generateAttendanceCode() {
   let code = "";
@@ -32,7 +29,7 @@ async function generateUniqueAttendanceCode(EventParticipant, maxAttempts = 50) 
 }
 
 function normalizeAttendanceCode(code) {
-  return typeof code === "string" ? code.trim().toUpperCase() : "";
+  return typeof code === "string" ? code.trim() : "";
 }
 
 function isValidAttendanceCode(code) {

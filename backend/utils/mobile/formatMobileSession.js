@@ -9,7 +9,10 @@ function formatMobileSession(schedule, event, options = {}) {
   const plainSchedule = schedule.get ? schedule.get({ plain: true }) : schedule;
   const plainEvent = event?.get ? event.get({ plain: true }) : event;
 
-  const scheduleTitle = plainSchedule.title?.trim() || undefined;
+  const scheduleTitle =
+    plainSchedule.topic?.trim() ||
+    plainSchedule.title?.trim() ||
+    undefined;
   const eventTitle = plainEvent?.title?.trim() || undefined;
   const title = scheduleTitle || eventTitle || undefined;
 
@@ -32,6 +35,10 @@ function formatMobileSession(schedule, event, options = {}) {
   if (eventId) payload.eventId = eventId;
   if (eventTitle) payload.eventTitle = eventTitle;
   if (scheduleTitle) payload.scheduleTitle = scheduleTitle;
+  if (plainSchedule.topic?.trim()) payload.topic = plainSchedule.topic.trim();
+  if (plainSchedule.presenter?.trim()) {
+    payload.presenter = plainSchedule.presenter.trim();
+  }
   if (title) payload.title = title;
 
   const notes = plainEvent?.description?.trim();

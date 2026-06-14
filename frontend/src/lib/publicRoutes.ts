@@ -8,6 +8,7 @@ export const PUBLIC_EXACT_ROUTES = new Set([
   "/forgot-password",
   "/change-password",
   "/track-complaint",
+  "/events",
 ]);
 
 /** Prefixes for dynamic public pages, e.g. `/event-card/:token`. */

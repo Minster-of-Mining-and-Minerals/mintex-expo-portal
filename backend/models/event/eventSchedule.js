@@ -57,6 +57,17 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: true,
             },
 
+            topic: {
+                type: DataTypes.STRING(255),
+                allowNull: false,
+                defaultValue: "General Session",
+            },
+
+            presenter: {
+                type: DataTypes.STRING(255),
+                allowNull: true,
+            },
+
             start_date: {
                 type: DataTypes.DATE,
                 allowNull: false,

@@ -51,6 +51,8 @@ const createSchedule = async (req, res) => {
     try {
         const {
             event_id,
+            topic,
+            presenter,
             title,
             start_date,
             end_date,
@@ -60,6 +62,16 @@ const createSchedule = async (req, res) => {
             allow_late_check_in,
             late_after_minutes,
         } = req.body;
+
+        const sessionTopic = String(topic || title || "").trim();
+        if (!sessionTopic) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Session topic is required.",
+            });
+        }
+        const sessionPresenter = presenter?.trim() || null;
 
         // Validate event exists
         const event = await Event.findByPk(event_id, { transaction: t });
@@ -109,7 +121,9 @@ const createSchedule = async (req, res) => {
             {
                 schedule_id: uuidv4(),
                 event_id,
-                title: title || event.title,
+                topic: sessionTopic,
+                presenter: sessionPresenter,
+                title: sessionTopic,
                 start_date: start,
                 end_date: end,
                 check_in_start: check_in_start ? parseScheduleDate(check_in_start) : start,
@@ -192,7 +206,7 @@ const getSchedules = async (req, res) => {
 
         const searchCond = buildSearchCondition(
             search,
-            ["title", "session_link"],
+            ["topic", "title", "presenter", "session_link"],
             Op
         );
         whereClause = mergeWhere(whereClause, searchCond);
@@ -283,6 +297,8 @@ const updateSchedule = async (req, res) => {
     try {
         const { id } = req.params;
         const {
+            topic,
+            presenter,
             title,
             start_date,
             end_date,
@@ -368,7 +384,14 @@ const updateSchedule = async (req, res) => {
 
         await schedule.update(
             {
-                title: title ?? schedule.title,
+                ...(topic !== undefined
+                    ? { topic: String(topic).trim(), title: String(topic).trim() }
+                    : title !== undefined
+                      ? { title, topic: String(title).trim() }
+                      : {}),
+                ...(presenter !== undefined
+                    ? { presenter: presenter?.trim() || null }
+                    : {}),
                 start_date: nextStart,
                 end_date: nextEnd,
                 check_in_start: check_in_start

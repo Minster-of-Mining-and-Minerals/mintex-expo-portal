@@ -11,7 +11,7 @@ export type CalendarScheduleEvent = {
 };
 
 export function scheduleDisplayTitle(schedule: EventSchedule): string {
-  return schedule.title?.trim() || "General Schedule";
+  return schedule.topic?.trim() || schedule.title?.trim() || "General Schedule";
 }
 
 /** Max session length when it fits inside the start day (24h cap, same-day only). */

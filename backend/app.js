@@ -210,6 +210,7 @@ app.use("/api/issue-reporting-guidelines", issueReportingGuidelineRoutes);
 app.use("/api/notifications", notificationRoutes);
 
 // Event Management Routes
+app.use("/api/public/events", require("./routers/event/publicEventPortalRoutes"));
 app.use("/api/events", eventRoute);
 app.use("/api/event-schedules", eventScheduleRoute);
 app.use("/api/event-participants", eventParticipantRoute);

@@ -30,7 +30,7 @@ const checkInByCodeSchema = Joi.object({
       "string.empty": "Attendance code is required.",
       "attendance_code.length": `Attendance code must be exactly ${ATTENDANCE_CODE_LENGTH} characters.`,
       "attendance_code.pattern":
-        "Attendance code must use uppercase letters and numbers (excluding 0, O, 1, I).",
+        "Attendance code must be exactly 4 digits (0–9).",
     }),
   device_info: Joi.string().allow(null, "").optional(),
   ip_address: Joi.string().ip().allow(null, "").optional(),
