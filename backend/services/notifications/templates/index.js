@@ -29,36 +29,37 @@ function eventInvitation({
   attendanceCode,
   signOffName = INVITATION_SIGNOFF_NAME,
 }) {
-  const lines = [eventTitle, "", `Topic: ${sessionTopic}`];
+  const bodyLines = [`Topic: ${sessionTopic}`];
 
   const presenterName = String(presenter || "").trim();
   if (presenterName) {
-    lines.push("", `Presenter: ${presenterName}`);
+    bodyLines.push(`Presenter: ${presenterName}`);
   }
 
   const link = String(sessionLink || "").trim();
   if (link) {
-    lines.push("", `Session Link: ${link}`);
+    bodyLines.push(`Session Link: ${link}`);
   }
 
-  lines.push(
-    "",
+  bodyLines.push(
     `Start Date & Time: ${startDateTimeRange}`,
-    "",
     "Please find your QR code for check-in at the following link:",
-    "",
     eventCardUrl,
+    `Attendee Code: ${attendanceCode}`
+  );
+
+  const message = [
+    eventTitle,
     "",
-    `Attendee Code: ${attendanceCode}`,
+    bodyLines.join("\n"),
     "",
     "Best regards,",
-    "",
-    signOffName
-  );
+    signOffName,
+  ].join("\n");
 
   return {
     subject: eventTitle,
-    message: lines.join("\n"),
+    message,
   };
 }
 
