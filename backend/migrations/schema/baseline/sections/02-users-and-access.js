@@ -38,6 +38,12 @@ async function up(queryInterface, Sequelize) {
     },
     last_login_at: { type: Sequelize.DATE, allowNull: true },
     password_changed_at: { type: Sequelize.DATE, allowNull: true },
+    account_credentials_sent_at: {
+      type: Sequelize.DATE,
+      allowNull: true,
+      comment:
+        "When welcome credentials were emailed/SMSed after first permission grant",
+    },
     is_active: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
     structure_id: {
       type: Sequelize.UUID,

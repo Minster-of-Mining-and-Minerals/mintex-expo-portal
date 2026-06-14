@@ -11,6 +11,9 @@ const { Op } = require("sequelize");
 const { User, Structure, sequelize } = require("../../models");
 
 const NotificationService = require("../../services/notifications/NotificationService");
+const {
+  sendAccountCredentialsIfEligible,
+} = require("../../services/userAccountCredentialsService");
 
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 
@@ -433,12 +436,8 @@ const createUser = async (req, res) => {
 
 
     try {
-      await NotificationService.send({
-        type: "MOBILE_USER_CREATED",
-        recipient: email,
-        phone: phone ?? undefined,
-        subject: `Welcome to ${process.env.APP_NAME || DEFAULT_APP_NAME}!`,
-        message: `Dear ${name},\n\nYour mobile app account has been created as an Agent.\nEmail: ${email}\nTemporary Password: ${password}\n\nPlease change your password after first login.`,
+      await sendAccountCredentialsIfEligible(user.user_id, {
+        plainPassword: password,
         createdBy: req.user?.user_id,
       });
     } catch (emailError) {

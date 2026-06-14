@@ -22,6 +22,10 @@ const {
   getProfileImageInclude,
 } = require("../utils/userProfileImage");
 const { isValidMobileApkRole } = require("../constants/mobileApkRoles");
+const {
+  sendAccountCredentialsIfEligible,
+  sendAccountCredentialsForUsers,
+} = require("./userAccountCredentialsService");
 
 async function getRoleOrThrow(code) {
   if (!isValidMobileApkRole(code)) {
@@ -201,6 +205,7 @@ async function addUsersToMobileApkRole(code, userIds = []) {
   }
 
   await User.update({ apk_role: code }, { where: { user_id: uniqueIds } });
+  await sendAccountCredentialsForUsers(uniqueIds);
   return getMobileApkRoleByCode(code);
 }
 
@@ -242,6 +247,7 @@ async function assignMobileApkRole(userId, apkRole) {
 
   await getRoleOrThrow(apkRole);
   await user.update({ apk_role: apkRole });
+  await sendAccountCredentialsIfEligible(userId);
   return getUserWithApkRole(userId);
 }
 

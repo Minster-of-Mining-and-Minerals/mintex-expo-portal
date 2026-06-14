@@ -19,6 +19,9 @@ const { Op } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { generateRandomPassword } = require("../../utils/password");
 const NotificationService = require("../../services/notifications/NotificationService");
+const {
+  sendAccountCredentialsIfEligible,
+} = require("../../services/userAccountCredentialsService");
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
 const {
@@ -145,19 +148,18 @@ const createUser = async (req, res) => {
 
     await t.commit();
 
-    // ====== Send welcome email ======
-    await NotificationService.send({
-      type: "USER_CREATED",
-      recipient: email,
-      phone: phone_number || undefined,
-      subject: `Welcome to ${process.env.APP_NAME || DEFAULT_APP_NAME}!`,
-      message: `Dear ${full_name},\nYour account has been successfully created.\nEmail: ${email}\nTemporary Password: ${password}\nPlease change your password after first login.`,
-      createdBy: req.user?.user_id,
-    });
+    try {
+      await sendAccountCredentialsIfEligible(user.user_id, {
+        plainPassword: password,
+        createdBy: req.user?.user_id,
+      });
+    } catch (notifyError) {
+      console.error("Error sending account credentials on user create:", notifyError);
+    }
 
     return res.status(201).json({
       success: true,
-      message: "User registered globally (no roles assigned yet)",
+      message: "User created successfully",
       data: user,
     });
   } catch (error) {
@@ -334,6 +336,19 @@ const updateUser = async (req, res) => {
     }
 
     await t.commit();
+
+    if (role_ids && Array.isArray(role_ids)) {
+      try {
+        await sendAccountCredentialsIfEligible(user_id, {
+          createdBy: req.user?.user_id,
+        });
+      } catch (notifyError) {
+        console.error(
+          "Error sending account credentials on user role update:",
+          notifyError
+        );
+      }
+    }
 
     const updated = await User.findByPk(user_id, {
       include: [
@@ -614,6 +629,7 @@ const resetUserPassword = async (req, res) => {
       {
         password: hashedPassword,
         is_first_logged_in: false,
+        account_credentials_sent_at: user.account_credentials_sent_at || new Date(),
         updated_at: new Date(),
       },
       { transaction: t }

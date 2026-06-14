@@ -23,6 +23,9 @@ const {
     buildSearchCondition,
     mergeWhere,
 } = require("../../utils/pagination");
+const {
+    sendAccountCredentialsForUsers,
+} = require("../../services/userAccountCredentialsService");
 
 /**
  * =================== CREATE ===================
@@ -259,6 +262,10 @@ const addUsersToGroup = async (req, res) => {
         }));
 
         await UserPermissionGroup.bulkCreate(records);
+
+        await sendAccountCredentialsForUsers(user_ids, {
+            createdBy: req.user?.user_id,
+        });
 
         return res.json({ message: "Users added" });
     } catch (error) {

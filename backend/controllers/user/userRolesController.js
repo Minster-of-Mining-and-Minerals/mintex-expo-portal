@@ -1,6 +1,9 @@
 const { User, Role, UserRoles } = require("../../models");
 const { v4: uuidv4 } = require("uuid");
 const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
+const {
+  sendAccountCredentialsIfEligible,
+} = require("../../services/userAccountCredentialsService");
 
 const assignRolesToUser = async (req, res) => {
   try {
@@ -43,6 +46,17 @@ const assignRolesToUser = async (req, res) => {
     );
 
     await Promise.all(assignments);
+
+    try {
+      await sendAccountCredentialsIfEligible(user.user_id, {
+        createdBy: assigned_by || req.user?.user_id,
+      });
+    } catch (notifyError) {
+      console.error(
+        "Error sending account credentials on role assignment:",
+        notifyError
+      );
+    }
 
     // Fetch user with roles
     const userWithRoles = await User.findOne({
