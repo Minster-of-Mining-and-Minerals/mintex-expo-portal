@@ -65,7 +65,7 @@ module.exports = (sequelize, DataTypes) => {
 
             presenter: {
                 type: DataTypes.STRING(255),
-                allowNull: true,
+                allowNull: false,
             },
 
             start_date: {

@@ -75,6 +75,7 @@ const login = async (req, res) => {
         user: {
           user_id: userPayload.user_id,
           full_name: userPayload.full_name,
+          gender: userPayload.gender,
           email: userPayload.email,
           phone_number: userPayload.phone_number,
           profile_image: userPayload.profile_image,
@@ -112,6 +113,7 @@ const getMe = async (req, res) => {
       attributes: [
         "user_id",
         "full_name",
+        "gender",
         "email",
         "phone_number",
         "profile_image_attachment_id",
@@ -152,6 +154,7 @@ const getMe = async (req, res) => {
         user: {
           user_id: userPayload.user_id,
           full_name: userPayload.full_name,
+          gender: userPayload.gender,
           email: userPayload.email,
           phone_number: userPayload.phone_number,
           profile_image: userPayload.profile_image,

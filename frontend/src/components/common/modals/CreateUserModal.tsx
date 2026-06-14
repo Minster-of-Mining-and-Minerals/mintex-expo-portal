@@ -12,7 +12,7 @@ import {
 } from "@/redux/api/structureApi";
 import { useGetDepartmentsQuery } from "@/redux/api/departmentApi";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
-import { CreateUserPayload } from "@/redux/types/user";
+import { CreateUserPayload, UserGender } from "@/redux/types/user";
 import { Check, ChevronDown, XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -42,6 +42,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
   structure_id: initialGovId,
 }) => {
   const [fullName, setFullName] = useState("");
+  const [gender, setGender] = useState<UserGender | "">("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
@@ -63,13 +64,14 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
   const [createUser, { isLoading }] = useCreateUserMutation();
 
   const handleSubmit = async () => {
-    if (!fullName || !email || !selectedRoles.length) {
+    if (!fullName || !email || !gender || !selectedRoles.length) {
       toast.error("Please fill all required fields");
       return;
     }
 
     const payload: CreateUserPayload = {
       full_name: fullName,
+      gender,
       email,
       role_ids: selectedRoles,
       phone_number: phoneNumber || undefined,
@@ -91,6 +93,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
 
   const handleClose = () => {
     setFullName("");
+    setGender("");
     setEmail("");
     setPhoneNumber("");
     setSelectedRoles([]);
@@ -211,6 +214,23 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                 placeholder="+251 9xxxxxxx"
                 className="w-full h-12 border border-golden-dark "
               />
+            </div>
+            <div className="space-y-2">
+              <Label className="block text-sm text-golden-dark font-medium mb-1">
+                Gender <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={gender}
+                onValueChange={(val) => setGender(val as UserGender)}
+              >
+                <SelectTrigger className="w-full h-12 border border-golden-dark">
+                  <SelectValue placeholder="Select gender" />
+                </SelectTrigger>
+                <SelectContent className="bg-white">
+                  <SelectItem value="MALE">Male</SelectItem>
+                  <SelectItem value="FEMALE">Female</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label className="block text-sm text-golden-dark font-medium mb-1">

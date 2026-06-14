@@ -97,11 +97,9 @@ function SessionCard({
               <Clock className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
               {formatSessionRange(session)}
             </p>
-            {session.presenter?.trim() && (
-              <p className="mt-1 text-sm text-slate-500">
-                {t("session.presenter")}: {session.presenter}
-              </p>
-            )}
+            <p className="mt-1 text-sm text-slate-500">
+              {t("session.presenter")}: {session.presenter}
+            </p>
           </div>
           <SessionStatusBadge status={session.display_status} t={t} />
         </div>

@@ -29,12 +29,7 @@ function eventInvitation({
   attendanceCode,
   signOffName = INVITATION_SIGNOFF_NAME,
 }) {
-  const bodyLines = [`Topic: ${sessionTopic}`];
-
-  const presenterName = String(presenter || "").trim();
-  if (presenterName) {
-    bodyLines.push(`Presenter: ${presenterName}`);
-  }
+  const bodyLines = [`Topic: ${sessionTopic}`, `Presenter: ${String(presenter || "").trim()}`];
 
   const link = String(sessionLink || "").trim();
   if (link) {

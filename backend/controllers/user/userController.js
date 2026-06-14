@@ -35,7 +35,7 @@ const {
 const createUser = async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { full_name, email, role_ids, phone_number, structure_id, department_id } =
+    const { full_name, email, role_ids, phone_number, structure_id, department_id, gender } =
       req.body;
 
     // ====== Check existing email ======
@@ -117,6 +117,7 @@ const createUser = async (req, res) => {
       {
         user_id: uuidv4(),
         full_name,
+        gender,
         email,
         password: hashedPassword,
         phone_number,
@@ -180,6 +181,7 @@ const updateUser = async (req, res) => {
       full_name,
       email,
       phone_number,
+      gender,
       is_active,
       role_ids,
       structure_id,
@@ -256,6 +258,7 @@ const updateUser = async (req, res) => {
     await user.update(
       {
         full_name: full_name ?? user.full_name,
+        gender: gender ?? user.gender,
         email: email ?? user.email,
         phone_number: phone_number ?? user.phone_number,
         is_active: is_active ?? user.is_active,
@@ -678,6 +681,7 @@ const getProfile = async (req, res) => {
       attributes: [
         "user_id",
         "full_name",
+        "gender",
         "email",
         "phone_number",
         "profile_image_attachment_id",

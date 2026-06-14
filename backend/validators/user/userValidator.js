@@ -7,6 +7,12 @@ const createUserSchema = Joi.object({
     "string.min": "Full name must be at least 3 characters long.",
   }),
 
+  gender: Joi.string().valid("MALE", "FEMALE").required().messages({
+    "any.only": "Gender must be MALE or FEMALE.",
+    "any.required": "Gender is required.",
+    "string.empty": "Gender is required.",
+  }),
+
   email: Joi.string().email().required().messages({
     "string.empty": "Email is required.",
     "string.email": "Please provide a valid email address.",
@@ -41,6 +47,9 @@ const createUserSchema = Joi.object({
 // =================== Update User Schema ===================
 const updateUserSchema = Joi.object({
   full_name: Joi.string().min(3).max(100).optional(),
+  gender: Joi.string().valid("MALE", "FEMALE").optional().messages({
+    "any.only": "Gender must be MALE or FEMALE.",
+  }),
   email: Joi.string().email().optional(),
   phone_number: Joi.string()
     .pattern(ETHIOPIAN_PHONE_REGEX)

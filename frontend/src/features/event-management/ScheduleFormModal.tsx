@@ -39,7 +39,7 @@ import {
 
 const scheduleSchema = z.object({
   topic: z.string().trim().min(1, "Session topic is required"),
-  presenter: z.string().trim().optional().or(z.literal("")),
+  presenter: z.string().trim().min(1, "Presenter is required"),
   start_date: z.string().min(1, "Start date is required"),
   end_date: z.string().min(1, "End date is required"),
   session_link: z
@@ -236,7 +236,7 @@ function ScheduleFormModalBody({
               name="presenter"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Presenter (Optional)</FormLabel>
+                  <FormLabel>Presenter</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. Dr. Abebe Kebede" {...field} />
                   </FormControl>

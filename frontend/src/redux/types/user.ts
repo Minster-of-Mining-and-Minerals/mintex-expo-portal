@@ -36,9 +36,12 @@ export interface UserProfileImage {
   file_path: string;
 }
 
+export type UserGender = "MALE" | "FEMALE";
+
 export interface User {
   user_id: string;
   full_name: string;
+  gender: UserGender;
   email: string;
   phone_number?: string;
   is_active: boolean;
@@ -77,6 +80,7 @@ export interface User {
 // Payloads
 export interface CreateUserPayload {
   full_name: string;
+  gender: UserGender;
   email: string;
   phone_number?: string;
   role_ids?: string[];
@@ -86,6 +90,7 @@ export interface CreateUserPayload {
 
 export interface UpdateUserPayload {
   full_name?: string;
+  gender?: UserGender;
   email?: string;
   phone_number?: string;
   role_ids?: string[];

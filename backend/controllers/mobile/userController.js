@@ -255,7 +255,7 @@ const createUser = async (req, res) => {
 
   try {
 
-    const { name, email, phone, role, assignedBranchId } = req.body;
+    const { name, email, phone, role, assignedBranchId, gender } = req.body;
 
     const apkRole = mapMobileRoleToApkRole(role);
 
@@ -409,6 +409,8 @@ const createUser = async (req, res) => {
 
         full_name: name,
 
+        gender,
+
         email,
 
         phone_number: phone ?? null,
@@ -518,11 +520,15 @@ const updateUser = async (req, res) => {
 
       if (req.body.name !== undefined) updates.full_name = req.body.name;
 
+      if (req.body.gender !== undefined) updates.gender = req.body.gender;
+
       if (req.body.phone !== undefined) updates.phone_number = req.body.phone || null;
 
     } else if (canManage) {
 
       if (req.body.name !== undefined) updates.full_name = req.body.name;
+
+      if (req.body.gender !== undefined) updates.gender = req.body.gender;
 
       if (req.body.phone !== undefined) updates.phone_number = req.body.phone || null;
 

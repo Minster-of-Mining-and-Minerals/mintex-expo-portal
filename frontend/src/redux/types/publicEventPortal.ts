@@ -23,7 +23,7 @@ export type PublicEventSession = {
   schedule_id: string;
   title: string | null;
   topic: string | null;
-  presenter?: string | null;
+  presenter: string;
   start_date: string;
   end_date: string;
   status: "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";

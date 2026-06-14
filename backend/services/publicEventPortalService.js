@@ -97,7 +97,7 @@ function formatPublicSession(schedule, mediaByScheduleId) {
     schedule_id: plain.schedule_id,
     title: plain.title || plain.topic || null,
     topic: plain.topic || plain.title || null,
-    presenter: plain.presenter || null,
+    presenter: plain.presenter || "",
     start_date: plain.start_date,
     end_date: plain.end_date,
     status: plain.status,

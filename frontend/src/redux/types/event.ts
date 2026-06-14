@@ -100,7 +100,7 @@ export interface EventSchedule {
     event_id: string;
     title?: string;
     topic: string;
-    presenter?: string | null;
+    presenter: string;
     start_date: string;
     end_date: string;
     check_in_start?: string;
@@ -191,7 +191,7 @@ export interface UpdateEventPayload {
 export interface CreateSchedulePayload {
     event_id: string;
     topic: string;
-    presenter?: string;
+    presenter: string;
     title?: string;
     start_date: string;
     end_date: string;

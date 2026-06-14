@@ -88,12 +88,10 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4">
-          {schedule.presenter?.trim() && (
-            <div className="flex items-center text-sm text-gray-600 md:col-span-2">
-              <span className="font-medium mr-2">Presenter:</span>
-              {schedule.presenter}
-            </div>
-          )}
+          <div className="flex items-center text-sm text-gray-600 md:col-span-2">
+            <span className="font-medium mr-2">Presenter:</span>
+            {schedule.presenter}
+          </div>
           <div className="flex items-center text-sm text-gray-600">
             <Calendar className="h-4 w-4 mr-2 text-indigo-500" />
             <span className="font-medium mr-2">Time:</span>

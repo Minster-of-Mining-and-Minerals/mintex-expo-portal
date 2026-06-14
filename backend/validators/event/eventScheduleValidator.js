@@ -38,7 +38,11 @@ const createScheduleSchema = Joi.object({
         "string.min": "Session topic is required.",
         "any.required": "Session topic is required.",
     }),
-    presenter: Joi.string().trim().max(255).allow(null, "").optional(),
+    presenter: Joi.string().trim().min(1).max(255).required().messages({
+        "string.empty": "Presenter is required.",
+        "string.min": "Presenter is required.",
+        "any.required": "Presenter is required.",
+    }),
     title: Joi.string().max(255).allow(null, "").optional(),
     start_date: Joi.date().iso().required().messages({
         "date.base": "Start date must be a valid ISO-8601 UTC datetime.",
@@ -64,7 +68,10 @@ const createScheduleSchema = Joi.object({
 
 const updateScheduleSchema = Joi.object({
     topic: Joi.string().trim().min(1).max(255).optional(),
-    presenter: Joi.string().trim().max(255).allow(null, "").optional(),
+    presenter: Joi.string().trim().min(1).max(255).optional().messages({
+        "string.empty": "Presenter cannot be empty.",
+        "string.min": "Presenter cannot be empty.",
+    }),
     title: Joi.string().max(255).allow(null, "").optional(),
     start_date: Joi.date().iso().optional(),
     end_date: Joi.date().iso().optional(),

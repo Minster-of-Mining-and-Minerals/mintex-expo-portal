@@ -50,6 +50,7 @@ import Image from "next/image";
 
 const userFormSchema = z.object({
   full_name: z.string().min(2, "Full name must be at least 2 characters"),
+  gender: z.enum(["MALE", "FEMALE"], { required_error: "Gender is required" }),
   email: z.string().email("Invalid email address"),
   phone_number: z.string().optional().nullable(),
   is_active: z.boolean(),
@@ -80,6 +81,7 @@ const UserViewPage = () => {
     resolver: zodResolver(userFormSchema),
     defaultValues: {
       full_name: "",
+      gender: "MALE" as const,
       email: "",
       phone_number: "",
       is_active: true,
@@ -93,6 +95,7 @@ const UserViewPage = () => {
     if (user) {
       form.reset({
         full_name: user.full_name,
+        gender: user.gender,
         email: user.email,
         phone_number: user.phone_number || "",
         is_active: user.is_active,
@@ -111,6 +114,7 @@ const UserViewPage = () => {
         id: userId,
         data: {
           full_name: values.full_name,
+          gender: values.gender,
           email: values.email,
           phone_number: values.phone_number || undefined,
           role_ids: values.role_ids,
@@ -297,6 +301,33 @@ const UserViewPage = () => {
                   </div>
                 ) : (
                   <span className="text-gray-900">{user.email}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-3 text-sm">
+                <Users className="h-4 w-4 text-gray-400" />
+                <span className="text-gray-600 font-medium w-24">Gender:</span>
+                {isEditing ? (
+                  <div className="flex-1 space-y-1">
+                    <Controller
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <SelectTrigger className="h-8">
+                            <SelectValue placeholder="Select gender" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="MALE">Male</SelectItem>
+                            <SelectItem value="FEMALE">Female</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                  </div>
+                ) : (
+                  <span className="text-gray-900">
+                    {user.gender === "FEMALE" ? "Female" : "Male"}
+                  </span>
                 )}
               </div>
               <div className="flex items-center gap-3 text-sm">

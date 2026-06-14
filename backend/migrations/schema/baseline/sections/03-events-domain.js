@@ -52,7 +52,7 @@ async function up(queryInterface, Sequelize) {
     },
     title: { type: Sequelize.STRING(255), allowNull: true },
     topic: { type: Sequelize.STRING(255), allowNull: false, defaultValue: "General Session" },
-    presenter: { type: Sequelize.STRING(255), allowNull: true },
+    presenter: { type: Sequelize.STRING(255), allowNull: false },
     start_date: { type: Sequelize.DATE, allowNull: false },
     end_date: { type: Sequelize.DATE, allowNull: false },
     check_in_start: { type: Sequelize.DATE, allowNull: true },

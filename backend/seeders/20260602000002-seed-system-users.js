@@ -38,6 +38,7 @@ module.exports = {
         {
           user_id: ADMIN_USER_ID,
           full_name: "System Administrator",
+          gender: "MALE",
           email: "admin@gmail.com",
           password: passwordHash,
           phone_number: "251911000001",

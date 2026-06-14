@@ -71,7 +71,14 @@ const createSchedule = async (req, res) => {
                 message: "Session topic is required.",
             });
         }
-        const sessionPresenter = presenter?.trim() || null;
+        const sessionPresenter = String(presenter || "").trim();
+        if (!sessionPresenter) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: "Presenter is required.",
+            });
+        }
 
         // Validate event exists
         const event = await Event.findByPk(event_id, { transaction: t });
@@ -390,7 +397,7 @@ const updateSchedule = async (req, res) => {
                       ? { title, topic: String(title).trim() }
                       : {}),
                 ...(presenter !== undefined
-                    ? { presenter: presenter?.trim() || null }
+                    ? { presenter: String(presenter).trim() }
                     : {}),
                 start_date: nextStart,
                 end_date: nextEnd,
