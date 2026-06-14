@@ -29,7 +29,6 @@ export type PublicEventSession = {
   status: "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
   closure_status?: "NOT_APPLICABLE" | "PENDING_CLOSURE" | "CLOSED";
   closed_at?: string | null;
-  session_link?: string | null;
   display_status: PublicSessionDisplayStatus;
   is_closed: boolean;
   attachments: PublicSessionClosureAttachments | null;

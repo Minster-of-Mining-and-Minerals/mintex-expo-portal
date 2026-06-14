@@ -39,13 +39,9 @@
     "session": {
       "defaultTitle": "ክፍለ ጊዜ",
       "presenter": "አቀራሪ",
-      "showDetails": "ዝርዝር ለማየት ይጫኑ",
-      "hideDetails": "ለመዝጋት ይጫኑ",
       "scheduleStatus": "የመርሃ ግብር ሁኔታ",
       "closureStatus": "የመዝጊያ ሁኔታ",
       "closedAt": "ተዘግቷል",
-      "joinLive": "ቀጥታ ክፍለ ጊዜ ይቀላቀሉ",
-      "meetingLink": "የስብሻት ሊንክ",
       "closureFiles": "የክፍለ ጊዜ መዝጊያ ፋይሎች",
       "recording": "የክፍለ ጊዜ ቀረጻ",
       "photos": "የክፍለ ጊዜ ፎቶዎች",

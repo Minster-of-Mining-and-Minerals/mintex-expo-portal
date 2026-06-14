@@ -19,10 +19,8 @@ import {
   Calendar,
   ChevronLeft,
   Clock,
-  ExternalLink,
   FileImage,
   Layers,
-  Radio,
   Video,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -83,7 +81,6 @@ function SessionCard({
   session: PublicEventSession;
   t: ReturnType<typeof useTranslations>;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const title = session.topic?.trim() || session.title?.trim() || t("session.defaultTitle");
   const hasAttachments =
     session.is_closed &&
@@ -92,11 +89,7 @@ function SessionCard({
 
   return (
     <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setExpanded((v) => !v)}
-        className="w-full text-left p-5 hover:bg-slate-50/80 transition-colors"
-      >
+      <div className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold text-slate-900">{title}</h3>
@@ -112,118 +105,88 @@ function SessionCard({
           </div>
           <SessionStatusBadge status={session.display_status} t={t} />
         </div>
-        <p className="mt-3 text-xs text-slate-500">
-          {expanded ? t("session.hideDetails") : t("session.showDetails")}
-        </p>
-      </button>
+      </div>
 
-      {expanded && (
-        <div className="border-t border-slate-100 px-5 pb-5 pt-4 space-y-4 bg-slate-50/50">
-          <div className="grid gap-3 sm:grid-cols-2 text-sm">
+      <div className="border-t border-slate-100 px-5 pb-5 pt-4 space-y-4 bg-slate-50/50">
+        <div className="grid gap-3 sm:grid-cols-2 text-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              {t("session.scheduleStatus")}
+            </p>
+            <p className="mt-1 text-slate-800">{session.status}</p>
+          </div>
+          {session.closure_status && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                {t("session.scheduleStatus")}
+                {t("session.closureStatus")}
               </p>
-              <p className="mt-1 text-slate-800">{session.status}</p>
+              <p className="mt-1 text-slate-800">{session.closure_status}</p>
             </div>
-            {session.closure_status && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  {t("session.closureStatus")}
+          )}
+          {session.closed_at && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                {t("session.closedAt")}
+              </p>
+              <p className="mt-1 text-slate-800">
+                {format(new Date(session.closed_at), "PPP p")}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {hasAttachments && session.attachments && (
+          <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+            <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <FileImage className="h-4 w-4 text-primary" />
+              {t("session.closureFiles")}
+            </h4>
+
+            {session.attachments.recording && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
+                  <Video className="h-3.5 w-3.5" />
+                  {t("session.recording")}
                 </p>
-                <p className="mt-1 text-slate-800">{session.closure_status}</p>
+                <ClosureMediaPreview
+                  fileName={session.attachments.recording.file_name}
+                  filePath={session.attachments.recording.file_path}
+                  compact
+                />
               </div>
             )}
-            {session.closed_at && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  {t("session.closedAt")}
+
+            {session.attachments.photos.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  {t("session.photos")}
                 </p>
-                <p className="mt-1 text-slate-800">
-                  {format(new Date(session.closed_at), "PPP p")}
-                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {session.attachments.photos.map((photo) => (
+                    <div
+                      key={photo.attachment.attachment_id}
+                      className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2"
+                    >
+                      <p className="text-xs font-medium text-slate-600">
+                        {photo.structure_name}
+                      </p>
+                      <ClosureMediaPreview
+                        fileName={photo.attachment.file_name}
+                        filePath={photo.attachment.file_path}
+                        compact
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
+        )}
 
-          {session.display_status === "live" && session.session_link && (
-            <a
-              href={session.session_link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
-            >
-              <Radio className="h-4 w-4" />
-              {t("session.joinLive")}
-              <ExternalLink className="h-3.5 w-3.5 opacity-80" />
-            </a>
-          )}
-
-          {session.display_status === "upcoming" && session.session_link && (
-            <a
-              href={session.session_link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-            >
-              <ExternalLink className="h-4 w-4" />
-              {t("session.meetingLink")}
-            </a>
-          )}
-
-          {hasAttachments && session.attachments && (
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
-              <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <FileImage className="h-4 w-4 text-primary" />
-                {t("session.closureFiles")}
-              </h4>
-
-              {session.attachments.recording && (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
-                    <Video className="h-3.5 w-3.5" />
-                    {t("session.recording")}
-                  </p>
-                  <ClosureMediaPreview
-                    fileName={session.attachments.recording.file_name}
-                    filePath={session.attachments.recording.file_path}
-                    compact
-                  />
-                </div>
-              )}
-
-              {session.attachments.photos.length > 0 && (
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    {t("session.photos")}
-                  </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {session.attachments.photos.map((photo) => (
-                      <div
-                        key={photo.attachment.attachment_id}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2"
-                      >
-                        <p className="text-xs font-medium text-slate-600">
-                          {photo.structure_name}
-                        </p>
-                        <ClosureMediaPreview
-                          fileName={photo.attachment.file_name}
-                          filePath={photo.attachment.file_path}
-                          compact
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {session.is_closed && !hasAttachments && (
-            <p className="text-sm text-slate-500">{t("session.noAttachments")}</p>
-          )}
-        </div>
-      )}
+        {session.is_closed && !hasAttachments && (
+          <p className="text-sm text-slate-500">{t("session.noAttachments")}</p>
+        )}
+      </div>
     </article>
   );
 }

@@ -103,7 +103,6 @@ function formatPublicSession(schedule, mediaByScheduleId) {
     status: plain.status,
     closure_status: plain.closure_status,
     closed_at: plain.closed_at || null,
-    session_link: plain.session_link || null,
     display_status: resolvePublicDisplayStatus(schedule),
     is_closed: plain.closure_status === "CLOSED",
     attachments: formatClosureAttachments(schedule, mediaRows),

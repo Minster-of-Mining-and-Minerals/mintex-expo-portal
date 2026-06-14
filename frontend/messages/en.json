@@ -14,7 +14,7 @@
   },
   "PublicEvents": {
     "title": "Events & Sessions",
-    "subtitle": "Browse Golden Monday sessions grouped by event — upcoming, live, and completed sessions with closure materials when available.",
+    "subtitle": "View Golden Monday sessions grouped by event — upcoming, live, and completed sessions with closure materials when available.",
     "backHome": "Back to home",
     "error": "Could not load events. Please try again.",
     "retry": "Retry",
@@ -39,13 +39,9 @@
     "session": {
       "defaultTitle": "Session",
       "presenter": "Presenter",
-      "showDetails": "Tap for session details",
-      "hideDetails": "Tap to collapse",
       "scheduleStatus": "Schedule status",
       "closureStatus": "Closure status",
       "closedAt": "Closed at",
-      "joinLive": "Join live session",
-      "meetingLink": "Meeting link",
       "closureFiles": "Session closure files",
       "recording": "Session recording",
       "photos": "Session photos",
