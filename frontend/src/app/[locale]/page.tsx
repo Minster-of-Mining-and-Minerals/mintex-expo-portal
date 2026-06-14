@@ -55,7 +55,7 @@ export default function Home() {
 
           <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href="/events"
+              href="/browse-events"
               className="px-8 py-4 bg-primary text-white font-semibold rounded-xl border border-primary hover:bg-primary/90 transition-all duration-200 text-lg"
             >
               {t("actions.browseEvents")}

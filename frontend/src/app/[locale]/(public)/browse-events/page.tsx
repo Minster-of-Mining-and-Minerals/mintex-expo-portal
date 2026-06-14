@@ -1,5 +1,5 @@
 import PublicEventsPage from "@/features/public-portal/PublicEventsPage";
 
-export default function EventsPublicPage() {
+export default function BrowseEventsPublicPage() {
   return <PublicEventsPage />;
 }
