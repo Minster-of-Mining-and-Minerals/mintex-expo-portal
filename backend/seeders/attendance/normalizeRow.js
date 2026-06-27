@@ -61,7 +61,11 @@ function resolveGender(rawGender, defaultGender) {
 }
 
 function isValidEmail(email) {
-  return Boolean(email && EMAIL_REGEX.test(email));
+  if (!email || !EMAIL_REGEX.test(email)) return false;
+  const [local, domain] = email.split("@");
+  if (!local || !domain || local.endsWith(".") || local.startsWith(".")) return false;
+  if (domain.includes("..") || !domain.includes(".")) return false;
+  return true;
 }
 
 /**

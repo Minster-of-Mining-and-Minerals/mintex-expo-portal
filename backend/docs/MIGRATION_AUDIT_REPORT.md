@@ -266,6 +266,24 @@ Should drop entire schema cleanly via `schema/baseline/down.js`.
 
 ---
 
+## M. Verification Run (2026-06-12)
+
+Executed against local `development` database (`gemsdb`):
+
+| Step | Command | Result |
+|------|---------|--------|
+| Fresh install | `npm run db:fresh` | **PASS** — 1 migration, 9 seeders |
+| Rollback | `npm run migrate:undo` | **PASS** — baseline reverted in 0.2s, no FK errors |
+| Re-migrate | `npm run migrate` | **PASS** — baseline re-applied |
+| Re-seed | `npm run seed` | **PASS** — all 9 seeders idempotent |
+| Attendance CSV | `npm run seed:attendance-users:all:apply` | **PARTIAL** — 322 central + 1,539 sector users; 12 rows skipped (invalid phone/email) |
+
+**Post-seed counts:** ~1,862 users, 11 structures (1 Central + 10 child subcities auto-created).
+
+**Note:** Attendance CSV import requires a root **Central** structure before running (created manually in this verification run). Consider adding a `seed-structures` bootstrap seeder for fresh installs.
+
+---
+
 ## L. Files Delivered
 
 | Deliverable | Path |

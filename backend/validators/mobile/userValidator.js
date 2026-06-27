@@ -6,7 +6,7 @@ const mobileRole = Joi.string().valid("system_admin", "event_manager", "agent");
 const createUserSchema = Joi.object({
   name: Joi.string().trim().min(1).max(100).required(),
   email: Joi.string().email().required(),
-  gender: Joi.string().valid("MALE", "FEMALE").required(),
+  gender: Joi.string().valid("MALE", "FEMALE").optional(),
   phone: Joi.string().trim().max(50).allow("", null).optional(),
   role: mobileRole.required(),
   assignedBranchId: Joi.string().uuid().allow(null).optional(),

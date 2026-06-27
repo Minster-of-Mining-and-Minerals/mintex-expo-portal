@@ -256,6 +256,8 @@ const createUser = async (req, res) => {
   try {
 
     const { name, email, phone, role, assignedBranchId, gender } = req.body;
+    const effectiveGender =
+      gender === "MALE" || gender === "FEMALE" ? gender : "MALE";
 
     const apkRole = mapMobileRoleToApkRole(role);
 
@@ -409,7 +411,7 @@ const createUser = async (req, res) => {
 
         full_name: name,
 
-        gender,
+        gender: effectiveGender,
 
         email,
 

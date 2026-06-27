@@ -24,6 +24,7 @@ function formatMobileUser(user) {
     id: user.user_id,
     name: user.full_name,
     email: user.email,
+    gender: user.gender === "FEMALE" ? "FEMALE" : "MALE",
     role,
     enabled: Boolean(user.is_active),
     createdAt,
