@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { isEmptyContent } from "./issueDetailUtils";
 
 interface IssueInfoTileProps {
   title: string;
@@ -10,6 +11,8 @@ interface IssueInfoTileProps {
 }
 
 export function IssueInfoTile({ title, children, className }: IssueInfoTileProps) {
+  if (isEmptyContent(children)) return null;
+
   return (
     <div
       className={cn(

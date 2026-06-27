@@ -4,7 +4,10 @@ import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { IssueRecordSection } from "./IssueRecordSection";
 import { IssueInfoTile } from "./IssueInfoTile";
-import { ClosureMediaPreview } from "@/features/event-management/ClosureMediaPreview";
+import {
+  IssueAttachmentCard,
+  ISSUE_ATTACHMENT_GRID_CLASS,
+} from "./IssueAttachmentCard";
 import type { Issue, IssueEscalationRow } from "@/redux/types/issue";
 
 function escalationDirectionLabel(direction: IssueEscalationRow["direction"]) {
@@ -83,14 +86,13 @@ export function IssueDetailRecords({ issue }: IssueDetailRecordsProps) {
               {esc.note ? <IssueInfoTile title="Note">{esc.note}</IssueInfoTile> : null}
             </div>
             {(esc.attachments?.length ?? 0) > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div className={ISSUE_ATTACHMENT_GRID_CLASS}>
                 {esc.attachments!.map((row) =>
                   row.attachment ? (
-                    <ClosureMediaPreview
+                    <IssueAttachmentCard
                       key={row.escalation_attachment_id}
                       fileName={row.attachment.file_name}
                       filePath={row.attachment.file_path}
-                      compact
                     />
                   ) : null
                 )}
@@ -132,14 +134,13 @@ export function IssueDetailRecords({ issue }: IssueDetailRecordsProps) {
             <IssueInfoTile title="Action taken">{res.action_taken}</IssueInfoTile>
             {res.note ? <IssueInfoTile title="Note">{res.note}</IssueInfoTile> : null}
             {(res.attachments?.length ?? 0) > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div className={ISSUE_ATTACHMENT_GRID_CLASS}>
                 {res.attachments!.map((row) =>
                   row.attachment ? (
-                    <ClosureMediaPreview
+                    <IssueAttachmentCard
                       key={row.resolution_attachment_id}
                       fileName={row.attachment.file_name}
                       filePath={row.attachment.file_path}
-                      compact
                     />
                   ) : null
                 )}

@@ -44,6 +44,13 @@ export function IssueLocationPath({
     return buildDepartmentPath(flat, departmentId);
   }, [deptsResponse?.data, departmentId]);
 
+  const fallbackDepartmentName = issue.currentDepartment?.name?.trim() || "";
+  const hasPath = deptPath.length > 0 || fallbackDepartmentName.length > 0;
+
+  if (!hasPath) {
+    return null;
+  }
+
   const pathContent = deptPath.length ? (
     <span className="flex flex-wrap items-center gap-0.5">
       {deptPath.map((name, i) => (
@@ -60,7 +67,7 @@ export function IssueLocationPath({
       ))}
     </span>
   ) : (
-    <span>{issue.currentDepartment?.name || "—"}</span>
+    <span className="font-semibold text-primary">{fallbackDepartmentName}</span>
   );
 
   if (variant === "inline") {
@@ -80,7 +87,7 @@ export function IssueLocationPath({
       <div className="flex items-center gap-2 flex-wrap">
         <Building2 className="h-3.5 w-3.5 text-primary" />
         <span className="text-xs font-semibold text-muted-foreground">Structure</span>
-        <span>{issue.currentStructure?.name || "—"}</span>
+        <span>{issue.currentStructure?.name || ""}</span>
       </div>
       <div className="flex items-start gap-2 flex-wrap">
         <GitBranch className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
