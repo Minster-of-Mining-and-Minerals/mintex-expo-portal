@@ -21,6 +21,10 @@ export const PUBLIC_API_ENDPOINTS = new Set([
   "getParticipantByToken",
   "getPublicEventsCatalog",
   "getIssueByTicketNumber",
+  "requestOTP",
+  "verifyOTP",
+  "resetPassword",
+  "changePassword",
 ]);
 
 export function normalizePathWithoutLocale(pathname: string): string {

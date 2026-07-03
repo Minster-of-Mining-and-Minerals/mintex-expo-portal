@@ -12,6 +12,18 @@ function welcomeUser({ name, email, password, appName = process.env.APP_NAME || 
   };
 }
 
+function mobileApkAccessGranted({
+  name,
+  email,
+  roleLabel,
+  appName = process.env.APP_NAME || DEFAULT_APP_NAME,
+}) {
+  return {
+    subject: `Mobile app access granted - ${appName}`,
+    message: `Dear ${name},\n\nYou have been granted ${roleLabel} access in the ${appName} mobile app.\n\nSign in with your existing credentials:\nEmail: ${email}\n\nUse the password you already have for this account.`,
+  };
+}
+
 function passwordResetOtp({ otp, appName = process.env.APP_NAME || DEFAULT_APP_NAME }) {
   return {
     subject: `Password Reset OTP - ${appName}`,
@@ -60,6 +72,7 @@ function eventInvitation({
 
 module.exports = {
   welcomeUser,
+  mobileApkAccessGranted,
   passwordResetOtp,
   eventInvitation,
   INVITATION_SIGNOFF_NAME,

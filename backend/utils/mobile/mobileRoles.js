@@ -20,6 +20,10 @@ function isApkEventManager(apkRole) {
   return apkRole === "event_manager";
 }
 
+function isApkCheckInStaff(apkRole) {
+  return apkRole === "event_manager" || apkRole === "agent";
+}
+
 function requireApkRoles(...apkRoles) {
   return (req, res, next) => {
     if (!req.user?.apk_role || !apkRoles.includes(req.user.apk_role)) {
@@ -33,5 +37,6 @@ module.exports = {
   mapMobileRoleToApkRole,
   isApkAdmin,
   isApkEventManager,
+  isApkCheckInStaff,
   requireApkRoles,
 };

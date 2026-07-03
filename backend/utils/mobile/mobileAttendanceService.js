@@ -13,6 +13,7 @@ const {
 const { formatMobileSession } = require("./formatMobileSession");
 const { userCanReceiveSessionLink } = require("../userPermissions");
 const { isApkAdmin } = require("./mobileRoles");
+const { getMobileStaffScheduleStatusWhere } = require("./mobileSessionVisibility");
 const { getDescendantStructureIds } = require("../structureTree");
 
 const eventInclude = {
@@ -217,8 +218,10 @@ async function buildSessionWithBranchAttendance(schedule, options = {}) {
 }
 
 async function getVisibleScheduleWhere(user) {
+  const staffStatusWhere = getMobileStaffScheduleStatusWhere(user);
+
   if (isApkAdmin(user.apk_role)) {
-    return {};
+    return staffStatusWhere;
   }
 
   const rows = await EventParticipant.findAll({
@@ -227,9 +230,9 @@ async function getVisibleScheduleWhere(user) {
   });
   const scheduleIds = rows.map((row) => row.schedule_id);
   if (scheduleIds.length === 0) {
-    return { schedule_id: { [Op.in]: [] } };
+    return { schedule_id: { [Op.in]: [] }, ...staffStatusWhere };
   }
-  return { schedule_id: { [Op.in]: scheduleIds } };
+  return { schedule_id: { [Op.in]: scheduleIds }, ...staffStatusWhere };
 }
 
 function canViewBranch(user, branchId) {

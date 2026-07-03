@@ -17,6 +17,15 @@ async function isStructureInManagerSector(managerStructureId, targetStructureId)
   return sectorIds.includes(targetStructureId);
 }
 
+async function isUserInBranchTree(userStructureId, branchId) {
+  if (!userStructureId || !branchId) return false;
+  if (userStructureId === branchId) return true;
+  const branchTree = await getDescendantStructureIds(branchId);
+  if (branchTree.includes(userStructureId)) return true;
+  const userTree = await getDescendantStructureIds(userStructureId);
+  return userTree.includes(branchId);
+}
+
 function sectorStructureWhere(managerStructureId) {
   return getManagerSectorStructureIds(managerStructureId).then((ids) => ({
     structure_id: { [Op.in]: ids.length ? ids : [managerStructureId] },
@@ -26,5 +35,6 @@ function sectorStructureWhere(managerStructureId) {
 module.exports = {
   getManagerSectorStructureIds,
   isStructureInManagerSector,
+  isUserInBranchTree,
   sectorStructureWhere,
 };

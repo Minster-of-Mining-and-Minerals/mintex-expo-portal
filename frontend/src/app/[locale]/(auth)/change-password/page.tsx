@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -21,9 +21,10 @@ import { useSession } from "next-auth/react";
 import { Lock, ArrowLeftIcon, EyeIcon, EyeOffIcon, AlertCircle } from "lucide-react";
 import { performLogout } from "@/utils/logout";
 import { useBranding } from "@/providers/BrandingProvider";
-import { useChangePasswordMutation } from "@/redux/api/userApi";
+import { useChangePasswordMutation } from "@/redux/api/authApi";
 
 const passwordSchema = z.object({
+  email: z.string().email("Invalid email address"),
   current_password: z.string().min(1, "Current password is required"),
   new_password: z.string().min(8, "Password must be at least 8 characters"),
   confirm_password: z.string().min(1, "Please confirm your password"),
@@ -42,18 +43,29 @@ export default function ChangePasswordPage() {
   const [changePassword, { isLoading }] = useChangePasswordMutation();
   const [showPasswords, setShowPasswords] = useState(false);
 
+  const sessionEmail = session?.user?.email ?? "";
+  const isFirstLogin = session?.user?.is_first_logged_in;
+
   const form = useForm<PasswordFormValues>({
     resolver: zodResolver(passwordSchema),
     defaultValues: {
+      email: sessionEmail,
       current_password: "",
       new_password: "",
       confirm_password: "",
     },
   });
 
+  useEffect(() => {
+    if (sessionEmail) {
+      form.setValue("email", sessionEmail);
+    }
+  }, [sessionEmail, form]);
+
   const onSubmit = async (values: PasswordFormValues) => {
     try {
       await changePassword({
+        email: values.email,
         current_password: values.current_password,
         new_password: values.new_password,
         confirm_password: values.confirm_password,
@@ -61,13 +73,15 @@ export default function ChangePasswordPage() {
       }).unwrap();
 
       toast.success("Password changed successfully! Please log in with your new password.");
-      await performLogout();
+      if (isFirstLogin) {
+        await performLogout();
+      } else {
+        await performLogout("/login");
+      }
     } catch (error: any) {
       toast.error(error?.data?.message || "Failed to change password");
     }
   };
-
-  const isFirstLogin = session?.user?.is_first_logged_in;
 
   return (
     <div className="min-h-screen bg-[#F9FBFC] flex items-center justify-center px-4 py-12">
@@ -107,6 +121,9 @@ export default function ChangePasswordPage() {
         <div className="w-full px-8 lg:px-16 py-12 flex items-center justify-center">
           <div className="w-full max-w-md">
             <div className="text-center mb-8">
+              <div className="bg-golden-light/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Lock className="h-8 w-8 text-golden-dark" />
+              </div>
               <AuthBrandingTitle className="mb-4" />
               <h2 className="text-xl font-bold text-golden-dark mb-2">
                 {isFirstLogin ? "Security Update" : "Change Password"}
@@ -129,6 +146,25 @@ export default function ChangePasswordPage() {
 
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-golden-dark">Email Address</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="example@gov.et"
+                          readOnly={Boolean(sessionEmail)}
+                          {...field}
+                          className="h-14 border-golden-dark focus:ring-0"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <FormField
                   control={form.control}
                   name="current_password"
@@ -204,7 +240,7 @@ export default function ChangePasswordPage() {
                   className="w-full bg-golden-dark hover:bg-golden-dark/90 h-14 text-xl text-white font-semibold rounded-md shadow-md transition-all duration-200 mt-6"
                   disabled={isLoading}
                 >
-                  {isLoading ? "Processing..." : "Update & Log Out"}
+                  {isLoading ? "Processing..." : isFirstLogin ? "Update & Log Out" : "Update Password"}
                 </Button>
               </form>
             </Form>

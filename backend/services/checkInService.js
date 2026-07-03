@@ -25,16 +25,13 @@ class CheckInError extends Error {
   }
 }
 
-function resolveAttendanceStatus(schedule, now, checkInEnd) {
-  let attendanceStatus = "PRESENT";
-  const lateThreshold = new Date(
-    new Date(schedule.start_date).getTime() +
-      Number(schedule.late_after_minutes || 0) * 60000
-  );
-  if (now > checkInEnd || now > lateThreshold) {
-    attendanceStatus = "LATE";
+function resolveAttendanceStatus(_schedule, now, checkInEnd) {
+  // PRESENT: check_in_start … check_in_end (window enforced by assertCheckInWindow)
+  // LATE: after check_in_end while allow_late_check_in grace is still open
+  if (now <= checkInEnd) {
+    return "PRESENT";
   }
-  return attendanceStatus;
+  return "LATE";
 }
 
 function assertCheckInWindow(schedule, now) {
@@ -443,4 +440,6 @@ module.exports = {
   CheckInError,
   checkInByCode,
   checkInByQr,
+  resolveAttendanceStatus,
+  assertCheckInWindow,
 };

@@ -51,8 +51,25 @@ function mapMobileRoleToApkRole(mobileRole) {
   return MOBILE_TO_APK_ROLE[mobileRole] ?? null;
 }
 
+function formatMobileUserCandidate(user) {
+  const formatted = {
+    id: user.user_id,
+    name: user.full_name,
+    email: user.email,
+    gender: user.gender === "FEMALE" ? "FEMALE" : "MALE",
+    assignedBranchId: user.structure_id,
+  };
+
+  if (user.phone_number) {
+    formatted.phone = user.phone_number;
+  }
+
+  return formatted;
+}
+
 module.exports = {
   formatMobileUser,
+  formatMobileUserCandidate,
   mapApkRoleToMobileRole,
   mapMobileRoleToApkRole,
 };

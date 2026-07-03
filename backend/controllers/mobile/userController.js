@@ -14,8 +14,13 @@ const NotificationService = require("../../services/notifications/NotificationSe
 const {
   sendAccountCredentialsIfEligible,
 } = require("../../services/userAccountCredentialsService");
+const {
+  syncMobileStaffToActiveSchedules,
+} = require("../../services/mobileStaffScheduleSyncService");
 
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
+const { mobileApkAccessGranted } = require("../../services/notifications/templates");
+const { getDescendantStructureIds } = require("../../utils/structureTree");
 
 const { generateRandomPassword } = require("../../utils/password");
 
@@ -24,6 +29,8 @@ const { sendMobileError } = require("../../utils/mobile/mobileErrors");
 const {
 
   formatMobileUser,
+
+  formatMobileUserCandidate,
 
   mapMobileRoleToApkRole,
 
@@ -36,6 +43,8 @@ const {
   getManagerSectorStructureIds,
 
   isStructureInManagerSector,
+
+  isUserInBranchTree,
 
 } = require("../../utils/mobile/mobileUserSector");
 
@@ -102,6 +111,455 @@ async function canManageUser(actor, targetUser) {
   return false;
 
 }
+
+
+
+const APK_ROLE_LABELS = {
+  admin: "System Admin",
+  event_manager: "Event Manager",
+  agent: "Agent",
+};
+
+
+
+async function assertCanAssignMobileRole(actor, apkRole, assignedBranchId) {
+  if (isApkEventManager(actor.apk_role)) {
+    if (apkRole !== "agent") {
+      return {
+        ok: false,
+        status: 403,
+        code: "forbidden",
+        message: "Event managers can only assign agents.",
+      };
+    }
+
+    if (!actor.structure_id) {
+      return {
+        ok: false,
+        status: 403,
+        code: "forbidden",
+        message: "Your account is not linked to a sector.",
+      };
+    }
+
+    if (
+      !assignedBranchId ||
+      !(await isStructureInManagerSector(actor.structure_id, assignedBranchId))
+    ) {
+      return {
+        ok: false,
+        status: 403,
+        code: "forbidden",
+        message: "You can only assign agents within your sector.",
+      };
+    }
+  } else if (!isApkAdmin(actor.apk_role)) {
+    return {
+      ok: false,
+      status: 403,
+      code: "forbidden",
+      message: "You cannot assign mobile roles.",
+    };
+  }
+
+  if (
+    (apkRole === "event_manager" || apkRole === "agent") &&
+    !assignedBranchId
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      code: "validation_error",
+      message: "assignedBranchId is required for event managers and agents.",
+    };
+  }
+
+  return { ok: true };
+}
+
+
+
+const listCandidates = async (req, res) => {
+
+  try {
+
+    const { role, branchId, search } = req.query;
+
+    const targetRole = role || "agent";
+
+    const apkRole = mapMobileRoleToApkRole(targetRole);
+
+    if (!apkRole) {
+
+      return sendMobileError(res, 400, "validation_error", "Invalid role filter.");
+
+    }
+
+
+
+    const where = {
+
+      is_active: true,
+
+      apk_role: null,
+
+      structure_id: { [Op.ne]: null },
+
+    };
+
+
+
+    if (isApkEventManager(req.user.apk_role)) {
+
+      if (apkRole !== "agent") {
+
+        return sendMobileError(
+
+          res,
+
+          403,
+
+          "forbidden",
+
+          "Event managers can only assign agents."
+
+        );
+
+      }
+
+
+
+      if (!req.user.structure_id) {
+
+        return sendMobileError(
+
+          res,
+
+          403,
+
+          "forbidden",
+
+          "Your account is not linked to a sector."
+
+        );
+
+      }
+
+
+
+      const sectorIds = await getManagerSectorStructureIds(req.user.structure_id);
+
+      where.structure_id = { [Op.in]: sectorIds };
+
+    } else if (isApkAdmin(req.user.apk_role)) {
+
+      if (branchId) {
+
+        const branchIds = await getDescendantStructureIds(branchId);
+
+        where.structure_id = { [Op.in]: branchIds };
+
+      }
+
+    } else {
+
+      return sendMobileError(res, 403, "forbidden", "You do not have permission to list users.");
+
+    }
+
+
+
+    const term = String(search || "").trim();
+
+    if (term) {
+
+      where[Op.or] = [
+
+        { full_name: { [Op.iLike]: `%${term}%` } },
+
+        { email: { [Op.iLike]: `%${term}%` } },
+
+      ];
+
+    }
+
+
+
+    const rows = await User.findAll({
+
+      where,
+
+      order: [["full_name", "ASC"]],
+
+      limit: 200,
+
+    });
+
+
+
+    return res.status(200).json(rows.map(formatMobileUserCandidate));
+
+  } catch (error) {
+
+    console.error("Mobile listCandidates error:", error);
+
+    return sendMobileError(res, 500, "internal_error", "Internal server error.");
+
+  }
+
+};
+
+
+
+const assignExistingUser = async (req, res) => {
+
+  const t = await sequelize.transaction();
+
+  try {
+
+    const { userId, role, assignedBranchId } = req.body;
+
+    const apkRole = mapMobileRoleToApkRole(role);
+
+
+
+    if (!apkRole) {
+
+      await t.rollback();
+
+      return sendMobileError(res, 400, "validation_error", "Invalid role.");
+
+    }
+
+
+
+    const permission = await assertCanAssignMobileRole(
+
+      req.user,
+
+      apkRole,
+
+      assignedBranchId
+
+    );
+
+    if (!permission.ok) {
+
+      await t.rollback();
+
+      return sendMobileError(
+
+        res,
+
+        permission.status,
+
+        permission.code,
+
+        permission.message
+
+      );
+
+    }
+
+
+
+    const branch = await Structure.findByPk(assignedBranchId, { transaction: t });
+
+    if (!branch) {
+
+      await t.rollback();
+
+      return sendMobileError(res, 400, "validation_error", "Branch not found.");
+
+    }
+
+
+
+    const user = await User.findByPk(userId, { transaction: t });
+
+    if (!user || !user.is_active) {
+
+      await t.rollback();
+
+      return sendMobileError(res, 404, "not_found", "User not found.");
+
+    }
+
+
+
+    if (user.apk_role) {
+
+      await t.rollback();
+
+      return sendMobileError(
+
+        res,
+
+        409,
+
+        "already_assigned",
+
+        "This user already has a mobile app role."
+
+      );
+
+    }
+
+
+
+    if (!user.structure_id) {
+
+      await t.rollback();
+
+      return sendMobileError(
+
+        res,
+
+        400,
+
+        "not_eligible",
+
+        "User must already belong to a branch before being assigned a mobile role."
+
+      );
+
+    }
+
+
+
+    if (isApkEventManager(req.user.apk_role)) {
+
+      if (!(await isStructureInManagerSector(req.user.structure_id, user.structure_id))) {
+
+        await t.rollback();
+
+        return sendMobileError(
+
+          res,
+
+          403,
+
+          "forbidden",
+
+          "You can only assign users within your sector."
+
+        );
+
+      }
+
+    } else if (isApkAdmin(req.user.apk_role)) {
+
+      if (!(await isUserInBranchTree(user.structure_id, assignedBranchId))) {
+
+        await t.rollback();
+
+        return sendMobileError(
+
+          res,
+
+          400,
+
+          "not_eligible",
+
+          "Selected user is not in the chosen branch sector."
+
+        );
+
+      }
+
+    }
+
+
+
+    await user.update(
+
+      {
+
+        apk_role: apkRole,
+
+        structure_id: assignedBranchId,
+
+        updated_at: new Date(),
+
+      },
+
+      { transaction: t }
+
+    );
+
+
+
+    await t.commit();
+
+
+
+    try {
+      await syncMobileStaffToActiveSchedules(
+        user.user_id,
+        apkRole,
+        assignedBranchId
+      );
+    } catch (syncError) {
+      console.error("Mobile assignExistingUser schedule sync error:", syncError);
+    }
+
+
+
+    try {
+
+      const roleLabel = APK_ROLE_LABELS[apkRole] || apkRole;
+
+      const { subject, message } = mobileApkAccessGranted({
+
+        name: user.full_name,
+
+        email: user.email,
+
+        roleLabel,
+
+        appName: process.env.APP_NAME || DEFAULT_APP_NAME,
+
+      });
+
+      await NotificationService.sendSync({
+
+        type: "MOBILE_APK_ACCESS_GRANTED",
+
+        recipient: user.email,
+
+        phone: user.phone_number || undefined,
+
+        subject,
+
+        message,
+
+        createdBy: req.user?.user_id,
+
+      });
+
+    } catch (notifyError) {
+
+      console.error("Mobile assignExistingUser notification error:", notifyError);
+
+    }
+
+
+
+    const formatted = formatMobileUser(user);
+
+    return res.status(200).json(formatted);
+
+  } catch (error) {
+
+    if (!t.finished) await t.rollback();
+
+    console.error("Mobile assignExistingUser error:", error);
+
+    return sendMobileError(res, 500, "internal_error", "Internal server error.");
+
+  }
+
+};
 
 
 
@@ -440,6 +898,18 @@ const createUser = async (req, res) => {
 
 
     try {
+      await syncMobileStaffToActiveSchedules(
+        user.user_id,
+        apkRole,
+        assignedBranchId ?? null
+      );
+    } catch (syncError) {
+      console.error("Mobile createUser schedule sync error:", syncError);
+    }
+
+
+
+    try {
       await sendAccountCredentialsIfEligible(user.user_id, {
         plainPassword: password,
         createdBy: req.user?.user_id,
@@ -694,7 +1164,7 @@ const deleteUser = async (req, res) => {
 
     await user.update(
 
-      { is_active: false, apk_role: null, structure_id: null },
+      { apk_role: null, updated_at: new Date() },
 
       { transaction: t }
 
@@ -720,11 +1190,15 @@ const deleteUser = async (req, res) => {
 
 module.exports = {
 
+  listCandidates,
+
   listUsers,
 
   getUser,
 
   createUser,
+
+  assignExistingUser,
 
   updateUser,
 

@@ -26,6 +26,9 @@ const {
   sendAccountCredentialsIfEligible,
   sendAccountCredentialsForUsers,
 } = require("./userAccountCredentialsService");
+const {
+  syncMobileStaffToActiveSchedules,
+} = require("./mobileStaffScheduleSyncService");
 
 async function getRoleOrThrow(code) {
   if (!isValidMobileApkRole(code)) {
@@ -206,6 +209,22 @@ async function addUsersToMobileApkRole(code, userIds = []) {
 
   await User.update({ apk_role: code }, { where: { user_id: uniqueIds } });
   await sendAccountCredentialsForUsers(uniqueIds);
+
+  for (const user of users) {
+    try {
+      await syncMobileStaffToActiveSchedules(
+        user.user_id,
+        code,
+        user.structure_id
+      );
+    } catch (syncError) {
+      console.error(
+        `Web addUsersToMobileApkRole schedule sync error (${user.user_id}):`,
+        syncError
+      );
+    }
+  }
+
   return getMobileApkRoleByCode(code);
 }
 
@@ -248,6 +267,17 @@ async function assignMobileApkRole(userId, apkRole) {
   await getRoleOrThrow(apkRole);
   await user.update({ apk_role: apkRole });
   await sendAccountCredentialsIfEligible(userId);
+
+  try {
+    await syncMobileStaffToActiveSchedules(
+      userId,
+      apkRole,
+      user.structure_id
+    );
+  } catch (syncError) {
+    console.error("Web assignMobileApkRole schedule sync error:", syncError);
+  }
+
   return getUserWithApkRole(userId);
 }
 

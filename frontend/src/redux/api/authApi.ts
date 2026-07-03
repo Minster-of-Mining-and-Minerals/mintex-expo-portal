@@ -116,6 +116,23 @@ export const authApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+
+    changePassword: builder.mutation<
+      { success: boolean; message: string },
+      {
+        email: string;
+        current_password: string;
+        new_password: string;
+        confirm_password: string;
+        confirm_change: boolean;
+      }
+    >({
+      query: (body) => ({
+        url: "/auth/change-password",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -127,4 +144,5 @@ export const {
   useRequestOTPMutation,
   useVerifyOTPMutation,
   useResetPasswordMutation,
+  useChangePasswordMutation,
 } = authApi;

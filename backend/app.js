@@ -22,6 +22,7 @@ const permissionRoute = require("./routers/user/permissionRoutes");
 const permissionGroupRoute = require("./routers/user/permissionGroupRoutes");
 const changePasswordRoutes = require("./routers/user/passwordChangeRoutes");
 const forgotPasswordRoutes = require("./routers/user/forgotPasswordRoutes");
+const changePasswordAuthRoutes = require("./routers/user/changePasswordAuthRoutes");
 
 // Cron Service
 const { initCronJobs } = require("./services/cronService");
@@ -192,6 +193,7 @@ app.use("/api/roles", roleRoute);
 app.use("/api/user-roles", userRoleRoute);
 app.use("/api/auth", authRoute);
 app.use("/api/auth/forgot-password", forgotPasswordRoutes);
+app.use("/api/auth/change-password", changePasswordAuthRoutes);
 app.use("/api/change-password", changePasswordRoutes);
 app.use("/api/permissions", permissionRoute);
 app.use("/api/permission-groups", permissionGroupRoute);

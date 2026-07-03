@@ -4,6 +4,7 @@ const { EventSchedule, Event, EventParticipant } = require("../../models");
 const { sendMobileError } = require("../../utils/mobile/mobileErrors");
 const { formatMobileSession } = require("../../utils/mobile/formatMobileSession");
 const { isApkAdmin } = require("../../utils/mobile/mobileRoles");
+const { getMobileStaffScheduleStatusWhere } = require("../../utils/mobile/mobileSessionVisibility");
 const { userCanReceiveSessionLink } = require("../../utils/userPermissions");
 
 const eventInclude = {
@@ -42,7 +43,9 @@ async function userCanAccessSchedule(user, scheduleId) {
 const listSessions = async (req, res) => {
   try {
     const scheduleIds = await getVisibleScheduleIds(req.user);
-    const where = {};
+    const where = {
+      ...getMobileStaffScheduleStatusWhere(req.user),
+    };
 
     if (scheduleIds !== null) {
       if (scheduleIds.length === 0) {
