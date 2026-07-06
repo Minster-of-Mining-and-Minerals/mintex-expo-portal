@@ -59,6 +59,28 @@ async function testUnicodeMessage() {
   assert(amharic.length < 670, "Amharic within unicode limit");
 }
 
+async function testUnicodeGatewayParams() {
+  console.log("\nUnicode gateway params (no network)");
+  const provider = new SmsProvider();
+  const cfg = {
+    username: "user",
+    password: "pass",
+    from: "6384",
+  };
+
+  const gsmParams = provider.buildGatewayParams(cfg, "251912345678", "Hello");
+  assert(gsmParams.coding == null, "GSM message omits coding");
+  assert(gsmParams.charset == null, "GSM message omits charset");
+
+  const unicodeParams = provider.buildGatewayParams(
+    cfg,
+    "251912345678",
+    "ሰላም"
+  );
+  assert(unicodeParams.coding === 2, "Unicode message sets coding=2");
+  assert(unicodeParams.charset === "UTF-8", "Unicode message sets charset=UTF-8");
+}
+
 async function testProviderValidation() {
   console.log("\nSmsProvider validation (no network)");
   const provider = new SmsProvider();
@@ -192,6 +214,7 @@ async function main() {
 
   await testPhoneFormatting();
   await testUnicodeMessage();
+  await testUnicodeGatewayParams();
   await testProviderValidation();
   await testTimeoutHandling();
   await testGatewayHealthCheck();

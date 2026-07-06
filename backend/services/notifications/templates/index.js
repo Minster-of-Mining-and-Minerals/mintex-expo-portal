@@ -3,7 +3,7 @@
 const { DEFAULT_APP_NAME } = require("../../../utils/organizationBranding");
 
 const INVITATION_SIGNOFF_NAME =
-  process.env.INVITATION_SIGNOFF_NAME || "Land Authority Event Management";
+  process.env.INVITATION_SIGNOFF_NAME || "LDAP Event Management";
 
 function welcomeUser({ name, email, password, appName = process.env.APP_NAME || DEFAULT_APP_NAME }) {
   return {

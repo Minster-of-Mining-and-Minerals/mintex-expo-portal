@@ -8,6 +8,7 @@ const {
   formatPhoneNumber,
   validatePhoneNumber,
   validateSmsMessage,
+  containsUnicode,
 } = require("../utils/formatPhoneNumber");
 const { classifySmsNetworkError } = require("../smsGatewayHealth");
 
@@ -37,13 +38,33 @@ class SmsProvider extends NotificationProvider {
     return cfg;
   }
 
-  buildRequestPayload(cfg, phone, message) {
-    return {
+  buildGatewayParams(cfg, phone, message) {
+    const params = {
       username: cfg.username,
-      password: "***",
+      password: cfg.password,
       to: phone,
       from: cfg.from,
       text: message,
+    };
+
+    if (containsUnicode(message)) {
+      params.coding = 2;
+      params.charset = "UTF-8";
+    }
+
+    return params;
+  }
+
+  buildRequestPayload(cfg, phone, message) {
+    const params = this.buildGatewayParams(cfg, phone, message);
+    return {
+      username: params.username,
+      password: "***",
+      to: params.to,
+      from: params.from,
+      text: params.text,
+      ...(params.coding != null ? { coding: params.coding } : {}),
+      ...(params.charset ? { charset: params.charset } : {}),
     };
   }
 
@@ -88,22 +109,18 @@ class SmsProvider extends NotificationProvider {
     }
 
     const message = String(payload.message);
+    const gatewayParams = this.buildGatewayParams(cfg, phone, message);
     const requestPayload = this.buildRequestPayload(cfg, phone, message);
     const messageId = uuidv4();
+    const encoding = gatewayParams.coding === 2 ? "UCS-2" : "GSM-7";
 
     logger.info(
-      `SmsProvider: sending to ${phone} via ${cfg.baseUrl} (messageId=${messageId})`
+      `SmsProvider: sending to ${phone} via ${cfg.baseUrl} (messageId=${messageId}, encoding=${encoding})`
     );
 
     try {
       const response = await axios.get(cfg.baseUrl, {
-        params: {
-          username: cfg.username,
-          password: cfg.password,
-          to: phone,
-          from: cfg.from,
-          text: message,
-        },
+        params: gatewayParams,
         timeout: SMS_TIMEOUT_MS,
         responseType: "text",
         transformResponse: [(data) => data],
