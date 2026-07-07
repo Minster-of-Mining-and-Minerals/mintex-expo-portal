@@ -20,6 +20,7 @@ const {
   isMondayDateString,
   getAppTimeZone,
 } = require("../utils/datetime");
+const { assertPortalSessionTimeWindow } = require("../utils/portalSessionTime");
 const {
   isValidScheduleWindow,
   parseScheduleDate,
@@ -132,6 +133,8 @@ function validatePastRegistrationFields(input, options = {}) {
   if (!isMondayDateString(sessionDate)) {
     throw buildServiceError("Session date must be a Monday.");
   }
+
+  assertPortalSessionTimeWindow(startTime, endTime);
 
   const start = zonedLocalDateTimeToUtc(sessionDate, startTime);
   const end = zonedLocalDateTimeToUtc(sessionDate, endTime);
@@ -269,13 +272,17 @@ async function listActiveEventsForRegistration() {
   });
 }
 
-function classifyMediaType(mimetype) {
+function classifyMediaType(mimetype, mediaTypeOverride = null) {
+  if (mediaTypeOverride === "REFERENCE_DOCUMENT") {
+    return "REFERENCE_DOCUMENT";
+  }
   return String(mimetype || "").startsWith(VIDEO_MIME_PREFIX)
     ? "RECORDING"
     : "SESSION_PHOTO";
 }
 
-async function persistUploadedFiles(files, transaction) {
+async function persistUploadedFiles(files, transaction, options = {}) {
+  const { mediaTypeOverride = null } = options;
   const uploadDir = path.join("uploads", "attachments");
   if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
@@ -300,7 +307,7 @@ async function persistUploadedFiles(files, transaction) {
 
     saved.push({
       attachment,
-      mediaType: classifyMediaType(file.mimetype),
+      mediaType: classifyMediaType(file.mimetype, mediaTypeOverride),
     });
   }
 
@@ -341,6 +348,7 @@ async function submitPastEventRegistration(input) {
   }
 
   const files = input.files || [];
+  const referenceFiles = input.reference_files || [];
   if (!files.length) {
     throw buildServiceError("At least one image or video attachment is required.");
   }
@@ -367,6 +375,12 @@ async function submitPastEventRegistration(input) {
 
     const rootStructure = await getRootStructure(transaction);
     const savedFiles = await persistUploadedFiles(files, transaction);
+    const savedReferenceFiles = referenceFiles.length
+      ? await persistUploadedFiles(referenceFiles, transaction, {
+          mediaTypeOverride: "REFERENCE_DOCUMENT",
+        })
+      : [];
+    const allSavedFiles = [...savedFiles, ...savedReferenceFiles];
 
     const recordingCandidate = savedFiles.find(
       (item) => item.mediaType === "RECORDING"
@@ -429,11 +443,13 @@ async function submitPastEventRegistration(input) {
       start_date: schedule.start_date,
       end_date: schedule.end_date,
       publication_status: "DRAFT",
-      attachments_count: savedFiles.length,
+      attachments_count: allSavedFiles.length,
+      reference_documents_count: savedReferenceFiles.length,
     };
   } catch (error) {
     await transaction.rollback();
     cleanupTempFiles(files);
+    cleanupTempFiles(referenceFiles);
     throw error;
   }
 }
@@ -472,6 +488,10 @@ function formatPastPortalSubmission(schedule) {
     .filter((item) => item.media_type === "SESSION_PHOTO")
     .map((item) => item.attachment);
 
+  const reference_documents = attachments
+    .filter((item) => item.media_type === "REFERENCE_DOCUMENT")
+    .map((item) => item.attachment);
+
   return {
     schedule_id: plain.schedule_id,
     event_id: plain.event_id,
@@ -489,6 +509,7 @@ function formatPastPortalSubmission(schedule) {
     attachments_count: attachments.length,
     recording,
     photos,
+    reference_documents,
   };
 }
 
@@ -570,8 +591,12 @@ async function listPastPortalSubmissions(params = {}) {
  */
 async function updatePastPortalSubmission(scheduleId, input) {
   const files = input.files || [];
+  const referenceFiles = input.reference_files || [];
   const removeIds = parseRemoveAttachmentIds(input.remove_attachment_ids);
   const validated = validatePastRegistrationFields(input);
+
+  const isRequiredMediaType = (mediaType) =>
+    mediaType === "RECORDING" || mediaType === "SESSION_PHOTO";
 
   const transaction = await sequelize.transaction();
 
@@ -602,9 +627,11 @@ async function updatePastPortalSubmission(scheduleId, input) {
       );
     }
 
-    const remainingCount =
-      existingMedia.length - removableMedia.length + files.length;
-    if (remainingCount < 1) {
+    const remainingRequiredMedia =
+      existingMedia.filter((row) => isRequiredMediaType(row.media_type)).length -
+      removableMedia.filter((row) => isRequiredMediaType(row.media_type)).length +
+      files.length;
+    if (remainingRequiredMedia < 1) {
       throw buildServiceError(
         "At least one image or video attachment must remain after the update."
       );
@@ -619,6 +646,12 @@ async function updatePastPortalSubmission(scheduleId, input) {
     const savedFiles = files.length
       ? await persistUploadedFiles(files, transaction)
       : [];
+    const savedReferenceFiles = referenceFiles.length
+      ? await persistUploadedFiles(referenceFiles, transaction, {
+          mediaTypeOverride: "REFERENCE_DOCUMENT",
+        })
+      : [];
+    const allSavedFiles = [...savedFiles, ...savedReferenceFiles];
 
     const now = nowUtc();
     await schedule.update(
@@ -640,7 +673,7 @@ async function updatePastPortalSubmission(scheduleId, input) {
       { transaction }
     );
 
-    for (const item of savedFiles) {
+    for (const item of allSavedFiles) {
       await EventClosureMedia.create(
         {
           event_closure_media_id: uuidv4(),
@@ -663,6 +696,7 @@ async function updatePastPortalSubmission(scheduleId, input) {
   } catch (error) {
     await transaction.rollback();
     cleanupTempFiles(files);
+    cleanupTempFiles(referenceFiles);
     throw error;
   }
 }

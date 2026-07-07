@@ -73,6 +73,7 @@ export function PastPortalSubmissionEditDialog({
   const [endTime, setEndTime] = useState("");
   const [submitterName, setSubmitterName] = useState("");
   const [newFiles, setNewFiles] = useState<File[]>([]);
+  const [newReferenceFiles, setNewReferenceFiles] = useState<File[]>([]);
   const [removeAttachmentIds, setRemoveAttachmentIds] = useState<string[]>([]);
 
   const events = eventsData?.data ?? [];
@@ -91,6 +92,7 @@ export function PastPortalSubmissionEditDialog({
     setEndTime(endParts.time);
     setSubmitterName(submission.submitter_name || "");
     setNewFiles([]);
+    setNewReferenceFiles([]);
     setRemoveAttachmentIds([]);
   }, [submission, open]);
 
@@ -104,6 +106,13 @@ export function PastPortalSubmissionEditDialog({
       items.unshift(submission.recording);
     }
     return items.filter(
+      (item) => !removeAttachmentIds.includes(item.attachment_id)
+    );
+  }, [submission, removeAttachmentIds]);
+
+  const existingReferenceDocuments = useMemo(() => {
+    if (!submission) return [];
+    return (submission.reference_documents || []).filter(
       (item) => !removeAttachmentIds.includes(item.attachment_id)
     );
   }, [submission, removeAttachmentIds]);
@@ -142,6 +151,7 @@ export function PastPortalSubmissionEditDialog({
         submitter_name: submitterName.trim(),
         remove_attachment_ids: removeAttachmentIds,
         files: newFiles,
+        reference_files: newReferenceFiles,
       }).unwrap();
 
       toast.success("Submission updated successfully");
@@ -159,6 +169,7 @@ export function PastPortalSubmissionEditDialog({
   const allAttachments = [
     ...(submission.recording ? [submission.recording] : []),
     ...submission.photos,
+    ...(submission.reference_documents || []),
   ].filter(
     (item, index, array) =>
       array.findIndex((entry) => entry.attachment_id === item.attachment_id) ===
@@ -302,7 +313,7 @@ export function PastPortalSubmissionEditDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-files">Add attachments</Label>
+            <Label htmlFor="edit-files">Add photos or videos</Label>
             <Input
               id="edit-files"
               type="file"
@@ -310,6 +321,26 @@ export function PastPortalSubmissionEditDialog({
               multiple
               onChange={(e) => setNewFiles(Array.from(e.target.files || []))}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="edit-reference-files">
+              Add reference documents (optional)
+            </Label>
+            <Input
+              id="edit-reference-files"
+              type="file"
+              accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              multiple
+              onChange={(e) =>
+                setNewReferenceFiles(Array.from(e.target.files || []))
+              }
+            />
+            {existingReferenceDocuments.length > 0 && (
+              <p className="text-xs text-slate-500">
+                {existingReferenceDocuments.length} reference document(s) kept.
+              </p>
+            )}
           </div>
 
           <DialogFooter>

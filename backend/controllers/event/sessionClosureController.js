@@ -365,6 +365,125 @@ const uploadStructurePhotos = async (req, res) => {
 };
 
 /**
+ * POST optional reference documents (PPT, PDF, etc.) for a session
+ */
+const uploadReferenceDocuments = async (req, res) => {
+  const t = await sequelize.transaction();
+  try {
+    const { scheduleId } = req.params;
+    const { attachment_ids } = req.body;
+
+    if (!isUuid(scheduleId)) {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message: "Invalid schedule ID format",
+      });
+    }
+
+    if (!userHasPermission(req, "session_closure", "upload_recording")) {
+      await t.rollback();
+      return res.status(403).json({
+        success: false,
+        message: "Access denied: session_closure:upload_recording required",
+      });
+    }
+
+    const schedule = await loadScheduleWithEvent(scheduleId, t);
+    if (!schedule) {
+      await t.rollback();
+      return res.status(404).json({
+        success: false,
+        message: "Schedule not found",
+      });
+    }
+
+    if (schedule.closure_status === "CLOSED") {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message: "Cannot upload reference documents for a closed session",
+      });
+    }
+
+    await syncSessionClosureStatus(scheduleId, t);
+    await schedule.reload({ transaction: t });
+
+    if (schedule.closure_status !== "PENDING_CLOSURE") {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message:
+          "Session is not in the closure phase. Complete the schedule first.",
+      });
+    }
+
+    const ids = Array.isArray(attachment_ids)
+      ? attachment_ids.map(String)
+      : [];
+    if (!ids.length) {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message: "At least one attachment_id is required",
+      });
+    }
+
+    for (const attachmentId of ids) {
+      if (!isUuid(attachmentId)) {
+        await t.rollback();
+        return res.status(400).json({
+          success: false,
+          message: "Each attachment_id must be a valid UUID",
+        });
+      }
+
+      const attachment = await Attachment.findByPk(attachmentId, {
+        transaction: t,
+      });
+      if (!attachment) {
+        await t.rollback();
+        return res.status(404).json({
+          success: false,
+          message: `Attachment not found: ${attachmentId}`,
+        });
+      }
+
+      await EventClosureMedia.create(
+        {
+          event_closure_media_id: uuidv4(),
+          schedule_id: scheduleId,
+          structure_id: null,
+          media_type: "REFERENCE_DOCUMENT",
+          attachment_id: attachmentId,
+          uploaded_by: req.user.user_id,
+          created_at: new Date(),
+        },
+        { transaction: t }
+      );
+    }
+
+    await t.commit();
+
+    const data = await buildClosurePayload(scheduleId, { includeMedia: true });
+
+    return res.status(200).json({
+      success: true,
+      message: "Reference documents uploaded successfully",
+      data,
+    });
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    console.error("Error uploading reference documents:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to upload reference documents",
+      error: error.message,
+    });
+  }
+};
+
+/**
  * POST finalize / close session (event creator only)
  */
 const finalizeSessionClosure = async (req, res) => {
@@ -453,5 +572,6 @@ module.exports = {
   getSessionClosure,
   uploadRecording,
   uploadStructurePhotos,
+  uploadReferenceDocuments,
   finalizeSessionClosure,
 };

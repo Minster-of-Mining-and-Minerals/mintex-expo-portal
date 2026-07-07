@@ -8,6 +8,10 @@ router.use(authenticateToken);
 router.get("/", sessionClosureController.getSessionClosure);
 router.post("/recording", sessionClosureController.uploadRecording);
 router.post("/photos", sessionClosureController.uploadStructurePhotos);
+router.post(
+  "/reference-documents",
+  sessionClosureController.uploadReferenceDocuments
+);
 router.post("/finalize", sessionClosureController.finalizeSessionClosure);
 
 module.exports = router;

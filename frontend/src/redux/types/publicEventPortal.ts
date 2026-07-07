@@ -17,6 +17,7 @@ export type PublicSessionClosureAttachments = {
     structure_name: string;
     attachment: PublicSessionAttachment;
   }[];
+  documents: PublicSessionAttachment[];
 };
 
 export type PublicEventSession = {

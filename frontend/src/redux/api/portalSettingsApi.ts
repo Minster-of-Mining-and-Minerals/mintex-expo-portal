@@ -43,6 +43,12 @@ export type PastPortalSubmission = {
     file_path: string;
     url: string;
   }>;
+  reference_documents: Array<{
+    attachment_id: string;
+    file_name: string;
+    file_path: string;
+    url: string;
+  }>;
 };
 
 export type PastPortalSubmissionsResponse = {
@@ -65,6 +71,7 @@ export type SubmitPastEventRegistrationBody = {
   end_time: string;
   submitter_name: string;
   files: File[];
+  reference_files?: File[];
 };
 
 export const portalSettingsApi = baseApi.injectEndpoints({
@@ -130,9 +137,10 @@ export const portalSettingsApi = baseApi.injectEndpoints({
         submitter_name: string;
         remove_attachment_ids?: string[];
         files?: File[];
+        reference_files?: File[];
       }
     >({
-      query: ({ scheduleId, files = [], remove_attachment_ids = [], ...fields }) => {
+      query: ({ scheduleId, files = [], reference_files = [], remove_attachment_ids = [], ...fields }) => {
         const formData = new FormData();
         Object.entries(fields).forEach(([key, value]) => {
           formData.append(key, value);
@@ -144,6 +152,7 @@ export const portalSettingsApi = baseApi.injectEndpoints({
           );
         }
         files.forEach((file) => formData.append("files", file));
+        reference_files.forEach((file) => formData.append("reference_files", file));
 
         return {
           url: `/portal-settings/past-registrations/${scheduleId}`,
@@ -213,6 +222,9 @@ export const portalSettingsApi = baseApi.injectEndpoints({
         formData.append("end_time", data.end_time);
         formData.append("submitter_name", data.submitter_name);
         data.files.forEach((file) => formData.append("files", file));
+        (data.reference_files || []).forEach((file) =>
+          formData.append("reference_files", file)
+        );
 
         return {
           url: "/public/past-event-registration",

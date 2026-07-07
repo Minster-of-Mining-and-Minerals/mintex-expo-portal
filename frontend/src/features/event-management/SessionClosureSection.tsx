@@ -5,6 +5,7 @@ import {
   useGetSessionClosureQuery,
   useUploadSessionRecordingMutation,
   useUploadSessionPhotosMutation,
+  useUploadReferenceDocumentsMutation,
   useFinalizeSessionClosureMutation,
 } from "@/redux/api/sessionClosureApi";
 import { useAuth } from "@/hooks/use-auth";
@@ -20,6 +21,7 @@ import {
   Video,
   ImageIcon,
   AlertCircle,
+  FileText,
 } from "lucide-react";
 import { ClosureMediaPreview } from "./ClosureMediaPreview";
 import type { SessionClosureMediaItem } from "@/redux/types/event";
@@ -92,6 +94,7 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
   const { user, hasPermission } = useAuth();
   const [recordingIds, setRecordingIds] = useState<string[]>([]);
   const [photoIds, setPhotoIds] = useState<string[]>([]);
+  const [referenceDocIds, setReferenceDocIds] = useState<string[]>([]);
 
   const canAccess =
     hasPermission("SESSION_CLOSURE:ACCESS") ||
@@ -106,6 +109,8 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
     useUploadSessionRecordingMutation();
   const [uploadPhotos, { isLoading: uploadingPhotos }] =
     useUploadSessionPhotosMutation();
+  const [uploadReferenceDocuments, { isLoading: uploadingReferenceDocs }] =
+    useUploadReferenceDocumentsMutation();
   const [finalize, { isLoading: finalizing }] =
     useFinalizeSessionClosureMutation();
 
@@ -214,6 +219,26 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
     }
   };
 
+  const handleSaveReferenceDocuments = async () => {
+    if (referenceDocIds.length === 0) {
+      toast.error("Please upload at least one reference document");
+      return;
+    }
+    try {
+      await uploadReferenceDocuments({
+        scheduleId,
+        attachment_ids: referenceDocIds,
+      }).unwrap();
+      toast.success("Reference documents saved");
+      setReferenceDocIds([]);
+    } catch (err: unknown) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Failed to save reference documents";
+      toast.error(message);
+    }
+  };
+
   const handleFinalize = async () => {
     if (
       !window.confirm(
@@ -241,10 +266,14 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
     closure.media,
     closure.required_structures
   );
+  const referenceDocuments = closure.media.filter(
+    (m) => m.media_type === "REFERENCE_DOCUMENT"
+  );
   const hasScheduleRecording = Boolean(closure.schedule.recordingAttachment);
   const hasSubmissions =
     recordings.length > 0 ||
     hasScheduleRecording ||
+    referenceDocuments.length > 0 ||
     structureSections.some((s) => s.photos.length > 0);
 
   const checklistItems: Array<{
@@ -378,6 +407,43 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
         </div>
       )}
 
+      {canUploadRecording && (
+        <div className="border rounded-lg p-4 space-y-3">
+          <h3 className="font-semibold flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Reference documents (optional)
+          </h3>
+          <p className="text-sm text-gray-500">
+            Upload slides, PDFs, or other session materials. This does not replace
+            the required recording or photos.
+          </p>
+          {referenceDocuments.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {referenceDocuments.map((item) => (
+                <ClosureMediaCard
+                  key={item.event_closure_media_id}
+                  item={item}
+                />
+              ))}
+            </div>
+          )}
+          <FileUploadField
+            id={`session-closure-reference-docs-${scheduleId}`}
+            label="Upload reference documents"
+            value={referenceDocIds}
+            onChange={setReferenceDocIds}
+            accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            multiple
+          />
+          <Button
+            onClick={handleSaveReferenceDocuments}
+            disabled={uploadingReferenceDocs || referenceDocIds.length === 0}
+          >
+            {uploadingReferenceDocs ? "Saving…" : "Save reference documents"}
+          </Button>
+        </div>
+      )}
+
       {canUploadPhotos && userStructureRequirement && (
         <div className="border rounded-lg p-4 space-y-3">
           <h3 className="font-semibold flex items-center gap-2">
@@ -494,6 +560,27 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
                       item={item}
                     />
                   ))}
+              </div>
+            </div>
+          )}
+
+          {referenceDocuments.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-[#094C81]" />
+                <h4 className="font-semibold text-gray-800">Reference documents</h4>
+                <Badge variant="secondary" className="text-xs">
+                  {referenceDocuments.length} file
+                  {referenceDocuments.length !== 1 ? "s" : ""}
+                </Badge>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {referenceDocuments.map((item) => (
+                  <ClosureMediaCard
+                    key={item.event_closure_media_id}
+                    item={item}
+                  />
+                ))}
               </div>
             </div>
           )}

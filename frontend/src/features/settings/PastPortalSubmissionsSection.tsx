@@ -285,10 +285,16 @@ export function PastPortalSubmissionsSection() {
                       <Video className="h-3.5 w-3.5" />
                       {item.recording ? "1 recording" : "No recording"}
                     </span>
+                    <span>
+                      {(item.reference_documents?.length ?? 0)} reference doc
+                      {(item.reference_documents?.length ?? 0) === 1 ? "" : "s"}
+                    </span>
                     <span>{item.attachments_count} total file(s)</span>
                   </div>
 
-                  {(item.recording || item.photos.length > 0) && (
+                  {(item.recording ||
+                    item.photos.length > 0 ||
+                    (item.reference_documents?.length ?? 0) > 0) && (
                     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {item.recording && (
                         <ClosureMediaPreview
@@ -301,6 +307,13 @@ export function PastPortalSubmissionsSection() {
                           key={photo.attachment_id}
                           fileName={photo.file_name}
                           filePath={photo.file_path}
+                        />
+                      ))}
+                      {(item.reference_documents || []).map((doc) => (
+                        <ClosureMediaPreview
+                          key={doc.attachment_id}
+                          fileName={doc.file_name}
+                          filePath={doc.file_path}
                         />
                       ))}
                     </div>

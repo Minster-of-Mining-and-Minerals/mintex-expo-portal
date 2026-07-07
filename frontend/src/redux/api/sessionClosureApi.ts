@@ -55,6 +55,22 @@ export const sessionClosureApi = baseApi.injectEndpoints({
                 "SessionClosure",
             ],
         }),
+
+        uploadReferenceDocuments: builder.mutation<
+            SessionClosureData,
+            { scheduleId: string; attachment_ids: string[] }
+        >({
+            query: ({ scheduleId, attachment_ids }) => ({
+                url: `/event-schedules/${scheduleId}/closure/reference-documents`,
+                method: "POST",
+                body: { attachment_ids },
+            }),
+            transformResponse: (response: { data: SessionClosureData }) => response.data,
+            invalidatesTags: (_r, _e, { scheduleId }) => [
+                { type: "Schedules", id: scheduleId },
+                "SessionClosure",
+            ],
+        }),
     }),
 });
 
@@ -62,5 +78,6 @@ export const {
     useGetSessionClosureQuery,
     useUploadSessionRecordingMutation,
     useUploadSessionPhotosMutation,
+    useUploadReferenceDocumentsMutation,
     useFinalizeSessionClosureMutation,
 } = sessionClosureApi;

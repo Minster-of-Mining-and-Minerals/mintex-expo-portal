@@ -22,7 +22,15 @@ import {
   useGetPastRegistrationEventsQuery,
   useSubmitPastEventRegistrationMutation,
 } from "@/redux/api/portalSettingsApi";
-import { ChevronLeft, Upload, CalendarDays, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, Upload, CalendarDays, CheckCircle2, FileText } from "lucide-react";
+import {
+  PORTAL_SESSION_DEFAULT_END,
+  PORTAL_SESSION_DEFAULT_START,
+  PORTAL_SESSION_WINDOW_END,
+  PORTAL_SESSION_WINDOW_START,
+  addMinutesToTime,
+  getDefaultPortalEndTime,
+} from "@/lib/portalSessionTime";
 
 function isMondayDateString(dateStr: string): boolean {
   const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -53,10 +61,11 @@ export default function PastEventRegistrationPage() {
   const [topic, setTopic] = useState("");
   const [presenter, setPresenter] = useState("");
   const [sessionDate, setSessionDate] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
+  const [startTime, setStartTime] = useState(PORTAL_SESSION_DEFAULT_START);
+  const [endTime, setEndTime] = useState(PORTAL_SESSION_DEFAULT_END);
   const [submitterName, setSubmitterName] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [referenceFiles, setReferenceFiles] = useState<File[]>([]);
   const [submitted, setSubmitted] = useState(false);
 
   const events = eventsData?.data ?? [];
@@ -71,11 +80,19 @@ export default function PastEventRegistrationPage() {
     setTopic("");
     setPresenter("");
     setSessionDate("");
-    setStartTime("");
-    setEndTime("");
+    setStartTime(PORTAL_SESSION_DEFAULT_START);
+    setEndTime(PORTAL_SESSION_DEFAULT_END);
     setSubmitterName("");
     setFiles([]);
+    setReferenceFiles([]);
     setSubmitted(false);
+  };
+
+  const onStartTimeChange = (value: string) => {
+    setStartTime(value);
+    if (value) {
+      setEndTime(getDefaultPortalEndTime(value));
+    }
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -124,6 +141,7 @@ export default function PastEventRegistrationPage() {
         end_time: endTime,
         submitter_name: submitterName.trim(),
         files,
+        reference_files: referenceFiles,
       }).unwrap();
 
       setSubmitted(true);
@@ -276,8 +294,10 @@ export default function PastEventRegistrationPage() {
               <Input
                 id="start_time"
                 type="time"
+                min={PORTAL_SESSION_WINDOW_START}
+                max={PORTAL_SESSION_WINDOW_END}
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => onStartTimeChange(e.target.value)}
               />
             </div>
 
@@ -286,11 +306,14 @@ export default function PastEventRegistrationPage() {
               <Input
                 id="end_time"
                 type="time"
+                min={PORTAL_SESSION_WINDOW_START}
+                max={PORTAL_SESSION_WINDOW_END}
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
               />
             </div>
           </div>
+          <p className="text-xs text-slate-500">{t("hints.sessionTimeWindow")}</p>
 
           <div className="space-y-2">
             <Label htmlFor="submitter_name">{t("fields.submitterName")}</Label>
@@ -322,6 +345,37 @@ export default function PastEventRegistrationPage() {
                       <span className="text-xs text-slate-400">
                         ({Math.round(file.size / 1024)} KB)
                       </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="reference_files">{t("fields.referenceDocuments")}</Label>
+            <div className="rounded-xl border border-dashed border-slate-300 p-4">
+              <Input
+                id="reference_files"
+                type="file"
+                accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.odt,.odp,.ods,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                multiple
+                onChange={(e) =>
+                  setReferenceFiles(Array.from(e.target.files || []))
+                }
+              />
+              <p className="mt-2 text-xs text-slate-500">
+                {t("hints.referenceDocuments")}
+              </p>
+              {referenceFiles.length > 0 && (
+                <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                  {referenceFiles.map((file) => (
+                    <li
+                      key={`${file.name}-${file.size}`}
+                      className="flex items-center gap-2"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-primary" />
+                      {file.name}
                     </li>
                   ))}
                 </ul>

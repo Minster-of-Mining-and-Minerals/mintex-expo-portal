@@ -65,3 +65,17 @@ test("validatePastRegistrationFields rejects future end time", () => {
     /past sessions/
   );
 });
+
+test("assertPortalSessionTimeWindow enforces Ethiopian morning window", () => {
+  const { assertPortalSessionTimeWindow } = require("../utils/portalSessionTime");
+
+  assert.doesNotThrow(() => assertPortalSessionTimeWindow("09:00", "10:30"));
+  assert.throws(
+    () => assertPortalSessionTimeWindow("07:00", "08:30"),
+    /07:30/
+  );
+  assert.throws(
+    () => assertPortalSessionTimeWindow("14:00", "15:30"),
+    /15:00/
+  );
+});

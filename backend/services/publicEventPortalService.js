@@ -75,6 +75,7 @@ function formatClosureAttachments(schedule, mediaRows) {
 
   const recordingFromMedia = media.find((m) => m.media_type === "RECORDING");
   const photos = media.filter((m) => m.media_type === "SESSION_PHOTO");
+  const documents = media.filter((m) => m.media_type === "REFERENCE_DOCUMENT");
 
   const recording = recordingFromSchedule || recordingFromMedia?.attachment || null;
 
@@ -86,6 +87,9 @@ function formatClosureAttachments(schedule, mediaRows) {
         structure_name: p.structure?.name || "Session photo",
         attachment: p.attachment,
       })),
+    documents: documents
+      .filter((d) => d.attachment)
+      .map((d) => d.attachment),
   };
 }
 

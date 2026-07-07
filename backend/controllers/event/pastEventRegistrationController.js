@@ -13,6 +13,21 @@ const {
 } = require("../../services/pastEventRegistrationService");
 const { validate: isUuid } = require("uuid");
 
+function getUploadedMediaFiles(req) {
+  if (Array.isArray(req.files)) return req.files;
+  return req.files?.files || [];
+}
+
+function getUploadedReferenceFiles(req) {
+  if (Array.isArray(req.files)) return [];
+  return req.files?.reference_files || [];
+}
+
+function cleanupUploadedFiles(req) {
+  cleanupTempFiles(getUploadedMediaFiles(req));
+  cleanupTempFiles(getUploadedReferenceFiles(req));
+}
+
 const getConfig = async (_req, res) => {
   try {
     const { getPortalSettings } = require("../../services/portalSettingsService");
@@ -55,7 +70,8 @@ const submitRegistration = async (req, res) => {
       start_time: req.body?.start_time,
       end_time: req.body?.end_time,
       submitter_name: req.body?.submitter_name,
-      files: req.files || [],
+      files: getUploadedMediaFiles(req),
+      reference_files: getUploadedReferenceFiles(req),
     });
 
     return res.status(201).json({
@@ -65,9 +81,7 @@ const submitRegistration = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    if (req.files?.length) {
-      cleanupTempFiles(req.files);
-    }
+    cleanupUploadedFiles(req);
 
     const status = error.status || 500;
     return res.status(status).json({
@@ -109,7 +123,8 @@ const updateSubmission = async (req, res) => {
       end_time: req.body?.end_time,
       submitter_name: req.body?.submitter_name,
       remove_attachment_ids: req.body?.remove_attachment_ids,
-      files: req.files || [],
+      files: getUploadedMediaFiles(req),
+      reference_files: getUploadedReferenceFiles(req),
     });
 
     return res.status(200).json({
@@ -118,9 +133,7 @@ const updateSubmission = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    if (req.files?.length) {
-      cleanupTempFiles(req.files);
-    }
+    cleanupUploadedFiles(req);
 
     const status = error.status || 500;
     return res.status(status).json({

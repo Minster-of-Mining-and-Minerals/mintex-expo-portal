@@ -22,6 +22,7 @@ import {
   FileImage,
   Layers,
   Video,
+  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +86,9 @@ function SessionCard({
   const hasAttachments =
     session.is_closed &&
     session.attachments &&
-    (session.attachments.recording || session.attachments.photos.length > 0);
+    (session.attachments.recording ||
+      session.attachments.photos.length > 0 ||
+      (session.attachments.documents?.length ?? 0) > 0);
 
   return (
     <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -174,6 +177,25 @@ function SessionCard({
                         compact
                       />
                     </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(session.attachments.documents?.length ?? 0) > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5" />
+                  {t("session.referenceDocuments")}
+                </p>
+                <div className="space-y-2">
+                  {session.attachments.documents.map((doc) => (
+                    <ClosureMediaPreview
+                      key={doc.attachment_id}
+                      fileName={doc.file_name}
+                      filePath={doc.file_path}
+                      compact
+                    />
                   ))}
                 </div>
               </div>

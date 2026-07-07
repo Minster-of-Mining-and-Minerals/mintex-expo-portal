@@ -15,7 +15,7 @@ export interface SessionClosureMediaItem {
     event_closure_media_id: string;
     schedule_id: string;
     structure_id?: string | null;
-    media_type: "RECORDING" | "SESSION_PHOTO";
+    media_type: "RECORDING" | "SESSION_PHOTO" | "REFERENCE_DOCUMENT";
     attachment_id: string;
     uploaded_by: string;
     created_at: string;

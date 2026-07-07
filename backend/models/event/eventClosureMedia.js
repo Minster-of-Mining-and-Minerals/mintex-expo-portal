@@ -39,7 +39,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
       },
       media_type: {
-        type: DataTypes.ENUM("RECORDING", "SESSION_PHOTO"),
+        type: DataTypes.ENUM("RECORDING", "SESSION_PHOTO", "REFERENCE_DOCUMENT"),
         allowNull: false,
       },
       attachment_id: {

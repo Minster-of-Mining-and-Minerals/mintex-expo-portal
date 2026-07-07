@@ -2,7 +2,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-const allowedTypes = [
+const mediaTypes = [
   "image/jpeg",
   "image/png",
   "image/webp",
@@ -11,6 +11,19 @@ const allowedTypes = [
   "video/webm",
   "video/quicktime",
   "video/x-msvideo",
+];
+
+const documentTypes = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.presentation",
+  "application/vnd.oasis.opendocument.spreadsheet",
 ];
 
 const tempUploadDir = path.join(__dirname, "../public/uploads/temp");
@@ -31,23 +44,42 @@ const storage = multer.diskStorage({
   },
 });
 
-const fileFilter = (_req, file, cb) => {
-  if (allowedTypes.includes(file.mimetype)) {
-    cb(null, true);
+const fileFilter = (req, file, cb) => {
+  if (file.fieldname === "files") {
+    if (mediaTypes.includes(file.mimetype)) {
+      cb(null, true);
+      return;
+    }
+    cb(
+      new Error(
+        `Unsupported media file: ${file.originalname}. Upload images or videos only.`
+      ),
+      false
+    );
     return;
   }
-  cb(
-    new Error(
-      `Unsupported file format: ${file.originalname}. Upload images or videos only.`
-    ),
-    false
-  );
+
+  if (file.fieldname === "reference_files") {
+    if (documentTypes.includes(file.mimetype)) {
+      cb(null, true);
+      return;
+    }
+    cb(
+      new Error(
+        `Unsupported reference file: ${file.originalname}. Upload PDF, PowerPoint, Word, or Excel files only.`
+      ),
+      false
+    );
+    return;
+  }
+
+  cb(new Error(`Unexpected upload field: ${file.fieldname}`), false);
 };
 
 const pastEventUpload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 100 * 1024 * 1024, files: 10 },
+  limits: { fileSize: 100 * 1024 * 1024, files: 15 },
 });
 
 module.exports = pastEventUpload;

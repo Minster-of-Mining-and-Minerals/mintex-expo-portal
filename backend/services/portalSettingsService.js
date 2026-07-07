@@ -37,7 +37,7 @@ async function getPortalSettings() {
     return cachedSettings;
   }
 
-  const { SystemPortalSettings } = require("../../models");
+  const { SystemPortalSettings } = require("../models");
   let row = await SystemPortalSettings.findByPk(PORTAL_SETTINGS_ROW_ID);
 
   if (!row) {
@@ -58,7 +58,7 @@ async function isPastEventRegistrationEnabled() {
 }
 
 async function updatePortalSettings(patch) {
-  const { SystemPortalSettings } = require("../../models");
+  const { SystemPortalSettings } = require("../models");
   let row = await SystemPortalSettings.findByPk(PORTAL_SETTINGS_ROW_ID);
 
   if (!row) {
