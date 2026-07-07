@@ -21,3 +21,47 @@ test("zonedLocalDateTimeToUtc builds instants for org timezone", () => {
   assert.ok(end > start);
   assert.equal(calendarDayKey(start), calendarDayKey(end));
 });
+
+test("validatePastRegistrationFields rejects non-Monday dates", () => {
+  const { validatePastRegistrationFields } = require("../services/pastEventRegistrationService");
+
+  assert.throws(
+    () =>
+      validatePastRegistrationFields({
+        event_id: "00000000-0000-4000-8000-000000000001",
+        topic: "Topic",
+        presenter: "Presenter",
+        session_date: "2026-07-07",
+        start_time: "09:00",
+        end_time: "11:00",
+        submitter_name: "Tester",
+      }),
+    /Monday/
+  );
+});
+
+test("validatePastRegistrationFields rejects future end time", () => {
+  const { validatePastRegistrationFields } = require("../services/pastEventRegistrationService");
+
+  const futureMonday = new Date();
+  futureMonday.setFullYear(futureMonday.getFullYear() + 1);
+  while (futureMonday.getDay() !== 1) {
+    futureMonday.setDate(futureMonday.getDate() + 1);
+  }
+  const pad = (value) => String(value).padStart(2, "0");
+  const sessionDate = `${futureMonday.getFullYear()}-${pad(futureMonday.getMonth() + 1)}-${pad(futureMonday.getDate())}`;
+
+  assert.throws(
+    () =>
+      validatePastRegistrationFields({
+        event_id: "00000000-0000-4000-8000-000000000001",
+        topic: "Topic",
+        presenter: "Presenter",
+        session_date: sessionDate,
+        start_time: "09:00",
+        end_time: "11:00",
+        submitter_name: "Tester",
+      }),
+    /past sessions/
+  );
+});

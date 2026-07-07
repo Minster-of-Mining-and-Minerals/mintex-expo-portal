@@ -2,10 +2,14 @@
 
 const {
   listActiveEventsForRegistration,
+  listActiveEventsForAdmin,
   submitPastEventRegistration,
+  updatePastPortalSubmission,
+  deletePastPortalSubmission,
   cleanupTempFiles,
   listPastPortalSubmissions,
 } = require("../../services/pastEventRegistrationService");
+const { validate: isUuid } = require("uuid");
 
 const getConfig = async (_req, res) => {
   try {
@@ -70,10 +74,91 @@ const submitRegistration = async (req, res) => {
   }
 };
 
+const listAdminEvents = async (_req, res) => {
+  try {
+    const events = await listActiveEventsForAdmin();
+    return res.status(200).json({ success: true, data: events });
+  } catch (error) {
+    const status = error.status || 500;
+    return res.status(status).json({
+      success: false,
+      message: error.message || "Could not load events",
+    });
+  }
+};
+
+const updateSubmission = async (req, res) => {
+  try {
+    const { scheduleId } = req.params;
+    if (!isUuid(scheduleId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid schedule ID format",
+      });
+    }
+
+    const result = await updatePastPortalSubmission(scheduleId, {
+      event_id: req.body?.event_id,
+      topic: req.body?.topic,
+      presenter: req.body?.presenter,
+      session_date: req.body?.session_date,
+      start_time: req.body?.start_time,
+      end_time: req.body?.end_time,
+      submitter_name: req.body?.submitter_name,
+      remove_attachment_ids: req.body?.remove_attachment_ids,
+      files: req.files || [],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Past portal submission updated successfully",
+      data: result,
+    });
+  } catch (error) {
+    if (req.files?.length) {
+      cleanupTempFiles(req.files);
+    }
+
+    const status = error.status || 500;
+    return res.status(status).json({
+      success: false,
+      message: error.message || "Could not update past portal submission",
+    });
+  }
+};
+
+const deleteSubmission = async (req, res) => {
+  try {
+    const { scheduleId } = req.params;
+    if (!isUuid(scheduleId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid schedule ID format",
+      });
+    }
+
+    await deletePastPortalSubmission(scheduleId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Past portal submission deleted successfully",
+    });
+  } catch (error) {
+    const status = error.status || 500;
+    return res.status(status).json({
+      success: false,
+      message: error.message || "Could not delete past portal submission",
+    });
+  }
+};
+
 module.exports = {
   getConfig,
   listEvents,
+  listAdminEvents,
   submitRegistration,
+  updateSubmission,
+  deleteSubmission,
   listSubmissions: async (req, res) => {
     try {
       const result = await listPastPortalSubmissions({

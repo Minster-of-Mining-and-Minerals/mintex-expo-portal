@@ -102,6 +102,63 @@ export const portalSettingsApi = baseApi.injectEndpoints({
       }),
       providesTags: ["PortalSettings"],
     }),
+    getPortalAdminEvents: builder.query<
+      { success: boolean; data: PastRegistrationEventOption[] },
+      void
+    >({
+      query: () => "/portal-settings/events",
+      providesTags: ["PortalSettings"],
+    }),
+    updatePastPortalSubmission: builder.mutation<
+      { success: boolean; message: string; data: PastPortalSubmission },
+      {
+        scheduleId: string;
+        event_id: string;
+        topic: string;
+        presenter: string;
+        session_date: string;
+        start_time: string;
+        end_time: string;
+        submitter_name: string;
+        remove_attachment_ids?: string[];
+        files?: File[];
+      }
+    >({
+      query: ({ scheduleId, files = [], remove_attachment_ids = [], ...fields }) => {
+        const formData = new FormData();
+        Object.entries(fields).forEach(([key, value]) => {
+          formData.append(key, value);
+        });
+        if (remove_attachment_ids.length) {
+          formData.append(
+            "remove_attachment_ids",
+            JSON.stringify(remove_attachment_ids)
+          );
+        }
+        files.forEach((file) => formData.append("files", file));
+
+        return {
+          url: `/portal-settings/past-registrations/${scheduleId}`,
+          method: "PUT",
+          body: formData,
+          prepareHeaders: (headers: Headers) => {
+            headers.delete("content-type");
+            return headers;
+          },
+        };
+      },
+      invalidatesTags: ["PortalSettings"],
+    }),
+    deletePastPortalSubmission: builder.mutation<
+      { success: boolean; message: string },
+      string
+    >({
+      query: (scheduleId) => ({
+        url: `/portal-settings/past-registrations/${scheduleId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["PortalSettings"],
+    }),
     getPastRegistrationConfig: builder.query<
       { success: boolean; data: { enabled: boolean } },
       void
@@ -149,6 +206,9 @@ export const {
   useGetPublicPortalConfigQuery,
   useUpdatePortalSettingsMutation,
   useGetPastPortalSubmissionsQuery,
+  useGetPortalAdminEventsQuery,
+  useUpdatePastPortalSubmissionMutation,
+  useDeletePastPortalSubmissionMutation,
   useGetPastRegistrationConfigQuery,
   useGetPastRegistrationEventsQuery,
   useSubmitPastEventRegistrationMutation,

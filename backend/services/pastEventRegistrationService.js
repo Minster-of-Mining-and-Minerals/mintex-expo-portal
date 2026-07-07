@@ -57,12 +57,20 @@ async function getRootStructure(transaction) {
   return root;
 }
 
-async function assertMaxOneSessionPerDay(eventId, startDate, transaction) {
+async function assertMaxOneSessionPerDay(
+  eventId,
+  startDate,
+  transaction,
+  excludeScheduleId = null
+) {
   const dayKey = calendarDayKey(startDate, getAppTimeZone());
   const candidates = await EventSchedule.findAll({
     where: {
       event_id: eventId,
       status: { [Op.ne]: "CANCELLED" },
+      ...(excludeScheduleId
+        ? { schedule_id: { [Op.ne]: excludeScheduleId } }
+        : {}),
     },
     attributes: ["schedule_id", "start_date"],
     transaction,
@@ -80,6 +88,156 @@ async function assertMaxOneSessionPerDay(eventId, startDate, transaction) {
       );
     }
   }
+}
+
+function parseRemoveAttachmentIds(raw) {
+  if (raw == null || raw === "") return [];
+  if (Array.isArray(raw)) return raw.map(String);
+  try {
+    const parsed = JSON.parse(String(raw));
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return String(raw)
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+  }
+}
+
+function validatePastRegistrationFields(input, options = {}) {
+  const { requireSubmitter = true } = options;
+
+  const eventId = String(input.event_id || "").trim();
+  const topic = String(input.topic || "").trim();
+  const presenter = String(input.presenter || "").trim();
+  const sessionDate = String(input.session_date || "").trim();
+  const startTime = String(input.start_time || "").trim();
+  const endTime = String(input.end_time || "").trim();
+  const submitterName = String(input.submitter_name || "").trim();
+
+  if (!eventId) throw buildServiceError("Event is required.");
+  if (!topic) throw buildServiceError("Session topic is required.");
+  if (!presenter) throw buildServiceError("Presenter is required.");
+  if (!sessionDate) throw buildServiceError("Session date is required.");
+  if (!startTime) throw buildServiceError("Start time is required.");
+  if (!endTime) throw buildServiceError("End time is required.");
+  if (requireSubmitter && !submitterName) {
+    throw buildServiceError("Submitter name is required.");
+  }
+
+  if (!isMondayDateString(sessionDate)) {
+    throw buildServiceError("Session date must be a Monday.");
+  }
+
+  const start = zonedLocalDateTimeToUtc(sessionDate, startTime);
+  const end = zonedLocalDateTimeToUtc(sessionDate, endTime);
+
+  if (!start || !end) {
+    throw buildServiceError("Invalid session date or time.");
+  }
+
+  if (start >= end) {
+    throw buildServiceError("End time must be after start time.");
+  }
+
+  if (!isValidScheduleWindow(start, end)) {
+    throw buildServiceError(
+      "Session must stay within the same calendar day and cannot exceed 24 hours."
+    );
+  }
+
+  const now = nowUtc();
+  if (end.getTime() >= now.getTime()) {
+    throw buildServiceError("Only past sessions can be registered.");
+  }
+
+  return {
+    eventId,
+    topic,
+    presenter,
+    sessionDate,
+    startTime,
+    endTime,
+    submitterName,
+    start,
+    end,
+  };
+}
+
+async function loadPastPortalSchedule(scheduleId, transaction = null) {
+  const schedule = await EventSchedule.findByPk(scheduleId, {
+    include: [
+      {
+        model: Event,
+        as: "event",
+        attributes: ["event_id", "title"],
+      },
+      {
+        model: EventClosureMedia,
+        as: "closureMedia",
+        include: [{ model: Attachment, as: "attachment" }],
+      },
+      {
+        model: Attachment,
+        as: "recordingAttachment",
+        required: false,
+      },
+    ],
+    transaction,
+  });
+
+  if (!schedule || schedule.registration_source !== "PUBLIC_PAST") {
+    throw buildServiceError("Past portal submission not found.", 404);
+  }
+
+  return schedule;
+}
+
+async function deleteAttachmentFiles(attachment, transaction) {
+  if (!attachment) return;
+  const filePath = attachment.file_path;
+  await attachment.destroy({ transaction });
+  try {
+    if (filePath && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  } catch {
+    // ignore file cleanup errors
+  }
+}
+
+async function syncRecordingAttachmentId(schedule, transaction) {
+  const mediaRows = await EventClosureMedia.findAll({
+    where: { schedule_id: schedule.schedule_id },
+    include: [{ model: Attachment, as: "attachment", required: true }],
+    order: [["created_at", "ASC"]],
+    transaction,
+  });
+
+  const recordingRow = mediaRows.find((row) => row.media_type === "RECORDING");
+  const recordingId = recordingRow?.attachment_id || null;
+
+  await schedule.update(
+    { recording_attachment_id: recordingId, updated_at: new Date() },
+    { transaction }
+  );
+}
+
+async function listActiveEventsForAdmin() {
+  const events = await Event.findAll({
+    where: { is_active: true },
+    attributes: ["event_id", "title", "structure_id"],
+    order: [["title", "ASC"]],
+  });
+
+  return events.map((event) => {
+    const plain = event.get({ plain: true });
+    return {
+      event_id: plain.event_id,
+      title: plain.title,
+      structure_id: plain.structure_id,
+    };
+  });
 }
 
 async function listActiveEventsForRegistration() {
@@ -183,47 +341,15 @@ async function submitPastEventRegistration(input) {
     throw buildServiceError("At least one image or video attachment is required.");
   }
 
-  const eventId = String(input.event_id || "").trim();
-  const topic = String(input.topic || "").trim();
-  const presenter = String(input.presenter || "").trim();
-  const sessionDate = String(input.session_date || "").trim();
-  const startTime = String(input.start_time || "").trim();
-  const endTime = String(input.end_time || "").trim();
-  const submitterName = String(input.submitter_name || "").trim();
-
-  if (!eventId) throw buildServiceError("Event is required.");
-  if (!topic) throw buildServiceError("Session topic is required.");
-  if (!presenter) throw buildServiceError("Presenter is required.");
-  if (!sessionDate) throw buildServiceError("Session date is required.");
-  if (!startTime) throw buildServiceError("Start time is required.");
-  if (!endTime) throw buildServiceError("End time is required.");
-  if (!submitterName) throw buildServiceError("Submitter name is required.");
-
-  if (!isMondayDateString(sessionDate)) {
-    throw buildServiceError("Session date must be a Monday.");
-  }
-
-  const start = zonedLocalDateTimeToUtc(sessionDate, startTime);
-  const end = zonedLocalDateTimeToUtc(sessionDate, endTime);
-
-  if (!start || !end) {
-    throw buildServiceError("Invalid session date or time.");
-  }
-
-  if (start >= end) {
-    throw buildServiceError("End time must be after start time.");
-  }
-
-  if (!isValidScheduleWindow(start, end)) {
-    throw buildServiceError(
-      "Session must stay within the same calendar day and cannot exceed 24 hours."
-    );
-  }
-
-  const now = nowUtc();
-  if (end.getTime() >= now.getTime()) {
-    throw buildServiceError("Only past sessions can be registered.");
-  }
+  const validated = validatePastRegistrationFields(input);
+  const {
+    eventId,
+    topic,
+    presenter,
+    submitterName,
+    start,
+    end,
+  } = validated;
 
   const transaction = await sequelize.transaction();
 
@@ -242,6 +368,7 @@ async function submitPastEventRegistration(input) {
       (item) => item.mediaType === "RECORDING"
     );
 
+    const now = nowUtc();
     const schedule = await EventSchedule.create(
       {
         schedule_id: uuidv4(),
@@ -413,11 +540,165 @@ async function listPastPortalSubmissions(params = {}) {
   };
 }
 
+/**
+ * @param {string} scheduleId
+ * @param {{
+ *   event_id: string;
+ *   topic: string;
+ *   presenter: string;
+ *   session_date: string;
+ *   start_time: string;
+ *   end_time: string;
+ *   submitter_name: string;
+ *   files?: import('multer').File[];
+ *   remove_attachment_ids?: string[]|string;
+ * }} input
+ */
+async function updatePastPortalSubmission(scheduleId, input) {
+  const files = input.files || [];
+  const removeIds = parseRemoveAttachmentIds(input.remove_attachment_ids);
+  const validated = validatePastRegistrationFields(input);
+
+  const transaction = await sequelize.transaction();
+
+  try {
+    const schedule = await loadPastPortalSchedule(scheduleId, transaction);
+
+    const event = await Event.findByPk(validated.eventId, { transaction });
+    if (!event || !event.is_active) {
+      throw buildServiceError("Selected event was not found or is inactive.", 404);
+    }
+
+    await assertMaxOneSessionPerDay(
+      validated.eventId,
+      validated.start,
+      transaction,
+      schedule.schedule_id
+    );
+
+    const existingMedia = schedule.closureMedia || [];
+    const removableMedia = existingMedia.filter((row) =>
+      removeIds.includes(String(row.attachment_id))
+    );
+
+    if (removableMedia.length !== removeIds.length) {
+      throw buildServiceError(
+        "One or more attachments could not be found on this submission.",
+        400
+      );
+    }
+
+    const remainingCount =
+      existingMedia.length - removableMedia.length + files.length;
+    if (remainingCount < 1) {
+      throw buildServiceError(
+        "At least one image or video attachment must remain after the update."
+      );
+    }
+
+    for (const mediaRow of removableMedia) {
+      await mediaRow.destroy({ transaction });
+      await deleteAttachmentFiles(mediaRow.attachment, transaction);
+    }
+
+    const rootStructure = await getRootStructure(transaction);
+    const savedFiles = files.length
+      ? await persistUploadedFiles(files, transaction)
+      : [];
+
+    const now = nowUtc();
+    await schedule.update(
+      {
+        event_id: validated.eventId,
+        topic: validated.topic,
+        title: validated.topic,
+        presenter: validated.presenter,
+        start_date: validated.start,
+        end_date: validated.end,
+        check_in_start: validated.start,
+        check_in_end: validated.end,
+        submitter_name: validated.submitterName,
+        status: "COMPLETED",
+        closure_status: "CLOSED",
+        closed_at: schedule.closed_at || now,
+        updated_at: now,
+      },
+      { transaction }
+    );
+
+    for (const item of savedFiles) {
+      await EventClosureMedia.create(
+        {
+          event_closure_media_id: uuidv4(),
+          schedule_id: schedule.schedule_id,
+          structure_id: rootStructure.structure_id,
+          media_type: item.mediaType,
+          attachment_id: item.attachment.attachment_id,
+          uploaded_by: null,
+          created_at: now,
+        },
+        { transaction }
+      );
+    }
+
+    await syncRecordingAttachmentId(schedule, transaction);
+    await transaction.commit();
+
+    const updated = await loadPastPortalSchedule(scheduleId);
+    return formatPastPortalSubmission(updated);
+  } catch (error) {
+    await transaction.rollback();
+    cleanupTempFiles(files);
+    throw error;
+  }
+}
+
+async function deletePastPortalSubmission(scheduleId) {
+  const transaction = await sequelize.transaction();
+
+  try {
+    const schedule = await loadPastPortalSchedule(scheduleId, transaction);
+    const attachmentIds = new Set();
+
+    if (schedule.recording_attachment_id) {
+      attachmentIds.add(schedule.recording_attachment_id);
+    }
+
+    for (const mediaRow of schedule.closureMedia || []) {
+      if (mediaRow.attachment_id) {
+        attachmentIds.add(mediaRow.attachment_id);
+      }
+    }
+
+    await EventClosureMedia.destroy({
+      where: { schedule_id: schedule.schedule_id },
+      transaction,
+    });
+
+    await schedule.destroy({ transaction });
+
+    for (const attachmentId of attachmentIds) {
+      const attachment = await Attachment.findByPk(attachmentId, { transaction });
+      await deleteAttachmentFiles(attachment, transaction);
+    }
+
+    await transaction.commit();
+    return { schedule_id: scheduleId };
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+}
+
 module.exports = {
   listActiveEventsForRegistration,
+  listActiveEventsForAdmin,
   submitPastEventRegistration,
+  updatePastPortalSubmission,
+  deletePastPortalSubmission,
   assertMaxOneSessionPerDay,
   getRootStructure,
   cleanupTempFiles,
   listPastPortalSubmissions,
+  validatePastRegistrationFields,
 };
