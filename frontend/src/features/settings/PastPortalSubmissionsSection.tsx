@@ -7,6 +7,8 @@ import { Link } from "@/i18n/navigation";
 import {
   useDeletePastPortalSubmissionMutation,
   useGetPastPortalSubmissionsQuery,
+  usePublishPastPortalSubmissionMutation,
+  useUnpublishPastPortalSubmissionMutation,
   type PastPortalSubmission,
 } from "@/redux/api/portalSettingsApi";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -31,7 +33,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ExternalLink, FileImage, Pencil, Search, Trash2, Video } from "lucide-react";
+import { ExternalLink, Eye, EyeOff, FileImage, Pencil, Search, Trash2, Video } from "lucide-react";
 
 function formatRange(start: string, end: string) {
   const startDate = new Date(start);
@@ -50,6 +52,7 @@ export function PastPortalSubmissionsSection() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "DRAFT" | "PUBLISHED">("ALL");
   const [editingSubmission, setEditingSubmission] =
     useState<PastPortalSubmission | null>(null);
   const [deletingSubmission, setDeletingSubmission] =
@@ -59,9 +62,14 @@ export function PastPortalSubmissionsSection() {
     page,
     limit: 10,
     search: search || undefined,
+    publication_status: statusFilter === "ALL" ? undefined : statusFilter,
   });
   const [deleteSubmission, { isLoading: deleting }] =
     useDeletePastPortalSubmissionMutation();
+  const [publishSubmission, { isLoading: publishing }] =
+    usePublishPastPortalSubmissionMutation();
+  const [unpublishSubmission, { isLoading: unpublishing }] =
+    useUnpublishPastPortalSubmissionMutation();
 
   const submissions = data?.data ?? [];
   const meta = data?.meta;
@@ -70,6 +78,30 @@ export function PastPortalSubmissionsSection() {
     e.preventDefault();
     setPage(1);
     setSearch(searchInput.trim());
+  };
+
+  const onPublish = async (item: PastPortalSubmission) => {
+    try {
+      await publishSubmission(item.schedule_id).unwrap();
+      toast.success("Submission published to browse-events");
+    } catch (err: unknown) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Could not publish submission";
+      toast.error(message);
+    }
+  };
+
+  const onUnpublish = async (item: PastPortalSubmission) => {
+    try {
+      await unpublishSubmission(item.schedule_id).unwrap();
+      toast.success("Submission hidden from browse-events");
+    } catch (err: unknown) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Could not unpublish submission";
+      toast.error(message);
+    }
   };
 
   const onConfirmDelete = async () => {
@@ -94,10 +126,32 @@ export function PastPortalSubmissionsSection() {
           <CardTitle>Past portal submissions</CardTitle>
           <CardDescription>
             Sessions registered through the public Golden Monday past registration
-            form. Admins with portal update permission can edit or delete them.
+            form. Draft submissions stay hidden from browse-events until an admin
+            publishes them.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {(["ALL", "DRAFT", "PUBLISHED"] as const).map((value) => (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                variant={statusFilter === value ? "default" : "outline"}
+                onClick={() => {
+                  setPage(1);
+                  setStatusFilter(value);
+                }}
+              >
+                {value === "ALL"
+                  ? "All"
+                  : value === "DRAFT"
+                    ? "Draft"
+                    : "Published"}
+              </Button>
+            ))}
+          </div>
+
           <form onSubmit={onSearch} className="flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -136,6 +190,17 @@ export function PastPortalSubmissionsSection() {
                           {item.topic || "Session"}
                         </h3>
                         <Badge variant="outline">Public past</Badge>
+                        <Badge
+                          variant={
+                            item.publication_status === "PUBLISHED"
+                              ? "default"
+                              : "secondary"
+                          }
+                        >
+                          {item.publication_status === "PUBLISHED"
+                            ? "Published"
+                            : "Draft"}
+                        </Badge>
                       </div>
                       <p className="text-sm text-slate-600">
                         <span className="font-medium">Event:</span>{" "}
@@ -169,6 +234,27 @@ export function PastPortalSubmissionsSection() {
                       </Button>
                       {canManage && (
                         <>
+                          {item.publication_status === "DRAFT" ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={publishing}
+                              onClick={() => onPublish(item)}
+                            >
+                              <Eye className="mr-2 h-3.5 w-3.5" />
+                              Publish
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={unpublishing}
+                              onClick={() => onUnpublish(item)}
+                            >
+                              <EyeOff className="mr-2 h-3.5 w-3.5" />
+                              Unpublish
+                            </Button>
+                          )}
                           <Button
                             variant="outline"
                             size="sm"

@@ -55,6 +55,20 @@ router.delete(
   pastEventRegistrationController.deleteSubmission
 );
 
+router.patch(
+  "/past-registrations/:scheduleId/publish",
+  authenticateToken,
+  checkPermission("portal_settings", "update"),
+  pastEventRegistrationController.publishSubmission
+);
+
+router.patch(
+  "/past-registrations/:scheduleId/unpublish",
+  authenticateToken,
+  checkPermission("portal_settings", "update"),
+  pastEventRegistrationController.unpublishSubmission
+);
+
 router.get(
   "/",
   authenticateToken,

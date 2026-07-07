@@ -20,9 +20,9 @@
     "backHome": "Back to home",
     "submit": "Register past session",
     "submitting": "Submitting...",
-    "success": "Past session registered successfully",
-    "successTitle": "Registration complete",
-    "successDescription": "The session is now published as a completed past session with your uploaded materials.",
+    "success": "Past session submitted successfully",
+    "successTitle": "Submission received",
+    "successDescription": "Thank you. Your session has been submitted and will appear on browse-events after an administrator reviews and publishes it.",
     "viewSessions": "Browse sessions",
     "registerAnother": "Register another session",
     "fields": {

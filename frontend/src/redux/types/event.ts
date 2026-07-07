@@ -108,6 +108,9 @@ export interface EventSchedule {
     session_link?: string;
     status: "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
     closure_status?: SessionClosureStatus;
+    publication_status?: "DRAFT" | "PUBLISHED";
+    published_at?: string | null;
+    published_by?: string | null;
     closed_at?: string | null;
     closed_by?: string | null;
     recording_attachment_id?: string | null;

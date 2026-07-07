@@ -27,6 +27,8 @@ export type PastPortalSubmission = {
   end_date: string;
   status: string;
   closure_status: string;
+  publication_status: "DRAFT" | "PUBLISHED";
+  published_at: string | null;
   created_at: string;
   attachments_count: number;
   recording: {
@@ -94,7 +96,13 @@ export const portalSettingsApi = baseApi.injectEndpoints({
     }),
     getPastPortalSubmissions: builder.query<
       PastPortalSubmissionsResponse,
-      { page?: number; limit?: number; search?: string; event_id?: string }
+      {
+        page?: number;
+        limit?: number;
+        search?: string;
+        event_id?: string;
+        publication_status?: "DRAFT" | "PUBLISHED";
+      }
     >({
       query: (params) => ({
         url: "/portal-settings/past-registrations",
@@ -159,6 +167,26 @@ export const portalSettingsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["PortalSettings"],
     }),
+    publishPastPortalSubmission: builder.mutation<
+      { success: boolean; message: string; data: PastPortalSubmission },
+      string
+    >({
+      query: (scheduleId) => ({
+        url: `/portal-settings/past-registrations/${scheduleId}/publish`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["PortalSettings"],
+    }),
+    unpublishPastPortalSubmission: builder.mutation<
+      { success: boolean; message: string; data: PastPortalSubmission },
+      string
+    >({
+      query: (scheduleId) => ({
+        url: `/portal-settings/past-registrations/${scheduleId}/unpublish`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["PortalSettings"],
+    }),
     getPastRegistrationConfig: builder.query<
       { success: boolean; data: { enabled: boolean } },
       void
@@ -209,6 +237,8 @@ export const {
   useGetPortalAdminEventsQuery,
   useUpdatePastPortalSubmissionMutation,
   useDeletePastPortalSubmissionMutation,
+  usePublishPastPortalSubmissionMutation,
+  useUnpublishPastPortalSubmissionMutation,
   useGetPastRegistrationConfigQuery,
   useGetPastRegistrationEventsQuery,
   useSubmitPastEventRegistrationMutation,

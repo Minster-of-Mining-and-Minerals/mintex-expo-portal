@@ -31,6 +31,10 @@ const {
   mergeWhere,
 } = require("../utils/pagination");
 const { buildPublicFileUrl } = require("./publicEventPortalService");
+const {
+  publishSchedule,
+  unpublishSchedule,
+} = require("./schedulePublicationService");
 
 const VIDEO_MIME_PREFIX = "video/";
 
@@ -390,6 +394,9 @@ async function submitPastEventRegistration(input) {
         late_after_minutes: 15,
         submitter_name: submitterName,
         registration_source: "PUBLIC_PAST",
+        publication_status: "DRAFT",
+        published_at: null,
+        published_by: null,
         created_at: now,
         updated_at: now,
       },
@@ -421,6 +428,7 @@ async function submitPastEventRegistration(input) {
       submitter_name: submitterName,
       start_date: schedule.start_date,
       end_date: schedule.end_date,
+      publication_status: "DRAFT",
       attachments_count: savedFiles.length,
     };
   } catch (error) {
@@ -475,6 +483,8 @@ function formatPastPortalSubmission(schedule) {
     end_date: plain.end_date,
     status: plain.status,
     closure_status: plain.closure_status,
+    publication_status: plain.publication_status || "PUBLISHED",
+    published_at: plain.published_at || null,
     created_at: plain.created_at,
     attachments_count: attachments.length,
     recording,
@@ -491,6 +501,10 @@ async function listPastPortalSubmissions(params = {}) {
 
   if (params.event_id) {
     baseWhere.event_id = String(params.event_id).trim();
+  }
+
+  if (params.publication_status) {
+    baseWhere.publication_status = String(params.publication_status).trim();
   }
 
   const searchWhere = buildSearchCondition(
@@ -653,6 +667,20 @@ async function updatePastPortalSubmission(scheduleId, input) {
   }
 }
 
+async function publishPastPortalSubmission(scheduleId, userId) {
+  await loadPastPortalSchedule(scheduleId);
+  await publishSchedule(scheduleId, userId);
+  const updated = await loadPastPortalSchedule(scheduleId);
+  return formatPastPortalSubmission(updated);
+}
+
+async function unpublishPastPortalSubmission(scheduleId) {
+  await loadPastPortalSchedule(scheduleId);
+  await unpublishSchedule(scheduleId);
+  const updated = await loadPastPortalSchedule(scheduleId);
+  return formatPastPortalSubmission(updated);
+}
+
 async function deletePastPortalSubmission(scheduleId) {
   const transaction = await sequelize.transaction();
 
@@ -700,5 +728,7 @@ module.exports = {
   getRootStructure,
   cleanupTempFiles,
   listPastPortalSubmissions,
+  publishPastPortalSubmission,
+  unpublishPastPortalSubmission,
   validatePastRegistrationFields,
 };

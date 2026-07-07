@@ -3,7 +3,7 @@ const router = express.Router();
 const eventScheduleController = require("../../controllers/event/eventScheduleController");
 const sessionClosureRoutes = require("./sessionClosureRoutes");
 const { validateCreateSchedule, validateUpdateSchedule } = require("../../validators/event/eventScheduleValidator");
-const { authenticateToken } = require("../../middlewares/authMiddleware");
+const { authenticateToken, checkPermission } = require("../../middlewares/authMiddleware");
 
 // All schedule routes are protected
 router.use(authenticateToken);
@@ -15,5 +15,10 @@ router.get("/:id", eventScheduleController.getScheduleById);
 router.put("/:id", validateUpdateSchedule, eventScheduleController.updateSchedule);
 router.delete("/:id", eventScheduleController.deleteSchedule);
 router.patch("/:id/status", eventScheduleController.updateScheduleStatus);
+router.patch(
+  "/:id/publication",
+  checkPermission("portal_settings", "update"),
+  eventScheduleController.updateSchedulePublication
+);
 
 module.exports = router;

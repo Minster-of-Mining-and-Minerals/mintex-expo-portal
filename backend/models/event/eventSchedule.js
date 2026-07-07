@@ -36,6 +36,11 @@ module.exports = (sequelize, DataTypes) => {
                 foreignKey: "closed_by",
                 as: "closedByUser",
             });
+
+            EventSchedule.belongsTo(models.User, {
+                foreignKey: "published_by",
+                as: "publishedByUser",
+            });
         }
     }
 
@@ -147,6 +152,22 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.STRING(32),
                 allowNull: false,
                 defaultValue: "STAFF",
+            },
+
+            publication_status: {
+                type: DataTypes.STRING(16),
+                allowNull: false,
+                defaultValue: "PUBLISHED",
+            },
+
+            published_at: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
+
+            published_by: {
+                type: DataTypes.UUID,
+                allowNull: true,
             },
 
             created_at: {

@@ -139,6 +139,9 @@ const createSchedule = async (req, res) => {
                 status: initialStatus,
                 allow_late_check_in: allow_late_check_in ?? true,
                 late_after_minutes: late_after_minutes || 15,
+                publication_status: "PUBLISHED",
+                published_at: new Date(),
+                published_by: req.user?.user_id || null,
                 created_at: new Date(),
                 updated_at: new Date(),
             },
@@ -549,6 +552,52 @@ const updateScheduleStatus = async (req, res) => {
     }
 };
 
+const updateSchedulePublication = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { publication_status: publicationStatus } = req.body || {};
+
+        if (!isUuid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid schedule ID format",
+            });
+        }
+
+        if (!["DRAFT", "PUBLISHED"].includes(publicationStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "publication_status must be DRAFT or PUBLISHED",
+            });
+        }
+
+        const {
+            publishSchedule,
+            unpublishSchedule,
+        } = require("../../services/schedulePublicationService");
+
+        const schedule =
+            publicationStatus === "PUBLISHED"
+                ? await publishSchedule(id, req.user?.user_id)
+                : await unpublishSchedule(id);
+
+        return res.status(200).json({
+            success: true,
+            message:
+                publicationStatus === "PUBLISHED"
+                    ? "Session published to browse-events"
+                    : "Session hidden from browse-events",
+            data: schedule,
+        });
+    } catch (error) {
+        const status = error.status || 500;
+        return res.status(status).json({
+            success: false,
+            message: error.message || "Failed to update session publication",
+        });
+    }
+};
+
 module.exports = {
     createSchedule,
     getSchedules,
@@ -556,4 +605,5 @@ module.exports = {
     updateSchedule,
     deleteSchedule,
     updateScheduleStatus,
+    updateSchedulePublication,
 };

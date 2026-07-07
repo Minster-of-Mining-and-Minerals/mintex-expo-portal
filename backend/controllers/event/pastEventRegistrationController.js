@@ -8,6 +8,8 @@ const {
   deletePastPortalSubmission,
   cleanupTempFiles,
   listPastPortalSubmissions,
+  publishPastPortalSubmission,
+  unpublishPastPortalSubmission,
 } = require("../../services/pastEventRegistrationService");
 const { validate: isUuid } = require("uuid");
 
@@ -58,7 +60,8 @@ const submitRegistration = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Past session registered successfully",
+      message:
+        "Past session submitted successfully. It will appear on browse-events after admin approval.",
       data: result,
     });
   } catch (error) {
@@ -152,6 +155,61 @@ const deleteSubmission = async (req, res) => {
   }
 };
 
+const publishSubmission = async (req, res) => {
+  try {
+    const { scheduleId } = req.params;
+    if (!isUuid(scheduleId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid schedule ID format",
+      });
+    }
+
+    const result = await publishPastPortalSubmission(
+      scheduleId,
+      req.user?.user_id
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Submission published to browse-events",
+      data: result,
+    });
+  } catch (error) {
+    const status = error.status || 500;
+    return res.status(status).json({
+      success: false,
+      message: error.message || "Could not publish submission",
+    });
+  }
+};
+
+const unpublishSubmission = async (req, res) => {
+  try {
+    const { scheduleId } = req.params;
+    if (!isUuid(scheduleId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid schedule ID format",
+      });
+    }
+
+    const result = await unpublishPastPortalSubmission(scheduleId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Submission hidden from browse-events",
+      data: result,
+    });
+  } catch (error) {
+    const status = error.status || 500;
+    return res.status(status).json({
+      success: false,
+      message: error.message || "Could not unpublish submission",
+    });
+  }
+};
+
 module.exports = {
   getConfig,
   listEvents,
@@ -159,6 +217,8 @@ module.exports = {
   submitRegistration,
   updateSubmission,
   deleteSubmission,
+  publishSubmission,
+  unpublishSubmission,
   listSubmissions: async (req, res) => {
     try {
       const result = await listPastPortalSubmissions({
@@ -166,6 +226,7 @@ module.exports = {
         limit: req.query.limit,
         search: req.query.search,
         event_id: req.query.event_id,
+        publication_status: req.query.publication_status,
       });
 
       return res.status(200).json({

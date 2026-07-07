@@ -121,6 +121,8 @@ async function listPublicEventsWithSessions() {
         model: EventSchedule,
         as: "schedules",
         separate: true,
+        where: { publication_status: "PUBLISHED" },
+        required: false,
         order: [["start_date", "DESC"]],
         include: [
           {

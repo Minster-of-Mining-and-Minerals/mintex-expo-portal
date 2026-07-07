@@ -78,6 +78,19 @@ export const eventScheduleApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: (_r, _e, { id }) => [{ type: "Schedules", id }, "Schedules"],
         }),
+
+        updateSchedulePublication: builder.mutation<
+            EventSchedule,
+            { id: string; publication_status: "DRAFT" | "PUBLISHED" }
+        >({
+            query: ({ id, publication_status }) => ({
+                url: `/event-schedules/${id}/publication`,
+                method: "PATCH",
+                body: { publication_status },
+            }),
+            transformResponse: (response: any): EventSchedule => response.data,
+            invalidatesTags: (_r, _e, { id }) => [{ type: "Schedules", id }, "Schedules"],
+        }),
     }),
 });
 
@@ -88,4 +101,5 @@ export const {
     useUpdateScheduleMutation,
     useDeleteScheduleMutation,
     useUpdateScheduleStatusMutation,
+    useUpdateSchedulePublicationMutation,
 } = eventScheduleApi;

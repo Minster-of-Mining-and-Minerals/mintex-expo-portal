@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import { useGetScheduleByIdQuery } from "@/redux/api/eventScheduleApi";
+import React from "react";
+import { useGetScheduleByIdQuery, useUpdateSchedulePublicationMutation } from "@/redux/api/eventScheduleApi";
 import { useGetEventByIdQuery } from "@/redux/api/eventApi";
-import { Calendar, ChevronLeft, Link2, Clock } from "lucide-react";
+import { Calendar, ChevronLeft, Link2, Clock, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ParticipantTable } from "./ParticipantTable";
@@ -11,8 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { format } from "date-fns";
+import { toast } from "sonner";
 import { SessionClosureSection } from "./SessionClosureSection";
 import { scheduleDisplayTitle } from "./scheduleCalendarUtils";
+import { usePermissions } from "@/hooks/usePermissions";
 import "@/redux/api/sessionClosureApi";
 import "@/redux/api/absencePermissionApi";
 
@@ -23,9 +25,35 @@ interface ScheduleDetailProps {
 
 export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailProps) {
   const router = useRouter();
+  const { can } = usePermissions();
+  const canManagePublication = can("PORTAL_SETTINGS:UPDATE");
   
   const { data: schedule, isLoading: isScheduleLoading, isError: isScheduleError } = useGetScheduleByIdQuery(scheduleId);
   const { data: event, isLoading: isEventLoading } = useGetEventByIdQuery(eventId);
+  const [updatePublication, { isLoading: updatingPublication }] =
+    useUpdateSchedulePublicationMutation();
+
+  const publicationStatus = schedule?.publication_status || "PUBLISHED";
+  const isPublished = publicationStatus === "PUBLISHED";
+
+  const onTogglePublication = async () => {
+    try {
+      await updatePublication({
+        id: scheduleId,
+        publication_status: isPublished ? "DRAFT" : "PUBLISHED",
+      }).unwrap();
+      toast.success(
+        isPublished
+          ? "Session hidden from browse-events"
+          : "Session published to browse-events"
+      );
+    } catch (err: unknown) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Could not update publication status";
+      toast.error(message);
+    }
+  };
 
   if (isScheduleLoading || isEventLoading) {
     return (
@@ -79,12 +107,37 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
                     Pending closure
                   </Badge>
                 )}
+                <Badge variant={isPublished ? "default" : "secondary"}>
+                  {isPublished ? "On browse-events" : "Hidden from browse-events"}
+                </Badge>
               </div>
               <p className="text-sm text-gray-500">
                 Part of: <span className="font-medium text-gray-700">{event?.title}</span>
               </p>
             </div>
           </div>
+          {canManagePublication && (
+            <div className="flex justify-end border-t pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={updatingPublication}
+                onClick={onTogglePublication}
+              >
+                {isPublished ? (
+                  <>
+                    <EyeOff className="mr-2 h-4 w-4" />
+                    Hide from browse-events
+                  </>
+                ) : (
+                  <>
+                    <Eye className="mr-2 h-4 w-4" />
+                    Publish to browse-events
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4">

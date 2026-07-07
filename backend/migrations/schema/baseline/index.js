@@ -14,6 +14,7 @@ const section11 = require("./sections/11-issue-escalation-domain");
 const section12 = require("./sections/12-issue-reporting-guidelines");
 const section13 = require("./sections/13-notification-settings-and-logs");
 const section14 = require("./sections/14-portal-settings");
+const section15 = require("./sections/15-schedule-publication");
 const { down: runBaselineDown } = require("./down");
 
 const BASELINE_SECTIONS = [
@@ -31,6 +32,7 @@ const BASELINE_SECTIONS = [
   section12,
   section13,
   section14,
+  section15,
 ];
 
 async function up(queryInterface, Sequelize) {
