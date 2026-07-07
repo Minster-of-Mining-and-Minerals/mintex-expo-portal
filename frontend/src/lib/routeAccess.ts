@@ -63,6 +63,10 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
     required: { anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"] },
   },
   {
+    prefix: "/settings/portal",
+    required: { anyPermissions: ["PORTAL_SETTINGS:READ", "PORTAL_SETTINGS:UPDATE"] },
+  },
+  {
     prefix: "/settings/attendance-permission-categories",
     required: { anyPermissions: ["ATTENDANCE_PERMISSION_CATEGORY:READ"] },
   },

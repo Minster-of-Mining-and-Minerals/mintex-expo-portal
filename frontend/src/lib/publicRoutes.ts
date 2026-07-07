@@ -11,6 +11,7 @@ export const PUBLIC_EXACT_ROUTES = new Set([
   "/change-password",
   "/track-complaint",
   "/browse-events",
+  "/golden-monday/past-registration",
 ]);
 
 /** Prefixes for dynamic public pages, e.g. `/event-card/:token`. */
@@ -21,6 +22,10 @@ export const PUBLIC_API_ENDPOINTS = new Set([
   "getParticipantByToken",
   "getPublicEventsCatalog",
   "getIssueByTicketNumber",
+  "getPublicPortalConfig",
+  "getPastRegistrationConfig",
+  "getPastRegistrationEvents",
+  "submitPastEventRegistration",
   "requestOTP",
   "verifyOTP",
   "resetPassword",

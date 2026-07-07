@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import PublicHeader from "@/components/layout/public-header";
 import { useBranding } from "@/providers/BrandingProvider";
+import { PastRegistrationHomeLink } from "@/features/public-portal/PastRegistrationHomeLink";
 
 export default function Home() {
   const t = useTranslations("HomePage");
@@ -72,6 +73,7 @@ export default function Home() {
             >
               {t("actions.trackComplaint")}
             </Link>
+            <PastRegistrationHomeLink />
           </div>
         </div>
       </main>

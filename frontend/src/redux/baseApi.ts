@@ -63,6 +63,7 @@ export const baseApi = createApi({
     "Branding",
     "NotificationSettings",
     "NotificationLogs",
+    "PortalSettings",
     "Dashboard",
     "Issue",
     "IssueDashboard",

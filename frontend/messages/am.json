@@ -9,7 +9,53 @@
     "actions": {
       "checkEvent": "ክስተት ይፈትሹ",
       "browseEvents": "ክስተቶችን እና ክፍለ ጊዜዎችን ይመልከቱ",
-      "trackComplaint": "ቅሬታ ይከታተሉ"
+      "trackComplaint": "ቅሬታ ይከታተሉ",
+      "pastRegistration": "የቀድሞ ክስተት ምዝገባ"
+    }
+  },
+  "PastEventRegistration": {
+    "title": "ወርቅማ ሰኞ የቀድሞ ክስተት ምዝገባ",
+    "subtitle": "ከቀድሞ የተጠናቀቀ ወርቅማ ሰኞ ክፍለ ጊዜ ይመዝግቡ። ያለውን ክስተት ይምረጡ፣ የክፍለ ጊዜ ዝርዝር ያስገቡ እና ፎቶ ወይም ቪዲዮ ይስቀሉ።",
+    "disabled": "ይህ የምዝገባ መግቢያ በአሁኑ ጊዜ ተዘግቷል። ቆይተው እንደገና ይሞክሩ ወይም አስተዳዳሪዎን ያነጋግሩ።",
+    "backHome": "ወደ መነሻ ተመለስ",
+    "submit": "የቀድሞ ክፍለ ጊዜ ይመዝግቡ",
+    "submitting": "በመላክ ላይ...",
+    "success": "የቀድሞ ክፍለ ጊዜ በተሳካ ሁኔታ ተመዝግቧል",
+    "successTitle": "ምዝገባ ተጠናቋል",
+    "successDescription": "ክፍለ ጊዜው ከየተሰቀሉት ቁሳቁሶች ጋር እንደ የተጠናቀቀ የቀድሞ ክፍለ ጊዜ ተለጥፏል።",
+    "viewSessions": "ክፍለ ጊዜዎችን ይመልከቱ",
+    "registerAnother": "ሌላ ክፍለ ጊዜ ይመዝግቡ",
+    "fields": {
+      "event": "ክስተት",
+      "topic": "የክፍለ ጊዜ ርዕስ",
+      "presenter": "አቀራራቢ",
+      "sessionDate": "የክፍለ ጊዜ ቀን (ሰኞ ብቻ)",
+      "startTime": "መጀመሪያ ሰዓት",
+      "endTime": "መጨረሻ ሰዓት",
+      "submitterName": "የሰጪ ስም",
+      "attachments": "ፎቶዎች ወይም ቪዲዮዎች"
+    },
+    "placeholders": {
+      "event": "ክስተት ይምረጡ",
+      "topic": "የክፍለ ጊዜ ርዕስ ያስገቡ",
+      "presenter": "የአቀራራቢ ስም ያስገቡ",
+      "submitterName": "ሙሉ ስምዎ"
+    },
+    "hints": {
+      "mondayOnly": "ለወርቅማ ሰኞ ክፍለ ጊዜዎች ሰኞ ብቻ ሊመዘገብ ይችላል።",
+      "attachments": "ቢያንስ አንድ ምስል ወይም ቪዲዮ ይስቀሉ (እያንዳንዱ እስከ 100 ሜባ)።"
+    },
+    "errors": {
+      "eventRequired": "እባክዎ ክስተት ይምረጡ።",
+      "topicRequired": "የክፍለ ጊዜ ርዕስ ያስፈልጋል።",
+      "presenterRequired": "አቀራራቢ ያስፈልጋል።",
+      "dateRequired": "የክፍለ ጊዜ ቀን ያስፈልጋል።",
+      "mondayOnly": "የክፍለ ጊዜ ቀን ሰኞ መሆን አለበት።",
+      "timeRequired": "መጀመሪያ እና መጨረሻ ሰዓት ያስፈልጋሉ።",
+      "submitterRequired": "የሰጪ ስም ያስፈልጋል።",
+      "filesRequired": "ቢያንስ አንድ ምስል ወይም ቪዲዮ ያስፈልጋል።",
+      "loadEvents": "ክስተቶችን መጫን አልተሳካም።",
+      "submitFailed": "የቀድሞ ክፍለ ጊዜ ምዝገባ አልተሳካም።"
     }
   },
   "PublicEvents": {

@@ -33,6 +33,7 @@ const EVENT_DOMAIN_ENUMS = [
 async function down(queryInterface) {
   await safeDropTable(queryInterface, "notification_logs");
   await safeDropTable(queryInterface, "system_notification_settings");
+  await safeDropTable(queryInterface, "system_portal_settings");
 
   await dropTable(queryInterface, issueReportingGuidelines);
   await dropTablesInReverseOrder(queryInterface, ISSUE_DOMAIN_TABLES);

@@ -48,6 +48,10 @@ module.exports = {
       { resource: "notification_settings", action: "update" },
       { resource: "notification_logs", action: "read" },
 
+      // Public portal settings
+      { resource: "portal_settings", action: "read" },
+      { resource: "portal_settings", action: "update" },
+
       // Structure Management
       { resource: "structures", action: "create" },
       { resource: "structures", action: "read" },

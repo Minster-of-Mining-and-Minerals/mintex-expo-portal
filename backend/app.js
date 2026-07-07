@@ -213,6 +213,10 @@ app.use("/api/notifications", notificationRoutes);
 
 // Event Management Routes
 app.use("/api/public/events", require("./routers/event/publicEventPortalRoutes"));
+app.use(
+  "/api/public/past-event-registration",
+  require("./routers/event/pastEventRegistrationRoutes")
+);
 app.use("/api/events", eventRoute);
 app.use("/api/event-schedules", eventScheduleRoute);
 app.use("/api/event-participants", eventParticipantRoute);
@@ -227,6 +231,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/attachments", attachmentRoute);
 app.use("/api/system-branding", systemBrandingRoutes);
 app.use("/api/notification-settings", notificationSettingsRoutes);
+app.use("/api/portal-settings", require("./routers/portal-settings/portalSettingsRoutes"));
 app.use("/api/admin", adminRoutes);
 
 // ================== Root Endpoint ==================

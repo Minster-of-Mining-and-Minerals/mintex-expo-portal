@@ -18,6 +18,7 @@ import {
   ListChecks,
   UsersRound,
   Smartphone,
+  Globe,
 } from "lucide-react";
 
 export type NavItem = {
@@ -116,6 +117,12 @@ export const NAVIGATION: NavItem[] = [
     url: "/settings/notifications",
     icon: Bell,
     anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"],
+  },
+  {
+    title: "Portal",
+    url: "/settings/portal",
+    icon: Globe,
+    anyPermissions: ["PORTAL_SETTINGS:READ", "PORTAL_SETTINGS:UPDATE"],
   },
   {
     title: "Absence categories",

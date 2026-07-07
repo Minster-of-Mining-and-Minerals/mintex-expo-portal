@@ -9,7 +9,53 @@
     "actions": {
       "checkEvent": "Check Event",
       "browseEvents": "Browse Events & Sessions",
-      "trackComplaint": "Track Complaint"
+      "trackComplaint": "Track Complaint",
+      "pastRegistration": "Past Event Registration"
+    }
+  },
+  "PastEventRegistration": {
+    "title": "Golden Monday Past Event Registration",
+    "subtitle": "Register a completed Golden Monday session from the past. Select an existing event, provide session details, and upload photos or videos.",
+    "disabled": "This registration portal is currently closed. Please check back later or contact your administrator.",
+    "backHome": "Back to home",
+    "submit": "Register past session",
+    "submitting": "Submitting...",
+    "success": "Past session registered successfully",
+    "successTitle": "Registration complete",
+    "successDescription": "The session is now published as a completed past session with your uploaded materials.",
+    "viewSessions": "Browse sessions",
+    "registerAnother": "Register another session",
+    "fields": {
+      "event": "Event",
+      "topic": "Session topic",
+      "presenter": "Presenter",
+      "sessionDate": "Session date (Monday only)",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "submitterName": "Submitter name",
+      "attachments": "Photos or videos"
+    },
+    "placeholders": {
+      "event": "Select an event",
+      "topic": "Enter the session topic",
+      "presenter": "Enter presenter name",
+      "submitterName": "Your full name"
+    },
+    "hints": {
+      "mondayOnly": "Only Mondays can be registered for Golden Monday sessions.",
+      "attachments": "Upload at least one image or video (max 100 MB each)."
+    },
+    "errors": {
+      "eventRequired": "Please select an event.",
+      "topicRequired": "Session topic is required.",
+      "presenterRequired": "Presenter is required.",
+      "dateRequired": "Session date is required.",
+      "mondayOnly": "Session date must be a Monday.",
+      "timeRequired": "Start and end times are required.",
+      "submitterRequired": "Submitter name is required.",
+      "filesRequired": "At least one image or video is required.",
+      "loadEvents": "Could not load events.",
+      "submitFailed": "Could not register the past session."
     }
   },
   "PublicEvents": {

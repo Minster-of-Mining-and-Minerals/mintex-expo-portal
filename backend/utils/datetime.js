@@ -237,6 +237,69 @@ function parseFilterDateEnd(value) {
   return range?.end ?? null;
 }
 
+/**
+ * Convert a calendar date + local time (HH:mm) in org timezone to a UTC Date.
+ * @param {string} dateStr YYYY-MM-DD
+ * @param {string} timeStr HH:mm
+ * @param {string} [timeZone]
+ * @returns {Date|null}
+ */
+function zonedLocalDateTimeToUtc(dateStr, timeStr, timeZone = getAppTimeZone()) {
+  const range = dateOnlyToUtcRange(dateStr, timeZone);
+  if (!range) return null;
+
+  const match = String(timeStr || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return null;
+
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (
+    Number.isNaN(hour) ||
+    Number.isNaN(minute) ||
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59
+  ) {
+    return null;
+  }
+
+  for (
+    let t = range.start.getTime();
+    t <= range.end.getTime();
+    t += 60_000
+  ) {
+    const candidate = new Date(t);
+    const parts = getZonedParts(candidate, timeZone);
+    if (
+      Number(parts.hour) === hour &&
+      Number(parts.minute) === minute &&
+      Number(parts.second) === 0
+    ) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * @param {string} dateStr YYYY-MM-DD
+ * @param {string} [timeZone]
+ */
+function isMondayDateString(dateStr, timeZone = getAppTimeZone()) {
+  const range = dateOnlyToUtcRange(dateStr, timeZone);
+  if (!range) return false;
+
+  const probe = new Date(range.start.getTime() + 12 * 60 * 60 * 1000);
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "long",
+  }).format(probe);
+
+  return weekday === "Monday";
+}
+
 module.exports = {
   DEFAULT_APP_TIMEZONE,
   getAppTimeZone,
@@ -255,4 +318,6 @@ module.exports = {
   schedulesOverlap,
   formatDisplayInZone,
   formatSessionInvitationDateTimeRange,
+  zonedLocalDateTimeToUtc,
+  isMondayDateString,
 };

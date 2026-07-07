@@ -138,6 +138,17 @@ module.exports = (sequelize, DataTypes) => {
                 defaultValue: 15,
             },
 
+            submitter_name: {
+                type: DataTypes.STRING(255),
+                allowNull: true,
+            },
+
+            registration_source: {
+                type: DataTypes.STRING(32),
+                allowNull: false,
+                defaultValue: "STAFF",
+            },
+
             created_at: {
                 type: DataTypes.DATE,
                 defaultValue: DataTypes.NOW,
