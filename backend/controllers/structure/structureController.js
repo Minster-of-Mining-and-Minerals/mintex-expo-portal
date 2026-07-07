@@ -10,7 +10,10 @@ const {
 
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
-const { getDescendantStructureIds } = require("../../utils/structureTree");
+const {
+    applyStructureListScope,
+    assertStructureInScope,
+} = require("../../utils/structureScopeAccess");
 const {
     parsePagination,
     buildMeta,
@@ -69,7 +72,7 @@ const createStructure = async (req, res) => {
  */
 const getStructures = async (req, res) => {
     try {
-        const { is_active, search, parent_id } = req.query;
+        const { is_active, search } = req.query;
         const { page, limit, offset } = parsePagination(req.query);
 
         let where = {};
@@ -78,10 +81,7 @@ const getStructures = async (req, res) => {
             where.is_active = is_active === "true";
         }
 
-        if (parent_id) {
-            const structureIds = await getDescendantStructureIds(parent_id);
-            where.structure_id = { [Op.in]: structureIds };
-        }
+        where = await applyStructureListScope(where, req.query, req.user);
 
         const searchCond = buildSearchCondition(search, ["name"], Op);
         where = mergeWhere(where, searchCond);
@@ -113,7 +113,12 @@ const getStructures = async (req, res) => {
             meta: buildMeta(count, page, limit),
         });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        const status = error.status || 500;
+        return res.status(status).json({
+            success: false,
+            error: error.message,
+            message: error.message,
+        });
     }
 };
 
@@ -148,12 +153,19 @@ const getStructureById = async (req, res) => {
             return res.status(404).json({ message: "Not found" });
         }
 
+        await assertStructureInScope(id, req.user);
+
         return res.json({
             success: true,
             data: structure,
         });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        const status = error.status || 500;
+        return res.status(status).json({
+            success: false,
+            error: error.message,
+            message: error.message,
+        });
     }
 };
 

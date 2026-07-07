@@ -21,14 +21,45 @@ const {
     addPermissionGroupsToStructure,
     removePermissionGroupFromStructure,
 } = require("../../controllers/structure/structureController");
+const {
+    authenticateToken,
+    checkPermission,
+} = require("../../middlewares/authMiddleware");
 
 // ================= CRUD =================
 
-router.post("/", validateCreateStructure, createStructure);
-router.get("/", getStructures);
-router.get("/:id", getStructureById);
-router.put("/:id", validateUpdateStructure, updateStructure);
-router.delete("/:id", deleteStructure);
+router.post(
+    "/",
+    authenticateToken,
+    checkPermission("structures", "create"),
+    validateCreateStructure,
+    createStructure
+);
+router.get(
+    "/",
+    authenticateToken,
+    checkPermission("structures", "read"),
+    getStructures
+);
+router.get(
+    "/:id",
+    authenticateToken,
+    checkPermission("structures", "read"),
+    getStructureById
+);
+router.put(
+    "/:id",
+    authenticateToken,
+    checkPermission("structures", "update"),
+    validateUpdateStructure,
+    updateStructure
+);
+router.delete(
+    "/:id",
+    authenticateToken,
+    checkPermission("structures", "delete"),
+    deleteStructure
+);
 
 // ================= USERS =================
 

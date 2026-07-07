@@ -11,6 +11,7 @@ const {
   getProfile,
 } = require("../../controllers/user/userController");
 const { authenticateToken } = require("../../middlewares/authMiddleware");
+const { checkPermission } = require("../../middlewares/authMiddleware");
 
 // Middleware for authentication if needed (example)
 // const { authenticate } = require("../middlewares/authMiddleware");
@@ -44,7 +45,7 @@ const { authenticateToken } = require("../../middlewares/authMiddleware");
  *       200:
  *         description: List of users
  */
-router.get("/", getUsers);
+router.get("/", authenticateToken, checkPermission("users", "read"), getUsers);
 
 /**
  * @swagger
@@ -77,7 +78,7 @@ router.get("/profile/me", authenticateToken, getProfile);
  *       200:
  *         description: User details
  */
-router.get("/:id", getUserById);
+router.get("/:id", authenticateToken, checkPermission("users", "read"), getUserById);
 
 /**
  * @swagger

@@ -25,6 +25,10 @@ const {
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
 const {
+  applyUserListScope,
+  assertUserStructureInScope,
+} = require("../../utils/structureScopeAccess");
+const {
   parsePagination,
   buildMeta,
   buildSearchCondition,
@@ -417,6 +421,8 @@ const getUsers = async (req, res) => {
       buildSearchCondition(search, ["full_name", "email", "phone_number"], Op)
     );
 
+    whereClause = await applyUserListScope(whereClause, req.query, req.user);
+
     const { count, rows: users } = await User.findAndCountAll({
       where: whereClause,
       include: [
@@ -445,9 +451,10 @@ const getUsers = async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching users:", error);
-    return res.status(500).json({
+    const status = error.status || 500;
+    return res.status(status).json({
       success: false,
-      message: "Failed to fetch users.",
+      message: error.message || "Failed to fetch users.",
       error: error.message,
     });
   }
@@ -493,6 +500,8 @@ const getUserById = async (req, res) => {
       });
     }
 
+    await assertUserStructureInScope(user.structure_id, req.user);
+
     return res.status(200).json({
       success: true,
       message: "User fetched successfully.",
@@ -500,9 +509,10 @@ const getUserById = async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching user:", error);
-    return res.status(500).json({
+    const status = error.status || 500;
+    return res.status(status).json({
       success: false,
-      message: "Failed to fetch user.",
+      message: error.message || "Failed to fetch user.",
       error: error.message,
     });
   }
