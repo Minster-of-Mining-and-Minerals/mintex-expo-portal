@@ -2,6 +2,44 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
+const mediaExtensions = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".mp4",
+  ".webm",
+  ".mov",
+  ".avi",
+];
+
+const documentExtensions = [
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".ppt",
+  ".pptx",
+  ".xls",
+  ".xlsx",
+  ".odt",
+  ".odp",
+  ".ods",
+  ".txt",
+  ".rtf",
+  ".csv",
+  ".zip",
+  ".rar",
+  ".7z",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".mp4",
+  ".webm",
+  ".mov",
+];
+
 const mediaTypes = [
   "image/jpeg",
   "image/png",
@@ -11,10 +49,16 @@ const mediaTypes = [
   "video/webm",
   "video/quicktime",
   "video/x-msvideo",
+  "video/mpeg",
 ];
 
 const documentTypes = [
   "application/pdf",
+  "application/x-pdf",
+  "application/acrobat",
+  "applications/vnd.pdf",
+  "text/pdf",
+  "text/x-pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.ms-powerpoint",
@@ -24,6 +68,15 @@ const documentTypes = [
   "application/vnd.oasis.opendocument.text",
   "application/vnd.oasis.opendocument.presentation",
   "application/vnd.oasis.opendocument.spreadsheet",
+  "text/plain",
+  "text/csv",
+  "text/richtext",
+  "application/rtf",
+  "application/zip",
+  "application/x-zip-compressed",
+  "application/x-compressed",
+  "multipart/x-zip",
+  "application/octet-stream",
 ];
 
 const tempUploadDir = path.join(__dirname, "../public/uploads/temp");
@@ -45,8 +98,15 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname || "").toLowerCase();
+
   if (file.fieldname === "files") {
-    if (mediaTypes.includes(file.mimetype)) {
+    if (
+      mediaTypes.includes(file.mimetype) ||
+      file.mimetype.startsWith("image/") ||
+      file.mimetype.startsWith("video/") ||
+      mediaExtensions.includes(ext)
+    ) {
       cb(null, true);
       return;
     }
@@ -60,13 +120,19 @@ const fileFilter = (req, file, cb) => {
   }
 
   if (file.fieldname === "reference_files") {
-    if (documentTypes.includes(file.mimetype)) {
+    if (
+      documentTypes.includes(file.mimetype) ||
+      file.mimetype.startsWith("image/") ||
+      file.mimetype.startsWith("video/") ||
+      file.mimetype.startsWith("text/") ||
+      documentExtensions.includes(ext)
+    ) {
       cb(null, true);
       return;
     }
     cb(
       new Error(
-        `Unsupported reference file: ${file.originalname}. Upload PDF, PowerPoint, Word, or Excel files only.`
+        `Unsupported reference file: ${file.originalname}. Upload PDF, Word, PowerPoint, Excel, or reference files.`
       ),
       false
     );
@@ -79,7 +145,8 @@ const fileFilter = (req, file, cb) => {
 const pastEventUpload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 100 * 1024 * 1024, files: 15 },
+  limits: { fileSize: 100 * 1024 * 1024, files: 25 },
 });
 
 module.exports = pastEventUpload;
+

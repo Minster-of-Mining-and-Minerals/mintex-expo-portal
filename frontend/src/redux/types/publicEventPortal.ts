@@ -13,6 +13,7 @@ export type PublicSessionAttachment = {
 
 export type PublicSessionClosureAttachments = {
   recording: PublicSessionAttachment | null;
+  recordings?: PublicSessionAttachment[];
   photos: {
     structure_name: string;
     attachment: PublicSessionAttachment;

@@ -83,10 +83,17 @@ function SessionCard({
   t: ReturnType<typeof useTranslations>;
 }) {
   const title = session.topic?.trim() || session.title?.trim() || t("session.defaultTitle");
+  const recordings =
+    session.attachments?.recordings?.length
+      ? session.attachments.recordings
+      : session.attachments?.recording
+      ? [session.attachments.recording]
+      : [];
+
   const hasAttachments =
     session.is_closed &&
     session.attachments &&
-    (session.attachments.recording ||
+    (recordings.length > 0 ||
       session.attachments.photos.length > 0 ||
       (session.attachments.documents?.length ?? 0) > 0);
 
@@ -143,17 +150,22 @@ function SessionCard({
               {t("session.closureFiles")}
             </h4>
 
-            {session.attachments.recording && (
+            {recordings.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
                   <Video className="h-3.5 w-3.5" />
                   {t("session.recording")}
                 </p>
-                <ClosureMediaPreview
-                  fileName={session.attachments.recording.file_name}
-                  filePath={session.attachments.recording.file_path}
-                  compact
-                />
+                <div className="space-y-2">
+                  {recordings.map((rec) => (
+                    <ClosureMediaPreview
+                      key={rec.attachment_id}
+                      fileName={rec.file_name}
+                      filePath={rec.file_path}
+                      compact
+                    />
+                  ))}
+                </div>
               </div>
             )}
 

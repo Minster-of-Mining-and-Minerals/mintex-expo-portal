@@ -417,7 +417,7 @@ async function submitPastEventRegistration(input) {
       { transaction }
     );
 
-    for (const item of savedFiles) {
+    for (const item of allSavedFiles) {
       await EventClosureMedia.create(
         {
           event_closure_media_id: uuidv4(),
@@ -432,6 +432,7 @@ async function submitPastEventRegistration(input) {
       );
     }
 
+    await syncRecordingAttachmentId(schedule, transaction);
     await transaction.commit();
 
     return {
@@ -484,6 +485,10 @@ function formatPastPortalSubmission(schedule) {
     attachments.find((item) => item.media_type === "RECORDING")?.attachment ||
     null;
 
+  const recordings = attachments
+    .filter((item) => item.media_type === "RECORDING")
+    .map((item) => item.attachment);
+
   const photos = attachments
     .filter((item) => item.media_type === "SESSION_PHOTO")
     .map((item) => item.attachment);
@@ -508,6 +513,7 @@ function formatPastPortalSubmission(schedule) {
     created_at: plain.created_at,
     attachments_count: attachments.length,
     recording,
+    recordings,
     photos,
     reference_documents,
   };

@@ -74,13 +74,24 @@ function formatClosureAttachments(schedule, mediaRows) {
   });
 
   const recordingFromMedia = media.find((m) => m.media_type === "RECORDING");
+  const recordingsFromMedia = media
+    .filter((m) => m.media_type === "RECORDING" && m.attachment)
+    .map((m) => m.attachment);
+
   const photos = media.filter((m) => m.media_type === "SESSION_PHOTO");
   const documents = media.filter((m) => m.media_type === "REFERENCE_DOCUMENT");
 
   const recording = recordingFromSchedule || recordingFromMedia?.attachment || null;
 
+  const recordings = recordingsFromMedia.length
+    ? recordingsFromMedia
+    : recording
+    ? [recording]
+    : [];
+
   return {
     recording,
+    recordings,
     photos: photos
       .filter((p) => p.attachment)
       .map((p) => ({
