@@ -449,7 +449,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
             ? `Resend Failed SMS (${failedSmsCount})` 
             : "No failed SMS to resend",
         onClick: () => setIsResendDialogOpen(true),
-        icon: Mail,
+        icon: <Mail className="h-4 w-4" />,
         disabled: isFailedSmsLoading || failedSmsCount === 0,
         variant: "outline",
       });
