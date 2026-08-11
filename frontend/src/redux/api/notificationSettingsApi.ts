@@ -31,6 +31,12 @@ export type NotificationLogEntry = {
   notification_type: string | null;
   sent_at: string | null;
   created_at: string;
+  provider_message_id?: string | null;
+  provider_status?: string | null;
+  provider_error_code?: string | null;
+  retry_count?: number;
+  failed_at?: string | null;
+  submitted_at?: string | null;
 };
 
 export type TestSmsResponse = {

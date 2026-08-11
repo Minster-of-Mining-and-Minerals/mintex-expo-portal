@@ -195,9 +195,103 @@ async function autoRegisterAndBroadcastForSchedule(scheduleId, eventStructureId)
   };
 }
 
+const globalResendLocks = new Set();
+
+/**
+ * Identify participants whose latest SMS attempt for this schedule has FAILED or REJECTED.
+ */
+async function getFailedSmsParticipants(scheduleId) {
+  const { NotificationLog } = require("../models");
+  
+  // Find all SMS event invitations that might belong to this schedule
+  const logs = await NotificationLog.findAll({
+    where: {
+      channel: "SMS",
+      notification_type: "EVENT_INVITATION",
+      request_payload: {
+        [Op.like]: `%"scheduleId":"${scheduleId}"%`
+      }
+    },
+    order: [["created_at", "DESC"]], // ensures we process newest first per participant
+    raw: true,
+  });
+
+  const latestStatusMap = new Map();
+
+  for (const log of logs) {
+    if (!log.request_payload) continue;
+    try {
+      const payload = JSON.parse(log.request_payload);
+      const meta = payload.metadata || {};
+      
+      if (meta.scheduleId === scheduleId && meta.participantId) {
+        // We only care about the most recent log per participant.
+        // Because of 'DESC' ordering, the first one we see is the latest.
+        if (!latestStatusMap.has(meta.participantId)) {
+          latestStatusMap.set(meta.participantId, log.status);
+        }
+      }
+    } catch (err) {
+      // Ignore malformed historical payloads
+    }
+  }
+
+  const eligibleIds = [];
+  for (const [participantId, status] of latestStatusMap.entries()) {
+    if (status === "FAILED" || status === "REJECTED") {
+      eligibleIds.push(participantId);
+    }
+  }
+
+  return eligibleIds;
+}
+
+/**
+ * Safely trigger resends for failed SMS, reusing existing resend logic and queue.
+ */
+async function globalResendFailedSms(scheduleId) {
+  if (globalResendLocks.has(scheduleId)) {
+    const err = new Error("A global resend operation is already in progress for this schedule.");
+    err.status = 409;
+    throw err;
+  }
+  globalResendLocks.add(scheduleId);
+
+  try {
+    const eligibleIds = await getFailedSmsParticipants(scheduleId);
+    if (eligibleIds.length === 0) {
+      return { eligibleCount: 0, queuedCount: 0, skippedCount: 0 };
+    }
+
+    let queuedCount = 0;
+    let skippedCount = 0;
+
+    for (const participantId of eligibleIds) {
+      try {
+        // Re-use the existing individual resend logic
+        await sendInvitationEmail(participantId);
+        queuedCount++;
+      } catch (err) {
+        console.error(`Failed to queue resend for participant ${participantId}:`, err);
+        skippedCount++;
+      }
+    }
+
+    return {
+      eligibleCount: eligibleIds.length,
+      queuedCount,
+      skippedCount,
+    };
+  } finally {
+    globalResendLocks.delete(scheduleId);
+  }
+}
+
 module.exports = {
   ACTIVE_SCHEDULE_STATUSES,
   registerUserForSchedule,
   registerUserForActiveSchedulesInSector,
   autoRegisterAndBroadcastForSchedule,
+  getFailedSmsParticipants,
+  globalResendFailedSms,
 };

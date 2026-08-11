@@ -20,12 +20,13 @@ import {
   useGetScheduleParticipantsQuery,
   useBroadcastInvitationMutation,
 } from "@/redux/api/eventParticipantApi";
-import { useGetScheduleByIdQuery } from "@/redux/api/eventScheduleApi";
+import { useGetScheduleByIdQuery, useGetFailedSmsCountQuery } from "@/redux/api/eventScheduleApi";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { toast } from "sonner";
 import { ActionButton, FilterField } from "@/types/tableLayout";
 import { UserNameCell } from "@/components/common/UserNameCell";
 import { ParticipantAttendanceSummaryCard } from "./ParticipantAttendanceSummaryCard";
+import { ResendFailedSmsDialog } from "./ResendFailedSmsDialog";
 
 interface ParticipantTableProps {
   scheduleId?: string;
@@ -48,6 +49,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     useState<string>("all");
   const [grantTarget, setGrantTarget] = useState<EventParticipant | null>(null);
   const [viewTarget, setViewTarget] = useState<EventParticipant | null>(null);
+  const [isResendDialogOpen, setIsResendDialogOpen] = useState(false);
   const { hasPermission } = useAuth();
   const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([
     structureFilter,
@@ -59,6 +61,13 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   const { data: schedule } = useGetScheduleByIdQuery(scheduleId as string, {
     skip: !scheduleId,
   });
+
+  const canGlobalResend = hasPermission("EVENT_PARTICIPANTS:RESEND_FAILED");
+  const { data: failedSmsData, isFetching: isFailedSmsLoading } = useGetFailedSmsCountQuery(scheduleId as string, {
+    skip: !scheduleId || !canGlobalResend || schedule?.status === "CANCELLED",
+  });
+  const failedSmsCount = failedSmsData?.count ?? 0;
+
   const isScheduleCompleted = schedule?.status === "COMPLETED";
   const canGrantAbsence =
     isScheduleCompleted && hasPermission("ABSENCE_PERMISSION:GRANT");
@@ -429,6 +438,26 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     },
   ];
 
+  const enhancedSideActions = useMemo(() => {
+    const actions: ActionButton[] = [...(sideActions || [])];
+    
+    if (canGlobalResend && scheduleId && schedule?.status !== "CANCELLED") {
+      actions.push({
+        label: isFailedSmsLoading 
+          ? "Checking Failed SMS..." 
+          : failedSmsCount > 0 
+            ? `Resend Failed SMS (${failedSmsCount})` 
+            : "No failed SMS to resend",
+        onClick: () => setIsResendDialogOpen(true),
+        icon: Mail,
+        disabled: isFailedSmsLoading || failedSmsCount === 0,
+        variant: "outline",
+      });
+    }
+    
+    return actions;
+  }, [sideActions, canGlobalResend, scheduleId, schedule?.status, isFailedSmsLoading, failedSmsCount]);
+
   return (
     <TableLayout
       title="Invitation Delivery"
@@ -437,7 +466,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
           ? "Loading participants…"
           : `Users in this sector and sub-structures are invited automatically. ${totalCount} recipient${totalCount === 1 ? "" : "s"}. Resend only if delivery failed.`
       }
-      sideActions={sideActions}
+      sideActions={enhancedSideActions}
       filters={filters}
       filterColumnsPerRow={Math.min(3, Math.max(1, filters.length))}
     >
@@ -479,6 +508,13 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
             setViewTarget(null);
           }
         }}
+      />
+
+      <ResendFailedSmsDialog
+        scheduleId={scheduleId as string}
+        eligibleCount={failedSmsCount}
+        open={isResendDialogOpen}
+        onOpenChange={setIsResendDialogOpen}
       />
     </TableLayout>
   );

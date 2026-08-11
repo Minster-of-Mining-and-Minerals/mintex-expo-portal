@@ -34,39 +34,73 @@ async function createLogEntry({
     recipient,
     subject: subject || null,
     message,
-    status,
+    status: status || "PENDING",
     response: serializePayload(response),
     request_payload: serializePayload(requestPayload),
     response_payload: serializePayload(responsePayload),
     error: error || null,
     notification_type: notificationType || null,
     created_by: createdBy || null,
-    sent_at: status === "SENT" ? new Date() : null,
+    sent_at: status === "SENT" || status === "SUBMITTED" ? new Date() : null,
+    submitted_at: status === "SUBMITTED" ? new Date() : null,
+    retry_count: 0,
   });
 }
 
 async function markLogSent(log, result = {}) {
   const providerResponse =
     result.providerResponse ?? result.response ?? result;
-  await log.update({
-    status: "SENT",
+    
+  const updates = {
+    status: log.channel === "SMS" ? "SUBMITTED" : "SENT",
     response: serializePayload(providerResponse),
     request_payload: serializePayload(result.requestPayload ?? null),
     response_payload: serializePayload(
       result.responsePayload ?? providerResponse
     ),
     sent_at: new Date(),
+    submitted_at: new Date(),
     error: null,
-  });
+  };
+
+  if (result.providerMessageId) {
+    updates.provider_message_id = String(result.providerMessageId);
+  } else if (result.messageId) {
+    updates.provider_message_id = String(result.messageId);
+  }
+  if (result.providerStatus) updates.provider_status = String(result.providerStatus);
+  if (result.providerErrorCode) updates.provider_error_code = String(result.providerErrorCode);
+
+  await log.update(updates);
 }
 
 async function markLogFailed(log, errorMessage, retryCount = 0, extras = {}) {
-  await log.update({
-    status: retryCount > 0 ? "RETRYING" : "FAILED",
+  const isFinalFailure = retryCount === 0 || retryCount === extras.maxRetries;
+  const newStatus = isFinalFailure 
+    ? (extras.permanent ? "REJECTED" : "FAILED")
+    : "RETRYING";
+
+  const updates = {
+    status: newStatus,
     error: errorMessage,
-    request_payload: serializePayload(extras.requestPayload ?? null),
-    response_payload: serializePayload(extras.responsePayload ?? null),
-  });
+    retry_count: retryCount,
+    last_attempt_at: new Date(),
+  };
+
+  if (extras.requestPayload !== undefined) {
+    updates.request_payload = serializePayload(extras.requestPayload);
+  }
+  if (extras.responsePayload !== undefined) {
+    updates.response_payload = serializePayload(extras.responsePayload);
+  }
+  
+  if (isFinalFailure) updates.failed_at = new Date();
+  
+  if (extras.messageId) updates.provider_message_id = String(extras.messageId);
+  if (extras.providerErrorCode) updates.provider_error_code = String(extras.providerErrorCode);
+  if (extras.providerErrorMessage) updates.provider_error_message = String(extras.providerErrorMessage);
+
+  await log.update(updates);
 }
 
 module.exports = {

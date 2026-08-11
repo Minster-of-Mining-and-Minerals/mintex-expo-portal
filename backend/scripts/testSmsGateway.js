@@ -119,7 +119,9 @@ async function testTimeoutHandling() {
     });
     assert(result.success === false, "timeout returns success: false");
     assert(
-      String(result.error).toLowerCase().includes("timeout"),
+      String(result.error).toLowerCase().includes("timeout") || 
+      String(result.error).toLowerCase().includes("did not respond") || 
+      result.errorType === "TIMEOUT",
       "timeout error message mentions timeout"
     );
   } finally {

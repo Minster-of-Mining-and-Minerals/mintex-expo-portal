@@ -16,12 +16,34 @@ const RETRY_BASE_MS = 3000;
  * Can be replaced with Bull/Redis without changing NotificationService callers.
  */
 class NotificationQueue {
+  static queue = [];
+  static activeCount = 0;
+  static CONCURRENCY = parseInt(process.env.SMS_CONCURRENCY || "20", 10);
+
   static enqueue(job) {
-    setImmediate(() => {
-      NotificationQueue.processJob(job).catch((err) => {
+    NotificationQueue.queue.push(job);
+    NotificationQueue.processNext();
+  }
+
+  static processNext() {
+    if (
+      NotificationQueue.activeCount >= NotificationQueue.CONCURRENCY ||
+      NotificationQueue.queue.length === 0
+    ) {
+      return;
+    }
+    
+    NotificationQueue.activeCount++;
+    const job = NotificationQueue.queue.shift();
+
+    NotificationQueue.processJob(job)
+      .catch((err) => {
         logger.error(`NotificationQueue unhandled error: ${err.message}`);
+      })
+      .finally(() => {
+        NotificationQueue.activeCount--;
+        NotificationQueue.processNext();
       });
-    });
   }
 
   static async processJob(job, retryCount = 0) {

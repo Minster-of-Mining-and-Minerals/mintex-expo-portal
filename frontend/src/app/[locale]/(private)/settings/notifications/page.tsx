@@ -346,6 +346,8 @@ export default function NotificationSettingsPage() {
                       <th className="py-2 pr-4">Time</th>
                       <th className="py-2 pr-4">Channel</th>
                       <th className="py-2 pr-4">Recipient</th>
+                      <th className="py-2 pr-4">Provider ID</th>
+                      <th className="py-2 pr-4">Retries</th>
                       <th className="py-2 pr-4">Status</th>
                       <th className="py-2 pr-4">Error</th>
                     </tr>
@@ -360,7 +362,22 @@ export default function NotificationSettingsPage() {
                         <td className="py-2 pr-4 max-w-[180px] truncate">
                           {log.recipient}
                         </td>
-                        <td className="py-2 pr-4">{log.status}</td>
+                        <td className="py-2 pr-4 max-w-[120px] truncate font-mono text-xs">
+                          {log.provider_message_id || "—"}
+                        </td>
+                        <td className="py-2 pr-4 text-center">
+                          {log.retry_count ?? 0}
+                        </td>
+                        <td className="py-2 pr-4">
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                            ["SENT", "SUBMITTED"].includes(log.status) ? "text-green-600 bg-green-100 dark:bg-green-900/30" :
+                            ["FAILED", "REJECTED"].includes(log.status) ? "text-red-600 bg-red-100 dark:bg-red-900/30" :
+                            ["SUBMITTING", "PENDING", "RETRYING"].includes(log.status) ? "text-yellow-600 bg-yellow-100 dark:bg-yellow-900/30" :
+                            "text-gray-600 bg-gray-100 dark:bg-gray-800"
+                          }`}>
+                            {log.status}
+                          </span>
+                        </td>
                         <td className="py-2 pr-4 max-w-[200px] truncate text-destructive">
                           {log.error || "—"}
                         </td>

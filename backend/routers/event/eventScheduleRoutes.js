@@ -20,5 +20,15 @@ router.patch(
   checkPermission("portal_settings", "update"),
   eventScheduleController.updateSchedulePublication
 );
+router.get(
+  "/:id/failed-sms-count",
+  checkPermission("event_participants", "resend_failed"),
+  eventScheduleController.getFailedSmsCount
+);
+router.post(
+  "/:id/resend-failed-sms",
+  checkPermission("event_participants", "resend_failed"),
+  eventScheduleController.resendFailedSms
+);
 
 module.exports = router;

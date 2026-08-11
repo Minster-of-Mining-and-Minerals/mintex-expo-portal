@@ -598,6 +598,72 @@ const updateSchedulePublication = async (req, res) => {
     }
 };
 
+const getFailedSmsCount = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!isUuid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid schedule ID format",
+            });
+        }
+
+        const { getFailedSmsParticipants } = require("../../services/scheduleParticipantService");
+        const eligibleIds = await getFailedSmsParticipants(id);
+
+        return res.status(200).json({
+            success: true,
+            data: { count: eligibleIds.length },
+        });
+    } catch (error) {
+        console.error("Error getting failed SMS count:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to get failed SMS count",
+            error: error.message,
+        });
+    }
+};
+
+const resendFailedSms = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!isUuid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid schedule ID format",
+            });
+        }
+
+        const { globalResendFailedSms } = require("../../services/scheduleParticipantService");
+        
+        const result = await globalResendFailedSms(id);
+
+        return res.status(200).json({
+            success: true,
+            message: result.eligibleCount === 0 ? "No eligible messages to resend" : "Resend initiated successfully",
+            data: result,
+        });
+    } catch (error) {
+        console.error("Error initiating global resend:", error);
+        
+        if (error.status === 409) {
+            return res.status(409).json({
+                success: false,
+                message: error.message,
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to initiate global resend",
+            error: error.message,
+        });
+    }
+};
+
 module.exports = {
     createSchedule,
     getSchedules,
@@ -606,4 +672,6 @@ module.exports = {
     deleteSchedule,
     updateScheduleStatus,
     updateSchedulePublication,
+    getFailedSmsCount,
+    resendFailedSms,
 };

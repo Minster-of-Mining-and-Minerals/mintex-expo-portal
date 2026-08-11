@@ -136,19 +136,36 @@ class SmsProvider extends NotificationProvider {
         `SmsProvider: gateway response [${response.status}] ${responsePayload.slice(0, 200)}`
       );
 
+      let providerMessageId = null;
+      const match = responsePayload.match(/(?:id|msgid|transactionid|transaction|ref)\s*[:=]\s*([a-zA-Z0-9_-]+)/i);
+      if (match) {
+        providerMessageId = match[1];
+      } else if (!responsePayload.toLowerCase().includes('error') && responsePayload.trim().match(/^[a-zA-Z0-9_-]+$/)) {
+        providerMessageId = responsePayload.trim();
+      }
+
       const interpretation = this.interpretGatewayBody(
         response.status,
         responsePayload
       );
 
       if (!interpretation.ok) {
+        const isRateLimit = response.status === 429;
+        const retryAfter = isRateLimit ? parseInt(response.headers['retry-after'], 10) : null;
+        const isPermanent = response.status >= 400 && response.status < 500 && !isRateLimit && response.status !== 408;
+
         return {
           success: false,
           provider: "SMS_GATEWAY",
           error: interpretation.error,
           messageId,
+          providerMessageId,
           requestPayload,
           responsePayload,
+          permanent: isPermanent,
+          retryAfter: Number.isNaN(retryAfter) ? null : retryAfter,
+          statusCode: response.status,
+          providerErrorCode: String(response.status)
         };
       }
 
@@ -158,6 +175,7 @@ class SmsProvider extends NotificationProvider {
         response: responsePayload,
         providerResponse: responsePayload,
         messageId,
+        providerMessageId,
         requestPayload,
         responsePayload,
       };
@@ -172,6 +190,7 @@ class SmsProvider extends NotificationProvider {
         errorType: classified.type,
         messageId,
         requestPayload,
+        permanent: false, // Network errors are usually transient
       };
     }
   }

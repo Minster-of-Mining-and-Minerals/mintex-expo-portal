@@ -72,6 +72,39 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.DATE,
         allowNull: true,
       },
+      provider_message_id: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      provider_status: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+      },
+      provider_error_code: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+      },
+      provider_error_message: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      retry_count: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+      },
+      last_attempt_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      submitted_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      failed_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
     },
     {
       sequelize,

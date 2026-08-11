@@ -91,6 +91,20 @@ export const eventScheduleApi = baseApi.injectEndpoints({
             transformResponse: (response: any): EventSchedule => response.data,
             invalidatesTags: (_r, _e, { id }) => [{ type: "Schedules", id }, "Schedules"],
         }),
+
+        getFailedSmsCount: builder.query<{ count: number }, string>({
+            query: (id) => `/event-schedules/${id}/failed-sms-count`,
+            transformResponse: (response: any) => response.data,
+        }),
+
+        resendFailedSms: builder.mutation<{ eligibleCount: number; queuedCount: number; skippedCount: number }, string>({
+            query: (id) => ({
+                url: `/event-schedules/${id}/resend-failed-sms`,
+                method: "POST",
+            }),
+            transformResponse: (response: any) => response.data,
+            invalidatesTags: ["Participants"],
+        }),
     }),
 });
 
@@ -102,4 +116,6 @@ export const {
     useDeleteScheduleMutation,
     useUpdateScheduleStatusMutation,
     useUpdateSchedulePublicationMutation,
+    useGetFailedSmsCountQuery,
+    useResendFailedSmsMutation,
 } = eventScheduleApi;
