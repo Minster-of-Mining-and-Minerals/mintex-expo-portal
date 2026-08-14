@@ -2,6 +2,8 @@
 
 const { v4: uuidv4 } = require("uuid");
 const axios = require("axios");
+const http = require("http");
+const https = require("https");
 const NotificationProvider = require("../NotificationProvider");
 const logger = require("../../../utils/logger");
 const {
@@ -13,6 +15,9 @@ const {
 const { classifySmsNetworkError } = require("../smsGatewayHealth");
 
 const SMS_TIMEOUT_MS = parseInt(process.env.SMS_TIMEOUT_MS || "15000", 10);
+
+const httpAgent = new http.Agent({ keepAlive: true, maxSockets: 50 });
+const httpsAgent = new https.Agent({ keepAlive: true, maxSockets: 50 });
 
 class SmsProvider extends NotificationProvider {
   get name() {
@@ -125,6 +130,8 @@ class SmsProvider extends NotificationProvider {
         responseType: "text",
         transformResponse: [(data) => data],
         validateStatus: () => true,
+        httpAgent,
+        httpsAgent,
         headers: {
           Accept: "text/plain, */*",
         },

@@ -14,12 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Edit, Trash, Users, Ban, ExternalLink, CheckCircle2 } from "lucide-react";
 import type { EventSchedule } from "@/redux/types/event";
 import { useAuth } from "@/hooks/use-auth";
-import {
-  isScheduleInactive,
-  ScheduleClosureBadge,
-  ScheduleStatusBadge,
-} from "./scheduleUiUtils";
+import { isScheduleInactive, ScheduleClosureBadge, ScheduleStatusBadge } from "./scheduleUiUtils";
 import { scheduleDisplayTitle } from "./scheduleCalendarUtils";
+import { useGetFailedSmsCountQuery, useResendFailedSmsMutation } from "@/redux/api/eventScheduleApi";
+import { toast } from "sonner";
 
 interface ScheduleDetailModalProps {
   isOpen: boolean;
@@ -46,6 +44,14 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
 }) => {
   const { hasPermission } = useAuth();
   const canUpdateStatus = hasPermission("EVENT_SCHEDULES:UPDATE_STATUS");
+  const canResendSms = hasPermission("EVENT_PARTICIPANTS:RESEND_FAILED");
+
+  const { data: failedSmsData, refetch: refetchFailedCount } = useGetFailedSmsCountQuery(
+    schedule?.schedule_id ?? "",
+    { skip: !isOpen || !schedule || !canResendSms }
+  );
+  const failedCount = failedSmsData?.count ?? 0;
+  const [resendFailedSms, { isLoading: isResending }] = useResendFailedSmsMutation();
 
   if (!schedule) return null;
 
@@ -134,6 +140,25 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
               <Users className="mr-2 h-4 w-4" />
               View Invitations
             </Button>
+            {canResendSms && failedCount > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200"
+                disabled={isResending || isEventInactive || inactive}
+                onClick={async () => {
+                  try {
+                    const res = await resendFailedSms(schedule.schedule_id).unwrap();
+                    toast.success(`Queued ${res.queuedCount} failed invitations for resending.`);
+                    refetchFailedCount();
+                  } catch (error: any) {
+                    toast.error(error?.data?.message || "Failed to resend invitations");
+                  }
+                }}
+              >
+                {isResending ? "Resending..." : `Resend Failed (${failedCount})`}
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
