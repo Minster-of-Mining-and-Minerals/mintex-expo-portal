@@ -31,7 +31,7 @@ function formatPhoneNumber(input) {
     return raw;
   }
 
-  if (raw.length === 9 && /^9\d{8}$/.test(raw)) {
+  if (raw.length === 9 && /^[79]\d{8}$/.test(raw)) {
     return `251${raw}`;
   }
 
@@ -41,9 +41,9 @@ function formatPhoneNumber(input) {
 }
 
 function validatePhoneNumber(formatted) {
-  if (!/^2519\d{8}$/.test(formatted)) {
+  if (!/^251[79]\d{8}$/.test(formatted)) {
     throw new Error(
-      `Unsupported phone format after normalization: ${formatted}. Expected 2519XXXXXXXX`
+      `Unsupported phone format after normalization: ${formatted}. Expected 2519XXXXXXXX or 2517XXXXXXXX`
     );
   }
   return true;

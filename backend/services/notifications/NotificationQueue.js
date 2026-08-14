@@ -71,13 +71,28 @@ class NotificationQueue {
         status: "PENDING",
         createdBy,
         notificationType,
+        requestPayload: { metadata: payload.metadata || {} },
       });
     }
 
     try {
+      const queueStartTime = new Date().toISOString();
+      const meta = payload.metadata || {};
+      if (channel === "SMS") {
+        console.log(`\n[SMS-TEST]\nnotification=${log.log_id}\nparticipantId=${meta.participantId || 'unknown'}\nrecipient=${recipient}\nscheduleId=${meta.scheduleId || 'unknown'}\nqueue=STARTED\nqueue_start_time=${queueStartTime}\n`);
+        console.log(`\n[SMS-TEST]\nnotification=${log.log_id}\nprovider=CALLED\nprovider_start_time=${new Date().toISOString()}\n`);
+      }
+
       const result = await providerInstance.send(payload);
 
+      if (channel === "SMS") {
+        console.log(`\n[SMS-TEST]\nnotification=${log.log_id}\nkannel_status=${result.statusCode || 'UNKNOWN'}\nkannel_response="${(result.responsePayload || '').replace(/\\n/g, ' ')}"\nprovider_message_id=${result.providerMessageId || result.messageId || 'None'}\n`);
+      }
+
       if (result && result.success === false) {
+        if (channel === "SMS") {
+           console.log(`\n[SMS-TEST]\nnotification=${log.log_id}\nstatus=FAILED\nerror="${result.error}"\n`);
+        }
         await markLogFailed(log, result.error || "Delivery failed", retryCount + 1, {
           requestPayload: result.requestPayload,
           responsePayload: result.responsePayload,
@@ -109,6 +124,9 @@ class NotificationQueue {
         return;
       }
 
+      if (channel === "SMS") {
+        console.log(`\n[SMS-TEST]\nnotification=${log.log_id}\nstatus=SENT\n`);
+      }
       await markLogSent(log, result);
       if (channel === "SMS" && result.requestPayload?.to) {
         await log.update({ recipient: result.requestPayload.to });
@@ -116,6 +134,9 @@ class NotificationQueue {
       return result;
     } catch (error) {
       const errMsg = error.message || String(error);
+      if (channel === "SMS") {
+        console.log(`\n[SMS-TEST]\nnotification=${log.log_id}\nstatus=FAILED\nerror="${errMsg}"\n`);
+      }
       logger.error(
         `NotificationQueue ${channel}/${providerInstance.name} failed (attempt ${retryCount + 1}): ${errMsg}`
       );

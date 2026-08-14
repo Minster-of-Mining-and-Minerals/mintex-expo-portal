@@ -185,6 +185,7 @@ class SmsProvider extends NotificationProvider {
         providerMessageId,
         requestPayload,
         responsePayload,
+        statusCode: response.status,
       };
     } catch (error) {
       const classified = classifySmsNetworkError(error, SMS_TIMEOUT_MS);

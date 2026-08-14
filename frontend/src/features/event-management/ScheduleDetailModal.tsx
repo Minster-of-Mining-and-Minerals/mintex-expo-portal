@@ -44,7 +44,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
 }) => {
   const { hasPermission } = useAuth();
   const canUpdateStatus = hasPermission("EVENT_SCHEDULES:UPDATE_STATUS");
-  const canResendSms = hasPermission("EVENT_PARTICIPANTS:RESEND_FAILED");
+  const canResendSms = hasPermission("EVENT_PARTICIPANTS:UPDATE_INVITATION");
 
   const { data: failedSmsData, refetch: refetchFailedCount } = useGetFailedSmsCountQuery(
     schedule?.schedule_id ?? "",
@@ -140,12 +140,12 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
               <Users className="mr-2 h-4 w-4" />
               View Invitations
             </Button>
-            {canResendSms && failedCount > 0 && (
+            {canResendSms && (
               <Button
                 type="button"
                 variant="outline"
                 className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200"
-                disabled={isResending || isEventInactive || inactive}
+                disabled={isResending || isEventInactive || inactive || failedCount === 0}
                 onClick={async () => {
                   try {
                     const res = await resendFailedSms(schedule.schedule_id).unwrap();

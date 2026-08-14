@@ -51,10 +51,23 @@ async function markLogSent(log, result = {}) {
   const providerResponse =
     result.providerResponse ?? result.response ?? result;
     
+  let mergedRequestPayload = result.requestPayload ?? null;
+  if (log.request_payload) {
+    try {
+      const existing = JSON.parse(log.request_payload);
+      if (existing.metadata) {
+        mergedRequestPayload = {
+          ...(typeof mergedRequestPayload === 'object' && mergedRequestPayload !== null ? mergedRequestPayload : {}),
+          metadata: existing.metadata
+        };
+      }
+    } catch (e) {}
+  }
+
   const updates = {
     status: log.channel === "SMS" ? "SUBMITTED" : "SENT",
     response: serializePayload(providerResponse),
-    request_payload: serializePayload(result.requestPayload ?? null),
+    request_payload: serializePayload(mergedRequestPayload),
     response_payload: serializePayload(
       result.responsePayload ?? providerResponse
     ),
@@ -80,6 +93,19 @@ async function markLogFailed(log, errorMessage, retryCount = 0, extras = {}) {
     ? (extras.permanent ? "REJECTED" : "FAILED")
     : "RETRYING";
 
+  let mergedRequestPayload = extras.requestPayload ?? null;
+  if (log.request_payload) {
+    try {
+      const existing = JSON.parse(log.request_payload);
+      if (existing.metadata) {
+        mergedRequestPayload = {
+          ...(typeof mergedRequestPayload === 'object' && mergedRequestPayload !== null ? mergedRequestPayload : {}),
+          metadata: existing.metadata
+        };
+      }
+    } catch (e) {}
+  }
+
   const updates = {
     status: newStatus,
     error: errorMessage,
@@ -87,7 +113,9 @@ async function markLogFailed(log, errorMessage, retryCount = 0, extras = {}) {
     last_attempt_at: new Date(),
   };
 
-  if (extras.requestPayload !== undefined) {
+  if (mergedRequestPayload !== null) {
+    updates.request_payload = serializePayload(mergedRequestPayload);
+  } else if (extras.requestPayload !== undefined) {
     updates.request_payload = serializePayload(extras.requestPayload);
   }
   if (extras.responsePayload !== undefined) {

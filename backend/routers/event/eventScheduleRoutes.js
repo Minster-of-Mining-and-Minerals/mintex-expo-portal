@@ -22,12 +22,12 @@ router.patch(
 );
 router.get(
   "/:id/failed-sms-count",
-  checkPermission("event_participants", "resend_failed"),
+  checkPermission("event_participants", "update_invitation"),
   eventScheduleController.getFailedSmsCount
 );
 router.post(
   "/:id/resend-failed-sms",
-  checkPermission("event_participants", "resend_failed"),
+  checkPermission("event_participants", "update_invitation"),
   eventScheduleController.resendFailedSms
 );
 
