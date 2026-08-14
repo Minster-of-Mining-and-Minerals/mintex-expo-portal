@@ -31,7 +31,7 @@ async function registerUserForSchedule(userId, scheduleId, options = {}) {
   );
   const autoPresent = autoPresentUserIds.has(userId);
   const now = new Date();
-  const attendanceCode = await generateUniqueAttendanceCode(EventParticipant);
+  const attendanceCode = await generateUniqueAttendanceCode(EventParticipant, scheduleId);
 
   const participant = await EventParticipant.create({
     participant_id: uuidv4(),

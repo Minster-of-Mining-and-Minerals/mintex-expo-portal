@@ -284,11 +284,11 @@ async function tryAutoCheckInScannerStaff({
   }
 }
 
-async function loadParticipantByCode(attendance_code, schedule_id = null) {
-  const where = { attendance_code };
-  if (schedule_id) {
-    where.schedule_id = schedule_id;
+async function loadParticipantByCode(attendance_code, schedule_id) {
+  if (!schedule_id) {
+    throw new CheckInError(400, "validation_error", "schedule_id is required for code check-in");
   }
+  const where = { attendance_code, schedule_id };
 
   return EventParticipant.findOne({
     where,
@@ -337,7 +337,7 @@ async function loadParticipantByQrToken(qr_token) {
 
 async function checkInByCode({
   attendance_code,
-  schedule_id = null,
+  schedule_id,
   scanned_by,
   scanner,
   device_info,

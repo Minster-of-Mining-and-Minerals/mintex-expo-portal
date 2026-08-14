@@ -68,9 +68,10 @@ const checkInByQR = async (req, res) => {
 
 const checkInByCode = async (req, res) => {
     try {
-        const { attendance_code, device_info, ip_address } = req.body;
+        const { attendance_code, schedule_id, device_info, ip_address } = req.body;
         const result = await checkInByCodeService({
             attendance_code,
+            schedule_id,
             scanned_by: req.user.user_id,
             scanner: mapWebScanner(req.user),
             device_info,

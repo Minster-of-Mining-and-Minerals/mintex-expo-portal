@@ -12,9 +12,6 @@ const mobileCheckInByCodeSchema = Joi.object({
     .required()
     .custom((value, helpers) => {
       const normalized = normalizeAttendanceCode(value);
-      if (normalized.length !== ATTENDANCE_CODE_LENGTH) {
-        return helpers.error("code.length");
-      }
       if (!ATTENDANCE_CODE_PATTERN.test(normalized)) {
         return helpers.error("code.pattern");
       }
@@ -22,18 +19,17 @@ const mobileCheckInByCodeSchema = Joi.object({
     })
     .messages({
       "string.empty": "Attendance code is required.",
-      "code.length": `Attendance code must be exactly ${ATTENDANCE_CODE_LENGTH} characters.`,
       "code.pattern": "Attendance code must be exactly 4 digits (0–9).",
     }),
   sessionId: Joi.string()
+    .required()
     .custom((value, helpers) => {
-      if (!value) return value;
       if (!isUuid(value)) return helpers.error("sessionId.invalid");
       return value;
     })
-    .optional()
-    .allow(null, "")
     .messages({
+      "any.required": "Session ID is required.",
+      "string.empty": "Session ID is required.",
       "sessionId.invalid": "Invalid session id.",
     }),
   deviceInfo: Joi.string().allow(null, "").optional(),

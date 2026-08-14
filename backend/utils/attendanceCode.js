@@ -10,26 +10,61 @@ const ATTENDANCE_CODE_PATTERN = /^\d{4}$/;
 function generateAttendanceCode() {
   let code = "";
   for (let i = 0; i < ATTENDANCE_CODE_LENGTH; i++) {
-    const idx = crypto.randomInt(0, ATTENDANCE_CODE_ALPHABET.length);
-    code += ATTENDANCE_CODE_ALPHABET[idx];
+    const randomIndex = crypto.randomInt(0, ATTENDANCE_CODE_ALPHABET.length);
+    code += ATTENDANCE_CODE_ALPHABET[randomIndex];
   }
   return code;
 }
 
-async function generateUniqueAttendanceCode(EventParticipant, maxAttempts = 50) {
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const code = generateAttendanceCode();
-    const existing = await EventParticipant.findOne({
-      where: { attendance_code: code },
-      attributes: ["participant_id"],
-    });
-    if (!existing) return code;
+/**
+ * Generates a unique attendance code for a participant in a specific session.
+ */
+async function generateUniqueAttendanceCode(EventParticipant, scheduleId) {
+  if (!scheduleId) {
+    throw new Error("scheduleId is required to generate a session-scoped attendance code.");
   }
-  throw new Error("Could not generate a unique attendance code.");
+
+  // Fetch all existing codes for this session
+  const existingParticipants = await EventParticipant.findAll({
+    where: { schedule_id: scheduleId },
+    attributes: ["attendance_code"],
+    raw: true,
+  });
+
+  const usedCodes = new Set(existingParticipants.map((p) => p.attendance_code));
+
+  if (usedCodes.size >= 10000) {
+    throw new Error(
+      "No available 4-digit attendance codes remain for this session.\nMaximum capacity: 10,000 participants."
+    );
+  }
+
+  // If the session is very full, randomly pick from the available remaining codes
+  // to prevent a long while-loop.
+  if (usedCodes.size > 9000) {
+    const available = [];
+    for (let i = 0; i < 10000; i++) {
+      const code = i.toString().padStart(4, "0");
+      if (!usedCodes.has(code)) {
+        available.push(code);
+      }
+    }
+    const idx = crypto.randomInt(0, available.length);
+    return available[idx];
+  }
+
+  // Otherwise, just pick randomly until we hit an unused one
+  while (true) {
+    const code = generateAttendanceCode();
+    if (!usedCodes.has(code)) {
+      return code;
+    }
+  }
 }
 
 function normalizeAttendanceCode(code) {
-  return typeof code === "string" ? code.trim() : "";
+  if (!code) return "";
+  return String(code).trim();
 }
 
 function isValidAttendanceCode(code) {

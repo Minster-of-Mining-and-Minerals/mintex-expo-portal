@@ -14,13 +14,14 @@ const checkInByQRSchema = Joi.object({
 });
 
 const checkInByCodeSchema = Joi.object({
+  schedule_id: Joi.string().uuid().required().messages({
+    "string.empty": "Schedule ID is required.",
+    "string.guid": "Invalid schedule ID format."
+  }),
   attendance_code: Joi.string()
     .required()
     .custom((value, helpers) => {
       const normalized = normalizeAttendanceCode(value);
-      if (normalized.length !== ATTENDANCE_CODE_LENGTH) {
-        return helpers.error("attendance_code.length");
-      }
       if (!ATTENDANCE_CODE_PATTERN.test(normalized)) {
         return helpers.error("attendance_code.pattern");
       }
@@ -28,9 +29,7 @@ const checkInByCodeSchema = Joi.object({
     })
     .messages({
       "string.empty": "Attendance code is required.",
-      "attendance_code.length": `Attendance code must be exactly ${ATTENDANCE_CODE_LENGTH} characters.`,
-      "attendance_code.pattern":
-        "Attendance code must be exactly 4 digits (0–9).",
+      "attendance_code.pattern": "Attendance code must be exactly 4 digits (0–9).",
     }),
   device_info: Joi.string().allow(null, "").optional(),
   ip_address: Joi.string().ip().allow(null, "").optional(),

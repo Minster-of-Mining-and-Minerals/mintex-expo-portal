@@ -53,7 +53,6 @@ module.exports = (sequelize, DataTypes) => {
             attendance_code: {
                 type: DataTypes.STRING(20),
                 allowNull: false,
-                unique: true,
             },
 
             qr_token: {
@@ -142,6 +141,11 @@ module.exports = (sequelize, DataTypes) => {
                 {
                     unique: true,
                     fields: ["user_id", "schedule_id"],
+                },
+                {
+                    unique: true,
+                    name: "unique_schedule_attendance_code",
+                    fields: ["schedule_id", "attendance_code"],
                 },
             ],
         }
