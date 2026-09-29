@@ -30,10 +30,7 @@ const { initCronJobs } = require("./services/cronService");
 // Structure Routes
 const structureRoutes = require("./routers/structure/structureRoutes");
 const departmentRoutes = require("./routers/structure/departmentRoutes");
-const issueRoutes = require("./routers/issue/issueRoutes");
-const issuePriorityRoutes = require("./routers/issue/issuePriorityRoutes");
-const issueCategoryRoutes = require("./routers/issue/issueCategoryRoutes");
-const issueReportingGuidelineRoutes = require("./routers/issue/issueReportingGuidelineRoutes");
+
 const notificationRoutes = require("./routers/notification/notificationRoutes");
 const { onlineUsers, setSocketIo } = require("./utils/socketRegistry");
 
@@ -204,11 +201,7 @@ app.use("/api/mobile", require("./routers/mobile"));
 // Structure Routes
 app.use("/api/structures", structureRoutes);
 app.use("/api/departments", departmentRoutes);
-app.use("/api/issues", issueRoutes);
-app.use("/api/group-complaints", require("./routers/issue/groupComplaintRoutes"));
-app.use("/api/issue-priorities", issuePriorityRoutes);
-app.use("/api/issue-categories", issueCategoryRoutes);
-app.use("/api/issue-reporting-guidelines", issueReportingGuidelineRoutes);
+
 app.use("/api/notifications", notificationRoutes);
 
 // Event Management Routes

@@ -67,12 +67,7 @@ export default function Home() {
             >
               {t("actions.checkEvent")}
             </Link>
-            <Link
-              href="/track-complaint"
-              className="px-8 py-4 bg-white text-primary font-semibold rounded-xl border border-primary/20 hover:border-primary/40 hover:bg-golden-metallic transition-all duration-200 text-lg"
-            >
-              {t("actions.trackComplaint")}
-            </Link>
+
             <PastRegistrationHomeLink />
           </div>
         </div>

@@ -29,34 +29,7 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/dashboard", required: { anyPermissions: ["DASHBOARD:VIEW"] } },
   { prefix: "/structures", required: { anyPermissions: ["STRUCTURES:READ"] } },
   { prefix: "/events", required: { anyPermissions: ["EVENTS:READ"] } },
-  { prefix: "/complaints/create", required: { allPermissions: ["ISSUES:CREATE"] } },
-  { prefix: "/complaints/all", required: { allPermissions: ["ISSUES:READ_ALL"] } },
-  { prefix: "/complaints/department", required: { anyPermissions: ["ISSUES:READ"] } },
-  { prefix: "/complaints/tasks", required: { anyPermissions: ["ISSUES:READ"] } },
-  { prefix: "/complaints/mine", required: { anyPermissions: ["ISSUES:READ"] } },
-  {
-    prefix: "/complaints/group/create",
-    required: {
-      anyPermissions: ["GROUP_COMPLAINT:CREATE", "GROUP_COMPLAINT:ACCESS"],
-    },
-  },
-  {
-    prefix: "/complaints/group",
-    required: { allPermissions: ["GROUP_COMPLAINT:ACCESS"] },
-  },
-  { prefix: "/complaints", required: { anyPermissions: ["ISSUES:READ", "ISSUES:READ_ALL"] } },
-  {
-    prefix: "/settings/complaint-priorities",
-    required: { anyPermissions: ["ISSUE_PRIORITIES:READ"] },
-  },
-  {
-    prefix: "/settings/complaint-categories",
-    required: { anyPermissions: ["ISSUE_CATEGORIES:READ"] },
-  },
-  {
-    prefix: "/settings/complaint-reporting-guidelines",
-    required: { anyPermissions: ["ISSUE_REPORTING_GUIDELINES:READ"] },
-  },
+
   { prefix: "/settings/branding", required: { anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] } },
   {
     prefix: "/settings/notifications",

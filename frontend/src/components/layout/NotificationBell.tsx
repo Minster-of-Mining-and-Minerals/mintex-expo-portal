@@ -27,11 +27,7 @@ function notificationHref(
   n: AppNotification,
   options?: { useMineDetail?: boolean }
 ): string | null {
-  if (n.related_entity_type === "issue" && n.related_entity_id) {
-    return options?.useMineDetail
-      ? `/complaints/mine/${n.related_entity_id}`
-      : `/complaints/${n.related_entity_id}`;
-  }
+
   return null;
 }
 
@@ -39,12 +35,7 @@ export function NotificationBell() {
   const router = useRouter();
   const { user } = useAuth();
   const { canAny } = usePermissions();
-  const canHandleIssue = canAny([
-    "ISSUES:ESCALATE",
-    "ISSUES:ASSIGN",
-    "ISSUES:RESOLVE",
-    "ISSUES:UPDATE",
-  ]);
+
   useNotificationSocket(user?.user_id);
 
   const { data: countData } = useGetUnreadNotificationCountQuery(undefined, {
@@ -67,10 +58,7 @@ export function NotificationBell() {
     if (!n.is_read) {
       await markRead(n.notification_id);
     }
-    const href = notificationHref(n, {
-      useMineDetail:
-        !canHandleIssue && n.title !== "Complaint assigned to you",
-    });
+    const href = notificationHref(n);
     if (href) router.push(href);
   };
 

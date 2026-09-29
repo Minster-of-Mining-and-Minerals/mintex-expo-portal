@@ -19,7 +19,7 @@ export default function ExternalLogin() {
   const [authError, setAuthError] = useState("");
   const router = useRouter();
   const { logoSrc } = useBranding();
-  const loginLogo = logoSrc || "/logo-land.png";
+  const loginLogo = logoSrc || "/logo-mom.png";
 
   const { data: session, status, update } = useSession();
   const searchParams = useSearchParams();

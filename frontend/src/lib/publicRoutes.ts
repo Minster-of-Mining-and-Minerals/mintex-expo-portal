@@ -9,7 +9,7 @@ export const PUBLIC_EXACT_ROUTES = new Set([
   "/login",
   "/forgot-password",
   "/change-password",
-  "/track-complaint",
+
   "/browse-events",
   "/golden-monday/past-registration",
 ]);
@@ -21,7 +21,7 @@ export const PUBLIC_ROUTE_PREFIXES = ["/event-card"] as const;
 export const PUBLIC_API_ENDPOINTS = new Set([
   "getParticipantByToken",
   "getPublicEventsCatalog",
-  "getIssueByTicketNumber",
+
   "getPublicPortalConfig",
   "getPastRegistrationConfig",
   "getPastRegistrationEvents",

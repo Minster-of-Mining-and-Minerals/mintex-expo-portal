@@ -32,18 +32,13 @@ import {
   useGetDashboardAttendanceQuery,
   useGetDashboardUsersQuery,
   useGetDashboardStructuresQuery,
-  useGetDashboardIssuesQuery,
 } from "@/redux/api/dashboardApi";
-import { DashboardIssueSection } from "./DashboardIssueSection";
 import type { DashboardFilters } from "@/redux/types/dashboard";
 import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { useGetEventsQuery } from "@/redux/api/eventApi";
 import { useGetSchedulesQuery } from "@/redux/api/eventScheduleApi";
-import { useGetIssueCategoriesQuery } from "@/redux/api/issueCategoryApi";
-import { useGetPrioritiesQuery } from "@/redux/api/issuePriorityApi";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import type { EventSchedule } from "@/redux/types/event";
-import type { IssueStatus } from "@/redux/types/issue";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
@@ -122,16 +117,7 @@ function FilterCard({
   );
 }
 
-const COMPLAINT_STATUS_OPTIONS: { label: string; value: IssueStatus }[] = [
-  { label: "Open", value: "OPEN" },
-  { label: "Pending", value: "PENDING" },
-  { label: "In progress", value: "IN_PROGRESS" },
-  { label: "Assigned", value: "ASSIGNED" },
-  { label: "Escalated", value: "ESCALATED" },
-  { label: "Resolved", value: "RESOLVED" },
-  { label: "Reopened", value: "REOPENED" },
-  { label: "Closed", value: "CLOSED" },
-];
+
 
 function scheduleLabel(schedule: EventSchedule) {
   if (schedule.title?.trim()) return schedule.title;
@@ -274,7 +260,6 @@ export function DashboardView() {
   const dashboardTitle = getDashboardProductName(locale);
   const { hasPermission } = useAuth();
   const canView = hasPermission("DASHBOARD:VIEW");
-  const canViewIssues = hasPermission("ISSUES:READ");
 
   const [structureId, setStructureId] = useState<string>("all");
   const [includeChildren, setIncludeChildren] = useState(true);
@@ -283,10 +268,7 @@ export function DashboardView() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [attendanceStatus, setAttendanceStatus] = useState<string>("all");
-  const [issueStatus, setIssueStatus] = useState<string>("all");
-  const [issueCategoryId, setIssueCategoryId] = useState<string>("all");
-  const [issuePriorityId, setIssuePriorityId] = useState<string>("all");
-  const [analyticsTab, setAnalyticsTab] = useState<"events" | "issues">("events");
+  const [analyticsTab, setAnalyticsTab] = useState<"events">("events");
 
   const eventListParams = useMemo(
     () => ({
@@ -390,30 +372,6 @@ export function DashboardView() {
     ]
   );
 
-  const issueFilters: DashboardFilters = useMemo(
-    () => ({
-      ...(structureId !== "all" ? { structure_id: structureId } : {}),
-      include_children: includeChildren,
-      ...(dateFrom ? { date_from: dateFrom } : {}),
-      ...(dateTo ? { date_to: dateTo } : {}),
-      ...(issueStatus !== "all" ? { issue_status: issueStatus } : {}),
-      ...(issueCategoryId !== "all"
-        ? { issue_category_id: issueCategoryId }
-        : {}),
-      ...(issuePriorityId !== "all"
-        ? { issue_priority_id: issuePriorityId }
-        : {}),
-    }),
-    [
-      structureId,
-      includeChildren,
-      dateFrom,
-      dateTo,
-      issueStatus,
-      issueCategoryId,
-      issuePriorityId,
-    ]
-  );
 
   const skip = !canView;
 
@@ -434,20 +392,12 @@ export function DashboardView() {
   const { data: structures, isLoading: loadingStructures } =
     useGetDashboardStructuresQuery(filters, { skip });
 
-  const { data: issueAnalytics, isLoading: loadingIssues } =
-    useGetDashboardIssuesQuery(issueFilters, { skip: skip || !canViewIssues });
+
 
   const { data: structuresResponse } = useGetStructuresQuery(LIST_ALL_PARAMS, {
     skip: !canView,
   });
-  const { data: issueCategories = [] } = useGetIssueCategoriesQuery(
-    { is_active: true },
-    { skip: !canViewIssues }
-  );
-  const { data: issuePriorities = [] } = useGetPrioritiesQuery(
-    { is_active: true },
-    { skip: !canViewIssues }
-  );
+
   const structureOptions = structuresResponse?.data ?? [];
 
   const isLoading =
@@ -502,18 +452,12 @@ export function DashboardView() {
       ]
     : [];
 
-  const analyticsDescription =
-    analyticsTab === "issues"
-      ? "Complaint escalation health, SLA compliance, and resolution pipeline for your filtered scope."
-      : "Event management statistics, attendance analytics, and session health for your filtered scope.";
+  const analyticsDescription = "Event management statistics, attendance analytics, and session health for your filtered scope.";
 
   return (
     <main className="flex-1 space-y-8 pb-8">
       <Tabs
-        value={canViewIssues ? analyticsTab : "events"}
-        onValueChange={(v) => {
-          if (v === "events" || v === "issues") setAnalyticsTab(v);
-        }}
+        value="events"
         className="space-y-8"
       >
         {/* Hero header with analytics tabs */}
@@ -538,24 +482,7 @@ export function DashboardView() {
                 {analyticsDescription}
               </p>
             </div>
-            {canViewIssues && (
-              <TabsList className="h-auto shrink-0 gap-1 rounded-xl border border-[#094C81]/15 bg-white/70 p-1 shadow-sm backdrop-blur-sm">
-                <TabsTrigger
-                  value="events"
-                  className="gap-2 rounded-lg px-4 py-2.5 text-sm data-[state=active]:bg-[#094C81] data-[state=active]:text-white data-[state=active]:shadow-md"
-                >
-                  <PartyPopper className="h-4 w-4" />
-                  Events
-                </TabsTrigger>
-                <TabsTrigger
-                  value="issues"
-                  className="gap-2 rounded-lg px-4 py-2.5 text-sm data-[state=active]:bg-[#094C81] data-[state=active]:text-white data-[state=active]:shadow-md"
-                >
-                  <AlertCircle className="h-4 w-4" />
-                  Complaints
-                </TabsTrigger>
-              </TabsList>
-            )}
+
           </div>
         </div>
 
@@ -824,130 +751,7 @@ export function DashboardView() {
       )}
       </TabsContent>
 
-      {canViewIssues && (
-        <TabsContent value="issues" className="mt-0 space-y-8">
-          <FilterCard title="Complaint filters">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  Structure
-                </Label>
-                <Select value={structureId} onValueChange={setStructureId}>
-                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                    <SelectValue placeholder="All structures" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All structures</SelectItem>
-                    {structureOptions.map((s) => (
-                      <SelectItem key={s.structure_id} value={s.structure_id}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <IncludeChildrenToggle
-                id="include-children-complaints"
-                checked={includeChildren}
-                onCheckedChange={setIncludeChildren}
-                disabled={structureId === "all"}
-              />
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  From date
-                </Label>
-                <Input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="bg-background/80 transition-colors hover:bg-muted/50"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  To date
-                </Label>
-                <Input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="bg-background/80 transition-colors hover:bg-muted/50"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  Status
-                </Label>
-                <Select value={issueStatus} onValueChange={setIssueStatus}>
-                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                    <SelectValue placeholder="All statuses" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All statuses</SelectItem>
-                    {COMPLAINT_STATUS_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  Category
-                </Label>
-                <Select value={issueCategoryId} onValueChange={setIssueCategoryId}>
-                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                    <SelectValue placeholder="All categories" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All categories</SelectItem>
-                    {issueCategories.map((c) => (
-                      <SelectItem
-                        key={c.issue_category_id}
-                        value={c.issue_category_id}
-                      >
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-                  Priority
-                </Label>
-                <Select value={issuePriorityId} onValueChange={setIssuePriorityId}>
-                  <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                    <SelectValue placeholder="All priorities" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All priorities</SelectItem>
-                    {issuePriorities.map((p) => (
-                      <SelectItem key={p.priority_id} value={p.priority_id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </FilterCard>
 
-          <section className="space-y-4">
-            <SectionHeading
-              title="Complaint analytics"
-              description="Escalation queues, SLA health, and resolution pipeline"
-              icon={AlertCircle}
-            />
-            <DashboardIssueSection
-              data={issueAnalytics}
-              isLoading={loadingIssues}
-              embedded
-            />
-          </section>
-        </TabsContent>
-      )}
       </Tabs>
     </main>
   );

@@ -39,7 +39,7 @@ export default function ChangePasswordPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const { logoSrc } = useBranding();
-  const authLogo = logoSrc || "/logo-land.png";
+  const authLogo = logoSrc || "/logo-mom.png";
   const [changePassword, { isLoading }] = useChangePasswordMutation();
   const [showPasswords, setShowPasswords] = useState(false);
 

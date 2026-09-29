@@ -117,33 +117,7 @@ module.exports = {
       { resource: "attendance_permission_category", action: "update" },
       { resource: "attendance_permission_category", action: "delete" },
 
-      // Issue / complaint management
-      { resource: "issues", action: "create" },
-      { resource: "issues", action: "read" },
-      { resource: "issues", action: "read_all" },
-      { resource: "issues", action: "update" },
-      { resource: "issues", action: "escalate" },
-      { resource: "issues", action: "assign" },
-      { resource: "issues", action: "resolve" },
-      { resource: "issues", action: "close" },
-      { resource: "issues", action: "reopen" },
-      { resource: "issue_priorities", action: "create" },
-      { resource: "issue_priorities", action: "read" },
-      { resource: "issue_priorities", action: "update" },
-      { resource: "issue_priorities", action: "delete" },
-      { resource: "issue_categories", action: "create" },
-      { resource: "issue_categories", action: "read" },
-      { resource: "issue_categories", action: "update" },
-      { resource: "issue_categories", action: "delete" },
-      { resource: "issue_reporting_guidelines", action: "create" },
-      { resource: "issue_reporting_guidelines", action: "read" },
-      { resource: "issue_reporting_guidelines", action: "update" },
-      { resource: "issue_reporting_guidelines", action: "delete" },
 
-      // Group complaint handling (isolated workflow)
-      { resource: "group_complaint", action: "access" },
-      { resource: "group_complaint", action: "create" },
-      { resource: "group_complaint", action: "resolve" },
 
       // Mobile APK role management (static roles only)
       { resource: "mobile_apk_roles", action: "read" },

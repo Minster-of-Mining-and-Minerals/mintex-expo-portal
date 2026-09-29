@@ -50,62 +50,7 @@ export const NAVIGATION: NavItem[] = [
     icon: ListTree,
     anyPermissions: ["EVENTS:READ"],
   },
-  {
-    title: "Complaints",
-    url: "/complaints",
-    icon: AlertCircle,
-    anyPermissions: ["ISSUES:READ", "ISSUES:READ_ALL"],
-    children: [
-      {
-        title: "All complaints",
-        url: "/complaints/all",
-        icon: List,
-        allPermissions: ["ISSUES:READ_ALL"],
-      },
-      {
-        title: "Department queue",
-        url: "/complaints/department",
-        icon: GitBranch,
-        anyPermissions: ["ISSUES:READ"],
-      },
-      {
-        title: "My tasks",
-        url: "/complaints/tasks",
-        icon: ListChecks,
-        anyPermissions: ["ISSUES:READ"],
-      },
-      {
-        title: "My complaints",
-        url: "/complaints/mine",
-        icon: UserCircle,
-        anyPermissions: ["ISSUES:READ"],
-      },
-      {
-        title: "Group complaints",
-        url: "/complaints/group",
-        icon: UsersRound,
-        allPermissions: ["GROUP_COMPLAINT:ACCESS"],
-      },
-    ],
-  },
-  {
-    title: "Complaint priorities",
-    url: "/settings/complaint-priorities",
-    icon: SlidersHorizontal,
-    anyPermissions: ["ISSUE_PRIORITIES:READ"],
-  },
-  {
-    title: "Complaint categories",
-    url: "/settings/complaint-categories",
-    icon: SlidersHorizontal,
-    anyPermissions: ["ISSUE_CATEGORIES:READ"],
-  },
-  {
-    title: "Reporting guidelines",
-    url: "/settings/complaint-reporting-guidelines",
-    icon: FileText,
-    anyPermissions: ["ISSUE_REPORTING_GUIDELINES:READ"],
-  },
+
   {
     title: "Branding",
     url: "/settings/branding",

@@ -48,7 +48,7 @@ type ResetValues = z.infer<typeof resetSchema>;
 export default function ForgotPasswordPage() {
   const router = useRouter();
   const { logoSrc } = useBranding();
-  const authLogo = logoSrc || "/logo-land.png";
+  const authLogo = logoSrc || "/logo-mom.png";
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");

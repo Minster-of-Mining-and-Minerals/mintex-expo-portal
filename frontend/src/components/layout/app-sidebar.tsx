@@ -18,7 +18,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getDefaultHomePath } from "@/lib/routeAccess";
 import { useGetProfileQuery } from "@/redux/api/userApi";
 import { getOrgDisplayName, getHeroTagline } from "@/lib/organizationBranding";
-import { isIssueNavChildVisible } from "@/features/issue-management/utils/issueListScope";
+
 
 import {
   Sidebar,
@@ -54,7 +54,7 @@ export function AppSidebar() {
   const locale = useLocale();
   const { logoSrc, systemNameEn, systemNameAm, heroTaglineEn, heroTaglineAm } =
     useBranding();
-  const sidebarLogo = logoSrc || "/logo-land.png";
+  const sidebarLogo = logoSrc || "/logo-mom.png";
   const sidebarTitle =
     (locale === "am" ? systemNameAm : systemNameEn)?.trim() ||
     getOrgDisplayName(locale);
@@ -72,11 +72,7 @@ export function AppSidebar() {
     ...item,
     children: item.children?.filter((c) => {
       if (!canAccessItem(c, userPermissions)) return false;
-      if (item.url === "/complaints") {
-        return isIssueNavChildVisible(c.url, userPermissions, {
-          departmentId: profile?.department_id,
-        });
-      }
+
       return true;
     }),
   }));
@@ -120,7 +116,7 @@ export function AppSidebar() {
               {visibleNav.map((item) => {
                 const hasConfigChildren =
                   item.children && item.children.length > 0;
-                const issuesNav = item.url === "/complaints";
+
                 const isGovStructures = item.url === "/structures";
                 const hasDynamicChildren = isGovStructures && structureTree.length > 0;
 
@@ -129,11 +125,7 @@ export function AppSidebar() {
                     <Collapsible
                       key={item.title}
                       asChild
-                      defaultOpen={
-                        issuesNav
-                          ? pathname.startsWith("/complaints")
-                          : pathname.startsWith(item.url)
-                      }
+                      defaultOpen={pathname.startsWith(item.url)}
                       className="group/collapsible"
                     >
                       <SidebarMenuItem className="group-data-[collapsible=icon]:w-fit">

@@ -7,7 +7,7 @@ import { ORG_NAME_AM, ORG_NAME_EN } from "@/lib/organizationBranding";
 
 const PublicHeader = () => {
   const { logoSrc, systemNameAm, systemNameEn } = useBranding();
-  const logo = logoSrc || "/logo-land.png";
+  const logo = logoSrc || "/logo-mom.png";
   const lineAm = systemNameAm?.trim() || ORG_NAME_AM;
   const lineEn = systemNameEn?.trim() || ORG_NAME_EN;
 

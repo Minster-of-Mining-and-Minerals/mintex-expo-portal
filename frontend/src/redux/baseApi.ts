@@ -65,12 +65,7 @@ export const baseApi = createApi({
     "NotificationLogs",
     "PortalSettings",
     "Dashboard",
-    "Issue",
-    "IssueDashboard",
-    "IssuePriority",
-    "IssueCategory",
-    "IssueReportingGuideline",
-    "GroupComplaint",
+
     "Notification",
     "MobileApkRole",
   ],
