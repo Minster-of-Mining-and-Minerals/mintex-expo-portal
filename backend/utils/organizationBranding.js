@@ -1,35 +1,30 @@
 "use strict";
 
 /** Full legal / organization name (English). */
-const ORG_NAME_EN =
-  "Addis Ababa Land Development and Administration Bureau";
+const ORG_NAME_EN = "Mintex Expo";
 
 /** Full organization name (Amharic). */
-const ORG_NAME_AM = "የአዲስ አበባ መሬት ልማትና አስተዳደር ቢሮ";
+const ORG_NAME_AM = "Mintex Expo";
 
-/** Product name shown on the dashboard (includes ALDAB acronym). */
-const DASHBOARD_PRODUCT_NAME_EN =
-  "Mintex Expo";
+/** Product name shown on the dashboard */
+const DASHBOARD_PRODUCT_NAME_EN = "Mintex Expo";
 
-const DASHBOARD_PRODUCT_NAME_AM =
-  "ALDAB ጎልድን ሰኞ ክስተት አስተዳደር ስርዓት";
+const DASHBOARD_PRODUCT_NAME_AM = "Mintex Expo";
 
 /** Program name within the product. */
 const GOLDEN_MONDAY_PROGRAM = "Mintex Expo";
 
 const HERO_TAGLINE_EN = "Mintex Expo Event Management System";
-const HERO_TAGLINE_AM = "ጎልድን ሰኞ ክስተት አስተዳደር ስርዓት";
+const HERO_TAGLINE_AM = "Mintex Expo ክስተት አስተዳደር ስርዓት";
 
-const HERO_BADGE_EN =
-  "Official Mintex Expo Platform";
-const HERO_BADGE_AM =
-  "ይፋዊ ALDAB ጎልድን ሰኞ ክስተት አስተዳደር እና አፈጻጸም ግምገማ መድረክ";
+const HERO_BADGE_EN = "Official Mintex Expo Platform";
+const HERO_BADGE_AM = "ይፋዊ Mintex Expo ክስተት አስተዳደር እና አፈጻጸም ግምገማ መድረክ";
 
 const HERO_DESCRIPTION_EN =
   "A comprehensive digital platform for the Mintex Expo program to manage events, monitor implementation progress, and evaluate performance outcomes.";
 
 const HERO_DESCRIPTION_AM =
-  "ለየአዲስ አበባ መሬት ልማትና አስተዳደር ቢሮ ጎልድን ሰኞ ፕሮግራም ክስተቶችን ለማስተዳደር፣ የአፈጻጸም ሂደትን ለመከታተል እና የውጤት ግምገማዎችን ለማድረግ የሚያስችል ሁለንተናዊ የዲጂታል መድረክ።";
+  "ለ Mintex Expo ፕሮግራም ክስተቶችን ለማስተዳደር፣ የአፈጻጸም ሂደትን ለመከታተል እና የውጤት ግምገማዎችን ለማድረግ የሚያስችል ሁለንተናዊ የዲጂታል መድረክ።";
 
 const DEFAULT_APP_NAME = DASHBOARD_PRODUCT_NAME_EN;
 

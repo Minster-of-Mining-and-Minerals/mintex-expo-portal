@@ -4,7 +4,7 @@ const BRANDING_ROW_ID = "a0000000-0000-4000-8000-000000000001";
 const { DEFAULT_BRANDING_COPY } = require("../utils/organizationBranding");
 
 /**
- * Sets default ALDAB / Mintex Expo branding copy on the singleton row.
+ * Sets default Mintex Expo branding copy on the singleton row.
  * Idempotent: updates text fields on every run.
  */
 module.exports = {
@@ -30,7 +30,7 @@ module.exports = {
         },
       }
     );
-    console.log("[seed branding] Updated system branding copy for ALDAB.");
+    console.log("[seed branding] Updated system branding copy for Mintex Expo.");
   },
 
   async down() {

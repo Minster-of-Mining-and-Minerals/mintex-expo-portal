@@ -20,8 +20,8 @@ function formatBrandingPayload(row) {
     ? String(logo.file_path).replace(/\\/g, "/")
     : null;
   return {
-    primary_hex: row?.primary_hex || "#0f172a",
-    accent_hex: row?.accent_hex || "#1d4ed8",
+    primary_hex: row?.primary_hex || "#d4af37",
+    accent_hex: row?.accent_hex || "#000000",
     logo_attachment_id: row?.logo_attachment_id || null,
     logo_file_path,
     system_name_en: row?.system_name_en ?? null,
@@ -94,8 +94,8 @@ const updateBranding = async (req, res) => {
     if (!row) {
       row = await SystemBranding.create({
         branding_id: BRANDING_ROW_ID,
-        primary_hex: "#0f172a",
-        accent_hex: "#1d4ed8",
+        primary_hex: "#d4af37",
+        accent_hex: "#000000",
         logo_attachment_id: null,
         updated_at: new Date(),
       });

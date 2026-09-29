@@ -31,8 +31,8 @@ export type BrandingContextValue = {
 
 const defaultValue: BrandingContextValue = {
   isLoading: true,
-  primaryHex: "#0f172a",
-  accentHex: "#1d4ed8",
+  primaryHex: "#d4af37",
+  accentHex: "#000000",
   logoAttachmentId: null,
   logoSrc: null,
   systemNameEn: null,

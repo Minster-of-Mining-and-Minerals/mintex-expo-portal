@@ -29,8 +29,8 @@ export default function BrandingSettingsPage() {
   const [updateBranding, { isLoading: saving }] = useUpdateBrandingMutation();
   const b = data?.data;
 
-  const [primaryHex, setPrimaryHex] = useState("#0f172a");
-  const [accentHex, setAccentHex] = useState("#1d4ed8");
+  const [primaryHex, setPrimaryHex] = useState("#d4af37");
+  const [accentHex, setAccentHex] = useState("#000000");
   const [logoIds, setLogoIds] = useState<string[]>([]);
   const [systemNameEn, setSystemNameEn] = useState("");
   const [systemNameAm, setSystemNameAm] = useState("");

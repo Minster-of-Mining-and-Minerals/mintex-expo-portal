@@ -20,12 +20,12 @@ module.exports = (sequelize, DataTypes) => {
       primary_hex: {
         type: DataTypes.STRING(16),
         allowNull: false,
-        defaultValue: "#0f172a",
+        defaultValue: "#d4af37",
       },
       accent_hex: {
         type: DataTypes.STRING(16),
         allowNull: false,
-        defaultValue: "#1d4ed8",
+        defaultValue: "#000000",
       },
       logo_attachment_id: {
         type: DataTypes.UUID,

@@ -2,8 +2,8 @@
   "HomePage": {
     "badge": "Official Mintex Expo Platform",
     "heading": {
-      "line1": "Addis Ababa Land Development and Administration Bureau",
-      "line2": "Mintex Expo Event Management System"
+      "line1": "Mintex Expo",
+      "line2": "Event Management System"
     },
     "description": "A comprehensive digital platform for the Mintex Expo program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
     "actions": {
@@ -99,7 +99,7 @@
     }
   },
   "PublicHeader": {
-    "logoLine1": "Addis Ababa Land Development and Administration Bureau"
+    "logoLine1": "Mintex Expo"
   },
   "LocaleSwitcher": {
     "label": "Language",

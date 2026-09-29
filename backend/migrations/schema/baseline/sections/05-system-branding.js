@@ -15,12 +15,12 @@ async function up(queryInterface, Sequelize) {
     primary_hex: {
       type: Sequelize.STRING(16),
       allowNull: false,
-      defaultValue: "#0f172a",
+      defaultValue: "#d4af37",
     },
     accent_hex: {
       type: Sequelize.STRING(16),
       allowNull: false,
-      defaultValue: "#1d4ed8",
+      defaultValue: "#000000",
     },
     logo_attachment_id: {
       type: Sequelize.UUID,
@@ -54,8 +54,8 @@ async function up(queryInterface, Sequelize) {
       await queryInterface.bulkInsert("system_branding", [
         {
           branding_id: BRANDING_ROW_ID,
-          primary_hex: "#0f172a",
-          accent_hex: "#1d4ed8",
+          primary_hex: "#d4af37",
+          accent_hex: "#000000",
           logo_attachment_id: null,
           ...DEFAULT_BRANDING_COPY,
           updated_at: new Date(),
