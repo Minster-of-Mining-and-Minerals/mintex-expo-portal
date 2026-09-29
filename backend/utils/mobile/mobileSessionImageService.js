@@ -38,7 +38,7 @@ function buildPublicFileUrl(filePath) {
     process.env.BACKEND_PUBLIC_URL ||
     process.env.BASE_URL ||
     process.env.APP_URL ||
-    "http://goldenmonday.addisland.gov.et";
+    "http://10.100.14.6:4004";
   const trimmed = base.replace(/\/+$/, "");
   if (normalized.startsWith("/")) return `${trimmed}${normalized}`;
   return `${trimmed}/${normalized}`;

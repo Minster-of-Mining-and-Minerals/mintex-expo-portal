@@ -18,7 +18,7 @@ async function runDiagnostic() {
     presenter: "Dr. Aster Bekele",
     sessionLink: "https://zoom.us/j/1234567890?pwd=abc",
     startDateTimeRange: "Mon, Aug 14, 2026 09:00 AM - 11:30 AM",
-    eventCardUrl: "http://goldenmonday.addisland.gov.et/event-card/abcdef1234567890",
+    eventCardUrl: "http://10.100.14.6:3004/event-card/abcdef1234567890",
     attendanceCode: "123456"
   });
   const message = invitation.message;

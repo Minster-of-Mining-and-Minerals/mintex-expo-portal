@@ -11,7 +11,7 @@ const options = {
     },
     servers: [
       {
-        url: process.env.BASE_URL || process.env.APP_URL || "http://goldenmonday.addisland.gov.et",
+        url: process.env.BASE_URL || process.env.APP_URL || "http://10.100.14.6:4004",
       },
     ],
     components: {

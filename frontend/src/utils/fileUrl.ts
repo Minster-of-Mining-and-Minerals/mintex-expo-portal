@@ -1,5 +1,5 @@
 const DEFAULT_FILE_BASE =
-  process.env.NEXT_PUBLIC_FILE_URL || "http://goldenmonday.addisland.gov.et";
+  process.env.NEXT_PUBLIC_FILE_URL || "http://10.100.14.6:4004";
 
 export const getFileUrl = (filePath: string) => {
   const apiBase = process.env.NEXT_PUBLIC_FILE_URL || DEFAULT_FILE_BASE;

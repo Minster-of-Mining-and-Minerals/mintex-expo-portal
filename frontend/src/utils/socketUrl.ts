@@ -1,6 +1,6 @@
 /** Resolve public URLs from environment (nginx or direct-port deployment). */
-const DEFAULT_DOMAIN = "goldenmonday.addisland.gov.et";
-const DEFAULT_IP = "10.32.141.22";
+const DEFAULT_DOMAIN = "10.100.14.6";
+const DEFAULT_IP = "10.100.14.6";
 
 function getPublicOrigin(): string {
   if (process.env.NEXT_PUBLIC_SOCKET_URL) {
