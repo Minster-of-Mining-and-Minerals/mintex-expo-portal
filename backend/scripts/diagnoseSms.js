@@ -13,7 +13,7 @@ async function runDiagnostic() {
 
   const { eventInvitation } = require('../services/notifications/templates/index');
   const invitation = eventInvitation({
-    eventTitle: "Annual Land Authority Strategy Meeting 2026",
+    eventTitle: "Annual Mintex Expo 2026",
     sessionTopic: "Urban Development & Zoning Strategies",
     presenter: "Dr. Aster Bekele",
     sessionLink: "https://zoom.us/j/1234567890?pwd=abc",

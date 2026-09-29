@@ -1,6 +1,6 @@
 "use strict";
 
-/** Golden Monday portal session window in org local time (Africa/Addis_Ababa). */
+/** Mintex Expo portal session window in org local time (Africa/Addis_Ababa). */
 const PORTAL_SESSION_WINDOW_START = "07:30";
 const PORTAL_SESSION_WINDOW_END = "15:00";
 const PORTAL_SESSION_DEFAULT_START = "09:00";

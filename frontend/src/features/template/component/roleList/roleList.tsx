@@ -52,7 +52,7 @@ export default function RoleList() {
       accessorKey: "name",
       header: "Role Name",
       cell: ({ row }) => (
-        <span className="font-medium text-blue-600">{row.getValue("name")}</span>
+        <span className="font-medium text-golden-600">{row.getValue("name")}</span>
       ),
     },
     {
@@ -78,7 +78,7 @@ export default function RoleList() {
           <div className="flex items-center gap-2">
             <div className="w-full bg-gray-200 rounded-full h-2 max-w-[100px]">
               <div
-                className="bg-blue-600 h-2 rounded-full transition-all"
+                className="bg-golden-600 h-2 rounded-full transition-all"
                 style={{ width: `${percentage}%` }}
               ></div>
             </div>
@@ -114,7 +114,7 @@ export default function RoleList() {
               onClick={() => router.push(`/users/roles/${role.role_id}`)}
               title={allow ? "Edit Role" : "Only structure-scoped roles can be edited here"}
             >
-              <Edit className="h-4 w-4 text-blue-600" />
+              <Edit className="h-4 w-4 text-golden-600" />
             </Button>
             <Button
               variant="ghost"

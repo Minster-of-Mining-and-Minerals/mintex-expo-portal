@@ -100,7 +100,7 @@ export const SCHEDULE_STATUS_STYLES: Record<
   UPCOMING: {
     label: "Upcoming",
     eventClass: "schedule-event-upcoming",
-    dotClass: "bg-blue-500",
+    dotClass: "bg-golden-500",
   },
   ONGOING: {
     label: "Ongoing",

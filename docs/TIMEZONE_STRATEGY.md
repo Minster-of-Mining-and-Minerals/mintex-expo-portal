@@ -1,6 +1,6 @@
 # Timezone Strategy
 
-This document defines the single standard for date and time handling across the Land Authority Golden Monday Event Management System.
+This document defines the single standard for date and time handling across the Mintex Expo.
 
 ## Principles
 

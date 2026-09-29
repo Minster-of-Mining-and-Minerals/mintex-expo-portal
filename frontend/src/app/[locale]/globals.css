@@ -10,7 +10,7 @@
     --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 3.9%;
-    --primary: 222 47% 11%;
+    --primary: 46 65% 52%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96.1%;
     --secondary-foreground: 0 0% 9%;
@@ -30,22 +30,22 @@
     --chart-4: 217 70% 55%;
     --chart-5: 27 87% 67%;
 
-    --sidebar-primary: 222 47% 11%;
+    --sidebar-primary: 46 65% 52%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 220 14% 96%;
-    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-accent-foreground: 46 65% 52%;
     --sidebar-border: 0 0% 89.8%;
-    --sidebar-ring: 217 91% 40%;
+    --sidebar-ring: 46 65% 52%;
 
     --sidebar-background: 0 0% 100%;
     /* White */
     --sidebar-foreground: 222 47% 11%;
-    /* accent palette (tailwind key: golden) — blue-black */
-    --golden-dark: 222 47% 11%;
-    --golden-metallic: 220 20% 96%;
-    --golden-light: 214 32% 92%;
-    --golden-soft: 214 32% 88%;
-    --golden-classic: 217 91% 45%;
+    /* accent palette (tailwind key: golden) — Gold */
+    --golden-dark: 46 65% 32%;
+    --golden-metallic: 46 40% 96%;
+    --golden-light: 46 50% 92%;
+    --golden-soft: 46 50% 88%;
+    --golden-classic: 46 65% 52%;
     --golden-dark-hover: 222 47% 18%;
     --golden-dark-light: 222 35% 38%;
     --golden-dark-10: 222 47% 11% / 0.05;
@@ -69,7 +69,7 @@
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 217 70% 52%;
+    --primary: 46 65% 52%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 14.9%;
     --secondary-foreground: 0 0% 98%;
@@ -84,18 +84,18 @@
     --ring: 217 70% 55%;
     --sidebar-background: 222 47% 6%;
     --sidebar-foreground: 210 20% 96%;
-    --sidebar-primary: 217 70% 52%;
+    --sidebar-primary: 46 65% 52%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 222 35% 14%;
     --sidebar-accent-foreground: 210 20% 96%;
     --sidebar-border: 222 25% 16%;
     --sidebar-ring: 217 70% 55%;
 
-    --golden-dark: 217 70% 52%;
-    --golden-metallic: 222 30% 16%;
-    --golden-light: 217 35% 24%;
-    --golden-soft: 217 45% 35%;
-    --golden-classic: 217 91% 60%;
+    --golden-dark: 46 65% 52%;
+    --golden-metallic: 46 30% 16%;
+    --golden-light: 46 35% 24%;
+    --golden-soft: 46 45% 35%;
+    --golden-classic: 46 91% 60%;
     --golden-dark-hover: 217 70% 58%;
     --golden-dark-light: 217 55% 45%;
     --golden-dark-10: 217 70% 52% / 0.08;

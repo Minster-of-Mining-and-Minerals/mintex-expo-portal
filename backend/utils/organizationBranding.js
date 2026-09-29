@@ -9,24 +9,24 @@ const ORG_NAME_AM = "የአዲስ አበባ መሬት ልማትና አስተዳ�
 
 /** Product name shown on the dashboard (includes ALDAB acronym). */
 const DASHBOARD_PRODUCT_NAME_EN =
-  "ALDAB Golden Monday Event Management System";
+  "Mintex Expo";
 
 const DASHBOARD_PRODUCT_NAME_AM =
   "ALDAB ጎልድን ሰኞ ክስተት አስተዳደር ስርዓት";
 
 /** Program name within the product. */
-const GOLDEN_MONDAY_PROGRAM = "Golden Monday";
+const GOLDEN_MONDAY_PROGRAM = "Mintex Expo";
 
-const HERO_TAGLINE_EN = "Golden Monday Event Management System";
+const HERO_TAGLINE_EN = "Mintex Expo Event Management System";
 const HERO_TAGLINE_AM = "ጎልድን ሰኞ ክስተት አስተዳደር ስርዓት";
 
 const HERO_BADGE_EN =
-  "Official ALDAB Golden Monday Event Management & Performance Evaluation Platform";
+  "Official Mintex Expo Platform";
 const HERO_BADGE_AM =
   "ይፋዊ ALDAB ጎልድን ሰኞ ክስተት አስተዳደር እና አፈጻጸም ግምገማ መድረክ";
 
 const HERO_DESCRIPTION_EN =
-  "A comprehensive digital platform for the Addis Ababa Land Development and Administration Bureau Golden Monday program to manage events, monitor implementation progress, and evaluate performance outcomes.";
+  "A comprehensive digital platform for the Mintex Expo program to manage events, monitor implementation progress, and evaluate performance outcomes.";
 
 const HERO_DESCRIPTION_AM =
   "ለየአዲስ አበባ መሬት ልማትና አስተዳደር ቢሮ ጎልድን ሰኞ ፕሮግራም ክስተቶችን ለማስተዳደር፣ የአፈጻጸም ሂደትን ለመከታተል እና የውጤት ግምገማዎችን ለማድረግ የሚያስችል ሁለንተናዊ የዲጂታል መድረክ።";

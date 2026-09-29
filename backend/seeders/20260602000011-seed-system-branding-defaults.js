@@ -4,7 +4,7 @@ const BRANDING_ROW_ID = "a0000000-0000-4000-8000-000000000001";
 const { DEFAULT_BRANDING_COPY } = require("../utils/organizationBranding");
 
 /**
- * Sets default ALDAB / Golden Monday branding copy on the singleton row.
+ * Sets default ALDAB / Mintex Expo branding copy on the singleton row.
  * Idempotent: updates text fields on every run.
  */
 module.exports = {

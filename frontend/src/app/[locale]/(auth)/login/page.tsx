@@ -106,7 +106,7 @@ export default function ExternalLogin() {
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
                   }
-                  className="w-full h-14 mt-1 px-3 py-2   rounded-md text-sm border-blue-300 focus:ring-0 focus:outline-none focus:border-none"
+                  className="w-full h-14 mt-1 px-3 py-2   rounded-md text-sm border-golden-300 focus:ring-0 focus:outline-none focus:border-none"
                 />
               </div>
 
@@ -121,7 +121,7 @@ export default function ExternalLogin() {
                     onChange={(e) =>
                       setFormData({ ...formData, password: e.target.value })
                     }
-                    className="w-full h-14 px-3 py-2 pr-10 border rounded-md text-sm border-blue-300 focus:ring-0 focus:outline-none focus:border-none"
+                    className="w-full h-14 px-3 py-2 pr-10 border rounded-md text-sm border-golden-300 focus:ring-0 focus:outline-none focus:border-none"
                   />
 
                   <button

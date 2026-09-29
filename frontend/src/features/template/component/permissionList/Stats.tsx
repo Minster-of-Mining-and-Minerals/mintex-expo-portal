@@ -18,8 +18,8 @@ export const PermissionStats: React.FC<PermissionStatsProps> = ({ stats }) => (
             </p>
             <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
           </div>
-          <div className="p-3 bg-blue-50 rounded-lg">
-            <Shield className="h-6 w-6 text-blue-600" />
+          <div className="p-3 bg-golden-50 rounded-lg">
+            <Shield className="h-6 w-6 text-golden-600" />
           </div>
         </div>
       </div>

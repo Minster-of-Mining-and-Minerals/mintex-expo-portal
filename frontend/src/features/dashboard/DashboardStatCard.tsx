@@ -96,8 +96,8 @@ const variantStyles: Record<
     glow: "group-hover:shadow-teal-500/20",
   },
   ongoing: {
-    card: "from-sky-500/12 via-white to-blue-400/8 border-sky-200/60",
-    iconWrap: "bg-gradient-to-br from-sky-600 to-blue-500 shadow-sky-500/25",
+    card: "from-sky-500/12 via-white to-cyan-400/8 border-sky-200/60",
+    iconWrap: "bg-gradient-to-br from-sky-600 to-cyan-500 shadow-sky-500/25",
     icon: "text-white",
     value: "text-sky-900",
     glow: "group-hover:shadow-sky-500/20",
@@ -117,11 +117,11 @@ const variantStyles: Record<
     glow: "group-hover:shadow-slate-500/20",
   },
   "issue-open": {
-    card: "from-blue-500/12 via-white to-sky-400/8 border-blue-200/60",
-    iconWrap: "bg-gradient-to-br from-blue-600 to-sky-500 shadow-blue-500/25",
+    card: "from-cyan-500/12 via-white to-sky-400/8 border-cyan-200/60",
+    iconWrap: "bg-gradient-to-br from-cyan-600 to-sky-500 shadow-cyan-500/25",
     icon: "text-white",
-    value: "text-blue-900",
-    glow: "group-hover:shadow-blue-500/20",
+    value: "text-cyan-900",
+    glow: "group-hover:shadow-cyan-500/20",
   },
   "issue-escalated": {
     card: "from-amber-500/12 via-white to-orange-400/8 border-amber-200/60",

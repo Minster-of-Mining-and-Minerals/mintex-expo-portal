@@ -50,7 +50,7 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
       accessorKey: "name",
       header: "Group Name",
       cell: ({ row }) => (
-        <span className="font-medium text-blue-600">{row.getValue("name")}</span>
+        <span className="font-medium text-golden-600">{row.getValue("name")}</span>
       ),
     },
     {
@@ -82,7 +82,7 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
               onClick={() => router.push(`/users/permission-groups/${group.permission_group_id}`)}
               title="Edit Group"
             >
-              <Edit className="h-4 w-4 text-blue-600" />
+              <Edit className="h-4 w-4 text-golden-600" />
             </Button>
             <Button
               variant="ghost"

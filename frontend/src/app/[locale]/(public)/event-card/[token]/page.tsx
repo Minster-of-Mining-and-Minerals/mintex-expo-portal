@@ -131,7 +131,7 @@ export default function EventCardPage() {
                       href={schedule.session_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-bold text-blue-600 hover:underline break-all"
+                      className="text-sm font-bold text-golden-600 hover:underline break-all"
                     >
                       Join session
                     </a>
@@ -184,9 +184,9 @@ export default function EventCardPage() {
               </div>
             </div>
 
-            <div className="flex items-start bg-blue-50/50 p-4 rounded-xl border border-blue-100/50">
-              <Info className="h-5 w-5 text-blue-500 mr-3 mt-0.5" />
-              <p className="text-xs text-blue-700 leading-relaxed">
+            <div className="flex items-start bg-cyan-50/50 p-4 rounded-xl border border-cyan-100/50">
+              <Info className="h-5 w-5 text-cyan-500 mr-3 mt-0.5" />
+              <p className="text-xs text-cyan-700 leading-relaxed">
                 {participant.is_checked_in
                   ? "Your attendance has been recorded. Enjoy the event!"
                   : "Please present this QR code or attendance code at the registration desk. Check-in is handled by staff using the mobile app."}

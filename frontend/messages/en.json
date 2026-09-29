@@ -1,11 +1,11 @@
 {
   "HomePage": {
-    "badge": "Official ALDAB Golden Monday Event Management & Performance Evaluation Platform",
+    "badge": "Official Mintex Expo Platform",
     "heading": {
       "line1": "Addis Ababa Land Development and Administration Bureau",
-      "line2": "Golden Monday Event Management System"
+      "line2": "Mintex Expo Event Management System"
     },
-    "description": "A comprehensive digital platform for the Addis Ababa Land Development and Administration Bureau Golden Monday program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
+    "description": "A comprehensive digital platform for the Mintex Expo program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
     "actions": {
       "checkEvent": "Check Event",
       "browseEvents": "Browse Events & Sessions",
@@ -14,8 +14,8 @@
     }
   },
   "PastEventRegistration": {
-    "title": "Golden Monday Past Event Registration",
-    "subtitle": "Register a completed Golden Monday session from the past. Select an existing event, provide session details, and upload photos or videos.",
+    "title": "Mintex Expo Past Event Registration",
+    "subtitle": "Register a completed Mintex Expo session from the past. Select an existing event, provide session details, and upload photos or videos.",
     "disabled": "This registration portal is currently closed. Please check back later or contact your administrator.",
     "backHome": "Back to home",
     "submit": "Register past session",
@@ -43,7 +43,7 @@
       "submitterName": "Your full name"
     },
     "hints": {
-      "mondayOnly": "Only Mondays can be registered for Golden Monday sessions.",
+      "mondayOnly": "Only Mondays can be registered for Mintex Expo sessions.",
       "attachments": "Upload at least one image or video (max 100 MB each).",
       "sessionTimeWindow": "Session times use Ethiopian time and must be between 7:30 AM and 3:00 PM. Default duration is 1 hour 30 minutes.",
       "referenceDocuments": "Optional: PDF, PowerPoint, Word, or Excel files (max 100 MB each)."
@@ -63,7 +63,7 @@
   },
   "PublicEvents": {
     "title": "Events & Sessions",
-    "subtitle": "View Golden Monday sessions grouped by event — upcoming, live, and completed sessions with closure materials when available.",
+    "subtitle": "View Mintex Expo sessions grouped by event — upcoming, live, and completed sessions with closure materials when available.",
     "backHome": "Back to home",
     "error": "Could not load events. Please try again.",
     "retry": "Retry",

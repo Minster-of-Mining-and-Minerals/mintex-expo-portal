@@ -32,7 +32,7 @@ const getStatusStyle = (status: PublicTrackedComplaintStatus) => {
     case "pending":
       return "bg-yellow-100 text-yellow-800";
     case "in_progress":
-      return "bg-blue-100 text-blue-800";
+      return "bg-cyan-100 text-cyan-800";
     case "resolved":
       return "bg-green-100 text-green-800";
     default:
@@ -138,9 +138,9 @@ function FileCard({
   return (
     <div
       onClick={onClick}
-      className="border rounded-lg p-3 hover:bg-blue-50 flex items-center gap-3 cursor-pointer bg-white transition-colors"
+      className="border rounded-lg p-3 hover:bg-golden-50 flex items-center gap-3 cursor-pointer bg-white transition-colors"
     >
-      <FileText className="w-5 h-5 text-blue-500 shrink-0" />
+      <FileText className="w-5 h-5 text-golden-500 shrink-0" />
       <div className="flex-1 min-w-0">
         <p className="font-medium text-sm truncate" title={file.name}>
           {shortenFileName(file.name)}
@@ -151,7 +151,7 @@ function FileCard({
           </p>
         )}
       </div>
-      <Eye className="w-4 h-4 text-blue-600 shrink-0" />
+      <Eye className="w-4 h-4 text-golden-600 shrink-0" />
     </div>
   );
 }
@@ -213,7 +213,7 @@ export default function ComplaintTrackPage() {
           <Button
             onClick={handleTrack}
             disabled={isLoading || !trackingId.trim()}
-            className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white h-11"
+            className="mt-4 w-full bg-golden-600 hover:bg-golden-700 text-white h-11"
           >
             {isLoading ? "Checking…" : "Track complaint"}
           </Button>
@@ -233,10 +233,10 @@ export default function ComplaintTrackPage() {
             </p>
           </div>
         ) : (
-          <div className="flex-1 bg-blue-50/50 border border-dashed border-blue-200 rounded-xl p-12 text-center">
-            <FileText className="w-12 h-12 text-blue-400 mx-auto mb-4 opacity-50" />
-            <h3 className="text-lg font-semibold text-blue-900">Start tracking</h3>
-            <p className="text-blue-700/60 mt-1">
+          <div className="flex-1 bg-golden-50/50 border border-dashed border-golden-200 rounded-xl p-12 text-center">
+            <FileText className="w-12 h-12 text-golden-400 mx-auto mb-4 opacity-50" />
+            <h3 className="text-lg font-semibold text-golden-900">Start tracking</h3>
+            <p className="text-golden-700/60 mt-1">
               Enter your ticket number on the left to see complaint details.
             </p>
           </div>

@@ -125,7 +125,7 @@ const CustomNode: React.FC<CustomNodeProps> = ({
             </span>
           </div>
           {nodeDatum.attributes?.parent_name && (
-            <div className="mb-2 flex w-fit items-center gap-1.5 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] text-[#073954]/70">
+            <div className="mb-2 flex w-fit items-center gap-1.5 rounded-md bg-golden-50 px-2 py-0.5 text-[11px] text-[#073954]/70">
               <GitForkIcon className="h-3 w-3 rotate-180" />
               <span>Parent: {nodeDatum.attributes.parent_name}</span>
             </div>

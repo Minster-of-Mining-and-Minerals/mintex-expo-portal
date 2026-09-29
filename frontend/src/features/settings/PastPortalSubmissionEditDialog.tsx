@@ -182,7 +182,7 @@ export function PastPortalSubmissionEditDialog({
         <DialogHeader>
           <DialogTitle>Edit past portal submission</DialogTitle>
           <DialogDescription>
-            Update session details with the same Golden Monday validation rules.
+            Update session details with the same Mintex Expo validation rules.
           </DialogDescription>
         </DialogHeader>
 

@@ -241,7 +241,7 @@ function EventGroup({
 
   return (
     <section className="rounded-[1.75rem] border border-slate-200 bg-white shadow-md overflow-hidden">
-      <div className="bg-gradient-to-r from-primary/10 via-white to-blue-50 px-6 py-5 border-b border-slate-100">
+      <div className="bg-gradient-to-r from-primary/10 via-white to-golden-50 px-6 py-5 border-b border-slate-100">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-primary mb-2">

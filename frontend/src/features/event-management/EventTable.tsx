@@ -47,7 +47,7 @@ export const EventTable: React.FC<EventTableProps> = ({
       cell: ({ row }) => (
         <Link 
           href={`/events/${row.original.event_id}`}
-          className="font-medium text-blue-600 hover:underline transition-all"
+          className="font-medium text-golden-600 hover:underline transition-all"
         >
           {row.getValue("title")}
         </Link>

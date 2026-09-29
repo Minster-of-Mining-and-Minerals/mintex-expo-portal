@@ -125,7 +125,7 @@ export function PastPortalSubmissionsSection() {
         <CardHeader>
           <CardTitle>Past portal submissions</CardTitle>
           <CardDescription>
-            Sessions registered through the public Golden Monday past registration
+            Sessions registered through the public Mintex Expo past registration
             form. Draft submissions stay hidden from browse-events until an admin
             publishes them.
           </CardDescription>

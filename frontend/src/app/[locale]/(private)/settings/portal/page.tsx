@@ -71,13 +71,13 @@ export default function PortalSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Portal settings</h1>
         <p className="mt-2 text-sm text-slate-600">
-          Control public Golden Monday portals available without login.
+          Control public Mintex Expo portals available without login.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Golden Monday past event registration</CardTitle>
+          <CardTitle>Mintex Expo past event registration</CardTitle>
           <CardDescription>
             When enabled, the public form at{" "}
             <code className="text-xs">/golden-monday/past-registration</code>{" "}

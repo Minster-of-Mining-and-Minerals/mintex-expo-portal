@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import type { IssueStatus } from "@/redux/types/issue";
 
 const STATUS_STYLES: Record<IssueStatus, string> = {
-  OPEN: "bg-blue-600",
+  OPEN: "bg-golden-600",
   IN_PROGRESS: "bg-sky-600",
   ASSIGNED: "bg-indigo-600",
   ESCALATED: "bg-amber-600",

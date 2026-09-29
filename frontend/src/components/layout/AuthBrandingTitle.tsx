@@ -10,7 +10,7 @@ type AuthBrandingTitleProps = {
   className?: string;
 };
 
-/** Login / auth screens: full bureau name + ALDAB Golden Monday product line. */
+/** Login / auth screens: full bureau name + ALDAB Mintex Expo product line. */
 export function AuthBrandingTitle({ className }: AuthBrandingTitleProps) {
   const locale = useLocale();
   return (

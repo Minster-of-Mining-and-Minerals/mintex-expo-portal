@@ -158,7 +158,7 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
                 href={schedule.session_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline truncate"
+                className="text-golden-600 hover:underline truncate"
               >
                 {schedule.session_link}
               </a>

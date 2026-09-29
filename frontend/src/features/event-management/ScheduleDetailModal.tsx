@@ -96,7 +96,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
                   href={schedule.session_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-blue-600 hover:underline break-all"
+                  className="inline-flex items-center gap-1 text-golden-600 hover:underline break-all"
                 >
                   {schedule.session_link}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />

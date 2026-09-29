@@ -63,6 +63,17 @@ const config = {
           ring: "hsl(var(--sidebar-ring))",
         },
         golden: {
+          50: '#fbf7eb',
+          100: '#f6ebcd',
+          200: '#edd69b',
+          300: '#e3be69',
+          400: '#d9a637',
+          500: '#D4AF37', // Primary Gold
+          600: '#b68e27',
+          700: '#926c1e', // Dark Gold
+          800: '#76551a',
+          900: '#624618',
+          950: '#38250a',
           dark: "hsl(var(--golden-dark))",
           light: "hsl(var(--golden-light))",
           metallic: "hsl(var(--golden-metallic))",

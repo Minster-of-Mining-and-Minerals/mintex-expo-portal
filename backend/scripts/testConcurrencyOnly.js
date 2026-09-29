@@ -106,11 +106,11 @@ ${formatPhoneNumber(REQUIRED_PHONES[1])} ✓
       providerInstance: provider,
       notificationType: "EVENT_INVITATION",
       createdBy: uuidv4(),
-      subject: "Annual Land Authority Strategy Meeting 2026",
-      message: "Dear Participant, you are invited to the Annual Land Authority Strategy Meeting 2026 session: Opening Remarks. Presenter: Eng. Kena. Date: Friday, Aug 14, 2026, 9:00 AM - 10:30 AM. Session link: https://zoom.us/j/987654321. Check-in code: ATT-1234. View your event card: http://10.100.14.6:3004/event-card/test-qr-token.",
+      subject: "Annual Mintex Expo 2026",
+      message: "Dear Participant, you are invited to the Annual Mintex Expo 2026 session: Opening Remarks. Presenter: Eng. Kena. Date: Friday, Aug 14, 2026, 9:00 AM - 10:30 AM. Session link: https://zoom.us/j/987654321. Check-in code: ATT-1234. View your event card: http://10.100.14.6:3004/event-card/test-qr-token.",
       payload: {
         recipient: u.phone_number,
-        message: "Dear Participant, you are invited to the Annual Land Authority Strategy Meeting 2026 session: Opening Remarks. Presenter: Eng. Kena. Date: Friday, Aug 14, 2026, 9:00 AM - 10:30 AM. Session link: https://zoom.us/j/987654321. Check-in code: ATT-1234. View your event card: http://10.100.14.6:3004/event-card/test-qr-token.",
+        message: "Dear Participant, you are invited to the Annual Mintex Expo 2026 session: Opening Remarks. Presenter: Eng. Kena. Date: Friday, Aug 14, 2026, 9:00 AM - 10:30 AM. Session link: https://zoom.us/j/987654321. Check-in code: ATT-1234. View your event card: http://10.100.14.6:3004/event-card/test-qr-token.",
         metadata: {
           participantId: uuidv4(),
           scheduleId: uuidv4(),

@@ -111,7 +111,7 @@ const ProfilePage = () => {
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:underline truncate block max-w-[180px]"
+            className="text-golden-600 hover:underline truncate block max-w-[180px]"
           >
             Join session
           </a>

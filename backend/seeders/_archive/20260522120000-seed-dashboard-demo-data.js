@@ -17,7 +17,7 @@ const ADMIN_USER_ID = "00000000-0000-4000-8000-000000000001";
 const SEED_MARKER = "SEED:dashboard-demo|";
 
 const EVENT_TITLES = [
-  "Golden Monday Town Hall",
+  "Mintex Expo Town Hall",
   "Quarterly Planning Session",
   "Leadership Alignment Forum",
   "Staff Development Workshop",

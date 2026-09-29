@@ -73,7 +73,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
           </h3>
         </div>
         <div className="p-8 text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-golden-600 mx-auto"></div>
           <p className="text-sm text-gray-500 mt-2">Loading permissions...</p>
         </div>
       </div>

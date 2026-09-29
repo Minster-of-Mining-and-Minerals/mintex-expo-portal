@@ -251,7 +251,7 @@ async function listActiveEventsForRegistration() {
   const enabled = await isPastEventRegistrationEnabled();
   if (!enabled) {
     throw buildServiceError(
-      "Golden Monday past event registration is currently disabled.",
+      "Mintex Expo past event registration is currently disabled.",
       403
     );
   }
@@ -342,7 +342,7 @@ async function submitPastEventRegistration(input) {
   const enabled = await isPastEventRegistrationEnabled();
   if (!enabled) {
     throw buildServiceError(
-      "Golden Monday past event registration is currently disabled.",
+      "Mintex Expo past event registration is currently disabled.",
       403
     );
   }

@@ -172,8 +172,8 @@ export default function EventDetail({ id }: EventDetailProps) {
             <Link href="/events" className="p-2 hover:bg-gray-100 rounded-full transition-colors">
               <ChevronLeft className="h-6 w-6 text-gray-500" />
             </Link>
-            <div className="p-3 bg-blue-50 rounded-xl">
-              <Calendar className="h-8 w-8 text-blue-600" />
+            <div className="p-3 bg-golden-50 rounded-xl">
+              <Calendar className="h-8 w-8 text-golden-600" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
