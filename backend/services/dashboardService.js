@@ -8,7 +8,7 @@ const {
 const { Op, fn, col, literal } = require("sequelize");
 const { parseFilterDateStart, parseFilterDateEnd } = require("../utils/datetime");
 
-const ATTENDANCE_STATUSES = ["PRESENT", "ABSENT", "LATE"];
+const ATTENDANCE_STATUSES = ["PRESENT", "ABSENT"];
 const SCHEDULE_STATUSES = ["UPCOMING", "ONGOING", "COMPLETED", "CANCELLED"];
 
 async function parseFilters(query = {}) {
@@ -319,7 +319,7 @@ async function getScheduleAnalytics(filters) {
 async function getAttendanceAnalytics(filters) {
   const counts = await countParticipantsByStatus(filters);
   const total =
-    counts.PRESENT + counts.ABSENT + counts.LATE || 0;
+    counts.PRESENT + counts.ABSENT || 0;
 
   const participantWhere = await buildParticipantWhere(filters);
 
@@ -437,28 +437,20 @@ async function topUsersByStatus(filters, status, limit = 5) {
 
   const rows = await EventParticipant.findAll({
     attributes: [
-      "user_id",
+      "normalized_phone",
+      "full_name",
       [fn("COUNT", col("participant_id")), "count"],
     ],
     where: participantWhere,
-    include: [
-      {
-        model: User,
-        as: "user",
-        attributes: ["user_id", "full_name", "email", "structure_id"],
-      },
-    ],
-    group: ["EventParticipant.user_id", "user.user_id"],
+    group: ["normalized_phone", "full_name"],
     order: [[literal("count"), "DESC"]],
     limit,
     raw: true,
-    nest: true,
   });
 
   return rows.map((row) => ({
-    user_id: row.user_id,
-    full_name: row.user?.full_name,
-    email: row.user?.email,
+    user_id: row.normalized_phone, // Use normalized_phone as unique identifier
+    full_name: row.full_name,
     count: parseInt(row.count, 10) || 0,
   }));
 }
@@ -466,19 +458,17 @@ async function topUsersByStatus(filters, status, limit = 5) {
 async function getUserAnalytics(filters) {
   const userWhere = buildUserWhere(filters);
 
-  const [totalUsers, topPresent, topAbsent, topLate] =
+  const [totalUsers, topPresent, topAbsent] =
     await Promise.all([
       User.count({ where: userWhere }),
       topUsersByStatus(filters, "PRESENT"),
       topUsersByStatus(filters, "ABSENT"),
-      topUsersByStatus(filters, "LATE"),
     ]);
 
   return {
     total_users: totalUsers,
     top_present: topPresent,
     top_absent: topAbsent,
-    top_late: topLate,
   };
 }
 
