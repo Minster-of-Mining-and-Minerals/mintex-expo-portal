@@ -2,45 +2,34 @@
 
 import React, { useMemo, useState } from "react";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
-import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { ColumnDef } from "@tanstack/react-table";
 import { EventParticipant } from "@/redux/types/event";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Mail, CheckCircle2, Pencil, Eye } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
+import { CheckCircle2, Eye, Download, QrCode } from "lucide-react";
 import {
   useGetScheduleParticipantsQuery,
-  useBroadcastInvitationMutation,
 } from "@/redux/api/eventParticipantApi";
-import { useGetScheduleByIdQuery, useGetFailedSmsCountQuery } from "@/redux/api/eventScheduleApi";
+import { useGetScheduleByIdQuery } from "@/redux/api/eventScheduleApi";
 
-import { toast } from "sonner";
 import { ActionButton, FilterField } from "@/types/tableLayout";
 import { UserNameCell } from "@/components/common/UserNameCell";
 import { ParticipantAttendanceSummaryCard } from "./ParticipantAttendanceSummaryCard";
-import { ResendFailedSmsDialog } from "./ResendFailedSmsDialog";
+import Link from "next/link";
 
 interface ParticipantTableProps {
   scheduleId?: string;
-
   sideActions?: ActionButton[];
 }
 
-
 export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   scheduleId,
-
   sideActions,
 }) => {
-
   const [attendanceStatusFilter, setAttendanceStatusFilter] = useState<string>("all");
-  const [isResendDialogOpen, setIsResendDialogOpen] = useState(false);
-  const { hasPermission } = useAuth();
   const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([
-
     attendanceStatusFilter,
     scheduleId ?? "",
   ]);
@@ -49,28 +38,17 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     skip: !scheduleId,
   });
 
-  const canGlobalResend = hasPermission("EVENT_PARTICIPANTS:RESEND_FAILED");
-  const { data: failedSmsData, isFetching: isFailedSmsLoading } = useGetFailedSmsCountQuery(scheduleId as string, {
-    skip: !scheduleId || !canGlobalResend || schedule?.status === "CANCELLED",
-  });
-  const failedSmsCount = failedSmsData?.count ?? 0;
-
-  const isScheduleCompleted = schedule?.status === "COMPLETED";
-  const isScheduleInactive =
-    schedule?.status === "CANCELLED" || schedule?.status === "COMPLETED";
-
-
   const { data: participantsResponse, isLoading } = useGetScheduleParticipantsQuery(
     {
       schedule_id: scheduleId as string,
       ...queryParams,
-
       ...(attendanceStatusFilter !== "all"
         ? { attendance_status: attendanceStatusFilter }
         : {}),
     },
     { skip: !scheduleId }
   );
+  
   const participants = participantsResponse?.data ?? [];
   const totalPages = participantsResponse?.meta?.totalPages ?? 1;
   const totalCount = participantsResponse?.meta?.total ?? 0;
@@ -80,14 +58,9 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       schedule_id: scheduleId as string,
       page: 1,
       limit: 1,
-
       ...(queryParams.search ? { search: queryParams.search } : {}),
     }),
-    [
-      scheduleId,
-
-      queryParams.search,
-    ]
+    [scheduleId, queryParams.search]
   );
 
   const skipCounts = !scheduleId;
@@ -118,32 +91,10 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     ]
   );
 
-  const isCountsLoading =
-    isAllCountLoading ||
-    isPresentCountLoading ||
-    isAbsentCountLoading ||
-    false;
-
-  const [broadcastInvitation, { isLoading: isBroadcasting }] =
-    useBroadcastInvitationMutation();
-
-  const handleResend = async (id: string) => {
-    if (isScheduleInactive) return;
-    try {
-      await broadcastInvitation(id).unwrap();
-      toast.success("Invitation resent successfully");
-    } catch (error: unknown) {
-      const err = error as { data?: { message?: string } };
-      toast.error(err?.data?.message || "Failed to resend invitation");
-    }
-  };
-
-
+  const isCountsLoading = isAllCountLoading || isPresentCountLoading || isAbsentCountLoading || false;
 
   const filters: FilterField[] = useMemo(() => {
     const list: FilterField[] = [];
-
-
     list.push({
       key: "attendance_status",
       label: "Status",
@@ -157,55 +108,35 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
         { label: "Absent", value: "ABSENT" },
       ],
     });
-
     return list;
-  }, [
-
-    attendanceStatusFilter,
-  ]);
+  }, [attendanceStatusFilter]);
 
   const columns: ColumnDef<EventParticipant>[] = [
     {
-      accessorKey: "user.full_name",
+      accessorKey: "full_name",
       header: "Name",
       cell: ({ row }) => {
-        const u = row.original.user;
-        if (!u?.full_name) return <span className="text-muted-foreground">—</span>;
+        const name = row.original.full_name;
+        if (!name) return <span className="text-muted-foreground">—</span>;
         return (
           <UserNameCell
-            fullName={u.full_name}
-            profileImage={u.profile_image}
+            fullName={name}
+            profileImage={row.original.profile_picture}
           />
         );
       },
     },
-
     {
-      accessorKey: "user.email",
-      header: "Email",
-      cell: ({ row }) => row.original.user?.email,
+      accessorKey: "phone",
+      header: "Phone Number",
+      cell: ({ row }) => row.original.phone || "—",
     },
     {
-      accessorKey: "invitation_status",
-      header: "Invitation",
-      cell: ({ row }) => {
-        const status = row.getValue("invitation_status") as string;
-        return (
-          <Badge
-            variant={
-              status === "CONFIRMED"
-                ? "default"
-                : status === "SENT"
-                  ? "secondary"
-                  : status === "CANCELLED"
-                    ? "destructive"
-                    : "outline"
-            }
-          >
-            {status}
-          </Badge>
-        );
-      },
+      accessorKey: "attendance_code",
+      header: "Registration Code",
+      cell: ({ row }) => (
+        <span className="font-mono text-xs">{row.original.attendance_code}</span>
+      ),
     },
     {
       accessorKey: "is_checked_in",
@@ -242,61 +173,38 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
         );
       },
     },
-
     {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => {
         const p = row.original;
-        const canResend = p.invitation_status === "PENDING";
         return (
-          <Button
-            variant="ghost"
-            size="icon"
-            title={
-              canResend
-                ? "Resend invitation"
-                : "Invitation already sent — resend if delivery failed"
-            }
-            onClick={() => handleResend(p.participant_id)}
-            disabled={isScheduleInactive || isBroadcasting}
-          >
-            <Mail className="h-4 w-4" />
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              title="View Registration/QR"
+              asChild
+            >
+              <Link href={`/public/participant/${p.qr_token}`} target="_blank">
+                <QrCode className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
         );
       },
     },
   ];
 
-  const enhancedSideActions = useMemo(() => {
-    const actions: ActionButton[] = [...(sideActions || [])];
-    
-    if (canGlobalResend && scheduleId && schedule?.status !== "CANCELLED") {
-      actions.push({
-        label: isFailedSmsLoading 
-          ? "Checking Failed SMS..." 
-          : failedSmsCount > 0 
-            ? `Resend Failed SMS (${failedSmsCount})` 
-            : "No failed SMS to resend",
-        onClick: () => setIsResendDialogOpen(true),
-        icon: <Mail className="h-4 w-4" />,
-        disabled: isFailedSmsLoading || failedSmsCount === 0,
-        variant: "outline",
-      });
-    }
-    
-    return actions;
-  }, [sideActions, canGlobalResend, scheduleId, schedule?.status, isFailedSmsLoading, failedSmsCount]);
-
   return (
     <TableLayout
-      title="Invitation Delivery"
+      title="Public Registrations"
       description={
         isLoading
           ? "Loading participants…"
-          : `All users are invited automatically. ${totalCount} recipient${totalCount === 1 ? "" : "s"}. Resend only if delivery failed.`
+          : `${totalCount} public participant${totalCount === 1 ? "" : "s"} registered for this session.`
       }
-      sideActions={enhancedSideActions}
+      sideActions={sideActions}
       filters={filters}
       filterColumnsPerRow={Math.min(3, Math.max(1, filters.length))}
     >
@@ -311,7 +219,6 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
             handlePagination={handlePagination}
           />
         </div>
-
         <ParticipantAttendanceSummaryCard
           activeFilter={attendanceStatusFilter}
           filteredTotal={totalCount}
@@ -319,17 +226,6 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
           isLoading={isLoading || isCountsLoading}
         />
       </div>
-
-
-
-
-
-      <ResendFailedSmsDialog
-        scheduleId={scheduleId as string}
-        eligibleCount={failedSmsCount}
-        open={isResendDialogOpen}
-        onOpenChange={setIsResendDialogOpen}
-      />
     </TableLayout>
   );
 };

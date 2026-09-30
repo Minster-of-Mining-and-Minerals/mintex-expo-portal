@@ -10,12 +10,7 @@ module.exports = (sequelize, DataTypes) => {
                 as: "event",
             });
 
-            EventSchedule.belongsToMany(models.User, {
-                through: models.EventParticipant,
-                foreignKey: "schedule_id",
-                otherKey: "user_id",
-                as: "attendees",
-            });
+
 
             EventSchedule.hasMany(models.EventParticipant, {
                 foreignKey: "schedule_id",

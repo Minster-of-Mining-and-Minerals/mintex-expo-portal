@@ -27,17 +27,7 @@ module.exports = (sequelize, DataTypes) => {
         as: "mobileApkRole",
       });
 
-      User.belongsToMany(models.EventSchedule, {
-        through: models.EventParticipant,
-        foreignKey: "user_id",
-        otherKey: "schedule_id",
-        as: "eventSchedules",
-      });
 
-      User.hasMany(models.EventParticipant, {
-        foreignKey: "user_id",
-        as: "eventParticipants",
-      });
 
       User.belongsTo(models.Attachment, {
         foreignKey: "profile_image_attachment_id",

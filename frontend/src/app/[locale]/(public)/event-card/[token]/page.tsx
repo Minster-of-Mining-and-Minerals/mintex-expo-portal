@@ -33,7 +33,7 @@ export default function EventCardPage() {
     if (canvas) {
       const url = canvas.toDataURL("image/png");
       const link = document.createElement("a");
-      link.download = `event-qr-${participant?.user?.full_name || "code"}.png`;
+      link.download = `event-qr-${participant?.full_name || "code"}.png`;
       link.href = url;
       link.click();
     }
@@ -70,7 +70,7 @@ export default function EventCardPage() {
     );
   }
 
-  const { user, schedule } = participant;
+  const { schedule } = participant;
   const { event } = schedule || {};
 
   return (
@@ -104,8 +104,8 @@ export default function EventCardPage() {
                 <User className="h-7 w-7" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">{user?.full_name}</h3>
-                <p className="text-sm text-gray-500">{user?.email}</p>
+                <h3 className="text-lg font-bold text-gray-900">{participant?.full_name}</h3>
+                <p className="text-sm text-gray-500">{participant?.phone}</p>
               </div>
             </div>
 
@@ -126,7 +126,7 @@ export default function EventCardPage() {
                 <Link2 className="h-5 w-5 text-indigo-500 mr-3 mt-0.5 shrink-0" />
                 <div>
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Session Link</p>
-                  {participant?.can_view_session_link && schedule?.session_link ? (
+                  {schedule?.session_link ? (
                     <a
                       href={schedule.session_link}
                       target="_blank"
@@ -137,9 +137,7 @@ export default function EventCardPage() {
                     </a>
                   ) : (
                     <p className="text-sm font-bold text-gray-800">
-                      {participant?.can_view_session_link
-                        ? "Not available yet"
-                        : "Contact your administrator for session access"}
+                      Not available yet
                     </p>
                   )}
                 </div>

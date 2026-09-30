@@ -5,10 +5,7 @@ module.exports = (sequelize, DataTypes) => {
     class EventParticipant extends Model {
         static associate(models) {
 
-            EventParticipant.belongsTo(models.User, {
-                foreignKey: "user_id",
-                as: "user",
-            });
+
 
             EventParticipant.belongsTo(models.EventSchedule, {
                 foreignKey: "schedule_id",
@@ -31,8 +28,23 @@ module.exports = (sequelize, DataTypes) => {
                 primaryKey: true,
             },
 
-            user_id: {
-                type: DataTypes.UUID,
+            full_name: {
+                type: DataTypes.STRING(255),
+                allowNull: false,
+            },
+
+            phone: {
+                type: DataTypes.STRING(20),
+                allowNull: false,
+            },
+
+            normalized_phone: {
+                type: DataTypes.STRING(20),
+                allowNull: false,
+            },
+
+            profile_picture: {
+                type: DataTypes.STRING(255),
                 allowNull: false,
             },
 
@@ -111,8 +123,8 @@ module.exports = (sequelize, DataTypes) => {
 
             indexes: [
                 {
-                    unique: true,
-                    fields: ["user_id", "schedule_id"],
+                    fields: ["schedule_id", "normalized_phone"],
+                    name: "unique_schedule_normalized_phone",
                 },
                 {
                     unique: true,

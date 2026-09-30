@@ -1,79 +1,132 @@
 const {
     EventParticipant,
     EventSchedule,
-    User,
-    Attachment,
+    Event,
     sequelize,
 } = require("../../models");
-const {
-    formatUserWithProfileImage,
-    getProfileImageInclude,
-} = require("../../utils/userProfileImage");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const crypto = require("crypto");
-const { sendInvitationEmail } = require("../../services/broadcastService");
-const { userCanReceiveSessionLink } = require("../../utils/userPermissions");
-const {
-    parsePagination,
-    buildMeta,
-} = require("../../utils/pagination");
-
-function serializeParticipantUser(participant) {
-    const plain = participant.get
-        ? participant.get({ plain: true })
-        : { ...participant };
-    if (plain.user) {
-        plain.user = formatUserWithProfileImage(plain.user);
-    }
-    return plain;
-}
-
-async function maskParticipantSessionLink(participant) {
-    const data = participant.get
-        ? participant.get({ plain: true })
-        : { ...participant };
-    const canView = await userCanReceiveSessionLink(data.user_id);
-    data.can_view_session_link = canView;
-    if (!canView && data.schedule) {
-        data.schedule = { ...data.schedule, session_link: null };
-    }
-    return data;
-}
+const { generateAttendanceCode } = require("../../utils/attendanceCode");
+const { parsePagination, buildMeta } = require("../../utils/pagination");
+const { parsePhoneNumberFromString } = require("libphonenumber-js");
 
 // Helper function to generate QR token
-const generateQRToken = (userId, scheduleId) => {
-    const data = `${userId}:${scheduleId}:${Date.now()}`;
+const generateQRToken = (scheduleId, phone) => {
+    const data = `${scheduleId}:${phone}:${Date.now()}`;
     return crypto.createHash('sha256').update(data).digest('hex');
 };
 
-// Manual registration is disabled — participants are auto-assigned on schedule creation
-const registerParticipants = async (req, res) => {
-    return res.status(403).json({
-        success: false,
-        message:
-            "Manual participant registration is disabled. Users are automatically invited when a schedule is created for a sector.",
-    });
+const normalizePhone = (phone) => {
+    try {
+        const phoneNumber = parsePhoneNumberFromString(phone, "ET");
+        if (phoneNumber) {
+            return phoneNumber.format("E.164");
+        }
+        return phone.replace(/\s+/g, "");
+    } catch (e) {
+        return phone.replace(/\s+/g, "");
+    }
 };
 
-// Get all participants for a schedule
+const registerPublicParticipant = async (req, res) => {
+    const t = await sequelize.transaction();
+    try {
+        const { schedule_id } = req.params;
+        let { full_name, phone } = req.body;
+
+        if (!isUuid(schedule_id)) {
+            await t.rollback();
+            return res.status(400).json({ success: false, message: "Invalid schedule ID format" });
+        }
+
+        if (!full_name || !phone) {
+            await t.rollback();
+            return res.status(400).json({ success: false, message: "Full name and phone number are required" });
+        }
+        
+        full_name = full_name.trim();
+        if (full_name.length < 3) {
+            await t.rollback();
+            return res.status(400).json({ success: false, message: "Full name is too short" });
+        }
+
+        let profile_picture = null;
+        if (req.file) {
+            profile_picture = req.file.filename;
+        } else if (req.body.profile_picture) {
+             profile_picture = req.body.profile_picture;
+        }
+
+        if (!profile_picture) {
+            await t.rollback();
+            return res.status(400).json({ success: false, message: "Profile picture is required" });
+        }
+
+        const normalized_phone = normalizePhone(phone);
+
+        const schedule = await EventSchedule.findByPk(schedule_id, { transaction: t });
+        if (!schedule) {
+            await t.rollback();
+            return res.status(404).json({ success: false, message: "Session not found" });
+        }
+
+        // Check for duplicates in this session
+        const existing = await EventParticipant.findOne({
+            where: { schedule_id, normalized_phone },
+            transaction: t
+        });
+
+        if (existing) {
+            await t.rollback();
+            return res.status(409).json({ success: false, message: "This phone number is already registered for this session." });
+        }
+
+        const attendance_code = await generateAttendanceCode();
+        const qr_token = generateQRToken(schedule_id, normalized_phone);
+
+        const participant = await EventParticipant.create(
+            {
+                schedule_id,
+                full_name,
+                phone,
+                normalized_phone,
+                profile_picture,
+                attendance_code,
+                qr_token,
+                invitation_status: "CONFIRMED", // Auto confirmed for public
+            },
+            { transaction: t }
+        );
+
+        await t.commit();
+
+        return res.status(201).json({
+            success: true,
+            message: "Registration successful",
+            data: participant
+        });
+    } catch (error) {
+        await t.rollback();
+        console.error("Error registering participant:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to register participant",
+            error: error.message,
+        });
+    }
+};
+
 const getScheduleParticipants = async (req, res) => {
     try {
         const { schedule_id } = req.params;
-        const {
-            invitation_status,
-            attendance_status,
-            is_checked_in,
-        } = req.query;
+        const { invitation_status, attendance_status, is_checked_in } = req.query;
 
         if (!isUuid(schedule_id)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid schedule ID format",
-            });
+            return res.status(400).json({ success: false, message: "Invalid schedule ID format" });
         }
 
-        const { search, page: pageQuery, limit: limitQuery } = req.query;
+        const { search } = req.query;
         const { page, limit, offset } = parsePagination(req.query);
 
         const whereClause = { schedule_id };
@@ -81,54 +134,22 @@ const getScheduleParticipants = async (req, res) => {
         if (attendance_status) whereClause.attendance_status = attendance_status;
         if (is_checked_in !== undefined) whereClause.is_checked_in = is_checked_in === "true";
 
-        const userInclude = {
-            model: User,
-            as: "user",
-            attributes: [
-                "user_id",
-                "full_name",
-                "email",
-                "phone_number",
-                "profile_image_attachment_id",
-            ],
-            include: [
-                getProfileImageInclude(Attachment),
-            ],
-        };
-
-        const userWhere = {};
-
-
-
         if (search && String(search).trim()) {
             const term = String(search).trim();
-            userWhere[Op.or] = [
+            whereClause[Op.or] = [
                 { full_name: { [Op.iLike]: `%${term}%` } },
-                { email: { [Op.iLike]: `%${term}%` } },
-                { phone_number: { [Op.iLike]: `%${term}%` } },
+                { phone: { [Op.iLike]: `%${term}%` } },
+                { attendance_code: { [Op.iLike]: `%${term}%` } },
             ];
-        }
-
-        if (Object.keys(userWhere).length) {
-            userInclude.where = userWhere;
-            userInclude.required = true;
         }
 
         const { count, rows: participants } = await EventParticipant.findAndCountAll({
             where: whereClause,
             include: [
-                userInclude,
                 {
                     model: EventSchedule,
                     as: "schedule",
-                    attributes: [
-                        "schedule_id",
-                        "title",
-                        "start_date",
-                        "end_date",
-                        "session_link",
-                        "status",
-                    ],
+                    attributes: ["schedule_id", "title", "start_date", "end_date", "session_link", "status"],
                 },
             ],
             order: [["created_at", "DESC"]],
@@ -137,19 +158,10 @@ const getScheduleParticipants = async (req, res) => {
             distinct: true,
         });
 
-        const data = await Promise.all(
-            participants.map(async (p) => {
-                const masked = await maskParticipantSessionLink(
-                    serializeParticipantUser(p)
-                );
-                return masked;
-            })
-        );
-
         return res.status(200).json({
             success: true,
             message: "Participants fetched successfully",
-            data,
+            data: participants,
             meta: buildMeta(count, page, limit),
         });
     } catch (error) {
@@ -162,32 +174,16 @@ const getScheduleParticipants = async (req, res) => {
     }
 };
 
-// Get participant by ID
 const getParticipantById = async (req, res) => {
     try {
         const { id } = req.params;
 
         if (!isUuid(id)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid participant ID format",
-            });
+            return res.status(400).json({ success: false, message: "Invalid participant ID format" });
         }
 
         const participant = await EventParticipant.findByPk(id, {
             include: [
-                {
-                    model: User,
-                    as: "user",
-                    attributes: [
-                        "user_id",
-                        "full_name",
-                        "email",
-                        "phone_number",
-                        "profile_image_attachment_id",
-                    ],
-                    include: [getProfileImageInclude(Attachment)],
-                },
                 {
                     model: EventSchedule,
                     as: "schedule",
@@ -196,18 +192,13 @@ const getParticipantById = async (req, res) => {
         });
 
         if (!participant) {
-            return res.status(404).json({
-                success: false,
-                message: "Participant not found",
-            });
+            return res.status(404).json({ success: false, message: "Participant not found" });
         }
 
         return res.status(200).json({
             success: true,
             message: "Participant fetched successfully",
-            data: await maskParticipantSessionLink(
-                serializeParticipantUser(participant)
-            ),
+            data: participant,
         });
     } catch (error) {
         console.error("Error fetching participant:", error);
@@ -219,7 +210,6 @@ const getParticipantById = async (req, res) => {
     }
 };
 
-// Update participant invitation status
 const updateInvitationStatus = async (req, res) => {
     const t = await sequelize.transaction();
     try {
@@ -228,38 +218,22 @@ const updateInvitationStatus = async (req, res) => {
 
         if (!isUuid(id)) {
             await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Invalid participant ID format",
-            });
+            return res.status(400).json({ success: false, message: "Invalid participant ID format" });
         }
 
         const validStatuses = ["PENDING", "SENT", "CONFIRMED", "CANCELLED"];
         if (!validStatuses.includes(invitation_status)) {
             await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Invalid invitation status",
-            });
+            return res.status(400).json({ success: false, message: "Invalid invitation status" });
         }
 
         const participant = await EventParticipant.findByPk(id, { transaction: t });
         if (!participant) {
             await t.rollback();
-            return res.status(404).json({
-                success: false,
-                message: "Participant not found",
-            });
+            return res.status(404).json({ success: false, message: "Participant not found" });
         }
 
-        await participant.update(
-            {
-                invitation_status,
-                updated_at: new Date(),
-            },
-            { transaction: t }
-        );
-
+        await participant.update({ invitation_status, updated_at: new Date() }, { transaction: t });
         await t.commit();
 
         return res.status(200).json({
@@ -278,25 +252,16 @@ const updateInvitationStatus = async (req, res) => {
     }
 };
 
-// Get participant QR code info
 const getParticipantQRCode = async (req, res) => {
     try {
         const { id } = req.params;
 
         if (!isUuid(id)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid participant ID format",
-            });
+            return res.status(400).json({ success: false, message: "Invalid participant ID format" });
         }
 
         const participant = await EventParticipant.findByPk(id, {
             include: [
-                {
-                    model: User,
-                    as: "user",
-                    attributes: ["user_id", "full_name", "email"],
-                },
                 {
                     model: EventSchedule,
                     as: "schedule",
@@ -306,18 +271,14 @@ const getParticipantQRCode = async (req, res) => {
         });
 
         if (!participant) {
-            return res.status(404).json({
-                success: false,
-                message: "Participant not found",
-            });
+            return res.status(404).json({ success: false, message: "Participant not found" });
         }
 
-        // Generate QR data URL (simplified - in production use QR code library)
         const qrData = {
             participant_id: participant.participant_id,
             attendance_code: participant.attendance_code,
             qr_token: participant.qr_token,
-            user_name: participant.user.full_name,
+            user_name: participant.full_name,
             schedule_title: participant.schedule.title,
         };
 
@@ -328,7 +289,6 @@ const getParticipantQRCode = async (req, res) => {
                 qr_token: participant.qr_token,
                 attendance_code: participant.attendance_code,
                 qr_data: qrData,
-                // In production, generate actual QR code image URL
                 qr_image_url: `/api/qr/generate/${participant.participant_id}`,
             },
         });
@@ -342,7 +302,6 @@ const getParticipantQRCode = async (req, res) => {
     }
 };
 
-// Remove participant from schedule
 const removeParticipant = async (req, res) => {
     const t = await sequelize.transaction();
     try {
@@ -350,23 +309,16 @@ const removeParticipant = async (req, res) => {
 
         if (!isUuid(id)) {
             await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Invalid participant ID format",
-            });
+            return res.status(400).json({ success: false, message: "Invalid participant ID format" });
         }
 
         const participant = await EventParticipant.findByPk(id, { transaction: t });
         if (!participant) {
             await t.rollback();
-            return res.status(404).json({
-                success: false,
-                message: "Participant not found",
-            });
+            return res.status(404).json({ success: false, message: "Participant not found" });
         }
 
         await participant.destroy({ transaction: t });
-
         await t.commit();
 
         return res.status(200).json({
@@ -384,7 +336,6 @@ const removeParticipant = async (req, res) => {
     }
 };
 
-// Get participant by QR token
 const getParticipantByToken = async (req, res) => {
     try {
         const { token } = req.params;
@@ -393,16 +344,11 @@ const getParticipantByToken = async (req, res) => {
             where: { qr_token: token },
             include: [
                 {
-                    model: User,
-                    as: "user",
-                    attributes: ["user_id", "full_name", "email", "phone_number"],
-                },
-                {
                     model: EventSchedule,
                     as: "schedule",
                     include: [
                         {
-                            model: sequelize.models.Event,
+                            model: Event,
                             as: "event",
                             attributes: ["event_id", "title", "description"]
                         }
@@ -412,18 +358,13 @@ const getParticipantByToken = async (req, res) => {
         });
 
         if (!participant) {
-            return res.status(404).json({
-                success: false,
-                message: "Participant not found",
-            });
+            return res.status(404).json({ success: false, message: "Participant not found" });
         }
-
-        const data = await maskParticipantSessionLink(participant);
 
         return res.status(200).json({
             success: true,
             message: "Participant fetched successfully",
-            data,
+            data: participant,
         });
     } catch (error) {
         console.error("Error fetching participant by token:", error);
@@ -435,86 +376,15 @@ const getParticipantByToken = async (req, res) => {
     }
 };
 
-// Get my participations
 const getMyParticipations = async (req, res) => {
-    try {
-        const userId = req.user.user_id;
-
-        const participants = await EventParticipant.findAll({
-            where: { user_id: userId },
-            include: [
-                {
-                    model: EventSchedule,
-                    as: "schedule",
-                    include: [
-                        {
-                            model: sequelize.models.Event,
-                            as: "event",
-                            attributes: ["event_id", "title", "description"]
-                        }
-                    ]
-                },
-            ],
-            order: [["created_at", "DESC"]],
-        });
-
-        const data = await Promise.all(
-            participants.map((p) => maskParticipantSessionLink(p))
-        );
-
-        return res.status(200).json({
-            success: true,
-            message: "My participations fetched successfully",
-            data,
-        });
-    } catch (error) {
-        console.error("Error fetching my participations:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch my participations",
-            error: error.message,
-        });
-    }
-};
-
-// Broadcast invitation manually
-const broadcastInvitation = async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        if (!isUuid(id)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid participant ID format",
-            });
-        }
-
-        const participant = await EventParticipant.findByPk(id);
-        if (!participant) {
-            return res.status(404).json({
-                success: false,
-                message: "Participant not found",
-            });
-        }
-
-        await sendInvitationEmail(id);
-
-        return res.status(200).json({
-            success: true,
-            message: "Invitation broadcasted successfully to the user",
-        });
-    } catch (error) {
-        console.error("Error broadcasting invitation:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Failed to broadcast invitation",
-            error: error.message,
-        });
-    }
+    return res.status(403).json({
+        success: false,
+        message: "This endpoint is disabled.",
+    });
 };
 
 module.exports = {
-    registerParticipants,
+    registerPublicParticipant,
     getScheduleParticipants,
     getParticipantById,
     updateInvitationStatus,
@@ -522,5 +392,4 @@ module.exports = {
     removeParticipant,
     getParticipantByToken,
     getMyParticipations,
-    broadcastInvitation,
 };

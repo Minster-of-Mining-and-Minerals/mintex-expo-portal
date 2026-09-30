@@ -122,8 +122,11 @@ export interface EventSchedule {
 
 export interface EventParticipant {
     participant_id: string;
-    user_id: string;
     schedule_id: string;
+    full_name: string;
+    phone: string;
+    normalized_phone: string;
+    profile_picture: string;
     attendance_code: string;
     qr_token: string;
     invitation_status: "PENDING" | "SENT" | "CONFIRMED" | "CANCELLED";
@@ -133,21 +136,6 @@ export interface EventParticipant {
     check_in_method?: "QR" | "MANUAL";
     created_at: string;
     updated_at: string;
-    can_view_session_link?: boolean;
-    user?: {
-        user_id: string;
-        full_name: string;
-        email: string;
-        phone_number?: string;
-        profile_image?: string;
-        structure_id?: string;
-        structure?: {
-            structure_id: string;
-            name: string;
-            parent_id?: string | null;
-            level?: number;
-        };
-    };
     schedule?: EventSchedule;
 }
 
