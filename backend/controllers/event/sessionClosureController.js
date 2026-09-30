@@ -9,7 +9,6 @@ const {
 const {
   buildClosurePayload,
   getClosureValidation,
-  getRequiredStructureIds,
   syncSessionClosureStatus,
 } = require("../../services/sessionClosureService");
 
@@ -24,7 +23,7 @@ async function loadScheduleWithEvent(scheduleId, transaction) {
       {
         model: Event,
         as: "event",
-        attributes: ["event_id", "created_by", "structure_id", "title"],
+        attributes: ["event_id", "created_by", "title"],
       },
     ],
     transaction,
@@ -176,7 +175,6 @@ const uploadRecording = async (req, res) => {
       {
         event_closure_media_id: uuidv4(),
         schedule_id: scheduleId,
-        structure_id: null,
         media_type: "RECORDING",
         attachment_id,
         uploaded_by: req.user.user_id,
@@ -214,13 +212,13 @@ const uploadRecording = async (req, res) => {
 };
 
 /**
- * POST session photos for a structure
+ * POST session photos
  */
-const uploadStructurePhotos = async (req, res) => {
+const uploadSessionPhotos = async (req, res) => {
   const t = await sequelize.transaction();
   try {
     const { scheduleId } = req.params;
-    const { structure_id, attachment_ids } = req.body;
+    const { attachment_ids } = req.body;
 
     if (!isUuid(scheduleId)) {
       await t.rollback();
@@ -267,32 +265,6 @@ const uploadStructurePhotos = async (req, res) => {
       });
     }
 
-    if (!structure_id || !isUuid(structure_id)) {
-      await t.rollback();
-      return res.status(400).json({
-        success: false,
-        message: "Valid structure_id is required",
-      });
-    }
-
-    const userStructureId = req.user.structure_id;
-    if (!userStructureId || userStructureId !== structure_id) {
-      await t.rollback();
-      return res.status(403).json({
-        success: false,
-        message: "You may only upload session photos for your own structure",
-      });
-    }
-
-    const requiredIds = await getRequiredStructureIds(scheduleId, t);
-    if (!requiredIds.includes(structure_id)) {
-      await t.rollback();
-      return res.status(400).json({
-        success: false,
-        message: "This structure is not required to submit closure photos",
-      });
-    }
-
     if (!Array.isArray(attachment_ids) || attachment_ids.length === 0) {
       await t.rollback();
       return res.status(400).json({
@@ -304,7 +276,6 @@ const uploadStructurePhotos = async (req, res) => {
     await EventClosureMedia.destroy({
       where: {
         schedule_id: scheduleId,
-        structure_id,
         media_type: "SESSION_PHOTO",
       },
       transaction: t,
@@ -334,7 +305,6 @@ const uploadStructurePhotos = async (req, res) => {
         {
           event_closure_media_id: uuidv4(),
           schedule_id: scheduleId,
-          structure_id,
           media_type: "SESSION_PHOTO",
           attachment_id: attachmentId,
           uploaded_by: req.user.user_id,
@@ -453,7 +423,6 @@ const uploadReferenceDocuments = async (req, res) => {
         {
           event_closure_media_id: uuidv4(),
           schedule_id: scheduleId,
-          structure_id: null,
           media_type: "REFERENCE_DOCUMENT",
           attachment_id: attachmentId,
           uploaded_by: req.user.user_id,
@@ -571,7 +540,7 @@ const finalizeSessionClosure = async (req, res) => {
 module.exports = {
   getSessionClosure,
   uploadRecording,
-  uploadStructurePhotos,
+  uploadSessionPhotos,
   uploadReferenceDocuments,
   finalizeSessionClosure,
 };

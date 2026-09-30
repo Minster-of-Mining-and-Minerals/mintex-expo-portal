@@ -17,7 +17,6 @@ function mapWebScanner(user) {
     return {
         user_id: user.user_id,
         apk_role: user.apk_role ?? null,
-        structure_id: user.structure_id ?? null,
     };
 }
 

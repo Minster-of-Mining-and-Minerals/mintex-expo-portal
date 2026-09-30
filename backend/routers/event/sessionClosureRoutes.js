@@ -7,7 +7,7 @@ router.use(authenticateToken);
 
 router.get("/", sessionClosureController.getSessionClosure);
 router.post("/recording", sessionClosureController.uploadRecording);
-router.post("/photos", sessionClosureController.uploadStructurePhotos);
+router.post("/photos", sessionClosureController.uploadSessionPhotos);
 router.post(
   "/reference-documents",
   sessionClosureController.uploadReferenceDocuments

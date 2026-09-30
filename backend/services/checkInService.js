@@ -8,7 +8,6 @@ const {
   sequelize,
 } = require("../models");
 const { v4: uuidv4 } = require("uuid");
-const { getDescendantStructureIds } = require("../utils/structureTree");
 const { isApkAdmin } = require("../utils/mobile/mobileRoles");
 
 function isApkCheckInStaff(apkRole) {
@@ -75,45 +74,7 @@ function assertCheckInWindow(schedule, now) {
 }
 
 async function assertScannerCanMarkParticipant(scanner, participant) {
-  if (!scanner?.apk_role) {
-    return;
-  }
-
-  if (isApkAdmin(scanner.apk_role)) {
-    return;
-  }
-
-  if (!scanner.structure_id) {
-    throw new CheckInError(
-      403,
-      "forbidden",
-      "You must be assigned to a branch before checking in participants."
-    );
-  }
-
-  let participantUser = participant.user;
-  if (!participantUser?.structure_id) {
-    participantUser = await User.findByPk(participant.user_id, {
-      attributes: ["user_id", "structure_id"],
-    });
-  }
-
-  if (!participantUser?.structure_id) {
-    throw new CheckInError(
-      403,
-      "forbidden",
-      "Participant is not assigned to a branch."
-    );
-  }
-
-  const structureIds = await getDescendantStructureIds(scanner.structure_id);
-  if (!structureIds.includes(participantUser.structure_id)) {
-    throw new CheckInError(
-      403,
-      "forbidden",
-      "You can only check in participants in your branch."
-    );
-  }
+  return;
 }
 
 async function logCheckInAttempt(
@@ -250,7 +211,6 @@ async function tryAutoCheckInScannerStaff({
           "full_name",
           "email",
           "phone_number",
-          "structure_id",
         ],
       },
     ],
@@ -305,7 +265,6 @@ async function loadParticipantByCode(attendance_code, schedule_id) {
           "full_name",
           "email",
           "phone_number",
-          "structure_id",
         ],
       },
     ],
@@ -328,7 +287,6 @@ async function loadParticipantByQrToken(qr_token) {
           "full_name",
           "email",
           "phone_number",
-          "structure_id",
         ],
       },
     ],

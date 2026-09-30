@@ -1,7 +1,7 @@
 // types/permissionGroup.ts
 
 import { User } from "./user";
-import { Structure } from "./structure";
+
 
 export interface Permission {
     permission_id: string;
@@ -22,7 +22,7 @@ export interface PermissionGroup {
 
     permissions?: Permission[];
     users?: User[];
-    structures?: Structure[];
+
 }
 
 /** ---------------------------
@@ -34,7 +34,7 @@ export interface CreatePermissionGroupPayload {
 
     permission_ids?: string[];
     user_ids?: string[];
-    structure_ids?: string[];
+
 }
 
 /** ---------------------------
@@ -69,13 +69,4 @@ export interface RemoveUserPayload {
     permission_group_id: string;
     user_id: string;
 }
-
-export interface AddStructuresPayload {
-    permission_group_id: string;
-    structure_ids: string[];
-}
-
-export interface RemoveStructurePayload {
-    permission_group_id: string;
-    structure_id: string;
-}
+

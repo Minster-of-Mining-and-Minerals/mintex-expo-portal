@@ -3,8 +3,6 @@ const {
   Role,
   UserRoles,
   sequelize,
-  Structure,
-  Department,
   PermissionGroup,
   Attachment,
   UserAttachment,
@@ -24,10 +22,7 @@ const {
 } = require("../../services/userAccountCredentialsService");
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { canAssignRoleToUser } = require("../../utils/roleAccessScope");
-const {
-  applyUserListScope,
-  assertUserStructureInScope,
-} = require("../../utils/structureScopeAccess");
+
 const {
   parsePagination,
   buildMeta,
@@ -39,7 +34,7 @@ const {
 const createUser = async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { full_name, email, role_ids, phone_number, structure_id, department_id, gender } =
+    const { full_name, email, role_ids, phone_number, gender } =
       req.body;
 
     // ====== Check existing email ======
@@ -71,7 +66,7 @@ const createUser = async (req, res) => {
       }
 
       if (req.user) {
-        const targetStub = { structure_id: structure_id ?? null };
+        const targetStub = {};
         for (const r of roles) {
           if (!canAssignRoleToUser(req.user, targetStub, r.toJSON())) {
             await t.rollback();
@@ -84,33 +79,7 @@ const createUser = async (req, res) => {
       }
     }
 
-    const effectiveDepartmentId = department_id || null;
 
-    if (effectiveDepartmentId) {
-      if (!structure_id) {
-        await t.rollback();
-        return res.status(400).json({
-          success: false,
-          message: "Select a structure before assigning a department.",
-        });
-      }
-      const dept = await Department.findOne({
-        where: {
-          department_id: effectiveDepartmentId,
-          structure_id,
-          is_active: true,
-        },
-        transaction: t,
-      });
-      if (!dept) {
-        await t.rollback();
-        return res.status(400).json({
-          success: false,
-          message:
-            "Department must belong to the selected structure and be active.",
-        });
-      }
-    }
 
     // ====== Generate password ======
     const password = generateRandomPassword();
@@ -127,8 +96,6 @@ const createUser = async (req, res) => {
         phone_number,
         is_first_logged_in: true,
         is_active: true,
-        structure_id,
-        department_id: effectiveDepartmentId,
         created_at: new Date(),
         updated_at: new Date(),
       },
@@ -188,8 +155,6 @@ const updateUser = async (req, res) => {
       gender,
       is_active,
       role_ids,
-      structure_id,
-      department_id,
       profile_image_attachment_id,
     } = req.body;
 
@@ -220,43 +185,7 @@ const updateUser = async (req, res) => {
     }
 
 
-    const effectiveStructureId =
-      structure_id !== undefined ? structure_id : user.structure_id;
 
-    let effectiveDepartmentId =
-      department_id !== undefined ? department_id || null : user.department_id;
-
-    if (effectiveDepartmentId) {
-      const dept = await Department.findOne({
-        where: {
-          department_id: effectiveDepartmentId,
-          structure_id: effectiveStructureId,
-          is_active: true,
-        },
-        transaction: t,
-      });
-      if (!dept) {
-        await t.rollback();
-        return res.status(400).json({
-          success: false,
-          message:
-            "Department must belong to the user's structure and be active.",
-        });
-      }
-    }
-
-    if (
-      structure_id !== undefined &&
-      structure_id !== user.structure_id &&
-      effectiveDepartmentId
-    ) {
-      await t.rollback();
-      return res.status(400).json({
-        success: false,
-        message:
-          "Clear department assignment before moving user to another structure.",
-      });
-    }
 
     // ====== Update user ======
     await user.update(
@@ -266,8 +195,6 @@ const updateUser = async (req, res) => {
         email: email ?? user.email,
         phone_number: phone_number ?? user.phone_number,
         is_active: is_active ?? user.is_active,
-        structure_id: effectiveStructureId,
-        department_id: effectiveDepartmentId,
         updated_at: new Date(),
       },
       { transaction: t }
@@ -288,11 +215,8 @@ const updateUser = async (req, res) => {
         });
       }
 
-      const effectiveStructureId =
-        structure_id !== undefined ? structure_id : user.structure_id;
-
       if (req.user) {
-        const targetStub = { structure_id: effectiveStructureId ?? null };
+        const targetStub = {};
         for (const r of roles) {
           if (!canAssignRoleToUser(req.user, targetStub, r.toJSON())) {
             await t.rollback();
@@ -360,12 +284,6 @@ const updateUser = async (req, res) => {
     const updated = await User.findByPk(user_id, {
       include: [
         { model: Role, as: "roles", through: { attributes: [] } },
-        { model: Structure, as: "structure" },
-        {
-          model: Department,
-          as: "department",
-          attributes: ["department_id", "name"],
-        },
         { model: PermissionGroup, as: "permissionGroups", through: { attributes: [] } },
         getProfileImageInclude(Attachment),
       ],
@@ -389,9 +307,6 @@ const getUsers = async (req, res) => {
     const {
       is_active,
       search,
-      structure_id,
-      department_id,
-      department_assignment,
       page: pageQuery,
       limit: limitQuery,
     } = req.query;
@@ -403,38 +318,17 @@ const getUsers = async (req, res) => {
     if (is_active !== undefined && is_active !== "") {
       whereClause.is_active = is_active === "true";
     }
-    if (structure_id) whereClause.structure_id = structure_id;
-
-    if (department_id) {
-      whereClause.department_id = department_id;
-    } else if (department_assignment === "assigned") {
-      whereClause.department_id = { [Op.ne]: null };
-    } else if (department_assignment === "unassigned") {
-      whereClause.department_id = null;
-      whereClause.structure_id = structure_id
-        ? structure_id
-        : { [Op.ne]: null };
-    }
 
     whereClause = mergeWhere(
       whereClause,
       buildSearchCondition(search, ["full_name", "email", "phone_number"], Op)
     );
 
-    whereClause = await applyUserListScope(whereClause, req.query, req.user);
+
 
     const { count, rows: users } = await User.findAndCountAll({
       where: whereClause,
       include: [
-        {
-          model: Structure,
-          as: "structure",
-        },
-        {
-          model: Department,
-          as: "department",
-          attributes: ["department_id", "name"],
-        },
         getProfileImageInclude(Attachment),
       ],
       order: [["created_at", "DESC"]],
@@ -475,16 +369,6 @@ const getUserById = async (req, res) => {
           through: { attributes: [] },
         },
         {
-          model: Structure,
-          as: "structure",
-        },
-        {
-          model: Department,
-          as: "department",
-          attributes: ["department_id", "name"],
-          required: false,
-        },
-        {
           model: PermissionGroup,
           as: "permissionGroups",
           through: { attributes: [] },
@@ -500,7 +384,7 @@ const getUserById = async (req, res) => {
       });
     }
 
-    await assertUserStructureInScope(user.structure_id, req.user);
+
 
     return res.status(200).json({
       success: true,
@@ -699,23 +583,10 @@ const getProfile = async (req, res) => {
         "last_login_at",
         "password_changed_at",
         "is_active",
-        "structure_id",
-        "department_id",
         "created_at",
         "updated_at",
       ],
       include: [
-        {
-          model: Structure,
-          as: "structure",
-          attributes: ["structure_id", "name", "parent_id", "level"],
-        },
-        {
-          model: Department,
-          as: "department",
-          attributes: ["department_id", "name", "parent_id", "level"],
-          required: false,
-        },
         getProfileImageInclude(Attachment),
       ],
     });

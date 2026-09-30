@@ -7,10 +7,6 @@ import { useGetRolesQuery } from "@/redux/api/roleApi";
 import {
   useCreateUserMutation,
 } from "@/redux/api/userApi";
-import {
-  useGetStructuresQuery,
-} from "@/redux/api/structureApi";
-import { useGetDepartmentsQuery } from "@/redux/api/departmentApi";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { CreateUserPayload, UserGender } from "@/redux/types/user";
 import { Check, ChevronDown, XIcon } from "lucide-react";
@@ -33,32 +29,17 @@ const NO_DEPARTMENT_VALUE = "__none__";
 interface CreateUserModalProps {
   isOpen: boolean;
   onClose: () => void;
-  structure_id?: string;
 }
-
 export const CreateUserModal: React.FC<CreateUserModalProps> = ({
   isOpen,
   onClose,
-  structure_id: initialGovId,
 }) => {
   const [fullName, setFullName] = useState("");
   const [gender, setGender] = useState<UserGender | "">("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
-  const [govId, setGovId] = useState(initialGovId || "");
-  const [departmentId, setDepartmentId] = useState(NO_DEPARTMENT_VALUE);
-
   const { data: rolesResponse } = useGetRolesQuery({ ...LIST_ALL_PARAMS, is_active: true });
-  const { data: govStructuresResponse } = useGetStructuresQuery({ ...LIST_ALL_PARAMS, is_active: true });
-  const govStructures = govStructuresResponse?.data ?? [];
-
-  const { data: departmentsResponse } = useGetDepartmentsQuery(
-    { ...LIST_ALL_PARAMS, structure_id: govId, is_active: true },
-    { skip: !govId }
-  );
-  const departments = departmentsResponse?.data ?? [];
-
   const roles = rolesResponse?.data ?? [];
 
   const [createUser, { isLoading }] = useCreateUserMutation();
@@ -75,11 +56,6 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
       email,
       role_ids: selectedRoles,
       phone_number: phoneNumber || undefined,
-      structure_id: govId || undefined,
-      department_id:
-        departmentId && departmentId !== NO_DEPARTMENT_VALUE
-          ? departmentId
-          : undefined,
     };
 
     try {
@@ -97,8 +73,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
     setEmail("");
     setPhoneNumber("");
     setSelectedRoles([]);
-    setGovId(initialGovId || "");
-    setDepartmentId(NO_DEPARTMENT_VALUE);
+    setSelectedRoles([]);
     onClose();
   };
 
@@ -127,71 +102,6 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
 
         {/* Content */}
         <div className="w-full flex flex-col space-y-4">
-          {/* Structure Selection */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="block text-sm text-golden-dark font-medium mb-1">
-                Structure
-              </Label>
-              <Select
-                value={govId}
-                onValueChange={(val) => {
-                  setGovId(val);
-                  setDepartmentId(NO_DEPARTMENT_VALUE);
-                }}
-                disabled={!!initialGovId}
-              >
-                <SelectTrigger className="w-full h-12 border border-golden-dark">
-                  <SelectValue placeholder="Select Structure" />
-                </SelectTrigger>
-                <SelectContent className="bg-white">
-                  {govStructures.map((s) => (
-                    <SelectItem key={s.structure_id} value={s.structure_id!}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="block text-sm text-golden-dark font-medium mb-1">
-                Department{" "}
-                <span className="font-normal text-muted-foreground">(optional)</span>
-              </Label>
-              <Select
-                value={departmentId}
-                onValueChange={setDepartmentId}
-                disabled={!govId}
-              >
-                <SelectTrigger className="w-full h-12 border border-golden-dark">
-                  <SelectValue
-                    placeholder={
-                      govId ? "Select department" : "Select structure first"
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent className="bg-white">
-                  <SelectItem value={NO_DEPARTMENT_VALUE}>
-                    No department
-                  </SelectItem>
-                  {departments.map((d) => (
-                    <SelectItem key={d.department_id} value={d.department_id}>
-                      {d.name}
-                      {d.parent?.name ? ` (${d.parent.name})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {govId && departments.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  No departments in this structure yet.
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* User Detail */}
           <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 pr-2">
             <div className="space-y-2">
               <Label className="block text-sm text-golden-dark font-medium mb-1">

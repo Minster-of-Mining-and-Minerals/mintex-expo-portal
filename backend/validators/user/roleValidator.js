@@ -30,11 +30,6 @@ const createRoleSchema = Joi.object({
       "array.includes": "permission_ids must be a list of UUIDs",
     }),
 
-  /** Required in the body when the creator has no structure (global admin). */
-  structure_id: Joi.string()
-    .guid({ version: "uuidv4" })
-    .optional()
-    .messages({ "string.guid": "structure_id must be a valid UUID" }),
 
   sub_roles: Joi.array()
     .items(

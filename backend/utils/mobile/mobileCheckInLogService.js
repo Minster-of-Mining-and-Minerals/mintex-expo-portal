@@ -8,7 +8,6 @@ const {
   Event,
   User,
 } = require("../../models");
-const { getDescendantStructureIds } = require("../structureTree");
 const {
   getUserWithPermissionSources,
   collectPermissionKeysFromUser,

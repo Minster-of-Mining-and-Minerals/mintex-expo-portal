@@ -8,7 +8,6 @@ import {
   useGetUserByIdQuery,
 } from "@/redux/api/userApi";
 import { useGetRolesQuery } from "@/redux/api/roleApi";
-import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { useGetMyParticipationsQuery } from "@/redux/api/eventParticipantApi";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
@@ -56,7 +55,6 @@ const userFormSchema = z.object({
   email: z.string().email("Invalid email address"),
   phone_number: z.string().optional().nullable(),
   is_active: z.boolean(),
-  structure_id: z.string().optional().nullable(),
   role_ids: z.array(z.string()).min(1, "At least one role must be assigned"),
 });
 
@@ -72,9 +70,7 @@ const ProfilePage = () => {
   const { data: user, isLoading, isError } = useGetUserByIdQuery(userId);
 
   const { data: allRolesResponse } = useGetRolesQuery({ ...LIST_ALL_PARAMS, is_active: true });
-  const { data: govStructuresResponse } = useGetStructuresQuery({ ...LIST_ALL_PARAMS, is_active: true });
   const allRoles = allRolesResponse?.data ?? [];
-  const govStructures = govStructuresResponse?.data ?? [];
 
   const [selectedEventId, setSelectedEventId] = useState<string>("");
   const { data: myParticipations = [], isLoading: isParticipationsLoading } = useGetMyParticipationsQuery();
@@ -161,7 +157,6 @@ const ProfilePage = () => {
       email: "",
       phone_number: "",
       is_active: true,
-      structure_id: "",
       role_ids: [],
     },
   });
@@ -174,7 +169,6 @@ const ProfilePage = () => {
         email: user.email,
         phone_number: user.phone_number || "",
         is_active: user.is_active,
-        structure_id: user.structure_id || "",
         role_ids: user.roles?.map((r) => r.role_id) || [],
       });
     }
@@ -265,38 +259,7 @@ const ProfilePage = () => {
             </CardContent>
           </Card>
 
-          {/* Structure Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2 text-[#094C81]">
-                <Building2 className="h-5 w-5" /> Organization
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
-                  Structure
-                </p>
-                <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg border">
-                  <Building2 className="h-4 w-4 text-[#094C81]" />
-                  <span className="text-sm font-medium text-gray-700">
-                    {user.structure?.name || "No structure assigned"}
-                  </span>
-                </div>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
-                  Department
-                </p>
-                <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg border">
-                  <Network className="h-4 w-4 text-[#094C81]" />
-                  <span className="text-sm font-medium text-gray-700">
-                    {user.department?.name || "No department assigned"}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+
         </div>
 
         {/* Right Column: Roles and Permissions */}

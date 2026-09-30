@@ -21,13 +21,6 @@ module.exports = (sequelize, DataTypes) => {
                 as: "users",
             });
 
-            // Many-to-many with Structure
-            PermissionGroup.belongsToMany(models.Structure, {
-                through: models.StructurePermissionGroup,
-                foreignKey: "permission_group_id",
-                otherKey: "structure_id",
-                as: "structures",
-            });
         }
     }
 

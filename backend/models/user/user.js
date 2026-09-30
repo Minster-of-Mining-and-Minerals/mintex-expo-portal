@@ -20,15 +20,6 @@ module.exports = (sequelize, DataTypes) => {
         as: "permissionGroups",
       });
 
-      User.belongsTo(models.Structure, {
-        foreignKey: "structure_id",
-        as: "structure",
-      });
-
-      User.belongsTo(models.Department, {
-        foreignKey: "department_id",
-        as: "department",
-      });
 
       User.belongsTo(models.MobileApkRole, {
         foreignKey: "apk_role",
@@ -114,14 +105,7 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.BOOLEAN,
         defaultValue: true,
       },
-      structure_id: {
-        type: DataTypes.UUID,
-        allowNull: true,
-      },
-      department_id: {
-        type: DataTypes.UUID,
-        allowNull: true,
-      },
+
       apk_role: {
         type: DataTypes.STRING(32),
         allowNull: true,

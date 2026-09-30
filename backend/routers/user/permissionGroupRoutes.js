@@ -10,8 +10,6 @@ const {
     validateRemovePermission,
     validateAddUsers,
     validateRemoveUser,
-    validateAddStructures,
-    validateRemoveStructure,
 } = require("../../validators/user/permissionGroupValidator");
 
 const {
@@ -24,8 +22,6 @@ const {
     removePermissionFromGroup,
     addUsersToGroup,
     removeUserFromGroup,
-    addStructuresToGroup,
-    removeStructureFromGroup,
 } = require("../../controllers/user/permissionGroupController");
 
 /**
@@ -69,20 +65,5 @@ router.post(
 router.post("/add-users", validateAddUsers, addUsersToGroup);
 
 router.post("/remove-user", validateRemoveUser, removeUserFromGroup);
-
-/**
- * =================== GOVERNMENT STRUCTURES ===================
- */
-router.post(
-    "/add-structures",
-    validateAddStructures,
-    addStructuresToGroup
-);
-
-router.post(
-    "/remove-structure",
-    validateRemoveStructure,
-    removeStructureFromGroup
-);
 
 module.exports = router;

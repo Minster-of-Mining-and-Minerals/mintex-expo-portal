@@ -2,7 +2,6 @@ const {
     EventParticipant,
     EventSchedule,
     User,
-    Structure,
     Attachment,
     sequelize,
 } = require("../../models");
@@ -18,7 +17,6 @@ const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const crypto = require("crypto");
 const { sendInvitationEmail } = require("../../services/broadcastService");
-const { getDescendantStructureIds } = require("../../utils/structureTree");
 const { userCanReceiveSessionLink } = require("../../utils/userPermissions");
 const {
     parsePagination,
@@ -70,7 +68,6 @@ const getScheduleParticipants = async (req, res) => {
             invitation_status,
             attendance_status,
             is_checked_in,
-            structure_id,
             absence_permission_status,
         } = req.query;
 
@@ -107,30 +104,15 @@ const getScheduleParticipants = async (req, res) => {
                 "email",
                 "phone_number",
                 "profile_image_attachment_id",
-                "structure_id",
             ],
             include: [
-                {
-                    model: Structure,
-                    as: "structure",
-                    attributes: ["structure_id", "name", "parent_id", "level"],
-                },
                 getProfileImageInclude(Attachment),
             ],
         };
 
         const userWhere = {};
 
-        if (structure_id) {
-            if (!isUuid(structure_id)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid structure ID format",
-                });
-            }
-            const structureIds = await getDescendantStructureIds(structure_id);
-            userWhere.structure_id = { [Op.in]: structureIds };
-        }
+
 
         if (search && String(search).trim()) {
             const term = String(search).trim();

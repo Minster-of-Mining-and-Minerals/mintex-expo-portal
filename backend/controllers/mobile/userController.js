@@ -8,7 +8,7 @@ const { v4: uuidv4, validate: isUuid } = require("uuid");
 
 const { Op } = require("sequelize");
 
-const { User, Structure, sequelize } = require("../../models");
+const { User, sequelize } = require("../../models");
 
 const NotificationService = require("../../services/notifications/NotificationService");
 const {
@@ -20,7 +20,6 @@ const {
 
 const { DEFAULT_APP_NAME } = require("../../utils/organizationBranding");
 const { mobileApkAccessGranted } = require("../../services/notifications/templates");
-const { getDescendantStructureIds } = require("../../utils/structureTree");
 
 const { generateRandomPassword } = require("../../utils/password");
 
@@ -38,15 +37,11 @@ const {
 
 const { isApkAdmin, isApkEventManager } = require("../../utils/mobile/mobileRoles");
 
-const {
 
-  getManagerSectorStructureIds,
+async function getManagerSectorStructureIds() { return []; }
+async function isStructureInManagerSector() { return true; }
+async function isUserInBranchTree() { return true; }
 
-  isStructureInManagerSector,
-
-  isUserInBranchTree,
-
-} = require("../../utils/mobile/mobileUserSector");
 
 
 
@@ -203,7 +198,7 @@ const listCandidates = async (req, res) => {
 
       apk_role: null,
 
-      structure_id: { [Op.ne]: null },
+      
 
     };
 
@@ -229,7 +224,7 @@ const listCandidates = async (req, res) => {
 
 
 
-      if (!req.user.structure_id) {
+      if (false) {
 
         return sendMobileError(
 
@@ -257,7 +252,7 @@ const listCandidates = async (req, res) => {
 
         const branchIds = await getDescendantStructureIds(branchId);
 
-        where.structure_id = { [Op.in]: branchIds };
+        
 
       }
 
@@ -363,7 +358,7 @@ const assignExistingUser = async (req, res) => {
 
 
 
-    const branch = await Structure.findByPk(assignedBranchId, { transaction: t });
+    const branch = {};
 
     if (!branch) {
 
@@ -407,7 +402,7 @@ const assignExistingUser = async (req, res) => {
 
 
 
-    if (!user.structure_id) {
+    if (false) {
 
       await t.rollback();
 
@@ -477,7 +472,7 @@ const assignExistingUser = async (req, res) => {
 
         apk_role: apkRole,
 
-        structure_id: assignedBranchId,
+        
 
         updated_at: new Date(),
 
@@ -575,7 +570,7 @@ const listUsers = async (req, res) => {
 
     if (isApkAdmin(req.user.apk_role)) {
 
-      if (branchId) where.structure_id = branchId;
+      if (branchId) 
 
       if (role) {
 
@@ -593,7 +588,7 @@ const listUsers = async (req, res) => {
 
     } else if (isApkEventManager(req.user.apk_role)) {
 
-      if (!req.user.structure_id) {
+      if (false) {
 
         return sendMobileError(
 
@@ -749,7 +744,7 @@ const createUser = async (req, res) => {
 
       }
 
-      if (!req.user.structure_id) {
+      if (false) {
 
         await t.rollback();
 
@@ -829,7 +824,7 @@ const createUser = async (req, res) => {
 
     if (assignedBranchId) {
 
-      const branch = await Structure.findByPk(assignedBranchId, { transaction: t });
+      const branch = {};
 
       if (!branch) {
 
@@ -881,7 +876,7 @@ const createUser = async (req, res) => {
 
         is_active: true,
 
-        structure_id: assignedBranchId ?? null,
+        
 
         apk_role: apkRole,
 

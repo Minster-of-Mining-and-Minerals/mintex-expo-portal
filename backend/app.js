@@ -27,9 +27,7 @@ const changePasswordAuthRoutes = require("./routers/user/changePasswordAuthRoute
 // Cron Service
 const { initCronJobs } = require("./services/cronService");
 
-// Structure Routes
-const structureRoutes = require("./routers/structure/structureRoutes");
-const departmentRoutes = require("./routers/structure/departmentRoutes");
+
 
 const notificationRoutes = require("./routers/notification/notificationRoutes");
 const { onlineUsers, setSocketIo } = require("./utils/socketRegistry");
@@ -198,9 +196,7 @@ app.use("/api/mobile-apk-roles", require("./routers/user/mobileApkRoleRoutes"));
 app.use("/api/mobile", require("./routers/mobile"));
 
 
-// Structure Routes
-app.use("/api/structures", structureRoutes);
-app.use("/api/departments", departmentRoutes);
+
 
 app.use("/api/notifications", notificationRoutes);
 

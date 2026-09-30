@@ -22,17 +22,6 @@ router.patch(
   requireMobilePermission("event_participants", "update_invitation"),
   participantController.updateInvitationStatus
 );
-router.get(
-  "/:sessionId/branches/:branchId/images",
-  sessionImageController.listForBranchSession
-);
-router.post(
-  "/:sessionId/branches/:branchId/images",
-  requireMobilePermission("session_closure", "upload_photos"),
-  upload.single("file"),
-  sessionImageController.uploadForBranchSession
-);
-router.get("/:sessionId/branches/:branchId/attendance", attendanceController.listAttendanceForBranchSession);
 router.get("/:id/attendance", attendanceController.getSessionAttendance);
 router.get("/:id", sessionController.getSession);
 

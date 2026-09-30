@@ -23,7 +23,6 @@ import {
   AttendancePieChart,
   AttendanceTrendChart,
   ScheduleStatusBarChart,
-  StructurePerformanceChart,
 } from "./DashboardCharts";
 import {
   useGetDashboardOverviewQuery,
@@ -31,10 +30,9 @@ import {
   useGetDashboardSchedulesQuery,
   useGetDashboardAttendanceQuery,
   useGetDashboardUsersQuery,
-  useGetDashboardStructuresQuery,
 } from "@/redux/api/dashboardApi";
 import type { DashboardFilters } from "@/redux/types/dashboard";
-import { useGetStructuresQuery } from "@/redux/api/structureApi";
+
 import { useGetEventsQuery } from "@/redux/api/eventApi";
 import { useGetSchedulesQuery } from "@/redux/api/eventScheduleApi";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
@@ -59,39 +57,6 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "next-intl";
 import { getDashboardProductName } from "@/lib/organizationBranding";
 
-function IncludeChildrenToggle({
-  id,
-  checked,
-  onCheckedChange,
-  disabled,
-}: {
-  id: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label
-        htmlFor={id}
-        className="text-golden-dark text-xs font-semibold uppercase tracking-wide"
-      >
-        Include child structures
-      </Label>
-      <div className="flex h-10 items-center gap-3 rounded-md border border-input bg-background/80 px-3 transition-colors hover:bg-muted/50">
-        <Switch
-          id={id}
-          checked={checked}
-          onCheckedChange={onCheckedChange}
-          disabled={disabled}
-        />
-        <span className="text-sm font-medium text-muted-foreground">
-          {disabled ? "Select a structure first" : checked ? "On" : "Off"}
-        </span>
-      </div>
-    </div>
-  );
-}
 
 function FilterCard({
   title,
@@ -261,8 +226,6 @@ export function DashboardView() {
   const { hasPermission } = useAuth();
   const canView = hasPermission("DASHBOARD:VIEW");
 
-  const [structureId, setStructureId] = useState<string>("all");
-  const [includeChildren, setIncludeChildren] = useState(true);
   const [eventId, setEventId] = useState<string>("all");
   const [scheduleId, setScheduleId] = useState<string>("all");
   const [dateFrom, setDateFrom] = useState("");
@@ -273,9 +236,8 @@ export function DashboardView() {
   const eventListParams = useMemo(
     () => ({
       ...LIST_ALL_PARAMS,
-      ...(structureId !== "all" ? { structure_id: structureId } : {}),
     }),
-    [structureId]
+    []
   );
 
   const { data: eventsResponse } = useGetEventsQuery(eventListParams, {
@@ -283,12 +245,8 @@ export function DashboardView() {
   });
 
   const eventOptions = useMemo(() => {
-    let list = eventsResponse?.data ?? [];
-    if (structureId !== "all" && !includeChildren) {
-      list = list.filter((e) => e.structure_id === structureId);
-    }
-    return list;
-  }, [eventsResponse?.data, structureId, includeChildren]);
+    return eventsResponse?.data ?? [];
+  }, [eventsResponse?.data]);
 
   const showEventFilter = eventOptions.length > 1;
 
@@ -322,10 +280,7 @@ export function DashboardView() {
         ? "lg:grid-cols-3 xl:grid-cols-6"
         : "lg:grid-cols-5";
 
-  useEffect(() => {
-    setEventId("all");
-    setScheduleId("all");
-  }, [structureId, includeChildren]);
+
 
   useEffect(() => {
     if (
@@ -349,10 +304,8 @@ export function DashboardView() {
     }
   }, [scheduleOptions, scheduleId]);
 
-  const filters: DashboardFilters = useMemo(
+  const filters = useMemo(
     () => ({
-      ...(structureId !== "all" ? { structure_id: structureId } : {}),
-      include_children: includeChildren,
       ...(eventId !== "all" ? { event_id: eventId } : {}),
       ...(scheduleId !== "all" ? { schedule_id: scheduleId } : {}),
       ...(dateFrom ? { date_from: dateFrom } : {}),
@@ -362,8 +315,6 @@ export function DashboardView() {
         : {}),
     }),
     [
-      structureId,
-      includeChildren,
       eventId,
       scheduleId,
       dateFrom,
@@ -389,24 +340,14 @@ export function DashboardView() {
     filters,
     { skip }
   );
-  const { data: structures, isLoading: loadingStructures } =
-    useGetDashboardStructuresQuery(filters, { skip });
 
-
-
-  const { data: structuresResponse } = useGetStructuresQuery(LIST_ALL_PARAMS, {
-    skip: !canView,
-  });
-
-  const structureOptions = structuresResponse?.data ?? [];
 
   const isLoading =
     loadingOverview ||
     loadingEvents ||
     loadingSchedules ||
     loadingAttendance ||
-    loadingUsers ||
-    loadingStructures;
+    loadingUsers;
 
   if (!canView) {
     return (
@@ -488,31 +429,7 @@ export function DashboardView() {
 
       <TabsContent value="events" className="mt-0 space-y-8">
       <FilterCard title="Event filters">
-        <div className={cn("grid gap-4 sm:grid-cols-2", filterGridClass)}>
-          <div className="space-y-2">
-            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
-              Structure
-            </Label>
-            <Select value={structureId} onValueChange={setStructureId}>
-              <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
-                <SelectValue placeholder="All structures" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All structures</SelectItem>
-                {structureOptions.map((s) => (
-                  <SelectItem key={s.structure_id} value={s.structure_id}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <IncludeChildrenToggle
-            id="include-children-events"
-            checked={includeChildren}
-            onCheckedChange={setIncludeChildren}
-            disabled={structureId === "all"}
-          />
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {showEventFilter && (
             <div className="space-y-2">
               <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
@@ -627,12 +544,7 @@ export function DashboardView() {
               icon={Users}
               variant="users"
             />
-            <DashboardStatCard
-              title="Total Structures"
-              value={fmt(overview?.total_structures)}
-              icon={Building2}
-              variant="structures"
-            />
+
             <DashboardStatCard
               title="Present"
               value={fmt(overview?.total_present)}
@@ -690,7 +602,6 @@ export function DashboardView() {
           <AttendancePieChart data={attendance} />
           <ScheduleStatusBarChart data={schedules} />
           <AttendanceTrendChart data={attendance} />
-          <StructurePerformanceChart data={structures} />
           {/* <EventsOverTimeChart data={events} /> */}
         </div>
       </section>

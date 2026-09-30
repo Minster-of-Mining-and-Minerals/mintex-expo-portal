@@ -4,8 +4,6 @@ const {
     RolePermission,
     Permission,
     PermissionGroup,
-    Structure,
-    Department,
     MobileApkRole,
 } = require("../models");
 
@@ -210,22 +208,8 @@ async function listUsersWithPermission(resource, action, { search, page = 1, lim
             "email",
             "phone_number",
             "is_active",
-            "structure_id",
-            "department_id",
         ],
         include: [
-            {
-                model: Structure,
-                as: "structure",
-                attributes: ["structure_id", "name"],
-                required: false,
-            },
-            {
-                model: Department,
-                as: "department",
-                attributes: ["department_id", "name"],
-                required: false,
-            },
             {
                 model: Role,
                 as: "roles",
@@ -250,10 +234,6 @@ async function listUsersWithPermission(resource, action, { search, page = 1, lim
             email: plain.email,
             phone_number: plain.phone_number,
             is_active: plain.is_active,
-            structure_id: plain.structure_id,
-            department_id: plain.department_id,
-            sector: plain.structure ? { name: plain.structure.name } : null,
-            department: plain.department ? { name: plain.department.name } : null,
             roles: (plain.roles || []).map((r) => r.name),
         });
     }

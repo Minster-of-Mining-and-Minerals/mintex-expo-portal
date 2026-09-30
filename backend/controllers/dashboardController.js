@@ -25,8 +25,6 @@ async function handle(req, res, handler) {
       message: "Dashboard data fetched successfully",
       data,
       filters: {
-        structure_id: filters.structureIds?.[0] || req.query.structure_id || null,
-        include_children: req.query.include_children !== "false",
         event_id: filters.eventId,
         schedule_id: filters.scheduleId,
         date_from: req.query.date_from || null,
@@ -58,15 +56,10 @@ const getAttendance = (req, res) =>
 const getUsers = (req, res) =>
   handle(req, res, (f) => dashboardService.getUserAnalytics(f));
 
-const getStructures = (req, res) =>
-  handle(req, res, (f) => dashboardService.getStructureAnalytics(f));
-
 const getDashboardStats = async (req, res) => {
   try {
     if (!denyUnlessDashboard(req, res)) return;
-    const result = await dashboardService.getDashboardStats(
-      req.query.sectorNodeId || req.query.structure_id
-    );
+    const result = await dashboardService.getDashboardStats();
     return res.status(result.success ? 200 : 500).json(result);
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -91,7 +84,6 @@ module.exports = {
   getSchedules,
   getAttendance,
   getUsers,
-  getStructures,
   getDashboardStats,
   getDashboardSummary,
 };

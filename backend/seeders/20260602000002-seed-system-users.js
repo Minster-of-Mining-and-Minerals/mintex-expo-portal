@@ -46,7 +46,6 @@ module.exports = {
           last_login_at: null,
           password_changed_at: null,
           is_active: true,
-          structure_id: null,
           created_at: now,
           updated_at: now,
         },
@@ -58,8 +57,6 @@ module.exports = {
     const rolesToInsert = [
       {
         role_id: SUPER_ADMIN_ROLE_ID,
-        structure_id: null,
-        access_scope: "private",
         name: "Super Admin",
         description: "Full access to all system resources and actions.",
         is_active: true,
@@ -69,8 +66,6 @@ module.exports = {
       },
       {
         role_id: USER_ROLE_ID,
-        structure_id: null,
-        access_scope: "public",
         name: "User",
         description: "Standard user role with limited access.",
         is_active: true,

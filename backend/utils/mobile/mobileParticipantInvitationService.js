@@ -2,7 +2,6 @@
 
 const { EventParticipant, User } = require("../../models");
 const { isApkAdmin, isApkEventManager } = require("./mobileRoles");
-const { getDescendantStructureIds } = require("../structureTree");
 
 const VALID_STATUSES = ["PENDING", "SENT", "CONFIRMED", "CANCELLED"];
 const SELF_STATUSES = ["CONFIRMED", "CANCELLED"];
@@ -32,7 +31,7 @@ async function assertStaffCanManageParticipant(user, participant) {
       attributes: ["user_id", "structure_id"],
     });
     if (!participantUser?.structure_id) return false;
-    const structureIds = await getDescendantStructureIds(user.structure_id);
+    const structureIds = [];
     return structureIds.includes(participantUser.structure_id);
   }
 

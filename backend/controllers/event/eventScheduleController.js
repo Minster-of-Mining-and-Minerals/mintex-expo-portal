@@ -1,9 +1,6 @@
 const { EventSchedule, Event, User, sequelize } = require("../../models");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
-const {
-    autoRegisterAndBroadcastForSchedule,
-} = require("../../services/scheduleParticipantService");
 const { syncSessionClosureStatus } = require("../../services/sessionClosureService");
 const {
     parseScheduleDate,
@@ -150,23 +147,10 @@ const createSchedule = async (req, res) => {
 
         await t.commit();
 
-        let broadcastSummary = null;
-        try {
-            broadcastSummary = await autoRegisterAndBroadcastForSchedule(
-                schedule.schedule_id,
-                event.structure_id
-            );
-        } catch (broadcastError) {
-            console.error("Error auto-broadcasting schedule invitations:", broadcastError);
-        }
-
         return res.status(201).json({
             success: true,
-            message: broadcastSummary
-                ? `Event schedule created. Invitations are being sent to ${broadcastSummary.registered_count} user(s) in this sector and its sub-structures.`
-                : "Event schedule created successfully",
+            message: "Event schedule created successfully",
             data: schedule,
-            broadcast: broadcastSummary,
         });
     } catch (error) {
         if (!t.finished) await t.rollback();

@@ -21,7 +21,7 @@ import {
   useBroadcastInvitationMutation,
 } from "@/redux/api/eventParticipantApi";
 import { useGetScheduleByIdQuery, useGetFailedSmsCountQuery } from "@/redux/api/eventScheduleApi";
-import { useGetStructuresQuery } from "@/redux/api/structureApi";
+
 import { toast } from "sonner";
 import { ActionButton, FilterField } from "@/types/tableLayout";
 import { UserNameCell } from "@/components/common/UserNameCell";
@@ -30,7 +30,7 @@ import { ResendFailedSmsDialog } from "./ResendFailedSmsDialog";
 
 interface ParticipantTableProps {
   scheduleId?: string;
-  eventStructureId?: string;
+
   sideActions?: ActionButton[];
 }
 
@@ -40,10 +40,10 @@ const PERMISSION_CHIP =
 
 export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   scheduleId,
-  eventStructureId,
+
   sideActions,
 }) => {
-  const [structureFilter, setStructureFilter] = useState<string>("all");
+
   const [attendanceStatusFilter, setAttendanceStatusFilter] = useState<string>("all");
   const [absencePermissionFilter, setAbsencePermissionFilter] =
     useState<string>("all");
@@ -52,7 +52,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   const [isResendDialogOpen, setIsResendDialogOpen] = useState(false);
   const { hasPermission } = useAuth();
   const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([
-    structureFilter,
+
     attendanceStatusFilter,
     absencePermissionFilter,
     scheduleId ?? "",
@@ -78,22 +78,12 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   const isScheduleInactive =
     schedule?.status === "CANCELLED" || schedule?.status === "COMPLETED";
 
-  const { data: structuresResponse } = useGetStructuresQuery(
-    eventStructureId
-      ? { ...LIST_ALL_PARAMS, parent_id: eventStructureId }
-      : undefined,
-    { skip: !eventStructureId }
-  );
-  const structures = structuresResponse?.data ?? [];
-
-  const filterStructureId =
-    structureFilter === "all" ? eventStructureId : structureFilter;
 
   const { data: participantsResponse, isLoading } = useGetScheduleParticipantsQuery(
     {
       schedule_id: scheduleId as string,
       ...queryParams,
-      ...(filterStructureId ? { structure_id: filterStructureId } : {}),
+
       ...(attendanceStatusFilter !== "all"
         ? { attendance_status: attendanceStatusFilter }
         : {}),
@@ -117,7 +107,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       schedule_id: scheduleId as string,
       page: 1,
       limit: 1,
-      ...(filterStructureId ? { structure_id: filterStructureId } : {}),
+
       ...(queryParams.search ? { search: queryParams.search } : {}),
       ...(absencePermissionFilter === "permitted" ||
       absencePermissionFilter === "not_permitted"
@@ -130,7 +120,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     }),
     [
       scheduleId,
-      filterStructureId,
+
       queryParams.search,
       absencePermissionFilter,
     ]
@@ -191,33 +181,12 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     }
   };
 
-  const sectorFilterOptions = useMemo(
-    () => [
-      { label: "All sectors (full tree)", value: "all" },
-      ...structures.map((s) => ({
-        label: `${"—".repeat(Math.max(0, (s.level || 1) - 1))}${s.level && s.level > 1 ? " " : ""}${s.name}`,
-        value: s.structure_id,
-      })),
-    ],
-    [structures]
-  );
 
   const showPermissionColumn = canViewAbsence;
 
   const filters: FilterField[] = useMemo(() => {
     const list: FilterField[] = [];
 
-    if (eventStructureId) {
-      list.push({
-        key: "sector",
-        label: "Sector",
-        type: "select",
-        placeholder: "All sectors",
-        value: structureFilter,
-        onChange: setStructureFilter,
-        options: sectorFilterOptions,
-      });
-    }
 
     list.push({
       key: "attendance_status",
@@ -252,9 +221,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
 
     return list;
   }, [
-    eventStructureId,
-    structureFilter,
-    sectorFilterOptions,
+
     attendanceStatusFilter,
     absencePermissionFilter,
     showPermissionColumn,
@@ -275,15 +242,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
         );
       },
     },
-    {
-      id: "sector",
-      header: "Sector",
-      cell: ({ row }) => (
-        <span className="text-sm text-gray-700">
-          {row.original.user?.structure?.name || "—"}
-        </span>
-      ),
-    },
+
     {
       accessorKey: "user.email",
       header: "Email",
@@ -464,7 +423,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       description={
         isLoading
           ? "Loading participants…"
-          : `Users in this sector and sub-structures are invited automatically. ${totalCount} recipient${totalCount === 1 ? "" : "s"}. Resend only if delivery failed.`
+          : `All users are invited automatically. ${totalCount} recipient${totalCount === 1 ? "" : "s"}. Resend only if delivery failed.`
       }
       sideActions={enhancedSideActions}
       filters={filters}

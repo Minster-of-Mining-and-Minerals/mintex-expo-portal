@@ -3,7 +3,6 @@ const {
   EventSchedule,
   EventParticipant,
   EventClosureMedia,
-  Structure,
   User,
   Attachment,
 } = require("../models");
@@ -16,78 +15,7 @@ function isScheduleReadyForClosure(schedule) {
   return schedule?.status === "COMPLETED";
 }
 
-/**
- * Participant structure_ids for a single schedule.
- */
-async function getScheduleParticipantStructureIds(scheduleId, transaction) {
-  const participants = await EventParticipant.findAll({
-    where: { schedule_id: scheduleId },
-    attributes: ["user_id"],
-    include: [
-      {
-        model: User,
-        as: "user",
-        attributes: ["structure_id"],
-        required: true,
-      },
-    ],
-    transaction,
-  });
 
-  const ids = new Set();
-  for (const p of participants) {
-    const sid = p.user?.structure_id;
-    if (sid) ids.add(sid);
-  }
-  return Array.from(ids);
-}
-
-/**
- * Structures that must upload session photos for this schedule:
- * - Event host structure
- * - Every participant structure on this schedule
- * - When host is parent: each direct child that participates on this schedule
- */
-async function getRequiredStructureIds(scheduleId, transaction) {
-  const schedule = await EventSchedule.findByPk(scheduleId, {
-    attributes: ["schedule_id", "event_id"],
-    transaction,
-  });
-  if (!schedule) return [];
-
-  const event = await Event.findByPk(schedule.event_id, {
-    attributes: ["structure_id"],
-    transaction,
-  });
-  if (!event) return [];
-
-  const structureIds = new Set([event.structure_id]);
-  const participantStructureIds = await getScheduleParticipantStructureIds(
-    scheduleId,
-    transaction
-  );
-
-  for (const sid of participantStructureIds) {
-    structureIds.add(sid);
-  }
-
-  const hostChildren = await Structure.findAll({
-    where: { parent_id: event.structure_id, is_active: true },
-    attributes: ["structure_id"],
-    transaction,
-  });
-
-  if (hostChildren.length) {
-    const childIdSet = new Set(hostChildren.map((c) => c.structure_id));
-    for (const sid of participantStructureIds) {
-      if (childIdSet.has(sid)) {
-        structureIds.add(sid);
-      }
-    }
-  }
-
-  return Array.from(structureIds);
-}
 
 async function syncSessionClosureStatus(scheduleId, transaction) {
   const schedule = await EventSchedule.findByPk(scheduleId, { transaction });
@@ -116,9 +44,9 @@ async function syncSessionClosureStatus(scheduleId, transaction) {
   return schedule;
 }
 
-function structureHasPhotos(mediaRows, structureId) {
+function hasPhotos(mediaRows) {
   return mediaRows.some(
-    (m) => m.media_type === "SESSION_PHOTO" && m.structure_id === structureId
+    (m) => m.media_type === "SESSION_PHOTO"
   );
 }
 
@@ -128,7 +56,7 @@ async function getClosureValidation(scheduleId, transaction) {
       {
         model: Event,
         as: "event",
-        attributes: ["event_id", "created_by", "structure_id", "title"],
+        attributes: ["event_id", "created_by", "title"],
       },
     ],
     transaction,
@@ -165,39 +93,20 @@ async function getClosureValidation(scheduleId, transaction) {
     );
   }
 
-  const requiredStructures = await getRequiredStructureIds(
-    scheduleId,
-    transaction
-  );
   const mediaRows = await EventClosureMedia.findAll({
     where: { schedule_id: scheduleId },
-    attributes: ["structure_id", "media_type"],
+    attributes: ["media_type"],
     transaction,
   });
 
-  const missingStructures = [];
-  for (const structureId of requiredStructures) {
-    if (!structureHasPhotos(mediaRows, structureId)) {
-      const structure = await Structure.findByPk(structureId, {
-        attributes: ["name"],
-        transaction,
-      });
-      missingStructures.push(structure?.name || structureId);
-    }
-  }
-
-  if (missingStructures.length) {
-    errors.push(
-      `Session photos required from: ${missingStructures.join(", ")}`
-    );
+  if (!hasPhotos(mediaRows)) {
+    errors.push("At least one session photo is required.");
   }
 
   return {
     valid: errors.length === 0,
     errors,
-    requiredStructures,
     recordingUploaded: Boolean(schedule.recording_attachment_id),
-    missingStructureNames: missingStructures,
   };
 }
 
@@ -207,17 +116,12 @@ async function buildClosurePayload(scheduleId, { includeMedia = true } = {}) {
       {
         model: Event,
         as: "event",
-        attributes: ["event_id", "title", "structure_id", "created_by"],
+        attributes: ["event_id", "title", "created_by"],
         include: [
           {
             model: User,
             as: "creator",
             attributes: ["user_id", "full_name", "email"],
-          },
-          {
-            model: Structure,
-            as: "structure",
-            attributes: ["structure_id", "name"],
           },
         ],
       },
@@ -237,17 +141,12 @@ async function buildClosurePayload(scheduleId, { includeMedia = true } = {}) {
       {
         model: Event,
         as: "event",
-        attributes: ["event_id", "title", "structure_id", "created_by"],
+        attributes: ["event_id", "title", "created_by"],
         include: [
           {
             model: User,
             as: "creator",
             attributes: ["user_id", "full_name", "email"],
-          },
-          {
-            model: Structure,
-            as: "structure",
-            attributes: ["structure_id", "name"],
           },
         ],
       },
@@ -259,12 +158,7 @@ async function buildClosurePayload(scheduleId, { includeMedia = true } = {}) {
     ],
   });
 
-  const requiredStructureIds = await getRequiredStructureIds(scheduleId);
-  const structures = await Structure.findAll({
-    where: { structure_id: { [Op.in]: requiredStructureIds } },
-    attributes: ["structure_id", "name", "parent_id"],
-    order: [["name", "ASC"]],
-  });
+
 
   let media = [];
   if (includeMedia) {
@@ -276,12 +170,7 @@ async function buildClosurePayload(scheduleId, { includeMedia = true } = {}) {
           as: "attachment",
           attributes: ["attachment_id", "file_name", "file_path"],
         },
-        {
-          model: Structure,
-          as: "structure",
-          attributes: ["structure_id", "name"],
-          required: false,
-        },
+
         {
           model: User,
           as: "uploader",
@@ -293,14 +182,7 @@ async function buildClosurePayload(scheduleId, { includeMedia = true } = {}) {
   }
 
   const photoMedia = media.filter((m) => m.media_type === "SESSION_PHOTO");
-  const structureRequirements = structures.map((s) => ({
-    structure_id: s.structure_id,
-    name: s.name,
-    parent_id: s.parent_id,
-    has_photos: structureHasPhotos(photoMedia, s.structure_id),
-    photo_count: photoMedia.filter((m) => m.structure_id === s.structure_id)
-      .length,
-  }));
+
 
   const validation = await getClosureValidation(scheduleId, null);
 
@@ -326,7 +208,7 @@ async function buildClosurePayload(scheduleId, { includeMedia = true } = {}) {
       recordingAttachment: plain.recordingAttachment,
       event: plain.event,
     },
-    required_structures: structureRequirements,
+    required_structures: [],
     media: media.map((m) => {
       const row = m.get({ plain: true });
       if (row.attachment?.file_path) {
@@ -345,10 +227,8 @@ async function buildClosurePayload(scheduleId, { includeMedia = true } = {}) {
 
 module.exports = {
   isScheduleReadyForClosure,
-  getScheduleParticipantStructureIds,
-  getRequiredStructureIds,
   syncSessionClosureStatus,
   getClosureValidation,
   buildClosurePayload,
-  structureHasPhotos,
+  hasPhotos,
 };

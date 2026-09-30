@@ -1,7 +1,6 @@
-const { Event, EventSchedule, User, Structure, sequelize } = require("../../models");
+const { Event, EventSchedule, User, sequelize } = require("../../models");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
-const { getDescendantStructureIds } = require("../../utils/structureTree");
 const {
     parsePagination,
     buildMeta,
@@ -13,9 +12,8 @@ const {
 const createEvent = async (req, res) => {
     const t = await sequelize.transaction();
     try {
-        const { title, description, structure_id } = req.body;
+        const { title, description } = req.body;
         const created_by = req.user?.user_id;
-        const user_structure_id = req.user?.structure_id;
 
         if (!created_by) {
             await t.rollback();
@@ -25,34 +23,11 @@ const createEvent = async (req, res) => {
             });
         }
 
-        // Determine which structure this event belongs to
-        // If the user has a structure, they MUST create events for that structure
-        const targetStructureId = user_structure_id || structure_id;
-
-        if (!targetStructureId) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Structure ID is required",
-            });
-        }
-
-        // Validate structure exists
-        const structure = await Structure.findByPk(targetStructureId, { transaction: t });
-        if (!structure) {
-            await t.rollback();
-            return res.status(404).json({
-                success: false,
-                message: "Structure not found",
-            });
-        }
-
         const event = await Event.create(
             {
                 event_id: uuidv4(),
                 title,
                 description,
-                structure_id: targetStructureId,
                 created_by,
                 is_active: true,
                 created_at: new Date(),
@@ -82,15 +57,9 @@ const createEvent = async (req, res) => {
 // Get all events with filters
 const getEvents = async (req, res) => {
     try {
-        const { structure_id, is_active, search } = req.query;
+        const { is_active, search } = req.query;
         const { page, limit, offset } = parsePagination(req.query);
         let whereClause = {};
-        const targetStructureId = structure_id || req.user?.structure_id;
-
-        if (targetStructureId) {
-            const structureIds = await getDescendantStructureIds(targetStructureId);
-            whereClause.structure_id = { [Op.in]: structureIds };
-        }
         if (is_active !== undefined && is_active !== "") {
             whereClause.is_active = is_active === "true";
         }
@@ -106,11 +75,7 @@ const getEvents = async (req, res) => {
                     as: "creator",
                     attributes: ["user_id", "full_name", "email"],
                 },
-                {
-                    model: Structure,
-                    as: "structure",
-                    attributes: ["structure_id", "name"],
-                },
+
             ],
             order: [["created_at", "DESC"]],
             limit,
@@ -153,11 +118,7 @@ const getEventById = async (req, res) => {
                     as: "creator",
                     attributes: ["user_id", "full_name", "email"],
                 },
-                {
-                    model: Structure,
-                    as: "structure",
-                    attributes: ["structure_id", "name"],
-                },
+
                 {
                     model: EventSchedule,
                     as: "schedules",
@@ -192,7 +153,7 @@ const updateEvent = async (req, res) => {
     const t = await sequelize.transaction();
     try {
         const { id } = req.params;
-        const { title, description, is_active, structure_id } = req.body;
+        const { title, description, is_active } = req.body;
 
         if (!isUuid(id)) {
             await t.rollback();
@@ -211,29 +172,11 @@ const updateEvent = async (req, res) => {
             });
         }
 
-        if (!isUuid(structure_id)) {
-            await t.rollback();
-            return res.status(400).json({
-                success: false,
-                message: "Invalid structure ID format",
-            });
-        }
-
-        const structure = await Structure.findByPk(structure_id, { transaction: t });
-        if (!structure) {
-            await t.rollback();
-            return res.status(404).json({
-                success: false,
-                message: "Structure not found",
-            });
-        }
-
         await event.update(
             {
                 title: title ?? event.title,
                 description: description ?? event.description,
                 is_active: is_active ?? event.is_active,
-                structure_id: structure_id ?? event.structure_id,
                 updated_at: new Date(),
             },
             { transaction: t }

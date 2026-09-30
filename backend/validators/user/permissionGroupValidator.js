@@ -32,14 +32,6 @@ const createPermissionGroupSchema = Joi.object({
         )
         .optional(),
 
-    structure_ids: Joi.array()
-        .items(
-            Joi.string().guid({ version: "uuidv4" }).messages({
-                "string.guid":
-                    "Each structure_id must be a valid UUID",
-            })
-        )
-        .optional(),
 });
 
 /**
@@ -107,29 +99,6 @@ const removeUserSchema = Joi.object({
     user_id: Joi.string().guid({ version: "uuidv4" }).required(),
 });
 
-/**
- * =================== STRUCTURE ASSIGN ===================
- */
-const addStructuresSchema = Joi.object({
-    permission_group_id: Joi.string()
-        .guid({ version: "uuidv4" })
-        .required(),
-
-    structure_ids: Joi.array()
-        .items(Joi.string().guid({ version: "uuidv4" }))
-        .min(1)
-        .required(),
-});
-
-const removeStructureSchema = Joi.object({
-    permission_group_id: Joi.string()
-        .guid({ version: "uuidv4" })
-        .required(),
-
-    structure_id: Joi.string()
-        .guid({ version: "uuidv4" })
-        .required(),
-});
 
 /**
  * =================== WRAPPERS ===================
@@ -158,6 +127,4 @@ module.exports = {
     validateAddUsers: validate(addUsersSchema),
     validateRemoveUser: validate(removeUserSchema),
 
-    validateAddStructures: validate(addStructuresSchema),
-    validateRemoveStructure: validate(removeStructureSchema),
 };

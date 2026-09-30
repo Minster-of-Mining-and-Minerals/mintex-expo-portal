@@ -5,8 +5,6 @@ const {
   RolePermission,
   Permission,
   PermissionGroup,
-  Structure,
-  Department,
   Attachment,
 } = db;
 const {
@@ -27,7 +25,6 @@ const login = async (req, res) => {
     const user = await User.findOne({
       where: { email },
       include: [
-        { model: Structure, as: "structure" },
         getProfileImageInclude(Attachment),
       ],
     });
@@ -81,8 +78,7 @@ const login = async (req, res) => {
           profile_image: userPayload.profile_image,
           profile_image_attachment_id: userPayload.profile_image_attachment_id,
           is_first_logged_in: userPayload.is_first_logged_in,
-          structure_id: userPayload.structure_id ?? null,
-          structure: user.structure ? user.structure : [],
+
           apk_role: userPayload.apk_role ?? null,
         },
       },
@@ -118,18 +114,10 @@ const getMe = async (req, res) => {
         "phone_number",
         "profile_image_attachment_id",
         "is_first_logged_in",
-        "structure_id",
-        "department_id",
         "apk_role",
       ],
       extraIncludes: [
-        { model: Structure, as: "structure", attributes: ["structure_id", "name"] },
-        {
-          model: Department,
-          as: "department",
-          attributes: ["department_id", "name"],
-          required: false,
-        },
+
         {
           model: db.MobileApkRole,
           as: "mobileApkRole",
@@ -160,15 +148,7 @@ const getMe = async (req, res) => {
           profile_image: userPayload.profile_image,
           profile_image_attachment_id: userPayload.profile_image_attachment_id,
           is_first_logged_in: userPayload.is_first_logged_in,
-          structure_id: userPayload.structure_id ?? null,
-          department_id: userPayload.department_id ?? null,
-          structure: user.structure ? user.structure : null,
-          department: user.department
-            ? {
-                department_id: user.department.department_id,
-                name: user.department.name,
-              }
-            : null,
+
           apk_role: userPayload.apk_role ?? null,
           mobile_apk_role: user.mobileApkRole
             ? {

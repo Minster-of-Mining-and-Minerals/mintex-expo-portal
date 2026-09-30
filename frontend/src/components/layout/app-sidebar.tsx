@@ -9,10 +9,7 @@ import { NAVIGATION } from "@/navigation.config";
 import { canAccessItem } from "@/lib/can-access";
 import { PermissionKey } from "@/lib/permissions";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useGetStructuresQuery } from "@/redux/api/structureApi";
 import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
-import { buildStructureTree } from "@/utils/buildStructureTree";
-import { NavStructures } from "./nav-structures";
 import { useBranding } from "@/providers/BrandingProvider";
 import { useAuth } from "@/hooks/use-auth";
 import { getDefaultHomePath } from "@/lib/routeAccess";
@@ -78,8 +75,6 @@ export function AppSidebar() {
   }));
 
 
-  const { data: structuresData } = useGetStructuresQuery(LIST_ALL_PARAMS);
-  const structureTree = buildStructureTree(structuresData?.data ?? []);
 
   return (
     <Sidebar collapsible="icon" variant="floating">
@@ -116,11 +111,7 @@ export function AppSidebar() {
               {visibleNav.map((item) => {
                 const hasConfigChildren =
                   item.children && item.children.length > 0;
-
-                const isGovStructures = item.url === "/structures";
-                const hasDynamicChildren = isGovStructures && structureTree.length > 0;
-
-                if (hasConfigChildren || hasDynamicChildren) {
+                if (hasConfigChildren) {
                   return (
                     <Collapsible
                       key={item.title}
@@ -183,9 +174,7 @@ export function AppSidebar() {
                                 </SidebarMenuSubItem>
                               ))}
                             </SidebarMenuSub>
-                          ) : (
-                            <NavStructures structures={structureTree} basePath={item.url} />
-                          )}
+                          ) : null}
                         </CollapsibleContent>
                       </SidebarMenuItem>
                     </Collapsible>

@@ -174,7 +174,6 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
       {/* Participants Management Section */}
       <ParticipantTable
         scheduleId={scheduleId}
-        eventStructureId={event?.structure_id}
       />
     </div>
   );

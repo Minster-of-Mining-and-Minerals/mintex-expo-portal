@@ -2,7 +2,6 @@ const crypto = require("crypto");
 const { v4: uuidv4 } = require("uuid");
 const { Op } = require("sequelize");
 const { EventParticipant, User, EventSchedule, Event } = require("../models");
-const { getDescendantStructureIds } = require("../utils/structureTree");
 const { getUserIdsWithPermission } = require("../utils/userPermissions");
 const { sendInvitationEmail } = require("./broadcastService");
 const { generateUniqueAttendanceCode } = require("../utils/attendanceCode");
@@ -61,17 +60,15 @@ async function registerUserForSchedule(userId, scheduleId, options = {}) {
 }
 
 /**
- * Registers a user for all UPCOMING/ONGOING schedules in their sector tree.
- * Used when mobile staff (agent/event manager) are created or assigned.
+ * Registers a user for all UPCOMING/ONGOING schedules in the system.
  */
-async function registerUserForActiveSchedulesInSector(
+async function registerUserForAllActiveSchedules(
   userId,
-  structureId,
   options = {}
 ) {
   const { sendInvitation = false } = options;
 
-  if (!userId || !structureId) {
+  if (!userId) {
     return {
       registered_count: 0,
       skipped_count: 0,
@@ -81,7 +78,7 @@ async function registerUserForActiveSchedulesInSector(
   }
 
   const user = await User.findByPk(userId, {
-    attributes: ["user_id", "is_active", "structure_id"],
+    attributes: ["user_id", "is_active"],
   });
   if (!user?.is_active) {
     return {
@@ -98,23 +95,12 @@ async function registerUserForActiveSchedulesInSector(
       {
         model: Event,
         as: "event",
-        attributes: ["event_id", "structure_id", "is_active"],
+        attributes: ["event_id", "is_active"],
         where: { is_active: true },
         required: true,
       },
     ],
   });
-
-  const structureTreeCache = new Map();
-  const resolveTree = async (eventStructureId) => {
-    if (!structureTreeCache.has(eventStructureId)) {
-      structureTreeCache.set(
-        eventStructureId,
-        await getDescendantStructureIds(eventStructureId)
-      );
-    }
-    return structureTreeCache.get(eventStructureId);
-  };
 
   let registered_count = 0;
   let skipped_count = 0;
@@ -122,14 +108,6 @@ async function registerUserForActiveSchedulesInSector(
   const errors = [];
 
   for (const schedule of schedules) {
-    const eventStructureId = schedule.event?.structure_id;
-    if (!eventStructureId) continue;
-
-    const treeIds = await resolveTree(eventStructureId);
-    if (!treeIds.includes(structureId)) {
-      continue;
-    }
-
     try {
       const result = await registerUserForSchedule(userId, schedule.schedule_id, {
         sendInvitation,
@@ -156,44 +134,6 @@ async function registerUserForActiveSchedulesInSector(
   };
 }
 
-/**
- * Registers all active users under a structure (and descendants) for a schedule,
- * then broadcasts invitation emails asynchronously.
- */
-async function autoRegisterAndBroadcastForSchedule(scheduleId, eventStructureId) {
-  const structureIds = await getDescendantStructureIds(eventStructureId);
-
-  const users = await User.findAll({
-    where: {
-      structure_id: { [Op.in]: structureIds },
-      is_active: true,
-    },
-    attributes: ["user_id"],
-  });
-
-  const participants = [];
-  const errors = [];
-
-  for (const user of users) {
-    try {
-      const result = await registerUserForSchedule(user.user_id, scheduleId, {
-        sendInvitation: true,
-      });
-      if (result.created) {
-        participants.push(result.participant);
-      }
-    } catch (error) {
-      errors.push({ userId: user.user_id, message: error.message });
-    }
-  }
-
-  return {
-    registered_count: participants.length,
-    skipped_count: users.length - participants.length - errors.length,
-    error_count: errors.length,
-    errors,
-  };
-}
 
 const globalResendLocks = new Set();
 
@@ -290,8 +230,7 @@ async function globalResendFailedSms(scheduleId) {
 module.exports = {
   ACTIVE_SCHEDULE_STATUSES,
   registerUserForSchedule,
-  registerUserForActiveSchedulesInSector,
-  autoRegisterAndBroadcastForSchedule,
+  registerUserForAllActiveSchedules,
   getFailedSmsParticipants,
   globalResendFailedSms,
 };

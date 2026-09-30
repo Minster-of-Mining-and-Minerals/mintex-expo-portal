@@ -10,10 +10,6 @@ module.exports = (sequelize, DataTypes) => {
                 as: "creator",
             });
 
-            Event.belongsTo(models.Structure, {
-                foreignKey: "structure_id",
-                as: "structure",
-            });
 
             Event.hasMany(models.EventSchedule, {
                 foreignKey: "event_id",
@@ -31,10 +27,6 @@ module.exports = (sequelize, DataTypes) => {
                 primaryKey: true,
             },
 
-            structure_id: {
-                type: DataTypes.UUID,
-                allowNull: false,
-            },
 
             title: {
                 type: DataTypes.STRING(255),

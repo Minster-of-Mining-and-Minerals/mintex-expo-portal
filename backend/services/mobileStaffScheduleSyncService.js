@@ -2,7 +2,7 @@
 
 const { User } = require("../models");
 const {
-  registerUserForActiveSchedulesInSector,
+  registerUserForAllActiveSchedules,
 } = require("./scheduleParticipantService");
 
 const STAFF_APK_ROLES = new Set(["event_manager", "agent"]);
@@ -12,18 +12,9 @@ async function syncMobileStaffToActiveSchedules(userId, apkRole, structureId) {
     return { registered_count: 0, skipped_count: 0, schedule_ids: [], errors: [] };
   }
 
-  const effectiveStructureId =
-    structureId ||
-    (await User.findByPk(userId, { attributes: ["structure_id"] }))?.structure_id;
-
-  if (!effectiveStructureId) {
-    return { registered_count: 0, skipped_count: 0, schedule_ids: [], errors: [] };
-  }
-
   try {
-    return await registerUserForActiveSchedulesInSector(
+    return await registerUserForAllActiveSchedules(
       userId,
-      effectiveStructureId,
       { sendInvitation: false }
     );
   } catch (error) {

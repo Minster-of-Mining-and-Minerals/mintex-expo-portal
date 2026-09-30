@@ -3,11 +3,9 @@ const {
   EventSchedule,
   EventParticipant,
   User,
-  Structure,
   sequelize,
 } = require("../models");
 const { Op, fn, col, literal } = require("sequelize");
-const { getDescendantStructureIds } = require("../utils/structureTree");
 const { parseFilterDateStart, parseFilterDateEnd } = require("../utils/datetime");
 
 const ATTENDANCE_STATUSES = ["PRESENT", "ABSENT", "LATE"];
@@ -15,21 +13,11 @@ const SCHEDULE_STATUSES = ["UPCOMING", "ONGOING", "COMPLETED", "CANCELLED"];
 
 async function parseFilters(query = {}) {
   const {
-    structure_id,
-    include_children = "true",
     event_id,
     schedule_id,
     date_from,
     date_to,
   } = query;
-
-  let structureIds = null;
-  if (structure_id) {
-    structureIds =
-      include_children === "false"
-        ? [structure_id]
-        : await getDescendantStructureIds(structure_id);
-  }
 
   let dateFrom = null;
   let dateTo = null;
@@ -43,7 +31,6 @@ async function parseFilters(query = {}) {
   }
 
   return {
-    structureIds,
     eventId: event_id || null,
     scheduleId: schedule_id || null,
     dateFrom,
@@ -54,9 +41,6 @@ async function parseFilters(query = {}) {
 
 function buildEventWhere(filters) {
   const where = {};
-  if (filters.structureIds?.length) {
-    where.structure_id = { [Op.in]: filters.structureIds };
-  }
   if (filters.eventId) where.event_id = filters.eventId;
   if (filters.dateFrom || filters.dateTo) {
     where.created_at = {};
@@ -139,9 +123,6 @@ async function buildParticipantWhere(filters) {
 
 function buildUserWhere(filters) {
   const where = { is_active: true };
-  if (filters.structureIds?.length) {
-    where.structure_id = { [Op.in]: filters.structureIds };
-  }
   return where;
 }
 
@@ -183,10 +164,6 @@ async function getOverview(filters) {
   const scheduleWhere = buildScheduleWhere(filters);
   const scheduleInclude = scheduleEventInclude(filters);
   const userWhere = buildUserWhere(filters);
-  const structureWhere = filters.structureIds?.length
-    ? { structure_id: { [Op.in]: filters.structureIds }, is_active: true }
-    : { is_active: true };
-
   const scheduleQuery = { where: scheduleWhere };
   if (scheduleInclude) scheduleQuery.include = [scheduleInclude];
 
@@ -194,14 +171,12 @@ async function getOverview(filters) {
     totalEvents,
     activeEvents,
     totalUsers,
-    totalStructures,
     attendanceCounts,
     scheduleStatusRows,
   ] = await Promise.all([
     Event.count({ where: eventWhere }),
     Event.count({ where: { ...eventWhere, is_active: true } }),
     User.count({ where: userWhere }),
-    Structure.count({ where: structureWhere }),
     countParticipantsByStatus(filters),
     EventSchedule.findAll({
       attributes: [
@@ -232,7 +207,6 @@ async function getOverview(filters) {
     active_events: activeEvents,
     total_schedules: totalSchedules,
     total_users: totalUsers,
-    total_structures: totalStructures,
     total_present: attendanceCounts.PRESENT,
     total_absent: attendanceCounts.ABSENT,
     total_late: attendanceCounts.LATE,
@@ -248,27 +222,10 @@ async function getOverview(filters) {
 async function getEventAnalytics(filters) {
   const eventWhere = buildEventWhere(filters);
 
-  const [total, active, inactive, perStructure, overTime] = await Promise.all([
+  const [total, active, inactive, overTime] = await Promise.all([
     Event.count({ where: eventWhere }),
     Event.count({ where: { ...eventWhere, is_active: true } }),
     Event.count({ where: { ...eventWhere, is_active: false } }),
-    Event.findAll({
-      attributes: [
-        "structure_id",
-        [fn("COUNT", col("event_id")), "event_count"],
-      ],
-      where: eventWhere,
-      include: [
-        {
-          model: Structure,
-          as: "structure",
-          attributes: ["structure_id", "name"],
-        },
-      ],
-      group: ["Event.structure_id", "structure.structure_id", "structure.name"],
-      raw: true,
-      nest: true,
-    }),
     Event.findAll({
       attributes: [
         [fn("DATE_TRUNC", "month", col("created_at")), "period"],
@@ -281,12 +238,6 @@ async function getEventAnalytics(filters) {
     }),
   ]);
 
-  const eventsPerStructure = perStructure.map((row) => ({
-    structure_id: row.structure_id,
-    name: row.structure?.name || "Unknown",
-    count: parseInt(row.event_count, 10) || 0,
-  }));
-
   const eventsOverTime = overTime.map((row) => ({
     period: row.period,
     count: parseInt(row.count, 10) || 0,
@@ -296,7 +247,6 @@ async function getEventAnalytics(filters) {
     total_events: total,
     active_events: active,
     inactive_events: inactive,
-    events_per_structure: eventsPerStructure,
     events_over_time: eventsOverTime,
   };
 }
@@ -554,26 +504,9 @@ async function topUsersByStatus(filters, status, limit = 5) {
 async function getUserAnalytics(filters) {
   const userWhere = buildUserWhere(filters);
 
-  const [totalUsers, usersPerStructure, topPresent, topAbsent, topLate] =
+  const [totalUsers, topPresent, topAbsent, topLate] =
     await Promise.all([
       User.count({ where: userWhere }),
-      User.findAll({
-        attributes: [
-          "structure_id",
-          [fn("COUNT", col("user_id")), "user_count"],
-        ],
-        where: userWhere,
-        include: [
-          {
-            model: Structure,
-            as: "structure",
-            attributes: ["structure_id", "name"],
-          },
-        ],
-        group: ["User.structure_id", "structure.structure_id", "structure.name"],
-        raw: true,
-        nest: true,
-      }),
       topUsersByStatus(filters, "PRESENT"),
       topUsersByStatus(filters, "ABSENT"),
       topUsersByStatus(filters, "LATE"),
@@ -581,90 +514,16 @@ async function getUserAnalytics(filters) {
 
   return {
     total_users: totalUsers,
-    users_per_structure: usersPerStructure.map((row) => ({
-      structure_id: row.structure_id,
-      name: row.structure?.name || "Unassigned",
-      count: parseInt(row.user_count, 10) || 0,
-    })),
     top_present: topPresent,
     top_absent: topAbsent,
     top_late: topLate,
   };
 }
 
-async function getStructureAnalytics(filters) {
-  const structureWhere = filters.structureIds?.length
-    ? { structure_id: { [Op.in]: filters.structureIds }, is_active: true }
-    : { is_active: true };
 
-  const structures = await Structure.findAll({
-    where: structureWhere,
-    attributes: ["structure_id", "name", "parent_id", "level"],
-    order: [["name", "ASC"]],
-    raw: true,
-  });
 
-  const results = [];
-
-  for (const structure of structures) {
-    const ids = await getDescendantStructureIds(structure.structure_id);
-    const scopedFilters = { ...filters, structureIds: ids, structureId: null };
-
-    const eventWhere = { structure_id: { [Op.in]: ids } };
-    const userWhere = { structure_id: { [Op.in]: ids }, is_active: true };
-
-    const scheduleIds = await resolveScopedScheduleIds(scopedFilters);
-    const scheduleCount =
-      scheduleIds === null
-        ? await EventSchedule.count()
-        : scheduleIds.length;
-
-    const [eventCount, userCount, attendance] = await Promise.all([
-      Event.count({ where: eventWhere }),
-      User.count({ where: userWhere }),
-      countParticipantsByStatus(scopedFilters),
-    ]);
-
-    const attTotal =
-      attendance.PRESENT + attendance.ABSENT + attendance.LATE;
-
-    results.push({
-      structure_id: structure.structure_id,
-      name: structure.name,
-      parent_id: structure.parent_id,
-      level: structure.level,
-      user_count: userCount,
-      event_count: eventCount,
-      schedule_count: scheduleCount,
-      present: attendance.PRESENT,
-      absent: attendance.ABSENT,
-      late: attendance.LATE,
-      permitted_absence: attendance.permitted_absence,
-      presence_rate: pct(attendance.PRESENT, attTotal),
-      absence_rate: pct(attendance.ABSENT, attTotal),
-    });
-  }
-
-  return {
-    structures: results,
-    chart_structure_performance: results
-      .filter((s) => s.present + s.absent + s.late > 0)
-      .slice(0, 12)
-      .map((s) => ({
-        name: s.name,
-        present: s.present,
-        absent: s.absent,
-        late: s.late,
-        presence_rate: s.presence_rate,
-      })),
-  };
-}
-
-async function getDashboardStats(structureId = null) {
-  const filters = await parseFilters({
-    structure_id: structureId,
-    include_children: "true",
-  });
+async function getDashboardStats() {
+  const filters = await parseFilters({});
   const overview = await getOverview(filters);
   return {
     success: true,
@@ -694,7 +553,6 @@ module.exports = {
   getScheduleAnalytics,
   getAttendanceAnalytics,
   getUserAnalytics,
-  getStructureAnalytics,
   getDashboardStats,
   getDashboardSummary,
 };

@@ -8,7 +8,6 @@ const {
   EventSchedule,
   sequelize,
 } = require("../../models");
-const { getDescendantStructureIds } = require("../structureTree");
 const { formatMobileBranchParticipant } = require("./formatMobileBranchParticipant");
 
 async function loadLatestAttendanceCodes(userIds) {

@@ -13,7 +13,6 @@ const {
   loadMarkedByUserMap,
   formatMobileParticipant,
 } = require("../../utils/mobile/mobileAttendanceService");
-const { getDescendantStructureIds } = require("../../utils/structureTree");
 
 async function userCanAccessSchedule(user, scheduleId) {
   if (isApkAdmin(user.apk_role)) return true;
@@ -44,9 +43,7 @@ const getSessionAttendance = async (req, res) => {
     }
 
     const includeMeetingLink = await userCanReceiveSessionLink(req.user.user_id);
-    const restrictToBranchId = isApkAdmin(req.user.apk_role)
-      ? null
-      : req.user.structure_id;
+    const restrictToBranchId = null;
 
     const payload = await buildSessionWithBranchAttendance(schedule, {
       includeMeetingLink,
@@ -56,48 +53,6 @@ const getSessionAttendance = async (req, res) => {
     return res.status(200).json(payload);
   } catch (error) {
     console.error("Mobile getSessionAttendance error:", error);
-    return sendMobileError(res, 500, "internal_error", "Internal server error.");
-  }
-};
-
-const listAttendanceForBranchSession = async (req, res) => {
-  try {
-    const { sessionId, branchId } = req.params;
-    if (!isUuid(sessionId) || !isUuid(branchId)) {
-      return sendMobileError(res, 400, "validation_error", "Invalid session or branch id.");
-    }
-
-    if (!canViewBranch(req.user, branchId)) {
-      return sendMobileError(
-        res,
-        403,
-        "forbidden",
-        "You can only view attendance for your own branch."
-      );
-    }
-
-    const allowed = await userCanAccessSchedule(req.user, sessionId);
-    if (!allowed) {
-      return sendMobileError(res, 403, "forbidden", "You do not have access to this session.");
-    }
-
-    const participants = await loadScheduleParticipants(sessionId);
-    const structureIds = await getDescendantStructureIds(branchId);
-    const filtered = participants.filter((row) =>
-      structureIds.includes(row.user.structure_id)
-    );
-
-    const markedByMap = await loadMarkedByUserMap(
-      filtered.map((row) => row.participant_id)
-    );
-
-    const list = filtered
-      .map((row) => formatMobileParticipant(row, markedByMap))
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-    return res.status(200).json(list);
-  } catch (error) {
-    console.error("Mobile listAttendanceForBranchSession error:", error);
     return sendMobileError(res, 500, "internal_error", "Internal server error.");
   }
 };
@@ -131,7 +86,6 @@ const listBranchSessionAttendance = async (req, res) => {
     for (const schedule of schedules) {
       const aggregate = await buildSessionWithBranchAttendance(schedule, {
         includeMeetingLink,
-        branchFilter: branchId,
       });
       results.push(aggregate);
     }
@@ -145,6 +99,5 @@ const listBranchSessionAttendance = async (req, res) => {
 
 module.exports = {
   getSessionAttendance,
-  listAttendanceForBranchSession,
   listBranchSessionAttendance,
 };

@@ -7,8 +7,7 @@ import {
     RemovePermissionPayload,
     AddUsersPayload,
     RemoveUserPayload,
-    AddStructuresPayload,
-    RemoveStructurePayload,
+
 } from "../types/permissionGroup";
 import type { PaginatedResponse, PaginationParams } from "../types/pagination";
 import { transformPaginated } from "../utils/paginatedResponse";
@@ -147,35 +146,7 @@ export const permissionGroupApi = baseApi.injectEndpoints({
             invalidatesTags: ["PermissionGroups"],
         }),
 
-        /** ---------------------------
-         * ADD STRUCTURES
-         * --------------------------- */
-        addStructuresToGroup: builder.mutation<
-            { message: string },
-            AddStructuresPayload
-        >({
-            query: (body) => ({
-                url: "/permission-groups/add-structures",
-                method: "POST",
-                body,
-            }),
-            invalidatesTags: ["PermissionGroups"],
-        }),
 
-        /** ---------------------------
-         * REMOVE STRUCTURE
-         * --------------------------- */
-        removeStructureFromGroup: builder.mutation<
-            { message: string },
-            RemoveStructurePayload
-        >({
-            query: (body) => ({
-                url: "/permission-groups/remove-structure",
-                method: "POST",
-                body,
-            }),
-            invalidatesTags: ["PermissionGroups"],
-        }),
     }),
 });
 
@@ -192,6 +163,5 @@ export const {
     useAddUsersToGroupMutation,
     useRemoveUserFromGroupMutation,
 
-    useAddStructuresToGroupMutation,
-    useRemoveStructureFromGroupMutation,
+
 } = permissionGroupApi;

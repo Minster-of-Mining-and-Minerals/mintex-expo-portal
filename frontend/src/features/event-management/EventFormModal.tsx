@@ -23,24 +23,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Event, CreateEventPayload, UpdateEventPayload } from "@/redux/types/event";
-import { useGetStructuresQuery } from "@/redux/api/structureApi";
-import { LIST_ALL_PARAMS } from "@/redux/utils/paginatedResponse";
 import { useAuth } from "@/hooks/use-auth";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
-const createEventSchema = (hasStructure: boolean) => z.object({
+
+const createEventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   description: z.string().optional(),
-  structure_id: hasStructure ? z.string().optional() : z.string().uuid("Please select a valid structure"),
 });
 
-type EventFormValues = z.infer<ReturnType<typeof createEventSchema>>;
+type EventFormValues = z.infer<typeof createEventSchema>;
 
 interface EventFormModalProps {
   isOpen: boolean;
@@ -58,17 +49,12 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
   loading,
 }) => {
   const { user: currentUser } = useAuth();
-  const { data: structuresResponse } = useGetStructuresQuery(LIST_ALL_PARAMS, {
-    skip: !isOpen,
-  });
-  const structures = structuresResponse?.data;
 
   const form = useForm<EventFormValues>({
-    resolver: zodResolver(createEventSchema(!!currentUser?.structure_id)),
+    resolver: zodResolver(createEventSchema),
     defaultValues: {
       title: "",
       description: "",
-      structure_id: currentUser?.structure_id || "",
     },
   });
 
@@ -77,16 +63,14 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
       form.reset({
         title: initialData.title,
         description: initialData.description || "",
-        structure_id: initialData.structure_id,
       });
     } else {
       form.reset({
         title: "",
         description: "",
-        structure_id: currentUser?.structure_id || "",
       });
     }
-  }, [initialData, isOpen, currentUser?.structure_id, form]);
+  }, [initialData, isOpen, form]);
 
   const handleSubmit = (values: EventFormValues) => {
     onSubmit(values);
@@ -130,36 +114,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
                 </FormItem>
               )}
             />
-            {!currentUser?.structure_id && (
-              <FormField
-                control={form.control}
-                name="structure_id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Structure</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      value={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a structure" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {structures?.map((s) => (
-                          <SelectItem key={s.structure_id} value={s.structure_id}>
-                            {s.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel

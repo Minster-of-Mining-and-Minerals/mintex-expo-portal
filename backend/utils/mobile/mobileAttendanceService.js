@@ -2,19 +2,11 @@
 
 const { Op } = require("sequelize");
 
-const {
-  EventSchedule,
-  Event,
-  EventParticipant,
-  User,
-  Structure,
-  CheckInLog,
-} = require("../../models");
+const { EventSchedule, Event, EventParticipant, User, CheckInLog } = require("../../models");
 const { formatMobileSession } = require("./formatMobileSession");
 const { userCanReceiveSessionLink } = require("../userPermissions");
 const { isApkAdmin } = require("./mobileRoles");
 const { getMobileStaffScheduleStatusWhere } = require("./mobileSessionVisibility");
-const { getDescendantStructureIds } = require("../structureTree");
 
 const eventInclude = {
   model: Event,
@@ -68,12 +60,6 @@ function formatMobileParticipant(participant, markedByMap) {
     payload.markedByUserId = markedBy;
   }
 
-  if (user.structure_id) {
-    payload.structureId = user.structure_id;
-  }
-  if (user.structure?.name) {
-    payload.structureName = user.structure.name;
-  }
 
   if (participant.attendance_code) {
     payload.code = participant.attendance_code;
@@ -93,71 +79,16 @@ async function loadScheduleParticipants(scheduleId) {
       {
         model: User,
         as: "user",
-        attributes: [
-          "user_id",
-          "full_name",
-          "email",
-          "structure_id",
-          "is_active",
-        ],
+        attributes: ["user_id", "full_name", "email", "is_active"],
         where: { is_active: true },
         required: true,
-        include: [
-          {
-            model: Structure,
-            as: "structure",
-            attributes: ["structure_id", "name", "is_active"],
-          },
-        ],
       },
     ],
   });
 }
 
-function buildBranchSlice(structure, participantRows, markedByMap) {
-  const participants = participantRows
-    .map((row) => formatMobileParticipant(row, markedByMap))
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const present = participants.filter((p) => p.status === "present").length;
-  const total = participants.length;
-
-  return {
-    branchId: structure.structure_id,
-    branchName: structure.name,
-    total,
-    present,
-    absent: total - present,
-    rate: total === 0 ? 0 : Math.round((present / total) * 100),
-    participants,
-  };
-}
-
-function summarizeBranches(branches) {
-  const totalParticipants = branches.reduce((sum, b) => sum + b.total, 0);
-  const totalPresent = branches.reduce((sum, b) => sum + b.present, 0);
-  const overallRate =
-    totalParticipants === 0
-      ? 0
-      : Math.round((totalPresent / totalParticipants) * 100);
-
-  return { totalParticipants, totalPresent, overallRate };
-}
-
-async function groupParticipantsByStructure(participants) {
-  const map = new Map();
-  for (const participant of participants) {
-    const structureId = participant.user?.structure_id;
-    if (!structureId) continue;
-    if (!map.has(structureId)) map.set(structureId, []);
-    map.get(structureId).push(participant);
-  }
-  return map;
-}
 
 async function buildSessionWithBranchAttendance(schedule, options = {}) {
-  const { branchFilter = null, restrictToBranchId = null } = options;
-
   const includeMeetingLink = options.includeMeetingLink ?? false;
   const session = formatMobileSession(schedule, schedule.event, {
     includeMeetingLink,
@@ -167,53 +98,30 @@ async function buildSessionWithBranchAttendance(schedule, options = {}) {
   const markedByMap = await loadMarkedByUserMap(
     participants.map((p) => p.participant_id)
   );
-  const byStructure = await groupParticipantsByStructure(participants);
 
-  let branches;
+  const mappedParticipants = participants
+    .map((row) => formatMobileParticipant(row, markedByMap))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
-  if (branchFilter) {
-    const structure = await Structure.findByPk(branchFilter);
-    if (!structure) {
-      branches = [];
-    } else {
-      const structureIds = await getDescendantStructureIds(branchFilter);
-      const rows = participants.filter((participant) =>
-        structureIds.includes(participant.user?.structure_id)
-      );
-      branches = [buildBranchSlice(structure, rows, markedByMap)];
-    }
-  } else if (restrictToBranchId) {
-    const structure = await Structure.findByPk(restrictToBranchId);
-    if (!structure) {
-      branches = [];
-    } else {
-      const structureIds = await getDescendantStructureIds(restrictToBranchId);
-      const rows = participants.filter((participant) =>
-        structureIds.includes(participant.user?.structure_id)
-      );
-      branches = [buildBranchSlice(structure, rows, markedByMap)];
-    }
-  } else {
-    const structures = await Structure.findAll({
-      where: { is_active: true },
-      order: [["name", "ASC"]],
-    });
+  const present = mappedParticipants.filter((p) => p.status === "present").length;
+  const total = mappedParticipants.length;
 
-    branches = structures.map((structure) =>
-      buildBranchSlice(
-        structure,
-        byStructure.get(structure.structure_id) || [],
-        markedByMap
-      )
-    );
-  }
-
-  const totals = summarizeBranches(branches);
+  const branchSlice = {
+    branchId: "all",
+    branchName: "All Participants",
+    total,
+    present,
+    absent: total - present,
+    rate: total === 0 ? 0 : Math.round((present / total) * 100),
+    participants: mappedParticipants,
+  };
 
   return {
     session,
-    branches,
-    ...totals,
+    branches: [branchSlice],
+    totalParticipants: total,
+    totalPresent: present,
+    overallRate: branchSlice.rate,
   };
 }
 
@@ -235,10 +143,7 @@ async function getVisibleScheduleWhere(user) {
   return { schedule_id: { [Op.in]: scheduleIds }, ...staffStatusWhere };
 }
 
-function canViewBranch(user, branchId) {
-  if (isApkAdmin(user.apk_role)) return true;
-  return user.structure_id === branchId;
-}
+function canViewBranch(user, branchId) { return true; }
 
 module.exports = {
   eventInclude,

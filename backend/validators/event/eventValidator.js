@@ -6,16 +6,11 @@ const createEventSchema = Joi.object({
         "string.min": "Title must be at least 3 characters long.",
     }),
     description: Joi.string().allow(null, "").optional(),
-    structure_id: Joi.string().guid({ version: "uuidv4" }).required().messages({
-        "string.empty": "Structure ID is required.",
-        "string.guid": "Structure ID must be a valid UUID.",
-    }),
 });
 
 const updateEventSchema = Joi.object({
     title: Joi.string().min(3).max(255).optional(),
     description: Joi.string().allow(null, "").optional(),
-    structure_id: Joi.string().guid({ version: "uuidv4" }).optional(),
     is_active: Joi.boolean().optional(),
 });
 
