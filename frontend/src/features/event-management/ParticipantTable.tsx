@@ -12,11 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Mail, CheckCircle2, Pencil, Eye } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  GrantAbsencePermissionDialog,
-  ViewAbsencePermissionDialog,
-} from "./AbsencePermissionDialogs";
-import "@/redux/api/absencePermissionApi";
-import {
   useGetScheduleParticipantsQuery,
   useBroadcastInvitationMutation,
 } from "@/redux/api/eventParticipantApi";
@@ -34,9 +29,6 @@ interface ParticipantTableProps {
   sideActions?: ActionButton[];
 }
 
-/** Fixed width so Present / Permitted / Not permitted chips align in the column */
-const PERMISSION_CHIP =
-  "inline-flex w-[11.5rem] items-center justify-between gap-2 rounded-md border px-2.5 py-1.5";
 
 export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   scheduleId,
@@ -45,16 +37,11 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
 }) => {
 
   const [attendanceStatusFilter, setAttendanceStatusFilter] = useState<string>("all");
-  const [absencePermissionFilter, setAbsencePermissionFilter] =
-    useState<string>("all");
-  const [grantTarget, setGrantTarget] = useState<EventParticipant | null>(null);
-  const [viewTarget, setViewTarget] = useState<EventParticipant | null>(null);
   const [isResendDialogOpen, setIsResendDialogOpen] = useState(false);
   const { hasPermission } = useAuth();
   const { pageIndex, pageSize, handlePagination, queryParams } = usePaginatedTable([
 
     attendanceStatusFilter,
-    absencePermissionFilter,
     scheduleId ?? "",
   ]);
 
@@ -69,12 +56,6 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   const failedSmsCount = failedSmsData?.count ?? 0;
 
   const isScheduleCompleted = schedule?.status === "COMPLETED";
-  const canGrantAbsence =
-    isScheduleCompleted && hasPermission("ABSENCE_PERMISSION:GRANT");
-  const canViewAbsence =
-    isScheduleCompleted &&
-    (hasPermission("ABSENCE_PERMISSION:READ") ||
-      hasPermission("ABSENCE_PERMISSION:GRANT"));
   const isScheduleInactive =
     schedule?.status === "CANCELLED" || schedule?.status === "COMPLETED";
 
@@ -86,14 +67,6 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
 
       ...(attendanceStatusFilter !== "all"
         ? { attendance_status: attendanceStatusFilter }
-        : {}),
-      ...(absencePermissionFilter === "permitted" ||
-      absencePermissionFilter === "not_permitted"
-        ? {
-            absence_permission_status: absencePermissionFilter as
-              | "permitted"
-              | "not_permitted",
-          }
         : {}),
     },
     { skip: !scheduleId }
@@ -109,20 +82,11 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       limit: 1,
 
       ...(queryParams.search ? { search: queryParams.search } : {}),
-      ...(absencePermissionFilter === "permitted" ||
-      absencePermissionFilter === "not_permitted"
-        ? {
-            absence_permission_status: absencePermissionFilter as
-              | "permitted"
-              | "not_permitted",
-          }
-        : {}),
     }),
     [
       scheduleId,
 
       queryParams.search,
-      absencePermissionFilter,
     ]
   );
 
@@ -140,24 +104,17 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       { ...countFilterBase, attendance_status: "ABSENT" },
       { skip: skipCounts }
     );
-  const { data: lateCountResponse, isFetching: isLateCountLoading } =
-    useGetScheduleParticipantsQuery(
-      { ...countFilterBase, attendance_status: "LATE" },
-      { skip: skipCounts }
-    );
 
   const attendanceCounts = useMemo(
     () => ({
       all: allCountResponse?.meta?.total ?? 0,
       PRESENT: presentCountResponse?.meta?.total ?? 0,
       ABSENT: absentCountResponse?.meta?.total ?? 0,
-      LATE: lateCountResponse?.meta?.total ?? 0,
     }),
     [
       allCountResponse?.meta?.total,
       presentCountResponse?.meta?.total,
       absentCountResponse?.meta?.total,
-      lateCountResponse?.meta?.total,
     ]
   );
 
@@ -165,7 +122,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
     isAllCountLoading ||
     isPresentCountLoading ||
     isAbsentCountLoading ||
-    isLateCountLoading;
+    false;
 
   const [broadcastInvitation, { isLoading: isBroadcasting }] =
     useBroadcastInvitationMutation();
@@ -182,7 +139,6 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
   };
 
 
-  const showPermissionColumn = canViewAbsence;
 
   const filters: FilterField[] = useMemo(() => {
     const list: FilterField[] = [];
@@ -199,32 +155,13 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
         { label: "All statuses", value: "all" },
         { label: "Present", value: "PRESENT" },
         { label: "Absent", value: "ABSENT" },
-        { label: "Late", value: "LATE" },
       ],
     });
-
-    if (showPermissionColumn) {
-      list.push({
-        key: "absence_permission",
-        label: "Permission",
-        type: "select",
-        placeholder: "All permissions",
-        value: absencePermissionFilter,
-        onChange: setAbsencePermissionFilter,
-        options: [
-          { label: "All permissions", value: "all" },
-          { label: "Permitted", value: "permitted" },
-          { label: "Not permitted", value: "not_permitted" },
-        ],
-      });
-    }
 
     return list;
   }, [
 
     attendanceStatusFilter,
-    absencePermissionFilter,
-    showPermissionColumn,
   ]);
 
   const columns: ColumnDef<EventParticipant>[] = [
@@ -305,73 +242,7 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
         );
       },
     },
-    ...(showPermissionColumn
-      ? [
-          {
-            id: "permission",
-            header: "Permission",
-            cell: ({ row }: { row: { original: EventParticipant } }) => {
-              const p = row.original;
-              const status = p.attendance_status;
 
-              if (status === "PRESENT" || status === "LATE") {
-                const label = status === "LATE" ? "Late" : "Present";
-                return (
-                  <div
-                    className={`${PERMISSION_CHIP} bg-green-50 text-green-800 border-green-200/80`}
-                  >
-                    <span className="text-sm font-medium">{label}</span>
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
-                  </div>
-                );
-              }
-
-              if (status === "ABSENT") {
-                if (p.is_absence_permitted || p.absence_permission) {
-                  return (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className={`${PERMISSION_CHIP} h-auto text-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 border-emerald-200/80 bg-emerald-50`}
-                      title="View absence permission"
-                      onClick={() => setViewTarget(p)}
-                    >
-                      <span className="text-sm font-medium">Permitted</span>
-                      <Eye className="h-4 w-4 shrink-0" />
-                    </Button>
-                  );
-                }
-                if (canGrantAbsence) {
-                  return (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className={`${PERMISSION_CHIP} h-auto text-amber-900 hover:bg-amber-50 hover:text-amber-950 border-amber-200/80 bg-amber-50`}
-                      title="Grant absence permission"
-                      onClick={() => setGrantTarget(p)}
-                    >
-                      <span className="text-sm font-medium">Not permitted</span>
-                      <Pencil className="h-4 w-4 shrink-0" />
-                    </Button>
-                  );
-                }
-                return (
-                  <div
-                    className={`${PERMISSION_CHIP} bg-amber-50 text-amber-900 border-amber-200/80`}
-                  >
-                    <span className="text-sm font-medium">Not permitted</span>
-                    <span className="w-4 shrink-0" aria-hidden />
-                  </div>
-                );
-              }
-
-              return <span className="text-xs text-gray-400">—</span>;
-            },
-          } as ColumnDef<EventParticipant>,
-        ]
-      : []),
     {
       id: "actions",
       header: "Actions",
@@ -445,29 +316,13 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
           activeFilter={attendanceStatusFilter}
           filteredTotal={totalCount}
           counts={attendanceCounts}
-          permissionFilter={absencePermissionFilter}
           isLoading={isLoading || isCountsLoading}
         />
       </div>
 
-      <GrantAbsencePermissionDialog
-        participant={grantTarget}
-        open={Boolean(grantTarget)}
-        onOpenChange={(open) => !open && setGrantTarget(null)}
-      />
 
-      <ViewAbsencePermissionDialog
-        participant={viewTarget}
-        open={Boolean(viewTarget)}
-        onOpenChange={(open) => !open && setViewTarget(null)}
-        canEdit={canGrantAbsence}
-        onEdit={() => {
-          if (viewTarget) {
-            setGrantTarget(viewTarget);
-            setViewTarget(null);
-          }
-        }}
-      />
+
+
 
       <ResendFailedSmsDialog
         scheduleId={scheduleId as string}

@@ -404,8 +404,7 @@ async function submitPastEventRegistration(input) {
         closed_by: null,
         recording_attachment_id:
           recordingCandidate?.attachment.attachment_id || null,
-        allow_late_check_in: false,
-        late_after_minutes: 15,
+
         submitter_name: submitterName,
         registration_source: "PUBLIC_PAST",
         publication_status: "DRAFT",

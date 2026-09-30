@@ -377,19 +377,6 @@ export function DashboardView() {
           pct: attendance.percentages.absent,
           className: "from-rose-500/15 to-rose-500/5 border-rose-200/50 text-rose-800",
         },
-        {
-          label: "Late",
-          value: attendance.counts.late,
-          pct: attendance.percentages.late,
-          className: "from-amber-500/15 to-amber-500/5 border-amber-200/50 text-amber-900",
-        },
-        {
-          label: "Permitted absence",
-          value: attendance.counts.permitted_absence,
-          pct: attendance.percentages.permitted_absence,
-          sub: "% of absent",
-          className: "from-cyan-500/15 to-cyan-500/5 border-cyan-200/50 text-cyan-900",
-        },
       ]
     : [];
 
@@ -504,7 +491,6 @@ export function DashboardView() {
                 <SelectItem value="all">All</SelectItem>
                 <SelectItem value="PRESENT">Present</SelectItem>
                 <SelectItem value="ABSENT">Absent</SelectItem>
-                <SelectItem value="LATE">Late</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -557,18 +543,7 @@ export function DashboardView() {
               icon={UserX}
               variant="absent"
             />
-            <DashboardStatCard
-              title="Late"
-              value={fmt(overview?.total_late)}
-              icon={Clock}
-              variant="late"
-            />
-            <DashboardStatCard
-              title="Permitted absence"
-              value={fmt(overview?.total_permitted_absence)}
-              icon={ClipboardCheck}
-              variant="permitted"
-            />
+
             <DashboardStatCard
               title="Completed sessions"
               value={fmt(overview?.schedules_completed)}
@@ -653,7 +628,7 @@ export function DashboardView() {
                   {fmt(m.value)}
                 </p>
                 <p className="mt-1 text-sm font-medium opacity-90">
-                  {m.pct}%{m.sub ? ` ${m.sub}` : ""}
+                  {m.pct}%
                 </p>
               </div>
             ))}

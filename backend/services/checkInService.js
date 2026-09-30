@@ -26,11 +26,7 @@ class CheckInError extends Error {
 
 function resolveAttendanceStatus(_schedule, now, checkInEnd) {
   // PRESENT: check_in_start … check_in_end (window enforced by assertCheckInWindow)
-  // LATE: after check_in_end while allow_late_check_in grace is still open
-  if (now <= checkInEnd) {
-    return "PRESENT";
-  }
-  return "LATE";
+  return "PRESENT";
 }
 
 function assertCheckInWindow(schedule, now) {
@@ -45,13 +41,6 @@ function assertCheckInWindow(schedule, now) {
   const checkInStart = new Date(schedule.check_in_start);
   const checkInEnd = new Date(schedule.check_in_end);
 
-  let checkInDeadline = checkInEnd;
-  if (schedule.allow_late_check_in) {
-    checkInDeadline = new Date(
-      checkInEnd.getTime() + schedule.late_after_minutes * 60000
-    );
-  }
-
   if (now < checkInStart) {
     throw new CheckInError(
       400,
@@ -60,13 +49,11 @@ function assertCheckInWindow(schedule, now) {
     );
   }
 
-  if (now > checkInDeadline) {
+  if (now > checkInEnd) {
     throw new CheckInError(
       400,
       "check_in_ended",
-      schedule.allow_late_check_in
-        ? "Check-in period (including late window) has ended"
-        : "Check-in period has ended"
+      "Check-in period has ended"
     );
   }
 

@@ -37,8 +37,7 @@ module.exports = (sequelize, DataTypes) => {
             attendance_status: {
                 type: DataTypes.ENUM(
                     "PRESENT",
-                    "ABSENT",
-                    "LATE"
+                    "ABSENT"
                 ),
                 defaultValue: "ABSENT",
             },

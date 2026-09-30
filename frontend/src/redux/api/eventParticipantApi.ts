@@ -29,7 +29,6 @@ export const eventParticipantApi = baseApi.injectEndpoints({
                 invitation_status?: string;
                 attendance_status?: string;
                 is_checked_in?: boolean;
-                absence_permission_status?: "permitted" | "not_permitted";
             } & PaginationParams
         >({
             query: ({ schedule_id, ...params }) => ({

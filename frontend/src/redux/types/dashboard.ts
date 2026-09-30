@@ -17,8 +17,6 @@ export interface DashboardOverview {
   total_structures: number;
   total_present: number;
   total_absent: number;
-  total_late: number;
-  total_permitted_absence: number;
   schedules_completed: number;
   schedules_ongoing: number;
   schedules_upcoming: number;
@@ -54,28 +52,22 @@ export interface DashboardAttendanceAnalytics {
   counts: {
     present: number;
     absent: number;
-    late: number;
-    permitted_absence: number;
   };
   percentages: {
     present: number;
     absent: number;
-    late: number;
-    permitted_absence: number;
   };
   chart_attendance_pie: { name: string; value: number; key: string }[];
   attendance_trend: {
     period: string;
     present: number;
     absent: number;
-    late: number;
   }[];
   by_event: {
     event_id: string;
     title: string;
     present: number;
     absent: number;
-    late: number;
   }[];
 }
 
@@ -84,7 +76,6 @@ export interface DashboardUserAnalytics {
   users_per_structure: { structure_id: string; name: string; count: number }[];
   top_present: { user_id: string; full_name: string; count: number }[];
   top_absent: { user_id: string; full_name: string; count: number }[];
-  top_late: { user_id: string; full_name: string; count: number }[];
 }
 
 export interface DashboardStructureAnalytics {
@@ -96,16 +87,12 @@ export interface DashboardStructureAnalytics {
     schedule_count: number;
     present: number;
     absent: number;
-    late: number;
-    permitted_absence: number;
     presence_rate: number;
-    absence_rate: number;
   }[];
   chart_structure_performance: {
     name: string;
     present: number;
     absent: number;
-    late: number;
     presence_rate: number;
   }[];
 }

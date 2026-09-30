@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Users } from "lucide-react";
 
-type AttendanceFilter = "all" | "PRESENT" | "ABSENT" | "LATE";
+type AttendanceFilter = "all" | "PRESENT" | "ABSENT";
 
 type Props = {
   activeFilter: string;
@@ -14,9 +14,7 @@ type Props = {
     all: number;
     PRESENT: number;
     ABSENT: number;
-    LATE: number;
   };
-  permissionFilter?: string;
   isLoading?: boolean;
 };
 
@@ -24,7 +22,6 @@ const FILTER_LABELS: Record<AttendanceFilter, string> = {
   all: "All statuses",
   PRESENT: "Present",
   ABSENT: "Absent",
-  LATE: "Late",
 };
 
 const STATUS_STYLES: Record<
@@ -70,24 +67,11 @@ const STATUS_STYLES: Record<
     dot: "bg-red-500",
     value: "text-red-800",
   },
-  LATE: {
-    bar: "bg-amber-500",
-    barGlow: "shadow-[0_0_8px_rgba(245,158,11,0.45)]",
-    track: "bg-amber-100",
-    rowBg: "bg-amber-50/70",
-    rowBorder: "border-amber-200/70",
-    activeRow: "border-amber-400/60 bg-amber-50 ring-1 ring-amber-200/80",
-    dot: "bg-amber-500",
-    value: "text-amber-900",
-  },
 };
 
 function resolveActiveLabel(
-  activeFilter: string,
-  permissionFilter?: string
+  activeFilter: string
 ): string {
-  if (permissionFilter === "permitted") return "Permitted absence";
-  if (permissionFilter === "not_permitted") return "Not permitted absence";
   if (activeFilter in FILTER_LABELS) {
     return FILTER_LABELS[activeFilter as AttendanceFilter];
   }
@@ -103,22 +87,19 @@ export function ParticipantAttendanceSummaryCard({
   activeFilter,
   filteredTotal,
   counts,
-  permissionFilter = "all",
   isLoading,
 }: Props) {
-  const activeLabel = resolveActiveLabel(activeFilter, permissionFilter);
+  const activeLabel = resolveActiveLabel(activeFilter);
 
   const breakdown: { key: AttendanceFilter; label: string; value: number }[] = [
     { key: "all", label: "All", value: counts.all },
     { key: "PRESENT", label: "Present", value: counts.PRESENT },
     { key: "ABSENT", label: "Absent", value: counts.ABSENT },
-    { key: "LATE", label: "Late", value: counts.LATE },
   ];
 
   const activeKey =
     activeFilter === "PRESENT" ||
-    activeFilter === "ABSENT" ||
-    activeFilter === "LATE"
+    activeFilter === "ABSENT"
       ? activeFilter
       : "all";
 
@@ -161,7 +142,7 @@ export function ParticipantAttendanceSummaryCard({
           </p>
           {breakdown.map((row) => {
             const styles = STATUS_STYLES[row.key];
-            const isActive = row.key === activeKey && permissionFilter === "all";
+            const isActive = row.key === activeKey;
             const pct =
               row.key === "all"
                 ? counts.all > 0

@@ -20,15 +20,6 @@ module.exports = (sequelize, DataTypes) => {
                 as: "checkInLogs",
             });
 
-            EventParticipant.belongsTo(models.AttendancePermissionCategory, {
-                foreignKey: "absence_permission_category_id",
-                as: "absencePermissionCategory",
-            });
-
-            EventParticipant.belongsTo(models.User, {
-                foreignKey: "absence_permission_granted_by",
-                as: "absencePermissionGranter",
-            });
         }
     }
 
@@ -74,8 +65,7 @@ module.exports = (sequelize, DataTypes) => {
             attendance_status: {
                 type: DataTypes.ENUM(
                     "PRESENT",
-                    "ABSENT",
-                    "LATE"
+                    "ABSENT"
                 ),
                 defaultValue: "ABSENT",
             },
@@ -98,25 +88,7 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: true,
             },
 
-            absence_permission_category_id: {
-                type: DataTypes.UUID,
-                allowNull: true,
-            },
 
-            absence_permission_description: {
-                type: DataTypes.TEXT,
-                allowNull: true,
-            },
-
-            absence_permission_granted_by: {
-                type: DataTypes.UUID,
-                allowNull: true,
-            },
-
-            absence_permission_granted_at: {
-                type: DataTypes.DATE,
-                allowNull: true,
-            },
 
             created_at: {
                 type: DataTypes.DATE,

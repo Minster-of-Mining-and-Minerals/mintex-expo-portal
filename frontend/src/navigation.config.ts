@@ -39,12 +39,6 @@ export const NAVIGATION: NavItem[] = [
     anyPermissions: ["DASHBOARD:VIEW"],
   },
   {
-    title: "Structures",
-    url: "/structures",
-    icon: Building2,
-    anyPermissions: ["STRUCTURES:READ"],
-  },
-  {
     title: "Events",
     url: "/events",
     icon: ListTree,
@@ -68,12 +62,6 @@ export const NAVIGATION: NavItem[] = [
     url: "/settings/portal",
     icon: Globe,
     anyPermissions: ["PORTAL_SETTINGS:READ", "PORTAL_SETTINGS:UPDATE"],
-  },
-  {
-    title: "Absence categories",
-    url: "/settings/attendance-permission-categories",
-    icon: ClipboardList,
-    anyPermissions: ["ATTENDANCE_PERMISSION_CATEGORY:READ"],
   },
   {
     title: "Users",

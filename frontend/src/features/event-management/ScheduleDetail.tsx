@@ -16,7 +16,6 @@ import { SessionClosureSection } from "./SessionClosureSection";
 import { scheduleDisplayTitle } from "./scheduleCalendarUtils";
 import { usePermissions } from "@/hooks/usePermissions";
 import "@/redux/api/sessionClosureApi";
-import "@/redux/api/absencePermissionApi";
 
 interface ScheduleDetailProps {
   eventId: string;

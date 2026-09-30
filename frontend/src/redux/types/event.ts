@@ -114,8 +114,6 @@ export interface EventSchedule {
     closed_at?: string | null;
     closed_by?: string | null;
     recording_attachment_id?: string | null;
-    allow_late_check_in: boolean;
-    late_after_minutes: number;
     created_at: string;
     updated_at: string;
     event?: Event;
@@ -129,7 +127,7 @@ export interface EventParticipant {
     attendance_code: string;
     qr_token: string;
     invitation_status: "PENDING" | "SENT" | "CONFIRMED" | "CANCELLED";
-    attendance_status: "PRESENT" | "ABSENT" | "LATE";
+    attendance_status: "PRESENT" | "ABSENT";
     is_checked_in: boolean;
     checked_in_at?: string;
     check_in_method?: "QR" | "MANUAL";
@@ -151,19 +149,6 @@ export interface EventParticipant {
         };
     };
     schedule?: EventSchedule;
-    is_absence_permitted?: boolean;
-    absence_permission?: {
-        category_id: string;
-        description: string;
-        granted_by: string;
-        granted_at: string;
-        category?: AttendancePermissionCategory | null;
-        granter?: {
-            user_id: string;
-            full_name: string;
-            email?: string;
-        } | null;
-    } | null;
 }
 
 export interface CheckInLog {
@@ -201,8 +186,6 @@ export interface CreateSchedulePayload {
     check_in_start?: string;
     check_in_end?: string;
     session_link?: string;
-    allow_late_check_in?: boolean;
-    late_after_minutes?: number;
 }
 
 export interface UpdateSchedulePayload extends Partial<CreateSchedulePayload> {

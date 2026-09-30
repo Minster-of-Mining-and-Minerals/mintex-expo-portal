@@ -252,7 +252,6 @@ const getCheckInStatistics = async (req, res) => {
         const totalRegistered = participants.length;
         const checkedIn = participants.filter(p => p.is_checked_in).length;
         const present = participants.filter(p => p.attendance_status === "PRESENT").length;
-        const late = participants.filter(p => p.attendance_status === "LATE").length;
         const absent = participants.filter(p => !p.is_checked_in).length;
 
         const qrCheckIns = participants.filter(p => p.check_in_method === "QR").length;
@@ -272,7 +271,6 @@ const getCheckInStatistics = async (req, res) => {
                 checked_in: checkedIn,
                 attendance_rate: ((checkedIn / totalRegistered) * 100).toFixed(2) + "%",
                 present,
-                late,
                 absent,
                 check_in_methods: {
                     qr: qrCheckIns,

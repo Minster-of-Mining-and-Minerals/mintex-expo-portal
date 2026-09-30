@@ -55,8 +55,7 @@ export const baseApi = createApi({
     "Department",
     "Events",
     "SessionClosure",
-    "AbsencePermission",
-    "AttendancePermissionCategory",
+
     "Schedules",
     "Participants",
     "CheckInLogs",

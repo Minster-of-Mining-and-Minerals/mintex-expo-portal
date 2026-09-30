@@ -105,16 +105,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
                 <p className="text-muted-foreground">Not specified</p>
               )}
             </div>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Late check-in
-              </p>
-              <p>
-                {schedule.allow_late_check_in
-                  ? `Allowed (${schedule.late_after_minutes} min grace)`
-                  : "Not allowed"}
-              </p>
-            </div>
+
           </div>
 
           <Button variant="link" className="h-auto p-0" asChild>

@@ -9,10 +9,6 @@ const {
     formatUserWithProfileImage,
     getProfileImageInclude,
 } = require("../../utils/userProfileImage");
-const {
-    participantReloadInclude,
-    serializeAbsencePermissionFields,
-} = require("../../services/absencePermissionService");
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 const crypto = require("crypto");
@@ -68,7 +64,6 @@ const getScheduleParticipants = async (req, res) => {
             invitation_status,
             attendance_status,
             is_checked_in,
-            absence_permission_status,
         } = req.query;
 
         if (!isUuid(schedule_id)) {
@@ -85,15 +80,6 @@ const getScheduleParticipants = async (req, res) => {
         if (invitation_status) whereClause.invitation_status = invitation_status;
         if (attendance_status) whereClause.attendance_status = attendance_status;
         if (is_checked_in !== undefined) whereClause.is_checked_in = is_checked_in === "true";
-
-        const permissionFilter = String(absence_permission_status || "").toLowerCase();
-        if (permissionFilter === "permitted") {
-            whereClause.attendance_status = attendance_status || "ABSENT";
-            whereClause.absence_permission_category_id = { [Op.ne]: null };
-        } else if (permissionFilter === "not_permitted") {
-            whereClause.attendance_status = attendance_status || "ABSENT";
-            whereClause.absence_permission_category_id = null;
-        }
 
         const userInclude = {
             model: User,
@@ -144,7 +130,6 @@ const getScheduleParticipants = async (req, res) => {
                         "status",
                     ],
                 },
-                ...participantReloadInclude,
             ],
             order: [["created_at", "DESC"]],
             limit,
@@ -157,7 +142,7 @@ const getScheduleParticipants = async (req, res) => {
                 const masked = await maskParticipantSessionLink(
                     serializeParticipantUser(p)
                 );
-                return serializeAbsencePermissionFields(masked);
+                return masked;
             })
         );
 

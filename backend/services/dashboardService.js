@@ -143,20 +143,12 @@ async function countParticipantsByStatus(filters) {
     raw: true,
   });
 
-  const counts = { PRESENT: 0, ABSENT: 0, LATE: 0 };
+  const counts = { PRESENT: 0, ABSENT: 0 };
   for (const row of results) {
     counts[row.attendance_status] = parseInt(row.count, 10) || 0;
   }
 
-  const permittedAbsence = await EventParticipant.count({
-    where: {
-      ...baseWhere,
-      attendance_status: "ABSENT",
-      absence_permission_category_id: { [Op.ne]: null },
-    },
-  });
-
-  return { ...counts, permitted_absence: permittedAbsence };
+  return counts;
 }
 
 async function getOverview(filters) {
@@ -199,8 +191,7 @@ async function getOverview(filters) {
 
   const totalAttendanceRecords =
     attendanceCounts.PRESENT +
-    attendanceCounts.ABSENT +
-    attendanceCounts.LATE;
+    attendanceCounts.ABSENT;
 
   return {
     total_events: totalEvents,
@@ -209,8 +200,6 @@ async function getOverview(filters) {
     total_users: totalUsers,
     total_present: attendanceCounts.PRESENT,
     total_absent: attendanceCounts.ABSENT,
-    total_late: attendanceCounts.LATE,
-    total_permitted_absence: attendanceCounts.permitted_absence,
     schedules_completed: scheduleByStatus.COMPLETED,
     schedules_ongoing: scheduleByStatus.ONGOING,
     schedules_upcoming: scheduleByStatus.UPCOMING,
@@ -354,14 +343,7 @@ async function getAttendanceAnalytics(filters) {
         ),
         "absent",
       ],
-      [
-        fn(
-          "SUM",
-          literal(`CASE WHEN attendance_status = 'LATE' THEN 1 ELSE 0 END`)
-        ),
-        "late",
-      ],
-    ],
+
     where: participantWhere,
     include: [
       {
@@ -394,13 +376,6 @@ async function getAttendanceAnalytics(filters) {
         ),
         "absent",
       ],
-      [
-        fn(
-          "SUM",
-          literal(`CASE WHEN attendance_status = 'LATE' THEN 1 ELSE 0 END`)
-        ),
-        "late",
-      ],
     ],
     where: participantWhere,
     include: [
@@ -428,41 +403,28 @@ async function getAttendanceAnalytics(filters) {
     raw: true,
   });
 
-  return {
     counts: {
       present: counts.PRESENT,
       absent: counts.ABSENT,
-      late: counts.LATE,
-      permitted_absence: counts.permitted_absence,
     },
     percentages: {
       present: pct(counts.PRESENT, total),
       absent: pct(counts.ABSENT, total),
-      late: pct(counts.LATE, total),
-      permitted_absence: pct(counts.permitted_absence, counts.ABSENT),
     },
     chart_attendance_pie: [
       { name: "Present", value: counts.PRESENT, key: "present" },
       { name: "Absent", value: counts.ABSENT, key: "absent" },
-      { name: "Late", value: counts.LATE, key: "late" },
-      {
-        name: "Permitted absence",
-        value: counts.permitted_absence,
-        key: "permitted",
-      },
     ].filter((d) => d.value > 0),
     attendance_trend: trend.map((row) => ({
       period: row.period,
       present: parseInt(row.present, 10) || 0,
       absent: parseInt(row.absent, 10) || 0,
-      late: parseInt(row.late, 10) || 0,
     })),
     by_event: byEvent.map((row) => ({
       event_id: row.event_id,
       title: row.title,
       present: parseInt(row.present, 10) || 0,
       absent: parseInt(row.absent, 10) || 0,
-      late: parseInt(row.late, 10) || 0,
     })),
   };
 }

@@ -55,9 +55,7 @@ const createSchedule = async (req, res) => {
             end_date,
             check_in_start,
             check_in_end,
-            session_link,
-            allow_late_check_in,
-            late_after_minutes,
+
         } = req.body;
 
         const sessionTopic = String(topic || title || "").trim();
@@ -134,8 +132,7 @@ const createSchedule = async (req, res) => {
                 check_in_end: check_in_end ? parseScheduleDate(check_in_end) : end,
                 session_link,
                 status: initialStatus,
-                allow_late_check_in: allow_late_check_in ?? true,
-                late_after_minutes: late_after_minutes || 15,
+                session_link,
                 publication_status: "PUBLISHED",
                 published_at: new Date(),
                 published_by: req.user?.user_id || null,
@@ -396,8 +393,6 @@ const updateSchedule = async (req, res) => {
                     : schedule.check_in_end,
                 session_link: session_link ?? schedule.session_link,
                 status: updatedStatus,
-                allow_late_check_in: allow_late_check_in ?? schedule.allow_late_check_in,
-                late_after_minutes: late_after_minutes ?? schedule.late_after_minutes,
                 updated_at: new Date(),
             },
             { transaction: t }

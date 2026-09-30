@@ -133,15 +133,6 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: true,
             },
 
-            allow_late_check_in: {
-                type: DataTypes.BOOLEAN,
-                defaultValue: true,
-            },
-
-            late_after_minutes: {
-                type: DataTypes.INTEGER,
-                defaultValue: 15,
-            },
 
             submitter_name: {
                 type: DataTypes.STRING(255),

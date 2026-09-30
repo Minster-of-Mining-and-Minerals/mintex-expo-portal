@@ -49,8 +49,6 @@ const scheduleSchema = z.object({
     .or(z.literal("")),
   check_in_start: z.string().optional(),
   check_in_end: z.string().optional(),
-  allow_late_check_in: z.boolean(),
-  late_after_minutes: z.number().min(0),
 }).refine((data) => {
   const start = parseDatetimeLocal(data.start_date);
   const end = parseDatetimeLocal(data.end_date);
@@ -108,8 +106,6 @@ function buildDefaultValues(
       check_in_end: initialData.check_in_end
         ? utcIsoToDatetimeLocal(initialData.check_in_end)
         : "",
-      allow_late_check_in: initialData.allow_late_check_in,
-      late_after_minutes: initialData.late_after_minutes,
     };
   }
   if (slotSelection) {
@@ -121,8 +117,6 @@ function buildDefaultValues(
       session_link: "",
       check_in_start: "",
       check_in_end: "",
-      allow_late_check_in: true,
-      late_after_minutes: 15,
     };
   }
   return {
@@ -133,8 +127,6 @@ function buildDefaultValues(
     session_link: "",
     check_in_start: "",
     check_in_end: "",
-    allow_late_check_in: true,
-    late_after_minutes: 15,
   };
 }
 
@@ -349,43 +341,7 @@ function ScheduleFormModalBody({
               </div>
             </div>
 
-            <div className="flex items-end gap-4">
-              <FormField
-                control={form.control}
-                name="allow_late_check_in"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 flex-1">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <div className="space-y-1 leading-none">
-                      <FormLabel>Allow Late Check-In</FormLabel>
-                    </div>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="late_after_minutes"
-                render={({ field }) => (
-                  <FormItem className="flex-1">
-                    <FormLabel>Late After (Minutes)</FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="number" 
-                        {...field} 
-                        onChange={(e) => field.onChange(parseInt(e.target.value))}
-                        disabled={!form.watch("allow_late_check_in")}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+
 
             <DialogFooter className="mt-6">
               <Button type="button" variant="outline" onClick={onClose}>

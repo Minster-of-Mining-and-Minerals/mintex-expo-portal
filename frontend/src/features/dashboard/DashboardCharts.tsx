@@ -47,8 +47,6 @@ const PIE_COLORS = [
 const attendancePieConfig = {
   present: { label: "Present", color: "hsl(142 76% 40%)" },
   absent: { label: "Absent", color: "hsl(0 72% 55%)" },
-  late: { label: "Late", color: "hsl(38 92% 50%)" },
-  permitted: { label: "Permitted", color: "hsl(199 89% 48%)" },
 } satisfies ChartConfig;
 
 const tooltipStyle = {
@@ -76,7 +74,7 @@ export function AttendancePieChart({
   return (
     <DashboardChartCard
       title="Attendance distribution"
-      description="Present, absent, late, and permitted absence"
+      description="Present and absent"
       icon={PieChartIcon}
       isEmpty={chartData.length === 0}
     >
@@ -173,7 +171,7 @@ export function StructurePerformanceChart({
           <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
           <Bar dataKey="present" stackId="a" fill="hsl(142 76% 40%)" name="Present" radius={[0, 0, 0, 0]} />
           <Bar dataKey="absent" stackId="a" fill="hsl(0 72% 55%)" name="Absent" />
-          <Bar dataKey="late" stackId="a" fill="hsl(38 92% 50%)" name="Late" radius={[0, 4, 4, 0]} />
+
         </BarChart>
       </ResponsiveContainer>
     </DashboardChartCard>
@@ -224,15 +222,7 @@ export function AttendanceTrendChart({
             activeDot={{ r: 5 }}
             name="Absent"
           />
-          <Line
-            type="monotone"
-            dataKey="late"
-            stroke="hsl(38 92% 50%)"
-            strokeWidth={2.5}
-            dot={{ r: 3, fill: "hsl(38 92% 50%)" }}
-            activeDot={{ r: 5 }}
-            name="Late"
-          />
+
         </LineChart>
       </ResponsiveContainer>
     </DashboardChartCard>

@@ -10,8 +10,6 @@ export type DashboardStatVariant =
   | "structures"
   | "present"
   | "absent"
-  | "late"
-  | "permitted"
   | "completed"
   | "ongoing"
   | "upcoming"
@@ -74,20 +72,7 @@ const variantStyles: Record<
     value: "text-rose-800",
     glow: "group-hover:shadow-rose-500/20",
   },
-  late: {
-    card: "from-amber-500/12 via-white to-orange-400/8 border-amber-200/60",
-    iconWrap: "bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/25",
-    icon: "text-white",
-    value: "text-amber-900",
-    glow: "group-hover:shadow-amber-500/20",
-  },
-  permitted: {
-    card: "from-cyan-500/12 via-white to-sky-400/8 border-cyan-200/60",
-    iconWrap: "bg-gradient-to-br from-cyan-600 to-sky-500 shadow-cyan-500/25",
-    icon: "text-white",
-    value: "text-cyan-900",
-    glow: "group-hover:shadow-cyan-500/20",
-  },
+
   completed: {
     card: "from-teal-500/12 via-white to-emerald-400/8 border-teal-200/60",
     iconWrap: "bg-gradient-to-br from-teal-600 to-emerald-500 shadow-teal-500/25",
