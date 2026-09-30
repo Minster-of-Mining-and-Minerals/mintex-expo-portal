@@ -53,7 +53,7 @@ const login = async (req, res) => {
         is_first_logged_in: user.is_first_logged_in,
       },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+      { expiresIn: "7d" }
     );
 
     // Update last login

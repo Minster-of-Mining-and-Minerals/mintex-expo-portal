@@ -224,6 +224,11 @@ app.get("/", (req, res) => {
   res.json({ message: `Welcome to ${process.env.APP_NAME || DEFAULT_APP_NAME} API 🚀` });
 });
 
+// ================== 404 Not Found Handler ==================
+app.use("/api/*", (req, res) => {
+  res.status(404).json({ success: false, message: "API Route Not Found" });
+});
+
 // ================== Error Handler ==================
 app.use((err, req, res, next) => {
   console.error("Error:", err.message);
