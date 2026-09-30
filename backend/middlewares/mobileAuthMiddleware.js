@@ -25,8 +25,6 @@ const authenticateMobileToken = async (req, res, next) => {
         "full_name",
         "is_active",
         "apk_role",
-        "structure_id",
-        "department_id",
       ],
     });
 
@@ -44,8 +42,6 @@ const authenticateMobileToken = async (req, res, next) => {
       email: user.email,
       full_name: user.full_name,
       apk_role: user.apk_role ?? null,
-      structure_id: user.structure_id ?? null,
-      department_id: user.department_id ?? null,
     };
 
     next();

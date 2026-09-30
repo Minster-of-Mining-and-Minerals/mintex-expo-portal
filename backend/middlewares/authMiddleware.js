@@ -21,19 +21,6 @@ const authenticateToken = async (req, res, next) => {
 
     const user = await getUserWithPermissionSources(decoded.user_id, {
       attributes: { exclude: ["password"] },
-      extraIncludes: [
-        {
-          model: db.Structure,
-          as: "structure",
-          attributes: ["structure_id", "name"],
-        },
-        {
-          model: db.Department,
-          as: "department",
-          attributes: ["department_id", "name"],
-          required: false,
-        },
-      ],
     });
 
     if (!user || !user.is_active) {
@@ -53,8 +40,6 @@ const authenticateToken = async (req, res, next) => {
       roles,
       permissions,
       apk_role: user.apk_role ?? null,
-      structure_id: user.structure_id ?? user.structure?.structure_id ?? null,
-      department_id: user.department_id ?? user.department?.department_id ?? null,
     };
 
     next();
