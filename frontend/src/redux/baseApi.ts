@@ -16,7 +16,7 @@ const baseQuery = fetchBaseQuery({
     // Public invitation / tracking APIs must work without a logged-in session.
     if (!isPublicEndpoint && typeof window !== "undefined") {
       const token = localStorage.getItem("authToken");
-      if (token) {
+      if (token && token !== "undefined" && token !== "null") {
         headers.set("authorization", `Bearer ${token}`);
       }
     }

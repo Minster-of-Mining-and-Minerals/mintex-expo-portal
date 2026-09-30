@@ -28,10 +28,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           apk_role: user.apk_role ?? null,
         };
       }
-      if (token.exp && token.exp < Date.now() / 1000) {
-        console.log("Token expired");
-        return null;
-      }
+      // NextAuth natively handles token expiration through maxAge, so manual exp checks are redundant.
       if (token.accessToken && token.apk_role === undefined) {
         try {
           const res = await fetch(`${getServerApiBaseUrl()}/auth/me`, {
