@@ -343,7 +343,7 @@ async function getAttendanceAnalytics(filters) {
         ),
         "absent",
       ],
-
+    ],
     where: participantWhere,
     include: [
       {
@@ -403,6 +403,7 @@ async function getAttendanceAnalytics(filters) {
     raw: true,
   });
 
+  return {
     counts: {
       present: counts.PRESENT,
       absent: counts.ABSENT,
