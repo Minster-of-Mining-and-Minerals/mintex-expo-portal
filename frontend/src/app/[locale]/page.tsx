@@ -136,11 +136,11 @@ function HeroSection() {
               investors, and innovators to shape the future of Ethiopia&apos;s mining sector.
             </p>
           </div>
-          <div className="flex-1 flex items-center justify-center w-full relative z-20 order-first md:order-last">
+          <div className="hidden md:flex flex-1 items-center justify-center w-full relative z-20 order-last">
             <img
               src="/mintex/stones.png"
               alt="Gemstones"
-              className="w-[14rem] sm:w-[16rem] md:w-[24rem] lg:w-[32rem] -mt-16 sm:-mt-24 md:-mt-32 lg:-mt-48 rotate-180 object-contain drop-shadow-2xl"
+              className="md:w-[24rem] lg:w-[32rem] md:-mt-32 lg:-mt-48 rotate-180 object-contain drop-shadow-2xl"
             />
           </div>
         </div>
@@ -274,8 +274,6 @@ function SpeakersSection() {
 
 // ─── Section: Partners ───────────────────────────────────────────────────────
 function PartnersSection() {
-  const [activeTab, setActiveTab] = useState("Platinum");
-  
   const allPartners = [
     { tier: "Platinum", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Platinum+1" },
     { tier: "Platinum", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Platinum+2" },
@@ -288,39 +286,49 @@ function PartnersSection() {
     { tier: "Silver", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Silver+3" },
   ];
 
-  const tabs = ["Platinum", "Gold", "Silver"];
-  const visiblePartners = allPartners.filter(p => p.tier === activeTab);
+  const getTierColor = (tier: string) => {
+    switch (tier) {
+      case "Platinum": return "bg-gray-800 text-white";
+      case "Gold": return "bg-[#b88f14] text-white";
+      case "Silver": return "bg-gray-400 text-white";
+      default: return "bg-gray-200 text-gray-800";
+    }
+  };
 
   return (
-    <div className="relative mt-10 bg-white py-20 overflow-hidden">
+    <div className="relative mt-10 bg-white py-16 md:py-20 overflow-hidden">
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4">
-        <h2 className="text-3xl md:text-4xl font-bold mb-10 text-center text-[#2F4858]">
+        <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center text-[#2F4858]">
           Our Partners
         </h2>
         
-        {/* Dynamic Tabs */}
-        <div className="flex gap-6 justify-center mb-10 items-center">
-          {tabs.map((tab) => (
-            <button 
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`font-bold pb-1 border-b-2 transition-colors ${
-                activeTab === tab 
-                  ? "text-[#b88f14] border-[#b88f14]" 
-                  : "text-gray-500 border-transparent hover:text-gray-700"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+        <style>{`
+          @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+          }
+          .animate-marquee {
+            animation: marquee 25s linear infinite;
+          }
+          .animate-marquee:hover {
+            animation-play-state: paused;
+          }
+        `}</style>
 
-        {/* Filtered Partners Grid */}
-        <div className="overflow-hidden min-h-[120px]">
-          <div className="flex justify-center flex-wrap gap-6 animate-fade-in">
-            {visiblePartners.map((p, i) => (
-              <div key={i} className="shrink-0 w-[160px] sm:w-[200px] flex justify-center bg-white rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow border border-gray-100">
-                <img src={p.logo} alt={`${p.tier} partner logo`} className="w-32 h-16 object-contain" />
+        {/* Unified Partners Marquee */}
+        <div className="overflow-hidden w-full relative">
+          {/* Fading Edges */}
+          <div className="absolute top-0 left-0 w-24 h-full bg-gradient-to-r from-white to-transparent z-20 pointer-events-none"></div>
+          <div className="absolute top-0 right-0 w-24 h-full bg-gradient-to-l from-white to-transparent z-20 pointer-events-none"></div>
+          
+          <div className="flex w-max animate-marquee items-center gap-4 md:gap-6 py-4">
+            {[...allPartners, ...allPartners].map((p, i) => (
+              <div key={i} className="relative group bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 flex items-center justify-center p-4 w-[160px] sm:w-[200px] h-[100px] sm:h-[120px] shrink-0 cursor-pointer">
+                {/* Tier Badge */}
+                <div className={`absolute -top-3 -right-2 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold shadow-sm z-10 ${getTierColor(p.tier)}`}>
+                  {p.tier}
+                </div>
+                <img src={p.logo} alt={`${p.tier} partner logo`} className="w-full h-full object-contain filter group-hover:brightness-110 transition-all" />
               </div>
             ))}
           </div>

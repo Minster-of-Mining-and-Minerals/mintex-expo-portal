@@ -1,9 +1,20 @@
 "use client";
 
+import { useRef } from "react";
 import PublicHeader from "@/components/layout/public-header";
 import { Link } from "@/i18n/navigation";
 
 export default function SponsorPage() {
+  const localCarouselRef = useRef<HTMLDivElement>(null);
+  const foreignCarouselRef = useRef<HTMLDivElement>(null);
+
+  const scrollCarousel = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
+    if (ref.current) {
+      const scrollAmount = 400; // approximately one card width
+      ref.current.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
+    }
+  };
+
   const packages = [
     {
       title: "Platinum",
@@ -116,19 +127,19 @@ export default function SponsorPage() {
             MINTEX Ethiopia 2025 will host a curated lineup of influential speakers who will address current and future industry trends, focusing on actionable insights and global best practices.
           </p>
           <div className="flex items-center gap-4 mb-4 bg-white/10 lg:bg-transparent backdrop-blur lg:backdrop-blur-none p-2 rounded-full w-fit">
-            <button className="cursor-pointer">
+            <button className="cursor-pointer" onClick={() => scrollCarousel(localCarouselRef, 'left')}>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-left w-10 h-10 text-white hover:text-[#b88f14] transition-colors" aria-hidden="true">
                 <path d="m15 18-6-6 6-6"></path>
               </svg>
             </button>
-            <button className="cursor-pointer">
+            <button className="cursor-pointer" onClick={() => scrollCarousel(localCarouselRef, 'right')}>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-right w-10 h-10 text-white hover:text-[#b88f14] transition-colors" aria-hidden="true">
                 <path d="m9 18 6-6-6-6"></path>
               </svg>
             </button>
           </div>
           <div className="w-full">
-            <div className="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-6 pb-6" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+            <div ref={localCarouselRef} className="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-6 pb-6" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
               {[
                 { title: "Premium booth", detail: "18m2 booth premium spot" },
                 { title: "Special booth", detail: "18m2 booth special spot" },
@@ -162,19 +173,19 @@ export default function SponsorPage() {
             MINTEX Ethiopia 2025 will host a curated lineup of influential speakers who will address current and future industry trends, focusing on actionable insights and global best practices.
           </p>
           <div className="flex items-center gap-4 mb-4 bg-white/10 lg:bg-transparent backdrop-blur lg:backdrop-blur-none p-2 rounded-full w-fit">
-            <button className="cursor-pointer">
+            <button className="cursor-pointer" onClick={() => scrollCarousel(foreignCarouselRef, 'left')}>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-left w-10 h-10 text-gray-400 hover:text-white transition-colors" aria-hidden="true">
                 <path d="m15 18-6-6 6-6"></path>
               </svg>
             </button>
-            <button className="cursor-pointer">
+            <button className="cursor-pointer" onClick={() => scrollCarousel(foreignCarouselRef, 'right')}>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-right w-10 h-10 text-gray-400 hover:text-white transition-colors" aria-hidden="true">
                 <path d="m9 18 6-6-6-6"></path>
               </svg>
             </button>
           </div>
           <div className="w-full">
-            <div className="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-6 pb-6" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+            <div ref={foreignCarouselRef} className="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-6 pb-6" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
               {[
                 { title: "Premium booth", detail: "18m2 booth premium spot" },
                 { title: "Regular booth", detail: "9m2 booth regular spot" },
