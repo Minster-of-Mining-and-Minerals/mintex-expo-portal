@@ -23,118 +23,58 @@ export type DashboardStatVariant =
 const variantStyles: Record<
   DashboardStatVariant,
   {
-    card: string;
     iconWrap: string;
-    icon: string;
-    value: string;
-    glow: string;
+    value?: string;
   }
 > = {
   events: {
-    card: "from-[#094C81]/12 via-white to-[#0ea5e9]/8 border-[#094C81]/15",
-    iconWrap: "bg-gradient-to-br from-[#094C81] to-[#0ea5e9] shadow-[#094C81]/25",
-    icon: "text-white",
-    value: "text-[#094C81]",
-    glow: "group-hover:shadow-[#094C81]/20",
+    iconWrap: "border-sky-500/30 bg-sky-500/15 text-sky-400",
   },
   sessions: {
-    card: "from-indigo-500/10 via-white to-violet-500/8 border-indigo-200/60",
-    iconWrap: "bg-gradient-to-br from-indigo-600 to-violet-500 shadow-indigo-500/25",
-    icon: "text-white",
-    value: "text-indigo-900",
-    glow: "group-hover:shadow-indigo-500/20",
+    iconWrap: "border-indigo-500/30 bg-indigo-500/15 text-indigo-400",
   },
   users: {
-    card: "from-violet-500/10 via-white to-purple-500/8 border-violet-200/60",
-    iconWrap: "bg-gradient-to-br from-violet-600 to-purple-500 shadow-violet-500/25",
-    icon: "text-white",
-    value: "text-violet-900",
-    glow: "group-hover:shadow-violet-500/20",
+    iconWrap: "border-purple-500/30 bg-purple-500/15 text-purple-400",
   },
   structures: {
-    card: "from-slate-500/10 via-white to-slate-400/8 border-slate-200/70",
-    iconWrap: "bg-gradient-to-br from-slate-600 to-slate-500 shadow-slate-500/25",
-    icon: "text-white",
-    value: "text-slate-900",
-    glow: "group-hover:shadow-slate-500/20",
+    iconWrap: "border-amber-500/30 bg-amber-500/15 text-amber-400",
   },
   present: {
-    card: "from-emerald-500/12 via-white to-green-400/8 border-emerald-200/60",
-    iconWrap: "bg-gradient-to-br from-emerald-600 to-green-500 shadow-emerald-500/25",
-    icon: "text-white",
-    value: "text-emerald-800",
-    glow: "group-hover:shadow-emerald-500/20",
+    iconWrap: "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
+    value: "text-emerald-400",
   },
   absent: {
-    card: "from-rose-500/12 via-white to-red-400/8 border-rose-200/60",
-    iconWrap: "bg-gradient-to-br from-rose-600 to-red-500 shadow-rose-500/25",
-    icon: "text-white",
-    value: "text-rose-800",
-    glow: "group-hover:shadow-rose-500/20",
+    iconWrap: "border-rose-500/30 bg-rose-500/15 text-rose-400",
+    value: "text-rose-400",
   },
-
   completed: {
-    card: "from-teal-500/12 via-white to-emerald-400/8 border-teal-200/60",
-    iconWrap: "bg-gradient-to-br from-teal-600 to-emerald-500 shadow-teal-500/25",
-    icon: "text-white",
-    value: "text-teal-900",
-    glow: "group-hover:shadow-teal-500/20",
+    iconWrap: "border-teal-500/30 bg-teal-500/15 text-teal-400",
   },
   ongoing: {
-    card: "from-sky-500/12 via-white to-cyan-400/8 border-sky-200/60",
-    iconWrap: "bg-gradient-to-br from-sky-600 to-cyan-500 shadow-sky-500/25",
-    icon: "text-white",
-    value: "text-sky-900",
-    glow: "group-hover:shadow-sky-500/20",
+    iconWrap: "border-amber-500/30 bg-amber-500/15 text-amber-400",
   },
   upcoming: {
-    card: "from-fuchsia-500/10 via-white to-purple-400/8 border-fuchsia-200/60",
-    iconWrap: "bg-gradient-to-br from-fuchsia-600 to-purple-500 shadow-fuchsia-500/25",
-    icon: "text-white",
-    value: "text-fuchsia-900",
-    glow: "group-hover:shadow-fuchsia-500/20",
+    iconWrap: "border-golden-classic/30 bg-golden-classic/15 text-golden-classic",
   },
   "issue-total": {
-    card: "from-slate-600/10 via-white to-slate-400/8 border-slate-200/60",
-    iconWrap: "bg-gradient-to-br from-slate-700 to-slate-500 shadow-slate-500/25",
-    icon: "text-white",
-    value: "text-slate-900",
-    glow: "group-hover:shadow-slate-500/20",
+    iconWrap: "border-white/20 bg-white/10 text-white",
   },
   "issue-open": {
-    card: "from-cyan-500/12 via-white to-sky-400/8 border-cyan-200/60",
-    iconWrap: "bg-gradient-to-br from-cyan-600 to-sky-500 shadow-cyan-500/25",
-    icon: "text-white",
-    value: "text-cyan-900",
-    glow: "group-hover:shadow-cyan-500/20",
+    iconWrap: "border-cyan-500/30 bg-cyan-500/15 text-cyan-400",
   },
   "issue-escalated": {
-    card: "from-amber-500/12 via-white to-orange-400/8 border-amber-200/60",
-    iconWrap: "bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/25",
-    icon: "text-white",
-    value: "text-amber-900",
-    glow: "group-hover:shadow-amber-500/20",
+    iconWrap: "border-amber-500/30 bg-amber-500/15 text-amber-400",
   },
   "issue-resolved": {
-    card: "from-emerald-500/12 via-white to-green-400/8 border-emerald-200/60",
-    iconWrap: "bg-gradient-to-br from-emerald-600 to-green-500 shadow-emerald-500/25",
-    icon: "text-white",
-    value: "text-emerald-800",
-    glow: "group-hover:shadow-emerald-500/20",
+    iconWrap: "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
+    value: "text-emerald-400",
   },
   "issue-sla": {
-    card: "from-rose-500/12 via-white to-red-400/8 border-rose-200/60",
-    iconWrap: "bg-gradient-to-br from-rose-600 to-red-500 shadow-rose-500/25",
-    icon: "text-white",
-    value: "text-rose-800",
-    glow: "group-hover:shadow-rose-500/20",
+    iconWrap: "border-rose-500/30 bg-rose-500/15 text-rose-400",
+    value: "text-rose-400",
   },
   "issue-closed": {
-    card: "from-zinc-500/10 via-white to-neutral-400/8 border-zinc-200/60",
-    iconWrap: "bg-gradient-to-br from-zinc-600 to-neutral-500 shadow-zinc-500/25",
-    icon: "text-white",
-    value: "text-zinc-800",
-    glow: "group-hover:shadow-zinc-500/20",
+    iconWrap: "border-slate-500/30 bg-slate-500/15 text-slate-300",
   },
 };
 
@@ -160,43 +100,45 @@ export function DashboardStatCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-5",
-        "shadow-sm transition-all duration-300 ease-out",
-        "hover:-translate-y-1 hover:shadow-lg",
-        styles.card,
-        styles.glow,
+        "group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1F3C]/80 p-5",
+        "backdrop-blur shadow-xl transition-all duration-300 ease-out",
+        "hover:-translate-y-1 hover:border-golden-classic/40 hover:shadow-2xl",
         className
       )}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/40 blur-2xl transition-opacity duration-300 group-hover:opacity-80"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-20"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at 0% 0%, hsl(45,100%,50%,0.2) 0, transparent 60%)",
+        }}
       />
       <div className="relative flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-golden-dark/80 leading-tight">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50 leading-tight">
             {title}
           </p>
           <div
             className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-md",
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm",
               "transition-transform duration-300 group-hover:scale-110",
               styles.iconWrap
             )}
           >
-            <Icon className={cn("h-5 w-5", styles.icon)} strokeWidth={2.25} />
+            <Icon className="h-5 w-5" strokeWidth={2.25} />
           </div>
         </div>
         <p
           className={cn(
             "text-3xl font-bold tabular-nums tracking-tight",
-            styles.value
+            styles.value ?? "text-golden-classic"
           )}
         >
           {value}
         </p>
         {subtitle && (
-          <p className="text-xs text-muted-foreground">{subtitle}</p>
+          <p className="text-xs text-white/40">{subtitle}</p>
         )}
       </div>
     </div>

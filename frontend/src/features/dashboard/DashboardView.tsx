@@ -66,13 +66,13 @@ function FilterCard({
   children: ReactNode;
 }) {
   return (
-    <Card className="overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-md backdrop-blur-sm">
-      <CardHeader className="border-b border-muted/40 bg-gradient-to-r from-muted/30 to-transparent pb-4">
+    <Card className="overflow-hidden rounded-2xl border border-white/10 bg-[#0D1F3C]/80 shadow-xl backdrop-blur-sm">
+      <CardHeader className="border-b border-white/10 bg-transparent pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#094C81] to-[#0ea5e9] shadow-sm">
-            <Filter className="h-4 w-4 text-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-golden-classic/30 bg-golden-classic/10 text-golden-classic shadow-sm">
+            <Filter className="h-4 w-4" />
           </div>
-          <CardTitle className="text-base font-semibold text-golden-dark">
+          <CardTitle className="text-base font-semibold text-golden-classic">
             {title}
           </CardTitle>
         </div>
@@ -95,12 +95,12 @@ function scheduleLabel(schedule: EventSchedule) {
 
 function StatCardSkeleton() {
   return (
-    <div className="rounded-2xl border bg-gradient-to-br from-muted/40 to-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-white/10 bg-[#0D1F3C]/80 p-5 shadow-sm">
       <div className="flex justify-between gap-3">
-        <Skeleton className="h-3 w-20" />
-        <Skeleton className="h-10 w-10 rounded-xl" />
+        <Skeleton className="h-3 w-20 bg-white/10" />
+        <Skeleton className="h-10 w-10 rounded-xl bg-white/10" />
       </div>
-      <Skeleton className="mt-4 h-8 w-16" />
+      <Skeleton className="mt-4 h-8 w-16 bg-white/10" />
     </div>
   );
 }
@@ -117,16 +117,16 @@ function SectionHeading({
   return (
     <div className="flex items-center gap-3">
       {Icon && (
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#094C81]/10">
-          <Icon className="h-4 w-4 text-[#094C81]" />
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-golden-classic/30 bg-golden-classic/10 text-golden-classic shadow-sm">
+          <Icon className="h-4 w-4" />
         </div>
       )}
       <div>
-        <h2 className="text-lg font-semibold text-golden-dark tracking-tight">
+        <h2 className="text-lg font-semibold text-golden-classic tracking-tight">
           {title}
         </h2>
         {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-sm text-white/50">{description}</p>
         )}
       </div>
     </div>
@@ -149,64 +149,64 @@ function LeaderboardCard({
   const isPresent = variant === "present";
 
   return (
-    <Card className="overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-md backdrop-blur-sm transition-all duration-300 hover:shadow-lg">
-      <CardHeader className="border-b border-muted/40 bg-gradient-to-r from-muted/30 to-transparent pb-4">
+    <Card className="overflow-hidden rounded-2xl border border-white/10 bg-[#0D1F3C]/80 shadow-xl backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
+      <CardHeader className="border-b border-white/10 bg-transparent pb-4">
         <div className="flex items-start gap-3">
           <div
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm",
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm border",
               isPresent
-                ? "bg-gradient-to-br from-emerald-600 to-green-500"
-                : "bg-gradient-to-br from-rose-600 to-red-500"
+                ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
+                : "border-rose-500/30 bg-rose-500/15 text-rose-400"
             )}
           >
             {isPresent ? (
-              <Trophy className="h-4 w-4 text-white" />
+              <Trophy className="h-4 w-4" />
             ) : (
-              <AlertCircle className="h-4 w-4 text-white" />
+              <AlertCircle className="h-4 w-4" />
             )}
           </div>
           <div>
-            <CardTitle className="text-base font-semibold text-golden-dark">
+            <CardTitle className="text-base font-semibold text-golden-classic">
               {title}
             </CardTitle>
             {description && (
-              <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+              <p className="text-xs text-white/50 mt-0.5">{description}</p>
             )}
           </div>
         </div>
       </CardHeader>
       <CardContent className="pt-4">
         {items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">{emptyLabel}</p>
+          <p className="py-8 text-center text-sm text-white/40">{emptyLabel}</p>
         ) : (
           <ul className="space-y-2">
             {items.map((u, index) => (
               <li
                 key={u.user_id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-muted/30 px-3 py-2.5 transition-colors hover:border-muted hover:bg-muted/50"
+                className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/5 px-3 py-2.5 transition-colors hover:border-white/15 hover:bg-white/10"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold border",
                       index === 0
                         ? isPresent
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-rose-100 text-rose-800"
-                        : "bg-muted text-muted-foreground"
+                          ? "border-emerald-500/30 bg-emerald-500/20 text-emerald-400"
+                          : "border-rose-500/30 bg-rose-500/20 text-rose-400"
+                        : "border-white/10 bg-white/10 text-white/70"
                     )}
                   >
                     {index + 1}
                   </span>
-                  <span className="truncate text-sm font-medium">{u.full_name}</span>
+                  <span className="truncate text-sm font-medium text-white">{u.full_name}</span>
                 </div>
                 <span
                   className={cn(
-                    "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums",
+                    "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums border",
                     isPresent
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-rose-100 text-rose-800"
+                      ? "border-emerald-500/30 bg-emerald-500/20 text-emerald-400"
+                      : "border-rose-500/30 bg-rose-500/20 text-rose-400"
                   )}
                 >
                   {u.count}
@@ -369,13 +369,13 @@ export function DashboardView() {
           label: "Present",
           value: attendance.counts.present,
           pct: attendance.percentages.present,
-          className: "from-emerald-500/15 to-emerald-500/5 border-emerald-200/50 text-emerald-800",
+          className: "from-emerald-500/20 to-emerald-500/5 border-emerald-500/30 text-emerald-400",
         },
         {
           label: "Absent",
           value: attendance.counts.absent,
           pct: attendance.percentages.absent,
-          className: "from-rose-500/15 to-rose-500/5 border-rose-200/50 text-rose-800",
+          className: "from-rose-500/20 to-rose-500/5 border-rose-500/30 text-rose-400",
         },
       ]
     : [];
@@ -389,28 +389,27 @@ export function DashboardView() {
         className="space-y-8"
       >
         {/* Hero header with analytics tabs */}
-        <div className="relative overflow-hidden rounded-2xl border border-[#094C81]/10 bg-gradient-to-br from-[#094C81]/8 via-white to-[#0ea5e9]/10 px-6 py-8 shadow-sm">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1F3C]/80 px-6 py-8 shadow-xl backdrop-blur">
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#094C81]/5 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-[#0ea5e9]/10 blur-3xl"
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              backgroundImage:
+                "radial-gradient(ellipse at 0% 0%, hsl(45,100%,50%,0.2) 0, transparent 60%)",
+            }}
           />
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#094C81]/80">
+              <p className="text-xs font-semibold uppercase tracking-widest text-golden-classic/60">
                 Analytics overview
               </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-golden-dark md:text-3xl">
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-golden-classic md:text-3xl">
                 {dashboardTitle}
               </h1>
-              <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">
+              <p className="mt-2 max-w-2xl text-sm text-white/50 md:text-base">
                 {analyticsDescription}
               </p>
             </div>
-
           </div>
         </div>
 
@@ -419,11 +418,11 @@ export function DashboardView() {
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {showEventFilter && (
             <div className="space-y-2">
-              <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+              <Label className="text-golden-classic/80 text-xs font-semibold uppercase tracking-wide">
                 Event
               </Label>
               <Select value={eventId} onValueChange={setEventId}>
-                <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                <SelectTrigger className="w-full bg-white/5 border-white/15 text-white hover:bg-white/10 hover:border-white/30 focus-visible:border-golden-classic focus-visible:ring-golden-classic/30">
                   <SelectValue placeholder="All events" />
                 </SelectTrigger>
                 <SelectContent>
@@ -439,11 +438,11 @@ export function DashboardView() {
           )}
           {showScheduleFilter && (
             <div className="space-y-2">
-              <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+              <Label className="text-golden-classic/80 text-xs font-semibold uppercase tracking-wide">
                 Session
               </Label>
               <Select value={scheduleId} onValueChange={setScheduleId}>
-                <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+                <SelectTrigger className="w-full bg-white/5 border-white/15 text-white hover:bg-white/10 hover:border-white/30 focus-visible:border-golden-classic focus-visible:ring-golden-classic/30">
                   <SelectValue placeholder="All sessions" />
                 </SelectTrigger>
                 <SelectContent>
@@ -458,33 +457,33 @@ export function DashboardView() {
             </div>
           )}
           <div className="space-y-2">
-            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+            <Label className="text-golden-classic/80 text-xs font-semibold uppercase tracking-wide">
               From date
             </Label>
             <Input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="bg-background/80 transition-colors hover:bg-muted/50"
+              className="bg-white/5 border-white/15 text-white hover:bg-white/10 hover:border-white/30 focus-visible:border-golden-classic focus-visible:ring-golden-classic/30 [color-scheme:dark]"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+            <Label className="text-golden-classic/80 text-xs font-semibold uppercase tracking-wide">
               To date
             </Label>
             <Input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="bg-background/80 transition-colors hover:bg-muted/50"
+              className="bg-white/5 border-white/15 text-white hover:bg-white/10 hover:border-white/30 focus-visible:border-golden-classic focus-visible:ring-golden-classic/30 [color-scheme:dark]"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-golden-dark text-xs font-semibold uppercase tracking-wide">
+            <Label className="text-golden-classic/80 text-xs font-semibold uppercase tracking-wide">
               Attendance status
             </Label>
             <Select value={attendanceStatus} onValueChange={setAttendanceStatus}>
-              <SelectTrigger className="bg-background/80 transition-colors hover:bg-muted/50">
+              <SelectTrigger className="w-full bg-white/5 border-white/15 text-white hover:bg-white/10 hover:border-white/30 focus-visible:border-golden-classic focus-visible:ring-golden-classic/30">
                 <SelectValue placeholder="All" />
               </SelectTrigger>
               <SelectContent>
@@ -617,7 +616,7 @@ export function DashboardView() {
               <div
                 key={m.label}
                 className={cn(
-                  "rounded-2xl border bg-gradient-to-br p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md",
+                  "rounded-2xl border bg-[#0D1F3C]/80 backdrop-blur p-5 shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl",
                   m.className
                 )}
               >

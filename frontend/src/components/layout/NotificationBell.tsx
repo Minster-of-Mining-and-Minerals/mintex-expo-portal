@@ -65,24 +65,31 @@ export function NotificationBell() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative text-white/70 hover:text-golden-classic hover:bg-white/10"
+        >
           <Bell className="size-5" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white">
+            <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-golden-dark text-[10px] font-bold text-white border border-golden-classic/40">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
           <span className="sr-only">Notifications</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 sm:w-96">
-        <DropdownMenuLabel className="flex items-center justify-between gap-2">
+      <DropdownMenuContent
+        align="end"
+        className="w-80 sm:w-96 rounded-xl border border-white/10 bg-[#0D1F3C]/95 backdrop-blur-xl text-white shadow-2xl"
+      >
+        <DropdownMenuLabel className="flex items-center justify-between gap-2 text-white">
           <span>Notifications</span>
           {unreadCount > 0 && (
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 gap-1 px-2 text-xs"
+              className="h-7 gap-1 px-2 text-xs text-golden-classic hover:bg-white/10 hover:text-golden-soft"
               disabled={markingAll}
               onClick={(e) => {
                 e.preventDefault();
@@ -94,11 +101,11 @@ export function NotificationBell() {
             </Button>
           )}
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="bg-white/10" />
         {isFetching && notifications.length === 0 ? (
-          <p className="px-3 py-4 text-sm text-muted-foreground">Loading…</p>
+          <p className="px-3 py-4 text-sm text-white/40">Loading…</p>
         ) : notifications.length === 0 ? (
-          <p className="px-3 py-4 text-sm text-muted-foreground">
+          <p className="px-3 py-4 text-sm text-white/40">
             No notifications yet.
           </p>
         ) : (
@@ -107,23 +114,23 @@ export function NotificationBell() {
             return (
               <DropdownMenuItem
                 key={n.notification_id}
-                className={`flex cursor-pointer flex-col items-start gap-0.5 py-2 ${
-                  !n.is_read ? "bg-muted/50" : ""
+                className={`flex cursor-pointer flex-col items-start gap-0.5 py-2 hover:bg-white/5 focus:bg-white/10 ${
+                  !n.is_read ? "bg-golden-classic/10" : ""
                 }`}
                 onClick={() => openNotification(n)}
               >
                 <div className="flex w-full items-start justify-between gap-2">
-                  <span className="text-sm font-medium leading-tight">
+                  <span className="text-sm font-medium leading-tight text-white">
                     {n.title}
                   </span>
                   {href && (
-                    <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                    <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/50" />
                   )}
                 </div>
-                <span className="line-clamp-2 text-xs text-muted-foreground">
+                <span className="line-clamp-2 text-xs text-white/60">
                   {n.message}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[10px] text-white/40">
                   {formatDistanceToNow(new Date(n.created_at), {
                     addSuffix: true,
                   })}

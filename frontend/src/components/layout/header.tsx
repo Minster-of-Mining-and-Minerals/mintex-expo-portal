@@ -34,17 +34,30 @@ export function Header({ showSidebarTrigger = true }: HeaderProps) {
   };
 
   return (
-    <header className="flex z-30 sticky shadow-md top-2 border h-16 shrink-0 items-center gap-2 px-4 rounded-xl bg-sidebar text-sidebar-foreground m-2 mb-0">
-      {showSidebarTrigger && <SidebarTrigger className="-ml-1 shrink-0" />}
-      <div className="min-w-0 flex-1">
-        <h1 className="text-lg font-semibold truncate">{displayName}</h1>
+    <header className="flex z-30 sticky top-2 h-16 shrink-0 items-center gap-3 px-4 mx-2 mb-0 rounded-xl bg-[#0D1F3C] border border-white/10 shadow-lg shadow-black/30 relative">
+      {/* subtle shimmer */}
+      <div
+        className="pointer-events-none absolute inset-0 rounded-xl opacity-30"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at 10% 0%, hsl(45,100%,50%,0.15) 0, transparent 60%)",
+        }}
+      />
+
+      {showSidebarTrigger && (
+        <SidebarTrigger className="-ml-1 shrink-0 relative text-white/70 hover:text-golden-classic hover:bg-white/10" />
+      )}
+      <div className="min-w-0 flex-1 relative">
+        <h1 className="text-sm sm:text-base font-semibold text-white/90 truncate tracking-wide">
+          {displayName}
+        </h1>
         {(contextLine || roleLine) && (
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-xs text-white/50 truncate">
             {[contextLine, roleLine].filter(Boolean).join(" · ")}
           </p>
         )}
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2 relative">
         <NotificationBell />
         <NavUser user={userData} />
       </div>

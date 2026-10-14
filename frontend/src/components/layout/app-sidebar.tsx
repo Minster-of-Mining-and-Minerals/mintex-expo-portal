@@ -45,6 +45,26 @@ const stripLocale = (pathname: string) => {
   return pathname;
 };
 
+const MENU_BUTTON_CLASSES =
+  "text-white/80 hover:bg-white/10 hover:text-golden-classic px-5 py-5 rounded-lg transition-colors " +
+  "group-data-[collapsible=icon]:px-2 " +
+  "group-data-[collapsible=icon]:justify-center " +
+  "data-[active=true]:bg-golden-classic/15 " +
+  "data-[active=true]:text-golden-classic data-[active=true]:shadow-md";
+
+const SUB_BUTTON_CLASSES =
+  "text-white/70 hover:bg-white/10 hover:text-golden-classic rounded-lg transition-colors " +
+  "group-data-[collapsible=icon]:justify-center " +
+  "data-[active=true]:bg-golden-classic/15 " +
+  "data-[active=true]:text-golden-classic";
+
+const COLLAPSIBLE_TRIGGER_CLASSES =
+  "text-white/80 hover:bg-white/10 hover:text-golden-classic px-5 py-5 rounded-lg transition-colors " +
+  "group-data-[collapsible=icon]:px-2 " +
+  "group-data-[collapsible=icon]:justify-center " +
+  "data-[active=true]:bg-golden-classic/15 " +
+  "data-[active=true]:text-golden-classic";
+
 export function AppSidebar() {
   const { permissions: userPermissions } = usePermissions();
   const { permissions: authPerms, isLoaded: authPermsLoaded } = useAuth();
@@ -74,27 +94,27 @@ export function AppSidebar() {
     }),
   }));
 
-
-
   return (
     <Sidebar collapsible="icon" variant="floating">
       {/* ---------- HEADER ---------- */}
-      <SidebarHeader className="py-10">
+      <SidebarHeader className="py-8 border-b border-white/10">
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href={homeHref} className="flex flex-col items-center">
-              <img
-                src={sidebarLogo}
-                alt={`${getOrgDisplayName(locale)} logo`}
-                width={100}
-                height={100}
-                className="mx-auto mb-1 rounded-xl p-2 h-[100px] w-[100px] object-contain"
-              />
-              <div className="grid flex-1 text-center gap-1 text-sm leading-tight group-data-[collapsible=icon]:opacity-0">
-                <span className="truncate font-semibold text-golden-dark">
+            <Link href={homeHref} className="flex flex-col items-center gap-2">
+              <div className="h-16 w-16 rounded-2xl bg-golden-classic/10 border border-golden-classic/30 flex items-center justify-center shadow-inner">
+                <img
+                  src={sidebarLogo}
+                  alt={`${getOrgDisplayName(locale)} logo`}
+                  width={52}
+                  height={52}
+                  className="rounded-lg h-auto max-h-12 w-auto object-contain"
+                />
+              </div>
+              <div className="grid flex-1 text-center gap-0.5 text-sm leading-tight group-data-[collapsible=icon]:opacity-0">
+                <span className="truncate font-bold text-golden-classic">
                   {sidebarTitle}
                 </span>
-                <span className="truncate text-golden-dark">
+                <span className="truncate text-xs text-white/50">
                   {sidebarSubtitle}
                 </span>
               </div>
@@ -124,11 +144,7 @@ export function AppSidebar() {
                           <SidebarMenuButton
                             tooltip={item.title}
                             isActive={pathname.startsWith(item.url)}
-                            className="text-primary hover:bg-golden-metallic hover:data-[active=false]:bg-golden-metallic
-                              hover:data-[active=true]:bg-golden-dark hover:data-[active=true]:text-primary-foreground
-                              px-5 py-5 group-data-[collapsible=icon]:px-2
-                              group-data-[collapsible=icon]:justify-center
-                              data-[active=true]:bg-golden-dark data-[active=true]:text-primary-foreground"
+                            className={COLLAPSIBLE_TRIGGER_CLASSES}
                           >
                             <Link
                               href={item.url}
@@ -149,7 +165,7 @@ export function AppSidebar() {
 
                         <CollapsibleContent>
                           {hasConfigChildren ? (
-                            <SidebarMenuSub className="pt-1">
+                            <SidebarMenuSub className="pt-1 border-white/10">
                               {item.children?.map((child) => (
                                 <SidebarMenuSubItem key={child.url}>
                                   <SidebarMenuSubButton
@@ -158,13 +174,7 @@ export function AppSidebar() {
                                       pathname === child.url ||
                                       pathname.startsWith(`${child.url}/`)
                                     }
-                                    className="text-primary hover:bg-golden-metallic
-                                      hover:data-[active=false]:bg-golden-metallic
-                                      hover:data-[active=true]:bg-golden-metallic
-                                      hover:data-[active=true]:text-primary-foreground
-                                      group-data-[collapsible=icon]:justify-center
-                                      data-[active=true]:bg-golden-metallic
-                                      data-[active=true]:text-primary"
+                                    className={SUB_BUTTON_CLASSES}
                                   >
                                     <Link href={child.url} className="flex items-center gap-4">
                                       <child.icon className="h-4 w-4 shrink-0" />
@@ -190,11 +200,7 @@ export function AppSidebar() {
                       asChild
                       isActive={pathname === item.url}
                       tooltip={item.title}
-                      className="text-primary hover:bg-golden-metallic px-5 py-5
-                        group-data-[collapsible=icon]:px-2
-                        group-data-[collapsible=icon]:justify-center
-                        data-[active=true]:bg-golden-dark
-                        data-[active=true]:text-primary-foreground"
+                      className={MENU_BUTTON_CLASSES}
                     >
                       <Link
                         href={item.url}

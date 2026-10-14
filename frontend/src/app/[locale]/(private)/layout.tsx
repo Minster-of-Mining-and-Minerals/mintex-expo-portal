@@ -66,9 +66,9 @@ export default function PrivateLayout({
   return (
     <SidebarProvider>
       {showSidebar && <AppSidebar />}
-      <SidebarInset>
+      <SidebarInset className="min-h-screen bg-[#0A1628] text-white">
         <Header showSidebarTrigger={showSidebar} />
-        <div className="p-6">{children}</div>
+        <div className="p-6 min-h-[calc(100vh-5rem)]">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
