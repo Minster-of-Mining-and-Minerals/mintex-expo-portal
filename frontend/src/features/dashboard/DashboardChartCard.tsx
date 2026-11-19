@@ -61,7 +61,7 @@ export function DashboardChartCard({
               {title}
             </CardTitle>
             {description && (
-              <CardDescription className="text-xs text-amber-100/80 leading-relaxed font-medium">
+              <CardDescription className="text-xs text-[#D1D5DB] leading-relaxed font-medium">
                 {description}
               </CardDescription>
             )}

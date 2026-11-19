@@ -502,18 +502,18 @@ export default function SponsorshipLevelsPage() {
           <Link
             href="/sponsor"
             target="_blank"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 text-sm font-semibold shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.35)] bg-[#0A1628]/80 text-white hover:bg-[rgba(212,175,55,0.15)] hover:border-[#D4AF37] text-sm font-semibold shadow-sm transition"
           >
-            <ExternalLink className="w-4 h-4 text-[#b88f14]" />
+            <ExternalLink className="w-4 h-4 text-[#F0D77A]" />
             View Public Page
           </Link>
 
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F4858] hover:bg-[#1f313c] text-white text-sm font-semibold shadow-md transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white text-sm font-semibold shadow-md border border-[rgba(212,175,55,0.4)] transition cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 text-white" />
             Create Sponsorship Level
           </button>
         </div>
@@ -521,44 +521,44 @@ export default function SponsorshipLevelsPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center justify-between">
+        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">Total Packages</div>
-            <div className="text-2xl font-extrabold text-[#2F4858] mt-1">{totalLevels}</div>
+            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Total Packages</div>
+            <div className="text-2xl font-extrabold text-white mt-1">{totalLevels}</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#b88f14] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[rgba(212,175,55,0.15)] border border-[rgba(212,175,55,0.3)] text-[#F0D77A] flex items-center justify-center">
             <Award className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center justify-between">
+        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">Published Packages</div>
-            <div className="text-2xl font-extrabold text-emerald-600 mt-1">{publishedCount}</div>
+            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Published Packages</div>
+            <div className="text-2xl font-extrabold text-emerald-400 mt-1">{publishedCount}</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
             <Eye className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center justify-between">
+        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">Enrolled Sponsors</div>
-            <div className="text-2xl font-extrabold text-blue-600 mt-1">{totalActiveApps}</div>
+            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Enrolled Sponsors</div>
+            <div className="text-2xl font-extrabold text-blue-400 mt-1">{totalActiveApps}</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center">
             <Users className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center justify-between">
+        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-gray-400 font-bold">Committed Value</div>
-            <div className="text-xl sm:text-2xl font-extrabold text-[#b88f14] mt-1">
+            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Committed Value</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-[#F0D77A] mt-1">
               ETB {Number(totalCommittedValue).toLocaleString()}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-yellow-50 text-[#b88f14] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[rgba(212,175,55,0.15)] border border-[rgba(212,175,55,0.3)] text-[#F0D77A] flex items-center justify-center">
             <DollarSign className="w-6 h-6" />
           </div>
         </div>
@@ -569,7 +569,7 @@ export default function SponsorshipLevelsPage() {
         title="Configured Sponsorship Levels"
         description="Public visitors select these packages before completing sponsorship registration."
       >
-        <div className="p-4 bg-white border-b border-gray-200/80 flex flex-wrap gap-3 items-center justify-between">
+        <div className="p-4 bg-[#0D1829] border-b border-[rgba(212,175,55,0.25)] flex flex-wrap gap-3 items-center justify-between">
           <div className="w-full sm:w-72">
             <input
               type="text"
@@ -579,7 +579,7 @@ export default function SponsorshipLevelsPage() {
                 setSearch(e.target.value);
                 setPageIndex(0);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
             />
           </div>
 
@@ -590,7 +590,7 @@ export default function SponsorshipLevelsPage() {
                 setStatusFilter(e.target.value);
                 setPageIndex(0);
               }}
-              className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold bg-white outline-none cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] text-xs font-semibold bg-[#07101E] text-white outline-none cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="PUBLISHED">Published</option>
@@ -614,15 +614,15 @@ export default function SponsorshipLevelsPage() {
 
       {/* Create / Edit Sponsorship Level Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 w-full max-w-4xl overflow-hidden my-8 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#0D1829] rounded-3xl shadow-2xl border border-[rgba(212,175,55,0.35)] w-full max-w-4xl overflow-hidden my-8 text-white animate-in fade-in zoom-in-95">
             {/* Modal Header */}
-            <div className="px-6 py-5 bg-[#2F4858] text-white flex items-center justify-between">
+            <div className="px-6 py-5 bg-gradient-to-r from-[#132238] to-[#0A1628] border-b border-[rgba(212,175,55,0.25)] text-white flex items-center justify-between">
               <div>
-                <span className="text-xs uppercase tracking-wider text-[#b88f14] font-bold">
+                <span className="text-xs uppercase tracking-wider text-[#F0D77A] font-bold">
                   {editingLevel ? "Edit Configuration" : "New Sponsorship Package"}
                 </span>
-                <h3 className="text-xl font-bold">
+                <h3 className="text-xl font-bold text-white">
                   {editingLevel ? editingLevel.name : "Create Sponsorship Level"}
                 </h3>
               </div>
@@ -636,7 +636,7 @@ export default function SponsorshipLevelsPage() {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex border-b border-gray-200 bg-gray-50/75 px-6 pt-3 gap-2 overflow-x-auto">
+            <div className="flex border-b border-[rgba(212,175,55,0.2)] bg-[#07101E] px-6 pt-3 gap-2 overflow-x-auto">
               {[
                 { id: "general", label: "General & Identity" },
                 { id: "pricing", label: "Payment & Pricing" },
@@ -649,8 +649,8 @@ export default function SponsorshipLevelsPage() {
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`px-4 py-2.5 rounded-t-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                     activeTab === tab.id
-                      ? "bg-white text-[#2F4858] border-t-2 border-[#b88f14] shadow-sm"
-                      : "text-gray-500 hover:text-gray-800"
+                      ? "bg-gradient-to-r from-[#D4AF37] to-[#C5A028] text-white shadow-md"
+                      : "text-[#9CA3AF] hover:text-white hover:bg-[rgba(212,175,55,0.1)]"
                   }`}
                 >
                   {tab.label}
@@ -665,7 +665,7 @@ export default function SponsorshipLevelsPage() {
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Package Name *
                       </label>
                       <input
@@ -674,12 +674,12 @@ export default function SponsorshipLevelsPage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Platinum Sponsor, Diamond Summit Partner"
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Custom Slug (optional)
                       </label>
                       <input
@@ -687,13 +687,13 @@ export default function SponsorshipLevelsPage() {
                         value={slug}
                         onChange={(e) => setSlug(e.target.value)}
                         placeholder="e.g. platinum-sponsor"
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none font-mono text-xs"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none font-mono text-xs"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                    <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                       Short Description (Card Teaser)
                     </label>
                     <input
@@ -701,12 +701,12 @@ export default function SponsorshipLevelsPage() {
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="e.g. Maximum brand dominance with main-stage keynote slot and VIP access."
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                    <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                       Detailed Description & Overview
                     </label>
                     <textarea
@@ -714,19 +714,19 @@ export default function SponsorshipLevelsPage() {
                       value={detailedDesc}
                       onChange={(e) => setDetailedDesc(e.target.value)}
                       placeholder="Comprehensive overview of package positioning, executive benefits, and branding deliverables..."
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none resize-none"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none resize-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Icon Symbol
                       </label>
                       <select
                         value={icon}
                         onChange={(e) => setIcon(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm bg-white outline-none cursor-pointer"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] text-sm bg-[#07101E] text-white outline-none cursor-pointer"
                       >
                         {AVAILABLE_ICONS.map((ic) => (
                           <option key={ic} value={ic}>
@@ -737,7 +737,7 @@ export default function SponsorshipLevelsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Badge Text (e.g. Top Tier)
                       </label>
                       <input
@@ -745,7 +745,7 @@ export default function SponsorshipLevelsPage() {
                         value={badgeText}
                         onChange={(e) => setBadgeText(e.target.value)}
                         placeholder="Most Popular, Exclusive..."
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
                       />
                     </div>
 
@@ -755,9 +755,9 @@ export default function SponsorshipLevelsPage() {
                           type="checkbox"
                           checked={isFeatured}
                           onChange={(e) => setIsFeatured(e.target.checked)}
-                          className="w-4 h-4 text-[#b88f14] rounded focus:ring-[#b88f14]"
+                          className="w-4 h-4 text-[#D4AF37] rounded focus:ring-[#D4AF37]"
                         />
-                        <span className="text-xs font-bold text-gray-700 uppercase">
+                        <span className="text-xs font-bold text-white uppercase">
                           Highlight as Featured
                         </span>
                       </label>
@@ -771,7 +771,7 @@ export default function SponsorshipLevelsPage() {
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Required Sponsorship Amount *
                       </label>
                       <input
@@ -782,18 +782,18 @@ export default function SponsorshipLevelsPage() {
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         placeholder="5000000"
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-[#2F4858] focus:border-[#b88f14] outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm font-bold focus:border-[#D4AF37] outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Currency *
                       </label>
                       <select
                         value={currency}
                         onChange={(e) => setCurrency(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm bg-white font-bold outline-none cursor-pointer"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] text-sm bg-[#07101E] text-white font-bold outline-none cursor-pointer"
                       >
                         {CURRENCIES.map((cur) => (
                           <option key={cur} value={cur}>
@@ -805,7 +805,7 @@ export default function SponsorshipLevelsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                    <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                       Deposit Amount (Optional)
                     </label>
                     <input
@@ -815,12 +815,12 @@ export default function SponsorshipLevelsPage() {
                       value={depositAmount}
                       onChange={(e) => setDepositAmount(e.target.value)}
                       placeholder="2500000"
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                    <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                       Payment Terms & Instructions
                     </label>
                     <textarea
@@ -828,7 +828,7 @@ export default function SponsorshipLevelsPage() {
                       value={paymentTerms}
                       onChange={(e) => setPaymentTerms(e.target.value)}
                       placeholder="e.g. 50% deposit payable upon contract signing; remaining 50% due 30 days prior to expo opening."
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none resize-none"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none resize-none"
                     />
                   </div>
                 </div>
@@ -837,8 +837,8 @@ export default function SponsorshipLevelsPage() {
               {/* TAB 3: BENEFITS LIST */}
               {activeTab === "benefits" && (
                 <div className="space-y-5">
-                  <div className="bg-gray-50 border border-gray-200 p-4 rounded-2xl space-y-3">
-                    <div className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <div className="bg-[#07101E] border border-[rgba(212,175,55,0.25)] p-4 rounded-2xl space-y-3">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#F0D77A]">
                       Add New Privilege / Inclusions
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -847,20 +847,20 @@ export default function SponsorshipLevelsPage() {
                         placeholder="Privilege title (e.g. Keynote speaking slot)"
                         value={newBenefitTitle}
                         onChange={(e) => setNewBenefitTitle(e.target.value)}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:border-[#b88f14] outline-none"
+                        className="px-3.5 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#0A1628] text-white placeholder:text-[#9CA3AF] text-xs focus:border-[#D4AF37] outline-none"
                       />
                       <input
                         type="text"
                         placeholder="Brief detail or deliverable specification..."
                         value={newBenefitDesc}
                         onChange={(e) => setNewBenefitDesc(e.target.value)}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:border-[#b88f14] outline-none"
+                        className="px-3.5 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#0A1628] text-white placeholder:text-[#9CA3AF] text-xs focus:border-[#D4AF37] outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={handleAddBenefit}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#2F4858] text-white text-xs font-bold hover:bg-[#1f313c] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] text-white text-xs font-bold hover:from-[#C5A028] hover:to-[#A88419] transition cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add to Package
@@ -868,30 +868,30 @@ export default function SponsorshipLevelsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <div className="text-xs font-bold uppercase text-gray-500">Configured Privileges:</div>
+                    <div className="text-xs font-bold uppercase text-[#9CA3AF]">Configured Privileges:</div>
                     {benefitsList.length === 0 ? (
-                      <div className="p-8 text-center border-2 border-dashed border-gray-200 rounded-2xl text-xs text-gray-400">
+                      <div className="p-8 text-center border-2 border-dashed border-[rgba(212,175,55,0.2)] rounded-2xl text-xs text-[#9CA3AF]">
                         No privileges added yet. Add privileges above to display them on the card.
                       </div>
                     ) : (
                       benefitsList.map((b, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 shadow-sm"
+                          className="flex items-center justify-between p-3 rounded-xl bg-[#07101E] border border-[rgba(212,175,55,0.2)] shadow-sm"
                         >
                           <div className="flex items-start gap-2.5">
-                            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                               <Check className="w-3 h-3 stroke-[3]" />
                             </span>
                             <div>
-                              <div className="text-xs font-bold text-gray-800">{b.title}</div>
-                              {b.description && <div className="text-[11px] text-gray-500">{b.description}</div>}
+                              <div className="text-xs font-bold text-white">{b.title}</div>
+                              {b.description && <div className="text-[11px] text-[#9CA3AF]">{b.description}</div>}
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleRemoveBenefit(idx)}
-                            className="p-1 text-gray-400 hover:text-rose-600 transition cursor-pointer"
+                            className="p-1 text-[#9CA3AF] hover:text-rose-400 transition cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -907,13 +907,13 @@ export default function SponsorshipLevelsPage() {
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Publication Status *
                       </label>
                       <select
                         value={status}
                         onChange={(e) => setStatus(e.target.value as any)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold bg-white outline-none cursor-pointer"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] text-sm font-semibold bg-[#07101E] text-white outline-none cursor-pointer"
                       >
                         <option value="PUBLISHED">PUBLISHED (Visible to Public)</option>
                         <option value="DRAFT">DRAFT (Internal only)</option>
@@ -923,7 +923,7 @@ export default function SponsorshipLevelsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Display Order
                       </label>
                       <input
@@ -931,38 +931,38 @@ export default function SponsorshipLevelsPage() {
                         min="1"
                         value={displayOrder}
                         onChange={(e) => setDisplayOrder(parseInt(e.target.value) || 1)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#b88f14] outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Opening Date
                       </label>
                       <input
                         type="date"
                         value={openingDate}
                         onChange={(e) => setOpeningDate(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs focus:border-[#b88f14] outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs focus:border-[#D4AF37] outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Closing Date
                       </label>
                       <input
                         type="date"
                         value={closingDate}
                         onChange={(e) => setClosingDate(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs focus:border-[#b88f14] outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs focus:border-[#D4AF37] outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#F0D77A] uppercase mb-1.5">
                         Max Capacity (Limit)
                       </label>
                       <input
@@ -971,7 +971,7 @@ export default function SponsorshipLevelsPage() {
                         value={capacity}
                         onChange={(e) => setCapacity(e.target.value)}
                         placeholder="e.g. 5 sponsors max"
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs focus:border-[#b88f14] outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-xs focus:border-[#D4AF37] outline-none"
                       />
                     </div>
                   </div>
@@ -979,11 +979,11 @@ export default function SponsorshipLevelsPage() {
               )}
 
               {/* Modal Footer Actions */}
-              <div className="pt-4 border-t border-gray-200 flex items-center justify-between">
+              <div className="pt-4 border-t border-[rgba(212,175,55,0.25)] flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-xs hover:bg-gray-100 transition cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl border border-[rgba(212,175,55,0.35)] bg-[#07101E] text-[#D1D5DB] font-semibold text-xs hover:text-white hover:bg-white/10 transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -992,7 +992,7 @@ export default function SponsorshipLevelsPage() {
                   <button
                     type="submit"
                     disabled={isCreating || isUpdating}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#2F4858] hover:bg-[#1f313c] text-white font-semibold text-xs shadow-md transition disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white font-semibold text-xs shadow-md border border-[rgba(212,175,55,0.4)] transition disabled:opacity-50 cursor-pointer"
                   >
                     {(isCreating || isUpdating) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     {editingLevel ? "Update Sponsorship Level" : "Create Sponsorship Level"}

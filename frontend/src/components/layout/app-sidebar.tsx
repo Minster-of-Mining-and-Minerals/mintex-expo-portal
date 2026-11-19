@@ -46,24 +46,26 @@ const stripLocale = (pathname: string) => {
 };
 
 const MENU_BUTTON_CLASSES =
-  "text-white/80 hover:bg-white/10 hover:text-golden-classic px-5 py-5 rounded-lg transition-colors " +
+  "text-[#D1D5DB] hover:bg-[rgba(212,175,55,0.15)] hover:text-white px-5 py-5 rounded-lg transition-all " +
   "group-data-[collapsible=icon]:px-2 " +
   "group-data-[collapsible=icon]:justify-center " +
-  "data-[active=true]:bg-golden-classic/15 " +
-  "data-[active=true]:text-golden-classic data-[active=true]:shadow-md";
+  "data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#D4AF37] data-[active=true]:to-[#C5A028] " +
+  "data-[active=true]:text-white data-[active=true]:font-bold data-[active=true]:shadow-lg " +
+  "data-[active=true]:border data-[active=true]:border-[rgba(212,175,55,0.4)]";
 
 const SUB_BUTTON_CLASSES =
-  "text-white/70 hover:bg-white/10 hover:text-golden-classic rounded-lg transition-colors " +
+  "text-[#9CA3AF] hover:bg-[rgba(212,175,55,0.15)] hover:text-white rounded-lg transition-all " +
   "group-data-[collapsible=icon]:justify-center " +
-  "data-[active=true]:bg-golden-classic/15 " +
-  "data-[active=true]:text-golden-classic";
+  "data-[active=true]:bg-[rgba(212,175,55,0.25)] " +
+  "data-[active=true]:text-white data-[active=true]:font-bold " +
+  "data-[active=true]:border data-[active=true]:border-[rgba(212,175,55,0.35)]";
 
 const COLLAPSIBLE_TRIGGER_CLASSES =
-  "text-white/80 hover:bg-white/10 hover:text-golden-classic px-5 py-5 rounded-lg transition-colors " +
+  "text-[#D1D5DB] hover:bg-[rgba(212,175,55,0.15)] hover:text-white px-5 py-5 rounded-lg transition-all " +
   "group-data-[collapsible=icon]:px-2 " +
   "group-data-[collapsible=icon]:justify-center " +
-  "data-[active=true]:bg-golden-classic/15 " +
-  "data-[active=true]:text-golden-classic";
+  "data-[active=true]:bg-[rgba(212,175,55,0.2)] " +
+  "data-[active=true]:text-white data-[active=true]:font-semibold";
 
 export function AppSidebar() {
   const { permissions: userPermissions } = usePermissions();

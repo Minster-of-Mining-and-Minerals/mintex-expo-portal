@@ -880,7 +880,7 @@ export function DynamicFormRenderer({
         <button
           type="submit"
           disabled={isSubmitting || Boolean(uploadingField)}
-          className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-[#b88f14] to-[#cfa31f] hover:from-[#a07c12] hover:to-[#b88f14] text-white font-bold text-base shadow-lg shadow-[#b88f14]/25 hover:shadow-xl transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white font-bold text-base shadow-lg shadow-[#D4AF37]/25 hover:shadow-xl border border-[rgba(212,175,55,0.4)] transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           {isSubmitting ? (
             <>

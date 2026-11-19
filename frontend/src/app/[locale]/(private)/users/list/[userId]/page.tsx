@@ -156,7 +156,7 @@ const UserViewPage = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F9FBFC] p-6 space-y-6">
+    <div className="w-full bg-transparent p-6 space-y-6 text-white">
       {/* Header with Breadcrumbs and Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <DetailHeader
@@ -191,8 +191,8 @@ const UserViewPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Profile Card */}
         <div className="lg:col-span-1 space-y-6">
-          <Card className="overflow-hidden pt-0">
-            <CardHeader className="bg-[#094C81] text-white text-center pb-8 pt-8">
+          <Card className="overflow-hidden pt-0 border border-[rgba(212,175,55,0.25)] bg-[#0D1829] text-white shadow-xl rounded-2xl">
+            <CardHeader className="bg-gradient-to-r from-[#D4AF37]/25 via-[#C5A028]/30 to-[#D4AF37]/25 border-b border-[rgba(212,175,55,0.3)] text-white text-center pb-8 pt-8">
               <div className="flex justify-center mb-4">
                 {isEditing ? (
                   <div className="w-full max-w-xs rounded-lg bg-white/10 p-3 text-left">
@@ -208,7 +208,7 @@ const UserViewPage = () => {
                     />
                   </div>
                 ) : user.profile_image ? (
-                  <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-white/50 bg-white/20">
+                  <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-golden-classic/50 bg-white/20">
                     <Image
                       src={getFileUrl(user.profile_image)}
                       alt={user.full_name}
@@ -218,8 +218,8 @@ const UserViewPage = () => {
                     />
                   </div>
                 ) : (
-                  <div className="relative w-24 h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border-2 border-white/50">
-                    <User2Icon className="h-12 w-12 text-white" />
+                  <div className="relative w-24 h-24 rounded-full bg-golden-classic/20 backdrop-blur-md flex items-center justify-center border-2 border-golden-classic/50">
+                    <User2Icon className="h-12 w-12 text-golden-classic" />
                   </div>
                 )}
               </div>
@@ -286,19 +286,19 @@ const UserViewPage = () => {
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
               <div className="flex items-center gap-3 text-sm">
-                <Mail className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600 font-medium w-24">Email:</span>
+                <Mail className="h-4 w-4 text-[#F0D77A]" />
+                <span className="text-[#9CA3AF] font-medium w-24">Email:</span>
                 {isEditing ? (
                   <div className="flex-1 space-y-1">
                     <Input {...form.register("email")} className="h-8" />
                   </div>
                 ) : (
-                  <span className="text-gray-900">{user.email}</span>
+                  <span className="text-white font-medium">{user.email}</span>
                 )}
               </div>
               <div className="flex items-center gap-3 text-sm">
-                <Users className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600 font-medium w-24">Gender:</span>
+                <Users className="h-4 w-4 text-[#F0D77A]" />
+                <span className="text-[#9CA3AF] font-medium w-24">Gender:</span>
                 {isEditing ? (
                   <div className="flex-1 space-y-1">
                     <Controller
@@ -318,26 +318,26 @@ const UserViewPage = () => {
                     />
                   </div>
                 ) : (
-                  <span className="text-gray-900">
+                  <span className="text-white font-medium">
                     {user.gender === "FEMALE" ? "Female" : "Male"}
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-3 text-sm">
-                <Phone className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600 font-medium w-24">Phone:</span>
+                <Phone className="h-4 w-4 text-[#F0D77A]" />
+                <span className="text-[#9CA3AF] font-medium w-24">Phone:</span>
                 {isEditing ? (
                   <div className="flex-1 space-y-1">
                     <Input {...form.register("phone_number")} className="h-8" />
                   </div>
                 ) : (
-                  <span className="text-gray-900">{user.phone_number || "Not provided"}</span>
+                  <span className="text-white font-medium">{user.phone_number || "Not provided"}</span>
                 )}
               </div>
               <div className="flex items-center gap-3 text-sm">
-                <Calendar className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600 font-medium w-24">Joined:</span>
-                <span className="text-gray-900">
+                <Calendar className="h-4 w-4 text-[#F0D77A]" />
+                <span className="text-[#9CA3AF] font-medium w-24">Joined:</span>
+                <span className="text-white font-medium">
                   {new Date(user.created_at).toLocaleDateString("en-US", { 
                     year: "numeric", 
                     month: "long", 
@@ -354,9 +354,9 @@ const UserViewPage = () => {
         {/* Right Column: Roles and Permissions */}
         <div className="lg:col-span-2 space-y-6">
           {/* Roles */}
-          <Card>
+          <Card className="border border-[rgba(212,175,55,0.25)] bg-[#0D1829] text-white shadow-xl rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2 text-[#094C81]">
+              <CardTitle className="text-lg flex items-center gap-2 text-golden-classic">
                 <Shield className="h-5 w-5" /> Assigned Roles
               </CardTitle>
             </CardHeader>
@@ -365,11 +365,11 @@ const UserViewPage = () => {
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                     {allRoles.map((role) => (
-                      <div key={role.role_id} className="flex items-center space-x-2 border p-2 rounded-md hover:bg-gray-50 cursor-pointer">
+                      <div key={role.role_id} className="flex items-center space-x-2 border border-[rgba(212,175,55,0.25)] p-2 rounded-xl bg-[#07101E] hover:bg-[rgba(212,175,55,0.1)] cursor-pointer">
                         <input
                           type="checkbox"
                           id={`role-${role.role_id}`}
-                          className="h-4 w-4 rounded border-gray-300 text-[#094C81] focus:ring-[#094C81]"
+                          className="h-4 w-4 rounded border-[rgba(212,175,55,0.3)] text-golden-classic focus:ring-golden-classic"
                           checked={form.watch("role_ids").includes(role.role_id)}
                           onChange={(e) => {
                             const currentRoles = form.getValues("role_ids");
@@ -380,14 +380,14 @@ const UserViewPage = () => {
                             }
                           }}
                         />
-                        <Label htmlFor={`role-${role.role_id}`} className="text-sm font-medium cursor-pointer">
+                        <Label htmlFor={`role-${role.role_id}`} className="text-sm font-medium text-white cursor-pointer">
                           {role.name}
                         </Label>
                       </div>
                     ))}
                   </div>
                   {form.formState.errors.role_ids && (
-                    <p className="text-xs text-red-500 font-medium">{form.formState.errors.role_ids.message}</p>
+                    <p className="text-xs text-red-400 font-medium">{form.formState.errors.role_ids.message}</p>
                   )}
                 </div>
               ) : (
@@ -399,7 +399,7 @@ const UserViewPage = () => {
                       </Badge>
                     ))
                   ) : (
-                    <p className="text-sm text-gray-500 italic">No roles assigned to this user.</p>
+                    <p className="text-sm text-[#9CA3AF] italic">No roles assigned to this user.</p>
                   )}
                 </div>
               )}
@@ -407,9 +407,9 @@ const UserViewPage = () => {
           </Card>
 
           {/* Permission Groups */}
-          <Card>
+          <Card className="border border-[rgba(212,175,55,0.25)] bg-[#0D1829] text-white shadow-xl rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2 text-[#094C81]">
+              <CardTitle className="text-lg flex items-center gap-2 text-golden-classic">
                 <Users className="h-5 w-5" /> Permission Groups
               </CardTitle>
             </CardHeader>
@@ -417,44 +417,44 @@ const UserViewPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {user.permissionGroups && user.permissionGroups.length > 0 ? (
                   user.permissionGroups.map((group) => (
-                    <div key={group.permission_group_id} className="p-4 bg-gray-50 rounded-xl border flex flex-col gap-1">
-                      <span className="font-bold text-[#094C81]">{group.name}</span>
-                      <span className="text-xs text-gray-500">{group.description || "No description provided"}</span>
+                    <div key={group.permission_group_id} className="p-4 bg-[#07101E] rounded-xl border border-[rgba(212,175,55,0.2)] flex flex-col gap-1">
+                      <span className="font-bold text-golden-classic">{group.name}</span>
+                      <span className="text-xs text-[#9CA3AF]">{group.description || "No description provided"}</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-gray-500 italic col-span-2">No permission groups assigned.</p>
+                  <p className="text-sm text-[#9CA3AF] italic col-span-2">No permission groups assigned.</p>
                 )}
               </div>
             </CardContent>
           </Card>
 
           {/* Activity Info */}
-          <Card>
+          <Card className="border border-[rgba(212,175,55,0.25)] bg-[#0D1829] text-white shadow-xl rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2 text-[#094C81]">
+              <CardTitle className="text-lg flex items-center gap-2 text-golden-classic">
                 <Calendar className="h-5 w-5" /> System Activity
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">
                   Last Login
                 </p>
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-medium text-white">
                   {user.last_login_at ? new Date(user.last_login_at).toLocaleString() : "Never logged in"}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">
                   Password Last Changed
                 </p>
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-medium text-white">
                   {user.password_changed_at ? new Date(user.password_changed_at).toLocaleString() : "Never changed"}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">
                   Force Password Reset on Next Login
                 </p>
                 <Badge variant={user.is_first_logged_in ? "destructive" : "outline"} className="mt-1">

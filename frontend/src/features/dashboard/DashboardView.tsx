@@ -126,7 +126,7 @@ function SectionHeading({
           {title}
         </h2>
         {description && (
-          <p className="text-sm text-amber-100/70 font-medium">{description}</p>
+          <p className="text-sm text-[#D1D5DB] font-medium">{description}</p>
         )}
       </div>
     </div>
@@ -199,7 +199,7 @@ function LeaderboardCard({
                   >
                     {index + 1}
                   </span>
-                  <span className="truncate text-sm font-medium text-amber-100 group-hover:text-golden-classic transition-colors">{u.full_name}</span>
+                  <span className="truncate text-sm font-medium text-white group-hover:text-golden-classic transition-colors">{u.full_name}</span>
                 </div>
                 <span
                   className={cn(
@@ -406,7 +406,7 @@ export function DashboardView() {
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-golden-classic md:text-3xl">
                 {dashboardTitle}
               </h1>
-              <p className="mt-2 text-sm text-amber-100/90 font-medium md:text-base leading-relaxed">
+              <p className="mt-2 text-sm text-[#D1D5DB] font-medium md:text-base leading-relaxed">
                 {analyticsDescription}
               </p>
             </div>
@@ -626,7 +626,7 @@ export function DashboardView() {
                 <p className="mt-2 text-2xl font-bold tabular-nums text-golden-classic">
                   {fmt(m.value)}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-amber-100">
+                <p className="mt-1 text-sm font-semibold text-white">
                   {m.pct}%
                 </p>
               </div>

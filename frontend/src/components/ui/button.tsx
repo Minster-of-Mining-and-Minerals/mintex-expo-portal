@@ -9,16 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-golden-classic text-black hover:bg-golden-soft hover:text-black shadow-sm font-medium",
+        default:
+          "bg-gradient-to-r from-[#D4AF37] to-[#C5A028] text-white hover:from-[#C5A028] hover:to-[#A88419] shadow-md border border-[rgba(212,175,55,0.4)] font-semibold transition-all hover:text-white",
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500/30 font-semibold shadow-sm",
         outline:
-          "border border-white/20 bg-white/5 text-white/80 shadow-sm hover:bg-white/10 hover:border-white/30 hover:text-white",
+          "border border-[rgba(212,175,55,0.35)] bg-[#0A1628]/80 text-white shadow-sm hover:bg-[rgba(212,175,55,0.15)] hover:border-[#D4AF37] hover:text-white",
         secondary:
-          "bg-white/10 text-white hover:bg-white/15",
+          "bg-[#132238] border border-[rgba(212,175,55,0.25)] text-white hover:bg-[#1C3252] hover:text-white",
         ghost:
-          "text-white/80 hover:bg-white/10 hover:text-white",
-        link: "text-golden-classic underline-offset-4 hover:underline",
+          "text-[#D1D5DB] hover:bg-[rgba(212,175,55,0.15)] hover:text-white",
+        link: "text-[#F0D77A] underline-offset-4 hover:underline hover:text-[#D4AF37]",
       },
       size: {
         default: "h-9 px-4 py-2",

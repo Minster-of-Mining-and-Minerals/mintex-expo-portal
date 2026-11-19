@@ -77,20 +77,20 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
   });
 
   return (
-    <div className=" p-6 border rounded-lg w-full bg-white shadow">
+    <div className="p-6 border border-[rgba(212,175,55,0.25)] rounded-2xl w-full bg-[#0D1829] shadow-xl text-white">
       <div className="space-y-6 w-full">
         {/* Page Header - Single Line Layout */}
-        <div className="flex flex-col w-full bg lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex flex-col w-full lg:flex-row lg:items-center lg:justify-between gap-4">
           {/* Left side - Title and Description */}
           {title && description && (
             <div>
               {title && (
-                <h1 className="text-xl font-semibold text-[#073954]">
+                <h1 className="text-xl font-bold text-white tracking-tight">
                   {title}
                 </h1>
               )}
               {description && (
-                <p className="text-gray-500 text-base">{description}</p>
+                <p className="text-[#9CA3AF] text-sm mt-0.5">{description}</p>
               )}
             </div>
           )}
@@ -120,12 +120,12 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
           <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
               <Input
                 placeholder="Search..."
                 value={localSearch}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-10 w-64"
+                className="pl-10 w-64 bg-[#07101E] border-[rgba(212,175,55,0.3)] text-white placeholder:text-[#9CA3AF] focus-visible:border-[#D4AF37]"
               />
             </div>
             {showToggleHierarchyNode && (
@@ -135,19 +135,19 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
                   setToggleHierarchyNode?.(value === "hierarchy" ? true : false)
                 }
               >
-                <SelectTrigger className="w-40 bg-white text-gray-700 border-gray-300 focus:ring-0">
+                <SelectTrigger className="w-40 bg-[#07101E] text-white border-[rgba(212,175,55,0.3)] focus:ring-0">
                   <SelectValue placeholder="Hierarchy View" />
                 </SelectTrigger>
-                <SelectContent className="bg-white">
+                <SelectContent className="bg-[#0D1829] border border-[rgba(212,175,55,0.3)] text-white">
                   <SelectItem
                     value="list"
-                    className="text-gray-700 hover:bg-gray-200"
+                    className="text-white hover:bg-[rgba(212,175,55,0.2)] hover:text-white"
                   >
                     List View
                   </SelectItem>
                   <SelectItem
                     value="hierarchy"
-                    className="text-gray-700 hover:bg-gray-200"
+                    className="text-white hover:bg-[rgba(212,175,55,0.2)] hover:text-white"
                   >
                     Hierarchy View
                   </SelectItem>
@@ -189,7 +189,7 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
         </div>
 
         {/* Main Content */}
-        <div className="bg-white">{children}</div>
+        <div className="w-full bg-transparent">{children}</div>
       </div>
     </div>
   );

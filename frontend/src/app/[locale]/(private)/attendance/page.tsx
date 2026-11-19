@@ -540,13 +540,13 @@ export default function AttendancePage() {
 
         {/* TAB 2: DIGITAL PASSES DIRECTORY */}
         {activeTab === "passes" && (
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-md space-y-4">
+          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl p-6 shadow-xl space-y-4 text-white">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                <h3 className="text-base font-bold text-white">
                   Issued Digital Event Passes
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#9CA3AF]">
                   Manage digital badges with unique encrypted QR codes for all approved visitors, exhibitors, and sponsors.
                 </p>
               </div>
@@ -664,12 +664,12 @@ export default function AttendancePage() {
 
         {/* TAB 4: AUDIT LOGS */}
         {activeTab === "logs" && (
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-md space-y-4">
+          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl p-6 shadow-xl space-y-4 text-white">
             <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+              <h3 className="text-base font-bold text-white">
                 Live Gate Check-in & Check-out Audit Logs
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-[#9CA3AF]">
                 Detailed chronological log of gate scans, verification timestamps, and gate entrance positions.
               </p>
             </div>

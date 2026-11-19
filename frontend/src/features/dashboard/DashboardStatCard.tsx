@@ -127,7 +127,7 @@ export function DashboardStatCard({
       />
       <div className="relative flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[12px] font-semibold uppercase tracking-wider text-amber-200/90 leading-tight group-hover:text-golden-classic transition-colors">
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-white leading-tight group-hover:text-golden-classic transition-colors">
             {title}
           </p>
           <div
@@ -149,7 +149,7 @@ export function DashboardStatCard({
           {value}
         </p>
         {subtitle && (
-          <p className="text-xs text-amber-100/70 font-medium">{subtitle}</p>
+          <p className="text-xs text-[#D1D5DB] font-medium">{subtitle}</p>
         )}
       </div>
     </div>

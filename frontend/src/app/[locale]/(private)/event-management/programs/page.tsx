@@ -632,17 +632,17 @@ export default function AdminDailyProgramsPage() {
 
             {/* Speakers multi-select */}
             <div className="space-y-1">
-              <Label>Assigned Speakers</Label>
-              <div className="border rounded-lg p-2 max-h-36 overflow-y-auto space-y-1.5 bg-gray-50">
+              <Label className="text-[#F0D77A] font-semibold text-xs">Assigned Speakers</Label>
+              <div className="border border-[rgba(212,175,55,0.25)] rounded-lg p-2 max-h-36 overflow-y-auto space-y-1.5 bg-[#07101E]">
                 {speakers.length === 0 ? (
-                  <div className="text-xs text-gray-500 italic p-1">No speakers available. Add speakers in Speakers section.</div>
+                  <div className="text-xs text-[#9CA3AF] italic p-1">No speakers available. Add speakers in Speakers section.</div>
                 ) : (
                   speakers.map((spk) => {
                     const isSelected = formData.selectedSpeakerIds.includes(spk.id);
                     return (
                       <label
                         key={spk.id}
-                        className="flex items-center gap-2 p-1.5 rounded hover:bg-white text-xs cursor-pointer"
+                        className="flex items-center gap-2 p-1.5 rounded hover:bg-[rgba(212,175,55,0.15)] text-xs text-[#D1D5DB] cursor-pointer"
                       >
                         <input
                           type="checkbox"

@@ -24,8 +24,8 @@ import { Button } from "@/components/ui/button";
 
 const filterLabelClass = (field: FilterField) =>
   cn(
-    "text-xs font-medium uppercase tracking-wide",
-    field.labelClassName ?? "text-golden-dark"
+    "text-xs font-semibold uppercase tracking-wider text-golden-classic",
+    field.labelClassName
   );
 
 interface FilterDrawerProps {
@@ -443,7 +443,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="p-4"
+        className="p-5 bg-[#0D1829] border border-[rgba(212,175,55,0.35)] text-white shadow-2xl rounded-2xl"
         align="end"
         style={{
           width: `${320 * columnsPerRow}px`, // 320px base width * column count

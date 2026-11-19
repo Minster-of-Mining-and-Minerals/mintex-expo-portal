@@ -422,20 +422,20 @@ export default function AdminCompanyShowcasePage() {
 
                 <div className="space-y-2">
                   {(!selectedProfile.products || selectedProfile.products.length === 0) ? (
-                    <div className="p-6 text-center text-xs text-gray-400 italic border rounded-lg">
+                    <div className="p-6 text-center text-xs text-[#9CA3AF] italic border border-dashed border-[rgba(212,175,55,0.25)] rounded-xl">
                       No promoted products added yet. Click &quot;Add Product&quot; above.
                     </div>
                   ) : (
                     selectedProfile.products.map((prod) => (
-                      <div key={prod.id} className="p-3 border rounded-lg bg-white flex justify-between items-start">
+                      <div key={prod.id} className="p-3 border border-[rgba(212,175,55,0.25)] rounded-xl bg-[#07101E] text-white flex justify-between items-start">
                         <div>
-                          <div className="font-bold text-sm text-gray-900">{prod.name}</div>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                          <div className="font-bold text-sm text-white">{prod.name}</div>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[rgba(212,175,55,0.15)] text-[#F0D77A] border border-[rgba(212,175,55,0.3)]">
                             {prod.category}
                           </span>
-                          <p className="text-xs text-gray-600 mt-1">{prod.description}</p>
+                          <p className="text-xs text-[#9CA3AF] mt-1">{prod.description}</p>
                         </div>
-                        <Badge variant="outline" className="text-emerald-700 border-emerald-300 text-[10px]">
+                        <Badge variant="outline" className="text-emerald-300 border-emerald-500/30 bg-emerald-500/10 text-[10px]">
                           Approved
                         </Badge>
                       </div>
@@ -542,16 +542,16 @@ export default function AdminCompanyShowcasePage() {
 
                 <div className="space-y-2">
                   {(!selectedProfile.activities || selectedProfile.activities.length === 0) ? (
-                    <div className="p-6 text-center text-xs text-gray-400 italic border rounded-lg">
+                    <div className="p-6 text-center text-xs text-[#9CA3AF] italic border border-dashed border-[rgba(212,175,55,0.25)] rounded-xl">
                       No scheduled presentations yet. Click &quot;Schedule Activity&quot; above.
                     </div>
                   ) : (
                     selectedProfile.activities.map((act) => (
-                      <div key={act.id} className="p-3 border rounded-lg bg-white flex justify-between items-center">
+                      <div key={act.id} className="p-3 border border-[rgba(212,175,55,0.25)] rounded-xl bg-[#07101E] text-white flex justify-between items-center">
                         <div className="space-y-1">
-                          <div className="font-bold text-sm text-gray-900">{act.title}</div>
-                          <div className="text-xs text-gray-500 flex items-center gap-2">
-                            <span className="flex items-center gap-1 font-semibold text-[#b88f14]">
+                          <div className="font-bold text-sm text-white">{act.title}</div>
+                          <div className="text-xs text-[#9CA3AF] flex items-center gap-2">
+                            <span className="flex items-center gap-1 font-semibold text-[#F0D77A]">
                               <Clock className="w-3 h-3" />
                               {act.start_time} – {act.end_time}
                             </span>
@@ -561,7 +561,7 @@ export default function AdminCompanyShowcasePage() {
                             <span>{act.day?.title || "Event Day"}</span>
                           </div>
                         </div>
-                        <Badge variant="outline" className="border-blue-300 text-blue-700 bg-blue-50 text-[10px]">
+                        <Badge variant="outline" className="border-blue-500/30 text-blue-300 bg-blue-500/10 text-[10px]">
                           Scheduled
                         </Badge>
                       </div>

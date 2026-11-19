@@ -51,10 +51,10 @@ const attendancePieConfig = {
 
 const tooltipStyle = {
   borderRadius: "12px",
-  border: "1px solid rgba(255, 255, 255, 0.15)",
-  background: "#0D1F3C",
+  border: "1px solid rgba(212, 175, 55, 0.35)",
+  background: "#0D1829",
   color: "#ffffff",
-  boxShadow: "0 10px 40px -10px rgba(0, 0, 0, 0.5)",
+  boxShadow: "0 10px 40px -10px rgba(0, 0, 0, 0.7)",
   fontSize: "12px",
 };
 
@@ -134,13 +134,13 @@ export function ScheduleStatusBarChart({
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 12, fill: "rgba(255, 255, 255, 0.5)" }}
+            tick={{ fontSize: 12, fill: "#D1D5DB" }}
             tickLine={false}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.1)" }}
+            axisLine={{ stroke: "rgba(212, 175, 55, 0.25)" }}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "rgba(255, 255, 255, 0.5)" }}
+            tick={{ fontSize: 12, fill: "#D1D5DB" }}
             tickLine={false}
             axisLine={false}
           />
@@ -221,12 +221,12 @@ export function AttendanceTrendChart({
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" vertical={false} />
           <XAxis
             dataKey="periodLabel"
-            tick={{ fontSize: 11, fill: "rgba(255, 255, 255, 0.5)" }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.1)" }}
+            tick={{ fontSize: 11, fill: "#D1D5DB" }}
+            axisLine={{ stroke: "rgba(212, 175, 55, 0.25)" }}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "rgba(255, 255, 255, 0.5)" }}
+            tick={{ fontSize: 12, fill: "#D1D5DB" }}
             axisLine={false}
           />
           <Tooltip contentStyle={tooltipStyle} />
@@ -286,12 +286,12 @@ export function EventsOverTimeChart({
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" vertical={false} />
           <XAxis
             dataKey="periodLabel"
-            tick={{ fontSize: 11, fill: "rgba(255, 255, 255, 0.5)" }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.1)" }}
+            tick={{ fontSize: 11, fill: "#D1D5DB" }}
+            axisLine={{ stroke: "rgba(212, 175, 55, 0.25)" }}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "rgba(255, 255, 255, 0.5)" }}
+            tick={{ fontSize: 12, fill: "#D1D5DB" }}
             axisLine={false}
           />
           <Tooltip contentStyle={tooltipStyle} />

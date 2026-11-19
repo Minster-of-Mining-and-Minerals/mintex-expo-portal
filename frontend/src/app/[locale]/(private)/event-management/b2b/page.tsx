@@ -255,13 +255,13 @@ export default function B2BMatchmakingPage() {
         </div>
 
         {/* Filters and DataTable */}
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-md space-y-4">
+        <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl p-6 shadow-xl space-y-4 text-white">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+              <h3 className="text-base font-bold text-white">
                 B2B Meetings Registry
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-[#9CA3AF]">
                 Filter and oversee business matchmaking appointments scheduled during the expo.
               </p>
             </div>

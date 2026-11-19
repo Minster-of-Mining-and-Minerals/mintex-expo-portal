@@ -433,15 +433,15 @@ export default function AdminExhibitionPage() {
 
         {/* TAB 1: VISUAL INTERACTIVE FLOOR GRID */}
         <TabsContent value="grid">
-          <div className="bg-white border rounded-xl p-6 shadow-sm space-y-6">
+          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl p-6 shadow-xl space-y-6 text-white">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-gray-900 text-lg">Interactive Exhibition Floor Map</h3>
-                <p className="text-xs text-gray-500">
+                <h3 className="font-bold text-white text-lg">Interactive Exhibition Floor Map</h3>
+                <p className="text-xs text-[#9CA3AF]">
                   Click on an available booth (green) to immediately allocate it to an approved exhibitor company.
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs font-semibold">
+              <div className="flex items-center gap-4 text-xs font-semibold text-[#D1D5DB]">
                 <span className="flex items-center gap-1.5">
                   <span className="w-3 h-3 rounded-full bg-emerald-500" /> Available
                 </span>
@@ -455,7 +455,7 @@ export default function AdminExhibitionPage() {
             </div>
 
             {/* Floor Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 pt-4 border-t">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 pt-4 border-t border-[rgba(212,175,55,0.2)]">
               {slots.map((slot) => {
                 const isAllocated = slot.status === "ALLOCATED";
                 const isAvailable = slot.status === "AVAILABLE";

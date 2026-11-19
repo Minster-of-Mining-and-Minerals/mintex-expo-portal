@@ -427,7 +427,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="p-4"
+        className="p-5 bg-[#0D1829] border border-[rgba(212,175,55,0.35)] text-white shadow-2xl rounded-2xl"
         align="end"
         style={{
           width: `${320 * columnsPerRow}px`, // 320px base width * column count
@@ -435,7 +435,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-900">
+            <h3 className="text-sm font-semibold text-white">
               Filters
             </h3>
           </div>
