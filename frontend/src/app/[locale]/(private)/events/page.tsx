@@ -1,10 +1,5 @@
-import React from "react";
-import { EventManagement } from "@/features/event-management/EventManagement";
+import AdminEventsPage from "../event-management/events/page";
 
 export default function EventsPage() {
-  return (
-    <div className="mx-auto py-6">
-      <EventManagement />
-    </div>
-  );
+  return <AdminEventsPage />;
 }

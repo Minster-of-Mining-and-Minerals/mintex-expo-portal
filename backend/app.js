@@ -223,6 +223,14 @@ app.use("/api/public/sponsorship", require("./routers/sponsorship/publicSponsors
 app.use("/api/admin/sponsorship-levels", require("./routers/sponsorship/sponsorshipLevelRoutes"));
 app.use("/api/admin/sponsorship-applications", require("./routers/sponsorship/sponsorshipApplicationRoutes"));
 
+// ================== Comprehensive Event Management System Routes =====================
+app.use("/api/public/event-portal", require("./routers/event/publicEventRoutes"));
+app.use("/api/admin/event-editions", require("./routers/event/eventEditionRoutes"));
+app.use("/api/admin/event-programs", require("./routers/event/eventProgramRoutes"));
+app.use("/api/admin/speakers", require("./routers/event/speakerRoutes"));
+app.use("/api/admin/exhibition", require("./routers/event/exhibitionRoutes"));
+app.use("/api/admin/company-showcase", require("./routers/event/companyShowcaseRoutes"));
+
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);
 app.use("/api/system-branding", systemBrandingRoutes);

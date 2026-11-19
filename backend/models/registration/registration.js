@@ -43,6 +43,16 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "registration_id",
         as: "files",
       });
+
+      Registration.hasOne(models.CompanyExhibitionAllocation, {
+        foreignKey: "registration_id",
+        as: "exhibitionAllocation",
+      });
+
+      Registration.hasOne(models.CompanyExhibitionProfile, {
+        foreignKey: "registration_id",
+        as: "exhibitionProfile",
+      });
     }
   }
 

@@ -21,15 +21,26 @@ export const PUBLIC_EXACT_ROUTES = new Set([
   "/register",
   "/sponsor-registration",
   "/reserve",
+  "/speakers",
+  "/exhibitors",
+  "/event",
+  "/events",
 ]);
 
 /** Prefixes for dynamic public pages, e.g. `/event-card/:token`. */
-export const PUBLIC_ROUTE_PREFIXES = ["/event-card", "/gallery", "/register"] as const;
+export const PUBLIC_ROUTE_PREFIXES = ["/event-card", "/gallery", "/register", "/exhibitors", "/speakers", "/events"] as const;
 
 /** RTK Query endpoint names that must not send Authorization headers. */
 export const PUBLIC_API_ENDPOINTS = new Set([
   "getParticipantByToken",
   "getPublicEventsCatalog",
+  "getPublicEventOverview",
+  "getPublicEventDays",
+  "getPublicDailySchedule",
+  "getPublicSpeakers",
+  "getPublicSpeakerBySlug",
+  "getPublicExhibitors",
+  "getPublicExhibitorBySlug",
 
   "getPublicPortalConfig",
   "getPastRegistrationConfig",

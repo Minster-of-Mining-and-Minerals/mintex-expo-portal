@@ -41,22 +41,48 @@ export const NAVIGATION: NavItem[] = [
     anyPermissions: ["DASHBOARD:VIEW"],
   },
   {
-    title: "Events",
-    url: "/events",
-    icon: ListTree,
-    anyPermissions: ["EVENTS:READ"],
-  },
-  {
-    title: "Schedules",
-    url: "/schedules",
+    title: "Event Management",
+    url: "/event-management/events",
     icon: Calendar,
-    anyPermissions: ["EVENTS:READ", "EVENT_SCHEDULES:READ"],
-  },
-  {
-    title: "Attendance",
-    url: "/attendance",
-    icon: UsersRound,
-    anyPermissions: ["EVENTS:READ", "EVENT_PARTICIPANTS:READ", "EVENT_ATTENDANCE:READ"],
+    anyPermissions: ["EVENTS:READ", "EVENTS:VIEW"],
+    children: [
+      {
+        title: "Events",
+        url: "/event-management/events",
+        icon: ListTree,
+        anyPermissions: ["EVENTS:READ", "EVENTS:VIEW"],
+      },
+      {
+        title: "Daily Programs",
+        url: "/event-management/programs",
+        icon: Calendar,
+        anyPermissions: ["EVENTS:READ", "EVENT_PROGRAMS:VIEW"],
+      },
+      {
+        title: "Speakers & Participants",
+        url: "/event-management/speakers",
+        icon: UsersRound,
+        anyPermissions: ["EVENTS:READ", "SPEAKERS:VIEW"],
+      },
+      {
+        title: "Exhibition Spaces",
+        url: "/event-management/exhibition",
+        icon: Building2,
+        anyPermissions: ["EVENTS:READ", "EXHIBITION:VIEW"],
+      },
+      {
+        title: "Company Showcases",
+        url: "/event-management/companies",
+        icon: ClipboardList,
+        anyPermissions: ["EVENTS:READ", "COMPANY_SHOWCASE:VIEW"],
+      },
+      {
+        title: "Attendance & Check-In",
+        url: "/attendance",
+        icon: UsersRound,
+        anyPermissions: ["EVENTS:READ", "EVENT_PARTICIPANTS:READ", "EVENT_ATTENDANCE:READ"],
+      },
+    ],
   },
   {
     title: "Registration Management",

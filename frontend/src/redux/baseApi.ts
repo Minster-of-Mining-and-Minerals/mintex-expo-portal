@@ -72,6 +72,13 @@ export const baseApi = createApi({
     "RegistrationSubmissions",
     "SponsorshipLevels",
     "SponsorshipApplications",
+    "EventEditions",
+    "EventPrograms",
+    "ProgramCategories",
+    "Speakers",
+    "ExhibitionAreas",
+    "ExhibitionSlots",
+    "CompanyShowcases",
   ],
   endpoints: () => ({}),
 });
