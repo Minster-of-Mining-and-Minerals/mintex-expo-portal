@@ -71,3 +71,4 @@ module.exports = (sequelize, DataTypes) => {
 
   return EventDay;
 };
+

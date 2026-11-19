@@ -14,3 +14,4 @@ router.get("/exhibitors", controller.getPublicExhibitors);
 router.get("/exhibitors/:slug", controller.getPublicExhibitorBySlug);
 
 module.exports = router;
+

@@ -117,3 +117,4 @@ module.exports = (sequelize, DataTypes) => {
 
   return ExhibitionSlot;
 };
+

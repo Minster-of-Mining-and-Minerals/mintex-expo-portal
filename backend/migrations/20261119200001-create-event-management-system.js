@@ -1144,3 +1144,4 @@ module.exports = {
     await queryInterface.dropTable("event_days");
   },
 };
+

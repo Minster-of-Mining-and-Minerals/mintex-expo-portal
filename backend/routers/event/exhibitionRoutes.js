@@ -22,3 +22,4 @@ router.post("/allocate", checkPermission("exhibition", "allocate"), controller.a
 router.post("/release", checkPermission("exhibition", "allocate"), controller.releaseSlot);
 
 module.exports = router;
+

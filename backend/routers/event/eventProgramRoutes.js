@@ -25,3 +25,4 @@ router.put("/:id", checkPermission("event_programs", "update"), controller.updat
 router.delete("/:id", checkPermission("event_programs", "delete"), controller.deleteProgram);
 
 module.exports = router;
+

@@ -8,34 +8,67 @@ SERVER_PASS = 'mom_server'
 REMOTE_BASE = '/home/server-mom/Projects/mintex-expo-portal'
 
 CHANGED_FILES = [
+    # Core backend
     'backend/app.js',
-    'backend/controllers/registration/publicRegistrationController.js',
-    'backend/controllers/sponsorship/publicSponsorshipController.js',
-    'backend/controllers/sponsorship/sponsorshipLevelController.js',
-    'backend/controllers/sponsorship/sponsorshipApplicationController.js',
-    'backend/migrations/20261119100001-create-sponsorship-system.js',
+    'backend/migrations/20261119200001-create-event-management-system.js',
+    
+    # Event Models
+    'backend/models/event/event.js',
+    'backend/models/event/eventDay.js',
+    'backend/models/event/programCategory.js',
+    'backend/models/event/eventVenue.js',
+    'backend/models/event/speaker.js',
+    'backend/models/event/eventProgram.js',
+    'backend/models/event/programSpeaker.js',
+    'backend/models/event/exhibitionArea.js',
+    'backend/models/event/exhibitionSlot.js',
+    'backend/models/event/companyExhibitionAllocation.js',
+    'backend/models/event/companyExhibitionProfile.js',
+    'backend/models/event/companyPromotedProduct.js',
+    'backend/models/event/companyEventActivity.js',
     'backend/models/registration/registration.js',
-    'backend/models/sponsorship/sponsorshipLevel.js',
-    'backend/models/sponsorship/sponsorshipBenefit.js',
-    'backend/models/sponsorship/sponsorshipPayment.js',
-    'backend/routers/sponsorship/publicSponsorshipRoutes.js',
-    'backend/routers/sponsorship/sponsorshipLevelRoutes.js',
-    'backend/routers/sponsorship/sponsorshipApplicationRoutes.js',
-    'backend/scripts/seedSponsorshipData.js',
-    'backend/scripts/seedRegistrationData.js',
-    'backend/scripts/testSponsorshipE2E.js',
-    'frontend/src/app/[locale]/(private)/sponsorship/levels/page.tsx',
-    'frontend/src/app/[locale]/(private)/sponsorship/applications/page.tsx',
-    'frontend/src/app/[locale]/(public)/sponsor/page.tsx',
-    'frontend/src/app/[locale]/(public)/sponsor-registration/page.tsx',
-    'frontend/src/app/[locale]/(public)/register/page.tsx',
-    'frontend/src/components/registration/DynamicFormRenderer.tsx',
+
+    # Event Controllers
+    'backend/controllers/event/eventEditionController.js',
+    'backend/controllers/event/eventProgramController.js',
+    'backend/controllers/event/speakerController.js',
+    'backend/controllers/event/exhibitionController.js',
+    'backend/controllers/event/companyShowcaseController.js',
+    'backend/controllers/event/publicEventController.js',
+
+    # Event Routers
+    'backend/routers/event/eventEditionRoutes.js',
+    'backend/routers/event/eventProgramRoutes.js',
+    'backend/routers/event/speakerRoutes.js',
+    'backend/routers/event/exhibitionRoutes.js',
+    'backend/routers/event/companyShowcaseRoutes.js',
+    'backend/routers/event/publicEventRoutes.js',
+
+    # Scripts
+    'backend/scripts/seedEventManagementData.js',
+    'backend/scripts/testEventManagementE2E.js',
+
+    # Frontend Redux & Config
+    'frontend/src/redux/baseApi.ts',
+    'frontend/src/redux/types/eventManagement.ts',
+    'frontend/src/redux/api/eventManagementApi.ts',
     'frontend/src/lib/publicRoutes.ts',
     'frontend/src/navigation.config.ts',
-    'frontend/src/redux/api/registrationApi.ts',
-    'frontend/src/redux/api/sponsorshipApi.ts',
-    'frontend/src/redux/baseApi.ts',
-    'frontend/src/redux/types/sponsorship.ts',
+
+    # Frontend Public Pages
+    'frontend/src/app/[locale]/(public)/event/page.tsx',
+    'frontend/src/app/[locale]/(public)/events/page.tsx',
+    'frontend/src/app/[locale]/(public)/speakers/page.tsx',
+    'frontend/src/app/[locale]/(public)/exhibitors/page.tsx',
+
+    # Frontend Admin Pages
+    'frontend/src/app/[locale]/(private)/event-management/events/page.tsx',
+    'frontend/src/app/[locale]/(private)/event-management/programs/page.tsx',
+    'frontend/src/app/[locale]/(private)/event-management/speakers/page.tsx',
+    'frontend/src/app/[locale]/(private)/event-management/exhibition/page.tsx',
+    'frontend/src/app/[locale]/(private)/event-management/companies/page.tsx',
+    'frontend/src/app/[locale]/(private)/events/page.tsx',
+    'frontend/src/app/[locale]/(private)/schedules/page.tsx',
 ]
 
 def ensure_remote_dir(sftp, remote_dir):
@@ -56,7 +89,7 @@ def main():
 
     sftp = ssh.open_sftp()
 
-    print("\nUploading new & changed sponsorship files via SFTP...")
+    print("\nUploading Event Management system files via SFTP...")
     for rel_path in CHANGED_FILES:
         local_path = os.path.normpath(os.path.join(os.getcwd(), rel_path))
         remote_path = f"{REMOTE_BASE}/{rel_path.replace(os.sep, '/')}"
@@ -69,8 +102,8 @@ def main():
     sftp.close()
     print("All files uploaded successfully.")
 
-    # Run database migration inside the running backend container
-    print("\nRunning database migration inside mintex-expo-backend container...")
+    # 1. Run database migration inside the running backend container
+    print("\n[Step 1] Running database migration inside mintex-expo-backend container...")
     migrate_cmd = 'docker exec mintex-expo-backend npx sequelize-cli db:migrate'
     stdin, stdout, stderr = ssh.exec_command(migrate_cmd)
     print(stdout.read().decode('utf-8', errors='replace'))
@@ -78,29 +111,22 @@ def main():
     if err:
         print("[MIGRATE STDERR]", err)
 
-    # Run dynamic sponsorship seed & E2E tests
-    print("\nExecuting testSponsorshipE2E.js inside mintex-expo-backend container...")
-    test_cmd = 'docker exec mintex-expo-backend node scripts/testSponsorshipE2E.js'
-    stdin, stdout, stderr = ssh.exec_command(test_cmd)
-    print(stdout.read().decode('utf-8', errors='replace'))
-    err_test = stderr.read().decode('utf-8', errors='replace')
-    if err_test:
-        print("[TEST STDERR]", err_test)
-
-    # Rebuild containers
-    print("\nRebuilding backend and frontend Docker containers...")
+    # 2. Rebuild backend and frontend Docker containers
+    print("\n[Step 2] Rebuilding backend and frontend Docker containers...")
     build_cmd = f"cd {REMOTE_BASE} && docker compose build backend frontend"
     stdin, stdout, stderr = ssh.exec_command(build_cmd, get_pty=True)
     for line in iter(stdout.readline, ""):
         print(line, end="")
 
-    print("\nRecreating backend and frontend containers...")
+    # 3. Recreate containers
+    print("\n[Step 3] Recreating backend and frontend containers...")
     up_cmd = f"cd {REMOTE_BASE} && docker compose up -d --force-recreate backend frontend"
     stdin, stdout, stderr = ssh.exec_command(up_cmd, get_pty=True)
     for line in iter(stdout.readline, ""):
         print(line, end="")
 
-    print("\nRestarting Nginx to refresh reverse proxy routing...")
+    # 4. Restart Nginx
+    print("\n[Step 4] Restarting Nginx reverse proxy...")
     nginx_cmd = "docker restart mintex-expo-nginx"
     stdin, stdout, stderr = ssh.exec_command(nginx_cmd, get_pty=True)
     for line in iter(stdout.readline, ""):
@@ -109,6 +135,23 @@ def main():
     print("\nWaiting 15 seconds for services to become healthy...")
     time.sleep(15)
 
+    # 5. Execute seed & E2E tests inside newly rebuilt backend container
+    print("\n[Step 5] Seeding Event Management data...")
+    seed_cmd = 'docker exec mintex-expo-backend node scripts/seedEventManagementData.js'
+    stdin, stdout, stderr = ssh.exec_command(seed_cmd)
+    print(stdout.read().decode('utf-8', errors='replace'))
+    err_seed = stderr.read().decode('utf-8', errors='replace')
+    if err_seed:
+        print("[SEED STDERR]", err_seed)
+
+    print("\n[Step 6] Running Automated E2E Verification (testEventManagementE2E.js)...")
+    test_cmd = 'docker exec mintex-expo-backend node scripts/testEventManagementE2E.js'
+    stdin, stdout, stderr = ssh.exec_command(test_cmd)
+    print(stdout.read().decode('utf-8', errors='replace'))
+    err_test = stderr.read().decode('utf-8', errors='replace')
+    if err_test:
+        print("[TEST STDERR]", err_test)
+
     print("\nChecking container status:")
     ps_cmd = f"cd {REMOTE_BASE} && docker compose ps"
     stdin, stdout, stderr = ssh.exec_command(ps_cmd)
@@ -116,28 +159,44 @@ def main():
 
     print("\n--- Verifying Live Endpoints ---")
     
-    print("\n[1] Public Sponsorship Levels Endpoint on Port 4004 (backend):")
-    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/sponsorship/levels')
+    print("\n[1] Public Event Overview on Port 4004 (backend):")
+    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/event-portal/overview')
     print(stdout.read().decode('utf-8', errors='replace')[:400])
 
-    print("\n[2] Public Sponsorship Gold Level Detail on Port 4004 (backend):")
-    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/sponsorship/levels/gold')
+    print("\n[2] Public Daily Programs on Port 4004 (backend):")
+    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/event-portal/schedules')
     print(stdout.read().decode('utf-8', errors='replace')[:400])
 
-    print("\n[3] Frontend Sponsorship Page on Port 3004:")
-    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/sponsor')
+    print("\n[3] Public Speakers Directory on Port 4004 (backend):")
+    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/event-portal/speakers')
+    print(stdout.read().decode('utf-8', errors='replace')[:400])
+
+    print("\n[4] Public Exhibitors Directory on Port 4004 (backend):")
+    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/event-portal/exhibitors')
+    print(stdout.read().decode('utf-8', errors='replace')[:400])
+
+    print("\n[5] Frontend Public Event Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/event')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
-    print("\n[4] Frontend Registration Page with Level Param on Port 3004:")
-    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/register?card=sponsor-registration&level=gold')
+    print("\n[6] Frontend Public Speakers Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/speakers')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
-    print("\n[5] Frontend Sponsorship Levels Admin Page on Port 3004:")
-    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/sponsorship/levels')
+    print("\n[7] Frontend Public Exhibitors Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/exhibitors')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
-    print("\n[6] Frontend Sponsorship Applications Admin Page on Port 3004:")
-    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/sponsorship/applications')
+    print("\n[8] Frontend Admin Events Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/event-management/events')
+    print(stdout.read().decode('utf-8', errors='replace')[:300])
+
+    print("\n[9] Frontend Admin Programs Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/event-management/programs')
+    print(stdout.read().decode('utf-8', errors='replace')[:300])
+
+    print("\n[10] Frontend Admin Exhibition Spaces Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/event-management/exhibition')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
     ssh.close()

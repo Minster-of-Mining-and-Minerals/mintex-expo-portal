@@ -93,3 +93,4 @@ module.exports = (sequelize, DataTypes) => {
 
   return CompanyEventActivity;
 };
+

@@ -65,3 +65,4 @@ module.exports = (sequelize, DataTypes) => {
 
   return ProgramCategory;
 };
+

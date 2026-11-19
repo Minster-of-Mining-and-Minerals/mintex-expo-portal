@@ -18,3 +18,4 @@ router.patch("/:id/status", checkPermission("events", "publish"), controller.tog
 router.put("/days/:id", checkPermission("event_days", "manage"), controller.updateEventDay);
 
 module.exports = router;
+

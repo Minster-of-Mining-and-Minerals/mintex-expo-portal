@@ -14,3 +14,4 @@ router.post("/products", checkPermission("company_showcase", "manage"), controll
 router.post("/activities", checkPermission("company_showcase", "manage"), controller.addActivity);
 
 module.exports = router;
+

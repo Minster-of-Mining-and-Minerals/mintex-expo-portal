@@ -14,3 +14,4 @@ router.put("/:id", checkPermission("speakers", "update"), controller.updateSpeak
 router.delete("/:id", checkPermission("speakers", "delete"), controller.deleteSpeaker);
 
 module.exports = router;
+
