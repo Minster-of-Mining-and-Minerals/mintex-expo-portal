@@ -27,6 +27,10 @@ export function isProfileRoute(pathname: string): boolean {
  */
 const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/dashboard", required: { anyPermissions: ["DASHBOARD:VIEW"] } },
+  { prefix: "/registrations/forms", required: { anyPermissions: ["REGISTRATION_FORMS:VIEW"] } },
+  { prefix: "/registrations/cards", required: { anyPermissions: ["REGISTRATION_CARDS:VIEW"] } },
+  { prefix: "/registrations/submissions", required: { anyPermissions: ["REGISTRATIONS:VIEW"] } },
+  { prefix: "/registrations", required: { anyPermissions: ["REGISTRATION_FORMS:VIEW", "REGISTRATION_CARDS:VIEW", "REGISTRATIONS:VIEW"] } },
   { prefix: "/structures", required: { anyPermissions: ["STRUCTURES:READ"] } },
   { prefix: "/events", required: { anyPermissions: ["EVENTS:READ"] } },
 

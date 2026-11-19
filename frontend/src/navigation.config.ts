@@ -44,6 +44,36 @@ export const NAVIGATION: NavItem[] = [
     icon: ListTree,
     anyPermissions: ["EVENTS:READ"],
   },
+  {
+    title: "Registration Management",
+    url: "/registrations/forms",
+    icon: ClipboardList,
+    anyPermissions: [
+      "REGISTRATION_FORMS:VIEW",
+      "REGISTRATION_CARDS:VIEW",
+      "REGISTRATIONS:VIEW",
+    ],
+    children: [
+      {
+        title: "Registration Forms",
+        url: "/registrations/forms",
+        icon: FileText,
+        anyPermissions: ["REGISTRATION_FORMS:VIEW"],
+      },
+      {
+        title: "Registration Cards",
+        url: "/registrations/cards",
+        icon: ListChecks,
+        anyPermissions: ["REGISTRATION_CARDS:VIEW"],
+      },
+      {
+        title: "Submitted Registrations",
+        url: "/registrations/submissions",
+        icon: ClipboardList,
+        anyPermissions: ["REGISTRATIONS:VIEW"],
+      },
+    ],
+  },
 
   {
     title: "Branding",

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+// Font configuration: font-sans fallback
+const inter = {
+  variable: "font-sans",
+};
 import "./globals.css";
 import ReduxProvider from "@/providers/ReduxProvider";
 import "react-toastify/dist/ReactToastify.css";
@@ -19,10 +22,6 @@ type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 };
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 import { DASHBOARD_PRODUCT_NAME_EN } from "@/lib/organizationBranding";
 

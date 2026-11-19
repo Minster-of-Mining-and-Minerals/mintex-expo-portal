@@ -3,11 +3,16 @@
 import { useState, useEffect } from "react";
 import PublicHeader from "@/components/layout/public-header";
 import { Link } from "@/i18n/navigation";
+import { useGetPublicRegistrationCardsQuery } from "@/redux/api/registrationApi";
+import { DynamicIcon } from "@/components/registration/DynamicIcon";
+import { Loader2 } from "lucide-react";
 
-// ─── Section: Countdown ──────────────────────────────────────────────────────
+// ─── Section: Countdown & Registration Cards ──────────────────────────────────
 function CountdownSection() {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const eventDate = "2025-11-01T00:00:00Z";
+
+  const { data: publicCards = [], isLoading: cardsLoading } = useGetPublicRegistrationCardsQuery();
 
   useEffect(() => {
     const target = new Date(eventDate).getTime();
@@ -57,23 +62,72 @@ function CountdownSection() {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 z-20 w-[90%] sm:w-auto mt-4">
-          {[
-            { title: "Register", detail: "Be part of Mintex Ethiopia 2025 — Ethiopia’s premier mining, oil, and energy exhibition.", href: "/register" },
-            { title: "Sponsor", detail: "Reserve your exhibition space or conference seat at Mintex Ethiopia 2025 today", href: "/sponsor-registration" },
-            { title: "Reserver", detail: "Reserve your exhibition space or conference seat at Mintex Ethiopia 2025 today", href: "/reserve" }
-          ].map((action, idx) => (
-            <Link key={idx} href={action.href} className="group bg-white shadow-lg px-4 sm:px-6 py-6 sm:py-8 min-w-[200px] sm:min-w-[220px] max-w-full sm:max-w-[260px] rounded flex flex-col gap-3 sm:gap-4 relative text-center sm:text-left hover:-translate-y-1 transition-transform cursor-pointer">
-              <div className="font-bold text-lg sm:text-xl text-[#2F4858] group-hover:text-[#b88f14] transition-colors">{action.title}</div>
-              <div className="text-sm sm:text-base text-gray-700 leading-relaxed">{action.detail}</div>
-              <div className="absolute top-3 sm:top-5 right-3 sm:right-5 border border-gray-700 rounded flex items-center justify-center p-1 group-hover:bg-[#b88f14] group-hover:border-[#b88f14] group-hover:text-white transition-colors">
-                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-inherit" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h10v10M7 17 17 7" />
-                </svg>
-              </div>
-            </Link>
-          ))}
-        </div>
+        {/* Dynamic Registration Cards */}
+        {cardsLoading ? (
+          <div className="flex items-center gap-2 text-white bg-black/50 px-6 py-4 rounded-xl z-20 backdrop-blur-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#b88f14]" />
+            <span className="text-sm font-medium">Loading registration options...</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 z-20 w-[90%] max-w-[1200px] mt-4">
+            {publicCards.map((card) => {
+              const isOpen = card.availability?.is_open ?? true;
+              return (
+                <Link
+                  key={card.id}
+                  href={`/register?card=${card.slug}`}
+                  className="group bg-white/95 backdrop-blur-sm shadow-xl hover:shadow-2xl px-6 py-7 rounded-2xl flex flex-col justify-between gap-4 relative text-left hover:-translate-y-1.5 transition-all duration-300 border border-white/50 cursor-pointer overflow-hidden"
+                >
+                  {/* Top indicator bar */}
+                  <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#b88f14] to-[#f5d774] opacity-80 group-hover:opacity-100 transition-opacity" />
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-[#b88f14]/10 text-[#b88f14] flex items-center justify-center group-hover:bg-[#b88f14] group-hover:text-white transition-colors">
+                        <DynamicIcon name={card.icon} className="w-5 h-5" />
+                      </div>
+
+                      {card.badge_text && (
+                        <span className="text-[11px] font-bold uppercase tracking-wider bg-gray-100 text-[#2F4858] px-2.5 py-1 rounded-full">
+                          {card.badge_text}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="font-bold text-lg text-[#2F4858] group-hover:text-[#b88f14] transition-colors leading-snug">
+                      {card.title}
+                    </div>
+
+                    <div className="text-xs sm:text-sm text-gray-600 line-clamp-3 leading-relaxed">
+                      {card.short_description}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold">
+                    <span
+                      className={`inline-flex items-center gap-1.5 ${
+                        isOpen ? "text-emerald-700" : "text-amber-700"
+                      }`}
+                    >
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          isOpen ? "bg-emerald-600" : "bg-amber-500"
+                        }`}
+                      />
+                      {card.availability?.label || "Register"}
+                    </span>
+
+                    <div className="w-7 h-7 rounded-full border border-gray-300 group-hover:border-[#b88f14] group-hover:bg-[#b88f14] group-hover:text-white flex items-center justify-center transition-all text-gray-700">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M7 7h10v10M7 17 17 7" />
+                      </svg>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

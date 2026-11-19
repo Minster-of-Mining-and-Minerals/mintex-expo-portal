@@ -212,6 +212,12 @@ app.use("/api/event-participants", eventParticipantRoute);
 app.use("/api/check-in", checkInRoute);
 app.use("/api/dashboard", dashboardRoutes);
 
+// ================== Dynamic Registration System Routes =====================
+app.use("/api/public/registration", require("./routers/registration/publicRegistrationRoutes"));
+app.use("/api/admin/registration-forms", require("./routers/registration/registrationFormRoutes"));
+app.use("/api/admin/registration-cards", require("./routers/registration/registrationCardRoutes"));
+app.use("/api/admin/registrations", require("./routers/registration/registrationSubmissionRoutes"));
+
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);
 app.use("/api/system-branding", systemBrandingRoutes);

@@ -67,6 +67,9 @@ export const baseApi = createApi({
 
     "Notification",
     "MobileApkRole",
+    "RegistrationForms",
+    "RegistrationCards",
+    "RegistrationSubmissions",
   ],
   endpoints: () => ({}),
 });
