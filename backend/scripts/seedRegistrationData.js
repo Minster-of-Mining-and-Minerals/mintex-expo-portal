@@ -515,6 +515,10 @@ async function seedRegistrationData() {
 
     await transaction.commit();
     console.log("Successfully seeded initial Dynamic Registration forms and cards!");
+
+    // Also run sponsorship seeder
+    const { seedSponsorshipData } = require("./seedSponsorshipData");
+    await seedSponsorshipData();
   } catch (error) {
     await transaction.rollback();
     console.error("Failed to seed registration data:", error);

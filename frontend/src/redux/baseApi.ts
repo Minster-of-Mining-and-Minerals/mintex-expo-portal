@@ -70,6 +70,8 @@ export const baseApi = createApi({
     "RegistrationForms",
     "RegistrationCards",
     "RegistrationSubmissions",
+    "SponsorshipLevels",
+    "SponsorshipApplications",
   ],
   endpoints: () => ({}),
 });

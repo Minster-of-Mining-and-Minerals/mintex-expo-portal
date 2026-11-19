@@ -3,70 +3,69 @@
 import { useRef } from "react";
 import PublicHeader from "@/components/layout/public-header";
 import { Link } from "@/i18n/navigation";
+import { useGetPublicSponsorshipLevelsQuery } from "@/redux/api/sponsorshipApi";
+import { DynamicIcon } from "@/components/registration/DynamicIcon";
+import { Loader2, Check, Award, AlertCircle, Sparkles } from "lucide-react";
 
 export default function SponsorPage() {
   const localCarouselRef = useRef<HTMLDivElement>(null);
   const foreignCarouselRef = useRef<HTMLDivElement>(null);
 
+  const { data: levels = [], isLoading, isError } = useGetPublicSponsorshipLevelsQuery();
+
   const scrollCarousel = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
     if (ref.current) {
-      const scrollAmount = 400; // approximately one card width
+      const scrollAmount = 400;
       ref.current.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
     }
   };
 
-  const packages = [
-    {
-      title: "Platinum",
-      price: "Premium",
-      perks: [
-        "Keynote speaking slot",
-        "Premium spot 18sqm booth",
-        "Top-tier branding",
-        "Media interviews",
-        "Naming rights",
-        "Exclusive branding",
-        "VIP access",
-        "Right of first refusal",
-        "Digital exposure",
-        "Comprehensive marketing",
-        "Post-event reporting"
-      ],
-      color: "border-[#e5e4e2] bg-gradient-to-br from-white to-[#e5e4e2]/30",
-      textColor: "text-[#2F4858]",
-      btnStyle: "border-[#2F4858] text-[#2F4858] hover:bg-[#2F4858] hover:text-white"
-    },
-    {
-      title: "Gold",
-      price: "Featured",
-      perks: [
-        "Panel sponsorship & participation",
-        "Second premium spot 18sqm booth",
-        "Prominent logo placement",
-        "Exclusive naming rights for conference track or session",
-        "Branding on event mobile app",
-        "Complimentary A5 size advertisement on the event guide publication",
-        "VIP access to exclusive networking events"
-      ],
-      color: "border-[#b88f14] bg-gradient-to-br from-white to-[#b88f14]/10",
-      textColor: "text-[#b88f14]",
-      btnStyle: "bg-[#b88f14] border-[#b88f14] text-white hover:bg-transparent hover:text-[#b88f14]"
-    },
-    {
-      title: "Silver",
-      price: "Standard",
-      perks: [
-        "18sqm booth placement on 3rd premium spot",
-        "Logo placement",
-        "Complimentary A7 size advert on the event guide publication",
-        "Exclusive invitations to networking events",
-        "Private meeting facilitation"
-      ],
-      color: "border-[#C0C0C0] bg-gradient-to-br from-white to-[#C0C0C0]/20",
-      textColor: "text-[#708090]",
-      btnStyle: "border-[#708090] text-[#708090] hover:bg-[#708090] hover:text-white"
+  // Helper for level visual styling
+  const getLevelStyling = (slug: string, isFeatured: boolean) => {
+    const s = slug.toLowerCase();
+    if (s.includes("platinum") || isFeatured) {
+      return {
+        cardBorder: "border-[#b88f14] shadow-xl hover:shadow-2xl scale-[1.02]",
+        bgGradient: "bg-gradient-to-b from-white via-amber-50/20 to-amber-100/10",
+        titleColor: "text-[#2F4858]",
+        priceColor: "text-[#b88f14]",
+        btnStyle: "bg-gradient-to-r from-[#b88f14] to-[#dfb636] text-white hover:brightness-105 shadow-md",
+        badgeBg: "bg-[#b88f14] text-white",
+        iconColor: "text-[#b88f14]",
+      };
     }
-  ];
+    if (s.includes("gold")) {
+      return {
+        cardBorder: "border-amber-300 shadow-lg hover:shadow-xl",
+        bgGradient: "bg-gradient-to-b from-white to-amber-50/30",
+        titleColor: "text-[#b88f14]",
+        priceColor: "text-[#2F4858]",
+        btnStyle: "bg-[#2F4858] text-white hover:bg-[#1e2f3a] shadow-md",
+        badgeBg: "bg-amber-100 text-[#b88f14]",
+        iconColor: "text-[#b88f14]",
+      };
+    }
+    if (s.includes("silver")) {
+      return {
+        cardBorder: "border-slate-300 shadow-md hover:shadow-lg",
+        bgGradient: "bg-gradient-to-b from-white to-slate-50",
+        titleColor: "text-slate-700",
+        priceColor: "text-slate-900",
+        btnStyle: "border-2 border-slate-700 text-slate-700 hover:bg-slate-700 hover:text-white",
+        badgeBg: "bg-slate-100 text-slate-700",
+        iconColor: "text-slate-500",
+      };
+    }
+    return {
+      cardBorder: "border-amber-700/30 shadow-md hover:shadow-lg",
+      bgGradient: "bg-gradient-to-b from-white to-orange-50/20",
+      titleColor: "text-amber-900",
+      priceColor: "text-[#2F4858]",
+      btnStyle: "border-2 border-amber-800 text-amber-800 hover:bg-amber-800 hover:text-white",
+      badgeBg: "bg-amber-50 text-amber-900",
+      iconColor: "text-amber-700",
+    };
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans relative" style={{ fontFamily: "Poppins, sans-serif" }}>
@@ -82,37 +81,133 @@ export default function SponsorPage() {
         </div>
       </div>
 
-      <main className="max-w-[1200px] mx-auto px-4 py-16">
+      <main className="max-w-[1240px] mx-auto px-4 py-16">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-[#2F4858] mb-4">Why Sponsor?</h2>
+          <span className="text-xs font-bold uppercase tracking-widest text-[#b88f14] bg-[#b88f14]/10 px-3.5 py-1.5 rounded-full inline-block mb-3">
+            Strategic Brand Elevation
+          </span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-[#2F4858] mb-4">Why Sponsor MINTEX Ethiopia?</h2>
           <p className="text-gray-600 max-w-3xl mx-auto text-justify md:text-center leading-relaxed">
             Sponsoring MINTEX Ethiopia provides unparalleled access to key decision-makers, government officials, and industry leaders.
             It is an exceptional platform to showcase your products, services, and commitment to the development of the mining sector.
           </p>
         </div>
 
-        {/* Packages */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
-          {packages.map((pkg, idx) => (
-            <div key={idx} className={`p-8 rounded-2xl border-2 ${pkg.color} shadow-sm hover:shadow-lg transition-all flex flex-col`}>
-              <h3 className={`text-2xl font-bold mb-2 ${pkg.textColor}`}>{pkg.title}</h3>
-              <div className="text-gray-500 font-semibold mb-6 pb-6 border-b border-gray-200">{pkg.price}</div>
-              <ul className="space-y-4 flex-1 mb-8">
-                {pkg.perks.map((perk, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <svg className={`w-5 h-5 shrink-0 mt-0.5 ${pkg.textColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span className="text-gray-700 text-sm">{perk}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/sponsor-registration" className={`w-full py-3 rounded-full font-bold text-center border-2 transition-colors ${pkg.btnStyle}`}>
-                Inquire Now
-              </Link>
-            </div>
-          ))}
-        </div>
+        {/* Dynamic Sponsorship Packages */}
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center p-16 bg-white rounded-3xl shadow-sm border border-gray-100 mb-20">
+            <Loader2 className="w-10 h-10 text-[#b88f14] animate-spin mb-3" />
+            <div className="text-base font-semibold text-[#2F4858]">Loading Sponsorship Packages...</div>
+            <p className="text-xs text-gray-500 mt-1">Fetching live sponsorship levels and pricing</p>
+          </div>
+        ) : isError ? (
+          <div className="p-12 bg-amber-50 rounded-2xl border border-amber-200 text-center mb-20">
+            <AlertCircle className="w-10 h-10 text-amber-600 mx-auto mb-2" />
+            <h3 className="text-lg font-bold text-amber-900">Unable to load sponsorship packages</h3>
+            <p className="text-sm text-amber-700 mt-1">Please refresh the page or contact the organizing committee.</p>
+          </div>
+        ) : levels.length === 0 ? (
+          <div className="p-12 bg-white rounded-2xl border border-gray-200 text-center mb-20 shadow-sm">
+            <Award className="w-12 h-12 text-[#b88f14] mx-auto mb-3" />
+            <h3 className="text-lg font-bold text-gray-800">Sponsorship packages will open soon</h3>
+            <p className="text-sm text-gray-500 mt-1">Custom strategic partnerships are being finalized. Check back shortly.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-20 items-stretch">
+            {levels.map((lvl) => {
+              const styling = getLevelStyling(lvl.slug, lvl.is_featured);
+              const isOpen = lvl.availability?.is_open ?? true;
+
+              return (
+                <div
+                  key={lvl.id}
+                  className={`p-6 sm:p-7 rounded-3xl border-2 ${styling.cardBorder} ${styling.bgGradient} transition-all duration-300 flex flex-col justify-between relative group`}
+                >
+                  {/* Featured / Badge Tag */}
+                  {(lvl.badge_text || lvl.is_featured) && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                      <span className={`text-[11px] font-extrabold uppercase px-3.5 py-1 rounded-full shadow-md tracking-wider flex items-center gap-1 ${styling.badgeBg}`}>
+                        <Sparkles className="w-3 h-3" />
+                        {lvl.badge_text || "Featured"}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Top: Icon & Title */}
+                  <div>
+                    <div className="flex items-center justify-between mb-4 mt-1">
+                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center">
+                        <DynamicIcon name={lvl.icon || "Award"} className={`w-6 h-6 ${styling.iconColor}`} />
+                      </div>
+                      <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                        isOpen ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-amber-50 text-amber-700 border border-amber-200"
+                      }`}>
+                        {lvl.availability?.label || (isOpen ? "Available" : "Closed")}
+                      </span>
+                    </div>
+
+                    <h3 className={`text-xl sm:text-2xl font-black mb-2 tracking-tight ${styling.titleColor}`}>
+                      {lvl.name}
+                    </h3>
+
+                    {/* Price */}
+                    <div className="mb-4 pb-4 border-b border-gray-200/80">
+                      <div className="text-2xl sm:text-3xl font-black text-[#2F4858] tracking-tight">
+                        {lvl.currency} {Number(lvl.amount).toLocaleString()}
+                      </div>
+                      {lvl.description && (
+                        <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+                          {lvl.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Benefits List */}
+                    <div className="mb-8">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-3">
+                        Included Privileges:
+                      </div>
+                      <ul className="space-y-3">
+                        {lvl.benefits && lvl.benefits.length > 0 ? (
+                          lvl.benefits.map((b, i) => (
+                            <li key={b.id || i} className="flex items-start gap-2.5 text-xs text-gray-700">
+                              <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              </span>
+                              <span className="leading-snug">{b.title}</span>
+                            </li>
+                          ))
+                        ) : (
+                          <li className="text-xs text-gray-400 italic">Exclusive sponsorship benefits package</li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Action Button */}
+                  <div className="pt-4 border-t border-gray-100">
+                    {isOpen ? (
+                      <Link
+                        href={`/register?card=sponsor-registration&level=${lvl.slug}`}
+                        className={`w-full py-3.5 rounded-2xl font-bold text-center text-sm transition-all block cursor-pointer ${styling.btnStyle}`}
+                      >
+                        Become a {lvl.name}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full py-3.5 rounded-2xl font-bold text-center text-sm bg-gray-200 text-gray-500 cursor-not-allowed"
+                      >
+                        {lvl.availability?.label || "Unavailable"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </main>
 
       {/* Participation Packages Section - Local */}

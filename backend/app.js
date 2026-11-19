@@ -218,6 +218,11 @@ app.use("/api/admin/registration-forms", require("./routers/registration/registr
 app.use("/api/admin/registration-cards", require("./routers/registration/registrationCardRoutes"));
 app.use("/api/admin/registrations", require("./routers/registration/registrationSubmissionRoutes"));
 
+// ================== Dynamic Sponsorship System Routes =====================
+app.use("/api/public/sponsorship", require("./routers/sponsorship/publicSponsorshipRoutes"));
+app.use("/api/admin/sponsorship-levels", require("./routers/sponsorship/sponsorshipLevelRoutes"));
+app.use("/api/admin/sponsorship-applications", require("./routers/sponsorship/sponsorshipApplicationRoutes"));
+
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);
 app.use("/api/system-branding", systemBrandingRoutes);

@@ -7,6 +7,7 @@ const {
   Registration,
   RegistrationResponse,
   RegistrationFile,
+  SponsorshipLevel,
   sequelize,
 } = require("../../models");
 const { Op } = require("sequelize");
@@ -320,6 +321,87 @@ exports.submitRegistration = async (req, res) => {
       });
     }
 
+    // 3.1. Resolve and validate optional Sponsorship Level if provided
+    let resolvedSponsorshipLevel = null;
+    const requestedLevelId =
+      req.body.sponsorship_level_id ||
+      values.sponsorship_level_id ||
+      values.sponsorship_level ||
+      req.body.level_id ||
+      req.body.level;
+
+    if (requestedLevelId) {
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+          String(requestedLevelId)
+        );
+
+      resolvedSponsorshipLevel = await SponsorshipLevel.findOne({
+        where: isUuid ? { id: requestedLevelId } : { slug: String(requestedLevelId).toLowerCase() },
+        transaction,
+      });
+
+      if (!resolvedSponsorshipLevel) {
+        resolvedSponsorshipLevel = await SponsorshipLevel.findOne({
+          where: {
+            name: { [Op.iLike]: `%${String(requestedLevelId).trim()}%` },
+          },
+          transaction,
+        });
+      }
+
+      if (resolvedSponsorshipLevel) {
+        if (resolvedSponsorshipLevel.status !== "PUBLISHED") {
+          await transaction.rollback();
+          return res.status(400).json({
+            success: false,
+            message: `The selected sponsorship level (${resolvedSponsorshipLevel.name}) is currently not published.`,
+          });
+        }
+
+        const now = new Date();
+        if (
+          resolvedSponsorshipLevel.opening_date &&
+          new Date(resolvedSponsorshipLevel.opening_date) > now
+        ) {
+          await transaction.rollback();
+          return res.status(400).json({
+            success: false,
+            message: `Sponsorship level (${resolvedSponsorshipLevel.name}) is not yet open for registration.`,
+          });
+        }
+
+        if (
+          resolvedSponsorshipLevel.closing_date &&
+          new Date(resolvedSponsorshipLevel.closing_date) < now
+        ) {
+          await transaction.rollback();
+          return res.status(400).json({
+            success: false,
+            message: `Sponsorship level (${resolvedSponsorshipLevel.name}) registration is closed.`,
+          });
+        }
+
+        if (resolvedSponsorshipLevel.capacity) {
+          const activeSponsorCount = await Registration.count({
+            where: {
+              sponsorship_level_id: resolvedSponsorshipLevel.id,
+              status: { [Op.notIn]: ["CANCELLED", "REJECTED"] },
+            },
+            transaction,
+          });
+
+          if (activeSponsorCount >= resolvedSponsorshipLevel.capacity) {
+            await transaction.rollback();
+            return res.status(400).json({
+              success: false,
+              message: `Sponsorship level (${resolvedSponsorshipLevel.name}) has reached its maximum capacity.`,
+            });
+          }
+        }
+      }
+    }
+
     // 4. Validate submitted values and conditional rules on the backend
     // Merge uploaded files from req.files (if multipart) and JSON files list
     const allFiles = [...files];
@@ -382,6 +464,11 @@ exports.submitRegistration = async (req, res) => {
         applicant_email: applicantEmail,
         applicant_phone: applicantPhone,
         applicant_company: applicantCompany,
+        sponsorship_level_id: resolvedSponsorshipLevel ? resolvedSponsorshipLevel.id : null,
+        required_amount_snapshot: resolvedSponsorshipLevel ? resolvedSponsorshipLevel.amount : null,
+        currency_snapshot: resolvedSponsorshipLevel ? resolvedSponsorshipLevel.currency : "ETB",
+        payment_terms_snapshot: resolvedSponsorshipLevel ? resolvedSponsorshipLevel.payment_terms : null,
+        payment_status: "NOT_PAID",
         submitted_at: new Date(),
       },
       { transaction }
@@ -440,6 +527,20 @@ exports.submitRegistration = async (req, res) => {
         applicant_name: registration.applicant_name,
         applicant_email: registration.applicant_email,
         card_title: card.title,
+        sponsorship_level: resolvedSponsorshipLevel
+          ? {
+              id: resolvedSponsorshipLevel.id,
+              name: resolvedSponsorshipLevel.name,
+              amount: parseFloat(resolvedSponsorshipLevel.amount) || 0,
+              currency: resolvedSponsorshipLevel.currency || "ETB",
+              payment_terms: resolvedSponsorshipLevel.payment_terms,
+            }
+          : null,
+        required_amount: resolvedSponsorshipLevel
+          ? parseFloat(resolvedSponsorshipLevel.amount) || 0
+          : null,
+        currency: resolvedSponsorshipLevel ? resolvedSponsorshipLevel.currency : null,
+        payment_status: registration.payment_status,
       },
     });
   } catch (error) {

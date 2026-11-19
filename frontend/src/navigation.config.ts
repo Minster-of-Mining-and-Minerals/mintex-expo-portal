@@ -20,6 +20,7 @@ import {
   Smartphone,
   Globe,
   Calendar,
+  Award,
 } from "lucide-react";
 
 export type NavItem = {
@@ -84,6 +85,29 @@ export const NAVIGATION: NavItem[] = [
         url: "/registrations/submissions",
         icon: ClipboardList,
         anyPermissions: ["REGISTRATIONS:VIEW"],
+      },
+    ],
+  },
+  {
+    title: "Sponsorship Management",
+    url: "/sponsorship/levels",
+    icon: Award,
+    anyPermissions: [
+      "SPONSORSHIP_LEVELS:VIEW",
+      "SPONSORSHIP_APPLICATIONS:VIEW",
+    ],
+    children: [
+      {
+        title: "Sponsorship Levels",
+        url: "/sponsorship/levels",
+        icon: Award,
+        anyPermissions: ["SPONSORSHIP_LEVELS:VIEW"],
+      },
+      {
+        title: "Sponsorship Applications",
+        url: "/sponsorship/applications",
+        icon: ClipboardList,
+        anyPermissions: ["SPONSORSHIP_APPLICATIONS:VIEW"],
       },
     ],
   },

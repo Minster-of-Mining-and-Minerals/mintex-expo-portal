@@ -24,6 +24,16 @@ module.exports = (sequelize, DataTypes) => {
         as: "reviewer",
       });
 
+      Registration.belongsTo(models.SponsorshipLevel, {
+        foreignKey: "sponsorship_level_id",
+        as: "sponsorshipLevel",
+      });
+
+      Registration.hasMany(models.SponsorshipPayment, {
+        foreignKey: "registration_id",
+        as: "payments",
+      });
+
       Registration.hasMany(models.RegistrationResponse, {
         foreignKey: "registration_id",
         as: "responses",
@@ -96,6 +106,32 @@ module.exports = (sequelize, DataTypes) => {
       },
       reviewed_at: {
         type: DataTypes.DATE,
+        allowNull: true,
+      },
+      sponsorship_level_id: {
+        type: DataTypes.UUID,
+        allowNull: true,
+      },
+      required_amount_snapshot: {
+        type: DataTypes.DECIMAL(14, 2),
+        allowNull: true,
+      },
+      currency_snapshot: {
+        type: DataTypes.STRING(10),
+        allowNull: true,
+        defaultValue: "ETB",
+      },
+      payment_terms_snapshot: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      payment_status: {
+        type: DataTypes.STRING(50),
+        allowNull: false,
+        defaultValue: "NOT_PAID", // NOT_PAID, PARTIALLY_PAID, PAID, PAYMENT_PENDING, PAYMENT_VERIFICATION_REQUIRED, REFUNDED
+      },
+      payment_reference: {
+        type: DataTypes.STRING(255),
         allowNull: true,
       },
       submitted_at: {

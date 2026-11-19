@@ -36,6 +36,16 @@ export interface SubmissionSuccessData {
   applicant_name: string;
   applicant_email: string;
   card_title: string;
+  sponsorship_level?: {
+    id: string;
+    name: string;
+    amount: number;
+    currency: string;
+    payment_terms?: string;
+  } | null;
+  required_amount?: number | null;
+  currency?: string | null;
+  payment_status?: string;
 }
 
 interface DynamicFormRendererProps {
@@ -43,6 +53,7 @@ interface DynamicFormRendererProps {
   cardId?: string;
   cardTitle?: string;
   previewMode?: boolean;
+  sponsorshipLevelId?: string;
   onSuccess?: (data: SubmissionSuccessData) => void;
 }
 
@@ -112,6 +123,7 @@ export function DynamicFormRenderer({
   cardId,
   cardTitle,
   previewMode = false,
+  sponsorshipLevelId,
   onSuccess,
 }: DynamicFormRendererProps) {
   // Initialize default form values
@@ -288,6 +300,7 @@ export function DynamicFormRenderer({
     try {
       const result = await submitRegistration({
         card_id: cardId,
+        sponsorship_level_id: sponsorshipLevelId || undefined,
         values: formValues,
         files: allFiles,
       }).unwrap();
@@ -353,6 +366,34 @@ export function DynamicFormRenderer({
             {copiedRef ? "Copied!" : "Copy Reference"}
           </button>
         </div>
+
+        {/* Sponsorship Package & Payment Requirement Banner */}
+        {submissionSuccess.sponsorship_level && (
+          <div className="bg-gradient-to-br from-[#0D1F3C] to-[#1a2f4c] text-white rounded-2xl p-6 mb-8 text-left border border-[#b88f14]/30 shadow-lg relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-[#b88f14]/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="text-xs uppercase tracking-wider font-bold text-[#b88f14] bg-[#b88f14]/20 px-3 py-1 rounded-full">
+                Sponsorship Package
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                Payment: {submissionSuccess.payment_status || "NOT_PAID"}
+              </span>
+            </div>
+            <div className="text-xl sm:text-2xl font-extrabold text-white mb-1">
+              {submissionSuccess.sponsorship_level.name}
+            </div>
+            <div className="text-2xl font-black text-[#ffbd67] mb-3">
+              {submissionSuccess.sponsorship_level.currency}{" "}
+              {submissionSuccess.sponsorship_level.amount.toLocaleString()}
+            </div>
+            {submissionSuccess.sponsorship_level.payment_terms && (
+              <p className="text-xs text-amber-100/80 leading-relaxed border-t border-white/10 pt-3">
+                <span className="font-semibold text-[#b88f14]">Payment Terms: </span>
+                {submissionSuccess.sponsorship_level.payment_terms}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Submission Details */}
         <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 text-left text-sm mb-8 overflow-hidden shadow-sm">

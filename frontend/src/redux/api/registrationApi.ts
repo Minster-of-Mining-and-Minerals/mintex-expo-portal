@@ -373,9 +373,20 @@ export const registrationApi = baseApi.injectEndpoints({
         applicant_name: string;
         applicant_email: string;
         card_title: string;
+        sponsorship_level?: {
+          id: string;
+          name: string;
+          amount: number;
+          currency: string;
+          payment_terms?: string;
+        } | null;
+        required_amount?: number | null;
+        currency?: string | null;
+        payment_status?: string;
       },
       {
         card_id: string;
+        sponsorship_level_id?: string;
         values: Record<string, FormFieldValue>;
         files?: UploadedFileMeta[];
       }

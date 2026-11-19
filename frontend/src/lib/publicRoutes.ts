@@ -37,6 +37,8 @@ export const PUBLIC_API_ENDPOINTS = new Set([
   "submitPastEventRegistration",
   "getPublicRegistrationCards",
   "getPublicRegistrationCardBySlug",
+  "getPublicSponsorshipLevels",
+  "getPublicSponsorshipLevelBySlug",
   "submitPublicRegistration",
   "uploadPublicRegistrationFile",
   "requestOTP",
