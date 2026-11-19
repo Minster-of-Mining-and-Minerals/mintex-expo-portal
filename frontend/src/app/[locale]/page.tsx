@@ -1,10 +1,14 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import PublicHeader from "@/components/layout/public-header";
 import { useBranding } from "@/providers/BrandingProvider";
 import { PastRegistrationHomeLink } from "@/features/public-portal/PastRegistrationHomeLink";
+import { useGetPublicRegistrationCardsQuery } from "@/redux/api/registrationApi";
+import { DynamicIcon } from "@/components/registration/DynamicIcon";
+import { Loader2 } from "lucide-react";
 
 // ─── Inline SVG icons ────────────────────────────────────────────────────────
 const ArrowRight = ({ className }: { className?: string }) => (
@@ -372,7 +376,7 @@ function StatsSection() {
                 Browse Events
               </Link>
               <Link
-                href="/login"
+                href="/register"
                 className="bg-black text-white rounded-full px-10 py-2 font-medium hover:bg-gray-800 transition text-center text-sm"
               >
                 Register
@@ -418,11 +422,12 @@ function StatsSection() {
 }
 
 // ─── Section: Countdown ──────────────────────────────────────────────────────
-import { useState, useEffect } from "react";
-
 function CountdownSection() {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const eventDate = "2025-11-01T00:00:00Z";
+
+  const { data: publicCards = [], isLoading: cardsLoading } =
+    useGetPublicRegistrationCardsQuery();
 
   useEffect(() => {
     const target = new Date(eventDate).getTime();
@@ -445,47 +450,98 @@ function CountdownSection() {
   }, [eventDate]);
 
   return (
-    <div className="relative min-h-[50vh] flex flex-col justify-center items-center bg-center bg-cover" style={{ backgroundImage: "url('/mintex/constract.png')" }}>
-      <div className="absolute inset-0 bg-black/30 z-10" />
-      <div className="max-w-[1200px] mx-auto flex flex-col justify-center items-center w-full relative z-20 py-32">
-        <div className="absolute top-[12.5%] md:top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/4 bg-black/70 text-white px-6 md:px-12 pt-10 md:pt-20 pb-6 md:pb-8 rounded-xl flex flex-col lg:flex-row items-center justify-between gap-10 md:gap-20 w-[90%] sm:w-auto shadow-2xl">
+    <div
+      className="relative min-h-[60vh] flex flex-col justify-center items-center bg-center bg-cover"
+      style={{ backgroundImage: "url('/mintex/constract.png')" }}
+    >
+      <div className="absolute inset-0 bg-black/40 z-10" />
+      <div className="max-w-[1200px] mx-auto flex flex-col justify-center items-center w-full relative z-20 py-24 gap-12">
+        <div className="bg-black/70 text-white px-6 md:px-12 pt-10 md:pt-14 pb-6 md:pb-8 rounded-xl flex flex-col lg:flex-row items-center justify-between gap-10 md:gap-20 w-[90%] sm:w-auto shadow-2xl">
           <div className="text-center lg:text-left">
-            <div className="text-xs sm:text-sm mb-2 uppercase tracking-widest text-gray-300">Event Countdown</div>
-            <div className="text-2xl sm:text-4xl font-bold text-[#b88f14] whitespace-nowrap tracking-tight">{timeLeft.days} DAYS TO GO</div>
+            <div className="text-xs sm:text-sm mb-2 uppercase tracking-widest text-gray-300">
+              Event Countdown
+            </div>
+            <div className="text-2xl sm:text-4xl font-bold text-[#b88f14] whitespace-nowrap tracking-tight">
+              {timeLeft.days} DAYS TO GO
+            </div>
           </div>
 
           <div className="flex items-end gap-6 sm:gap-10 text-center">
             <div className="flex flex-col items-center">
-              <div className="text-3xl sm:text-5xl md:text-6xl font-semibold tabular-nums">{timeLeft.hours.toString().padStart(2, '0')}</div>
-              <div className="text-xs sm:text-sm opacity-70 mt-2 tracking-widest uppercase text-[#009CA6]">Hours</div>
+              <div className="text-3xl sm:text-5xl md:text-6xl font-semibold tabular-nums">
+                {timeLeft.hours.toString().padStart(2, "0")}
+              </div>
+              <div className="text-xs sm:text-sm opacity-70 mt-2 tracking-widest uppercase text-[#009CA6]">
+                Hours
+              </div>
             </div>
             <div className="text-3xl sm:text-5xl md:text-6xl font-light opacity-30 pb-6">:</div>
             <div className="flex flex-col items-center">
-              <div className="text-3xl sm:text-5xl md:text-6xl font-semibold tabular-nums">{timeLeft.minutes.toString().padStart(2, '0')}</div>
-              <div className="text-xs sm:text-sm opacity-70 mt-2 tracking-widest uppercase text-[#009CA6]">Minutes</div>
+              <div className="text-3xl sm:text-5xl md:text-6xl font-semibold tabular-nums">
+                {timeLeft.minutes.toString().padStart(2, "0")}
+              </div>
+              <div className="text-xs sm:text-sm opacity-70 mt-2 tracking-widest uppercase text-[#009CA6]">
+                Minutes
+              </div>
             </div>
             <div className="text-3xl sm:text-5xl md:text-6xl font-light opacity-30 pb-6">:</div>
             <div className="flex flex-col items-center">
-              <div className="text-3xl sm:text-5xl md:text-6xl font-semibold tabular-nums text-[#ffbd67]">{timeLeft.seconds.toString().padStart(2, '0')}</div>
-              <div className="text-xs sm:text-sm opacity-70 mt-2 tracking-widest uppercase text-[#009CA6]">Seconds</div>
+              <div className="text-3xl sm:text-5xl md:text-6xl font-semibold tabular-nums text-[#ffbd67]">
+                {timeLeft.seconds.toString().padStart(2, "0")}
+              </div>
+              <div className="text-xs sm:text-sm opacity-70 mt-2 tracking-widest uppercase text-[#009CA6]">
+                Seconds
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="absolute bottom-[5%] left-1/2 -translate-x-1/2 flex flex-col sm:flex-row gap-6 sm:gap-8 z-20 w-[90%] sm:w-auto">
-          {[
-            { title: "Conference", detail: "Global insights and panel discussions." },
-            { title: "Exhibition", detail: "Latest equipment and technology." }
-          ].map((action, idx) => (
-            <div key={idx} className="bg-white shadow-lg px-4 sm:px-6 py-6 sm:py-8 min-w-[200px] sm:min-w-[220px] max-w-full sm:max-w-[260px] rounded flex flex-col gap-3 sm:gap-4 relative text-center sm:text-left">
-              <div className="font-bold text-lg sm:text-xl text-[#2F4858]">{action.title}</div>
-              <div className="text-sm sm:text-base text-gray-700 leading-relaxed">{action.detail}</div>
-              <div className="absolute top-3 sm:top-5 right-3 sm:right-5 border border-gray-700 rounded cursor-pointer hover:bg-gray-50 transition-colors">
-                <ArrowUpRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#2F4858]" />
-              </div>
-            </div>
-          ))}
-        </div>
+        {/* Dynamic Registration Cards */}
+        {cardsLoading ? (
+          <div className="flex items-center gap-2 text-white bg-black/60 px-6 py-4 rounded-xl z-20 backdrop-blur-sm">
+            <Loader2 className="w-5 h-5 animate-spin text-[#b88f14]" />
+            <span className="text-sm font-medium">Loading registration options...</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 z-20 w-[90%] max-w-[1200px]">
+            {publicCards.map((card) => (
+              <Link
+                key={card.id}
+                href={`/register?card=${card.slug}`}
+                className="group bg-white/95 backdrop-blur-sm shadow-xl hover:shadow-2xl px-6 py-7 rounded-2xl flex flex-col justify-between gap-4 relative text-left hover:-translate-y-1.5 transition-all duration-300 border border-white/50 cursor-pointer overflow-hidden"
+              >
+                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#b88f14] to-[#f5d774] opacity-80 group-hover:opacity-100 transition-opacity" />
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-10 h-10 rounded-xl bg-[#b88f14]/10 text-[#b88f14] flex items-center justify-center group-hover:bg-[#b88f14] group-hover:text-white transition-colors">
+                      <DynamicIcon name={card.icon} className="w-5 h-5" />
+                    </div>
+
+                    {card.badge_text && (
+                      <span className="text-[11px] font-bold uppercase tracking-wider bg-gray-100 text-[#2F4858] px-2.5 py-1 rounded-full">
+                        {card.badge_text}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="font-bold text-lg text-[#2F4858] group-hover:text-[#b88f14] transition-colors leading-snug">
+                    {card.title}
+                  </div>
+
+                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                    {card.short_description || "Register for Mintex Expo 2025"}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-[#b88f14]">
+                  <span>{card.availability?.label || "Register"}</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

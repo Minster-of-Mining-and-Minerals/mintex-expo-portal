@@ -14,6 +14,10 @@ import {
   Layers,
   Building,
   FileText,
+  Calendar,
+  Clock,
+  CheckSquare,
+  FileSpreadsheet,
 } from "lucide-react";
 import { formatPermissionResourceLabel } from "@/lib/permissionResourceLabels";
 import { Permission, ResourceGroup, PermissionMatrix as PermissionMatrixType } from "../../types/role";
@@ -62,6 +66,14 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
     organizations: <Building className="h-4 w-4" />,
     permissions: <Shield className="h-4 w-4" />,
     system: <Settings className="h-4 w-4" />,
+    registration_forms: <FileText className="h-4 w-4" />,
+    registration_cards: <Layers className="h-4 w-4" />,
+    registrations: <FileSpreadsheet className="h-4 w-4" />,
+    events: <Calendar className="h-4 w-4" />,
+    event_schedules: <Clock className="h-4 w-4" />,
+    event_attendance: <CheckSquare className="h-4 w-4" />,
+    event_participants: <Users className="h-4 w-4" />,
+    check_in: <Check className="h-4 w-4" />,
   };
 
   if (loadingPermissions) {

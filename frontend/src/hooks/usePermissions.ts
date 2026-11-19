@@ -1,25 +1,33 @@
 // hooks/usePermissions.ts
 import { useSession } from "next-auth/react";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 import {
   PermissionKey,
   hasPermission,
-  normalizePermissions,
+  normalizeToPermissionKeys,
 } from "@/lib/permissions";
 import { useGetMyPermissionsQuery } from "@/redux/api/authApi";
 
 export function usePermissions() {
   const { status } = useSession();
+  const reduxPermissions = useSelector(
+    (state: RootState) => state.auth.permissions
+  );
   const { data: generatedPermissions, isLoading: isPermissionsLoading } =
     useGetMyPermissionsQuery(undefined, {
       skip: status !== "authenticated",
     });
 
-  // console.log("generatedPermissions", generatedPermissions);
-  // console.log("permissions", generatedPermissions?.data?.permissions);
-  // const userPermissions = normalizePermissions(generatedPermissions?.data?.permissions || []);
-  const userPermissions = (generatedPermissions?.data?.permissions ||
-    []) as PermissionKey[];
-  // console.log("userPermissions", userPermissions);
+  const sourcePerms =
+    generatedPermissions?.data?.permissions &&
+    generatedPermissions.data.permissions.length > 0
+      ? generatedPermissions.data.permissions
+      : reduxPermissions || [];
+
+  const userPermissions = normalizeToPermissionKeys(
+    sourcePerms as unknown as (PermissionKey | { resource?: string; action?: string })[]
+  );
 
   const checkPermission = (required: {
     anyPermissions?: PermissionKey[];

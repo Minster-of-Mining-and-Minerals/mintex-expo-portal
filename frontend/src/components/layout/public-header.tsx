@@ -9,6 +9,7 @@ import { ORG_NAME_AM, ORG_NAME_EN } from "@/lib/organizationBranding";
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
+  { href: "/register", label: "Register" },
   { href: "/sponsor", label: "Sponsor" },
   { href: "/gallery", label: "Gallery" },
   { href: "/help", label: "Help" },

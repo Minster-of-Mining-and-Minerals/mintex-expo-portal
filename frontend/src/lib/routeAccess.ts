@@ -33,6 +33,8 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/registrations", required: { anyPermissions: ["REGISTRATION_FORMS:VIEW", "REGISTRATION_CARDS:VIEW", "REGISTRATIONS:VIEW"] } },
   { prefix: "/structures", required: { anyPermissions: ["STRUCTURES:READ"] } },
   { prefix: "/events", required: { anyPermissions: ["EVENTS:READ"] } },
+  { prefix: "/schedules", required: { anyPermissions: ["EVENTS:READ", "EVENT_SCHEDULES:READ"] } },
+  { prefix: "/attendance", required: { anyPermissions: ["EVENTS:READ", "EVENT_PARTICIPANTS:READ", "EVENT_ATTENDANCE:READ"] } },
 
   { prefix: "/settings/branding", required: { anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] } },
   {

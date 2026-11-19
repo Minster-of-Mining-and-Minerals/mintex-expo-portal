@@ -17,6 +17,7 @@ async function parseFilters(query = {}) {
     schedule_id,
     date_from,
     date_to,
+    attendance_status,
   } = query;
 
   let dateFrom = null;

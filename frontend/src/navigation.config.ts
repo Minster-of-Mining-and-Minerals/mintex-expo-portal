@@ -19,6 +19,7 @@ import {
   UsersRound,
   Smartphone,
   Globe,
+  Calendar,
 } from "lucide-react";
 
 export type NavItem = {
@@ -33,7 +34,7 @@ export type NavItem = {
 
 export const NAVIGATION: NavItem[] = [
   {
-    title: "Dashboard",
+    title: "Overview",
     url: "/dashboard",
     icon: LayoutDashboard,
     anyPermissions: ["DASHBOARD:VIEW"],
@@ -43,6 +44,18 @@ export const NAVIGATION: NavItem[] = [
     url: "/events",
     icon: ListTree,
     anyPermissions: ["EVENTS:READ"],
+  },
+  {
+    title: "Schedules",
+    url: "/schedules",
+    icon: Calendar,
+    anyPermissions: ["EVENTS:READ", "EVENT_SCHEDULES:READ"],
+  },
+  {
+    title: "Attendance",
+    url: "/attendance",
+    icon: UsersRound,
+    anyPermissions: ["EVENTS:READ", "EVENT_PARTICIPANTS:READ", "EVENT_ATTENDANCE:READ"],
   },
   {
     title: "Registration Management",
