@@ -146,3 +146,4 @@ module.exports = (sequelize, DataTypes) => {
 
   return B2BMeeting;
 };
+

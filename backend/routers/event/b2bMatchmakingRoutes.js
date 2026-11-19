@@ -18,3 +18,4 @@ router.get("/meetings", checkPermission("B2B_MEETINGS:READ"), b2bController.list
 router.get("/analytics", checkPermission("B2B_MEETINGS:READ"), b2bController.getB2BAnalytics);
 
 module.exports = router;
+

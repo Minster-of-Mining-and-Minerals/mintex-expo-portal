@@ -14,3 +14,4 @@ router.patch("/:id/read", notificationController.markAsRead);
 router.post("/announcement", authMiddleware, notificationController.createAnnouncement);
 
 module.exports = router;
+

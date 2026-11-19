@@ -17,3 +17,4 @@ router.get("/pass/:tokenOrRef", attendeeCheckInController.getPassByTokenOrRef);
 router.post("/check-in/scan", authMiddleware, attendeeCheckInController.recordCheckIn);
 
 module.exports = router;
+

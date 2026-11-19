@@ -289,3 +289,4 @@ module.exports = {
   getPersonalAgenda,
   exportToIcs,
 };
+

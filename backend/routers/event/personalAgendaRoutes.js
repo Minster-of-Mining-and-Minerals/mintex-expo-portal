@@ -11,3 +11,4 @@ router.get("/", agendaController.getPersonalAgenda);
 router.get("/export.ics", agendaController.exportToIcs);
 
 module.exports = router;
+

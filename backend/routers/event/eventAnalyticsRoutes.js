@@ -12,3 +12,4 @@ router.get("/unified", checkPermission("EVENT_ANALYTICS:VIEW"), analyticsControl
 router.get("/export.csv", checkPermission("EVENT_ANALYTICS:EXPORT"), analyticsController.exportAnalyticsCsv);
 
 module.exports = router;
+

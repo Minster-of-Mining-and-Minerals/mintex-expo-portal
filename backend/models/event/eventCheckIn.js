@@ -102,3 +102,4 @@ module.exports = (sequelize, DataTypes) => {
 
   return EventCheckIn;
 };
+

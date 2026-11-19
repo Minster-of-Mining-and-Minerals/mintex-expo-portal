@@ -523,3 +523,4 @@ module.exports = {
     await queryInterface.dropTable("registration_event_passes");
   },
 };
+

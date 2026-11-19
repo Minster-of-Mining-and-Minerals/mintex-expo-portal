@@ -19,3 +19,4 @@ router.get("/logs", checkPermission("ATTENDANCE:ANALYTICS"), attendeeCheckInCont
 router.get("/stats", checkPermission("ATTENDANCE:ANALYTICS"), attendeeCheckInController.getAttendanceStats);
 
 module.exports = router;
+
