@@ -272,3 +272,215 @@ export interface PublicEventOverview {
     totalPrograms: number;
   };
 }
+
+
+// =================== Advanced Event Ecosystem Types ===================
+
+export interface RegistrationEventPassItem {
+  id: string;
+  registration_id: string;
+  event_id: string;
+  participant_category: "VISITOR" | "EXHIBITOR" | "SPEAKER" | "SPONSOR" | "VIP" | "DELEGATE" | "STAFF";
+  qr_token: string;
+  badge_reference: string;
+  access_level: "STANDARD" | "ALL_ACCESS" | "VIP" | "EXHIBITOR" | "MEDIA";
+  status: "ACTIVE" | "SUSPENDED" | "REVOKED";
+  issued_at: string;
+  registration?: {
+    id: string;
+    reference_number: string;
+    applicant_name: string;
+    applicant_email: string;
+    applicant_phone?: string;
+    applicant_company?: string;
+    status: string;
+  };
+  event?: {
+    event_id: string;
+    title: string;
+    edition: string;
+    start_date: string;
+    end_date: string;
+    venue: string;
+    location?: string;
+  };
+  checkIns?: EventCheckInItem[];
+}
+
+export interface EventCheckInItem {
+  id: string;
+  event_id: string;
+  pass_id: string;
+  registration_id?: string;
+  scanned_by?: string;
+  entrance_name: string;
+  scan_method: "QR" | "MANUAL";
+  check_in_type: "CHECK_IN" | "CHECK_OUT";
+  check_in_time: string;
+  notes?: string;
+  device_info?: string;
+  pass?: RegistrationEventPassItem;
+  scanner?: {
+    user_id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+  };
+}
+
+export interface AttendanceStatsData {
+  totalApprovedRegistrations: number;
+  totalPassesIssued: number;
+  totalCheckInScans: number;
+  uniqueAttendeesCheckedIn: number;
+  remainingAttendees: number;
+  checkInRate: number;
+  byCategory: { category: string; count: number }[];
+  byEntrance: { entrance: string; count: number }[];
+}
+
+export interface B2BMeetingItem {
+  id: string;
+  event_id: string;
+  requester_registration_id: string;
+  requester_company_name?: string;
+  requester_contact_name?: string;
+  requester_email?: string;
+  target_registration_id: string;
+  target_company_name?: string;
+  target_contact_name?: string;
+  target_email?: string;
+  title: string;
+  purpose?: string;
+  status: "PENDING" | "ACCEPTED" | "REJECTED" | "RESCHEDULED" | "CANCELLED" | "COMPLETED";
+  meeting_date?: string;
+  start_time?: string;
+  end_time?: string;
+  duration_minutes: number;
+  location_type: "BOOTH" | "MEETING_ROOM" | "BUSINESS_HALL" | "VIRTUAL";
+  location_details?: string;
+  response_notes?: string;
+  created_at: string;
+  requesterRegistration?: {
+    id: string;
+    applicant_company: string;
+    applicant_name: string;
+    applicant_email: string;
+  };
+  targetRegistration?: {
+    id: string;
+    applicant_company: string;
+    applicant_name: string;
+    applicant_email: string;
+  };
+  venue?: EventVenueItem;
+  slot?: ExhibitionSlotItem;
+}
+
+export interface B2BAnalyticsData {
+  totalRequests: number;
+  confirmedMeetings: number;
+  completedMeetings: number;
+  pendingMeetings: number;
+  rejectedMeetings: number;
+  acceptanceRate: number;
+  participatingCompaniesEstimate: number;
+  byDate: { date: string; count: number }[];
+}
+
+export interface EventNotificationItem {
+  id: string;
+  event_id?: string;
+  title: string;
+  message: string;
+  type: "REGISTRATION" | "SPONSORSHIP" | "EXHIBITION_SLOT" | "B2B_MEETING" | "SCHEDULE_CHANGE" | "ANNOUNCEMENT" | "SESSION_REMINDER";
+  priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+  channel: "IN_APP" | "EMAIL" | "SMS" | "PUSH";
+  is_read: boolean;
+  read_at?: string;
+  created_at: string;
+}
+
+export interface PublicFloorPlanArea {
+  id: string;
+  name: string;
+  code: string;
+  floor: string;
+  description?: string;
+  total_slots: number;
+  available_slots: number;
+  allocated_slots: number;
+  slots: {
+    id: string;
+    slot_code: string;
+    slot_name: string;
+    dimensions: string;
+    area_sqm: number;
+    status: "AVAILABLE" | "ALLOCATED" | "RESERVED" | "OCCUPIED";
+    slot_type: string;
+    price_amount?: number | null;
+    currency?: string;
+    company?: {
+      company_name: string;
+      slug: string;
+      logo_url?: string;
+      business_category?: string;
+      description?: string;
+      featured_products?: { id: string; name: string; tagline?: string; image_url?: string }[];
+    } | null;
+  }[];
+}
+
+export interface PublicFloorPlanData {
+  event: {
+    id: string;
+    title: string;
+    edition: string;
+    venue: string;
+  };
+  areas: PublicFloorPlanArea[];
+  facilities: {
+    id: string;
+    name: string;
+    type: string;
+    floor: string;
+  }[];
+}
+
+export interface UnifiedEventAnalyticsData {
+  registrations: {
+    total: number;
+    approved: number;
+    underReview: number;
+    rejected: number;
+    approvalRate: number;
+  };
+  attendance: {
+    passesIssued: number;
+    totalScans: number;
+    uniqueCheckedIn: number;
+    remaining: number;
+    checkInRate: number;
+    byCategory: { category: string; count: number }[];
+    byEntrance: { entrance: string; count: number }[];
+  };
+  exhibition: {
+    totalSlots: number;
+    allocatedSlots: number;
+    availableSlots: number;
+    reservedSlots: number;
+    occupancyRate: number;
+  };
+  programs: {
+    totalPrograms: number;
+    totalSpeakers: number;
+    byCategory: { categoryName: string; color: string; count: number }[];
+  };
+  b2b: {
+    totalRequests: number;
+    confirmed: number;
+    completed: number;
+    pending: number;
+    acceptanceRate: number;
+  };
+}

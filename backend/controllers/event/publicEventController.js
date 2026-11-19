@@ -495,6 +495,141 @@ const getPublicExhibitorBySlug = async (req, res) => {
   }
 };
 
+// Get interactive public exhibition floor plan and booth map
+const getPublicFloorPlan = async (req, res) => {
+  try {
+    const { slug, event_id } = req.query;
+
+    let event;
+    if (event_id) {
+      event = await Event.findByPk(event_id);
+    } else if (slug) {
+      event = await Event.findOne({ where: { slug, status: "PUBLISHED" } });
+    } else {
+      event = await Event.findOne({
+        where: { status: "PUBLISHED" },
+        order: [["created_at", "DESC"]],
+      });
+    }
+
+    if (!event) {
+      return res.status(404).json({ success: false, message: "Published event not found" });
+    }
+
+    const areas = await ExhibitionArea.findAll({
+      where: { event_id: event.event_id, is_active: true },
+      order: [["name", "ASC"]],
+      include: [
+        {
+          model: ExhibitionSlot,
+          as: "slots",
+          where: { is_active: true },
+          required: false,
+          include: [
+            {
+              model: CompanyExhibitionAllocation,
+              as: "allocation",
+              where: { status: "ACTIVE" },
+              required: false,
+              include: [
+                {
+                  model: Registration,
+                  as: "registration",
+                  attributes: ["id", "applicant_company", "applicant_name"],
+                  include: [
+                    {
+                      model: CompanyExhibitionProfile,
+                      as: "exhibitionProfile",
+                      attributes: ["id", "company_name", "slug", "logo_url", "business_category", "description"],
+                      include: [
+                        {
+                          model: CompanyPromotedProduct,
+                          as: "products",
+                          where: { is_active: true },
+                          required: false,
+                          attributes: ["id", "name", "tagline", "image_url"],
+                          limit: 3,
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const floorPlanData = areas.map((area) => {
+      const slots = (area.slots || []).map((slot) => {
+        const alloc = slot.allocation;
+        const reg = alloc?.registration;
+        const profile = reg?.exhibitionProfile;
+
+        return {
+          id: slot.id,
+          slot_code: slot.slot_code,
+          slot_name: slot.slot_name,
+          dimensions: slot.dimensions,
+          area_sqm: slot.area_sqm,
+          status: slot.status, // AVAILABLE, ALLOCATED, RESERVED, OCCUPIED
+          slot_type: slot.slot_type,
+          price_amount: slot.status === "AVAILABLE" ? slot.price_amount : null,
+          currency: slot.currency,
+          company: slot.status === "ALLOCATED" && (profile || reg)
+            ? {
+                company_name: profile?.company_name || reg?.applicant_company,
+                slug: profile?.slug,
+                logo_url: profile?.logo_url,
+                business_category: profile?.business_category,
+                description: profile?.description,
+                featured_products: profile?.products || [],
+              }
+            : null,
+        };
+      });
+
+      return {
+        id: area.id,
+        name: area.name,
+        code: area.code,
+        floor: area.floor,
+        description: area.description,
+        total_slots: slots.length,
+        available_slots: slots.filter((s) => s.status === "AVAILABLE").length,
+        allocated_slots: slots.filter((s) => s.status === "ALLOCATED").length,
+        slots,
+      };
+    });
+
+    const facilities = [
+      { id: "fac-1", name: "Main Entrance & Security Check", type: "ENTRANCE", floor: "Ground Floor" },
+      { id: "fac-2", name: "VIP & Speaker Lounge", type: "LOUNGE", floor: "1st Floor" },
+      { id: "fac-3", name: "B2B Matchmaking Hub", type: "BUSINESS_CENTRE", floor: "Ground Floor, Hall B" },
+      { id: "fac-4", name: "Media & Press Room", type: "MEDIA", floor: "Ground Floor" },
+      { id: "fac-5", name: "Food Court & Networking Terrace", type: "CAFETERIA", floor: "Courtyard" },
+    ];
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        event: {
+          id: event.event_id,
+          title: event.title,
+          edition: event.edition,
+          venue: event.venue,
+        },
+        areas: floorPlanData,
+        facilities,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching public floor plan:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getPublicEventOverview,
   getPublicEventDays,
@@ -503,5 +638,6 @@ module.exports = {
   getPublicSpeakerBySlug,
   getPublicExhibitors,
   getPublicExhibitorBySlug,
+  getPublicFloorPlan,
 };
 

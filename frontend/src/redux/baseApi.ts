@@ -79,6 +79,9 @@ export const baseApi = createApi({
     "ExhibitionAreas",
     "ExhibitionSlots",
     "CompanyShowcases",
+    "EventAttendance",
+    "B2BMeetings",
+    "Notifications",
   ],
   endpoints: () => ({}),
 });

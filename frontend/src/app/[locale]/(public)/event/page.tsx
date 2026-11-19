@@ -32,6 +32,7 @@ import {
   CheckCircle,
   ExternalLink,
   Users,
+  Download,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -306,6 +307,38 @@ export default function PublicEventPage() {
           <p className="text-sm text-gray-600">
             Explore daily keynote speeches, ministerial roundtables, B2B deal-making, and technical machinery demos.
           </p>
+
+          {/* Agenda & Floor Plan Action Bar */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (myAgenda.length === 0) {
+                  toast.error("Bookmark sessions below to add them to your agenda first!");
+                  return;
+                }
+                const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+                const icsUrl = `${baseUrl}/api/public/event-portal/my-agenda/export.ics?event_id=${event?.event_id}&program_ids=${myAgenda.join(",")}`;
+                window.open(icsUrl, "_blank");
+              }}
+              className="border-[#b88f14] text-[#b88f14] hover:bg-[#b88f14]/10 font-bold text-xs h-9"
+            >
+              <Download className="w-3.5 h-3.5 mr-1.5" />
+              Export My Agenda (.ICS) ({myAgenda.length})
+            </Button>
+
+            <Link href="/floor-plan">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-gray-300 text-gray-700 hover:bg-gray-100 font-bold text-xs h-9"
+              >
+                <Building2 className="w-3.5 h-3.5 mr-1.5 text-[#b88f14]" />
+                Interactive Floor Plan
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Day Selector Tabs */}

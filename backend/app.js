@@ -225,11 +225,19 @@ app.use("/api/admin/sponsorship-applications", require("./routers/sponsorship/sp
 
 // ================== Comprehensive Event Management System Routes =====================
 app.use("/api/public/event-portal", require("./routers/event/publicEventRoutes"));
+app.use("/api/public/event-portal/my-agenda", require("./routers/event/personalAgendaRoutes"));
 app.use("/api/admin/event-editions", require("./routers/event/eventEditionRoutes"));
 app.use("/api/admin/event-programs", require("./routers/event/eventProgramRoutes"));
 app.use("/api/admin/speakers", require("./routers/event/speakerRoutes"));
 app.use("/api/admin/exhibition", require("./routers/event/exhibitionRoutes"));
 app.use("/api/admin/company-showcase", require("./routers/event/companyShowcaseRoutes"));
+
+// ================== Advanced Event Ecosystem Routes =====================
+app.use("/api/event-attendance", require("./routers/event/attendeeCheckInRoutes"));
+app.use("/api/b2b-meetings", require("./routers/event/b2bMatchmakingRoutes"));
+app.use("/api/event-notifications", require("./routers/event/eventNotificationRoutes"));
+app.use("/api/event-analytics", require("./routers/event/eventAnalyticsRoutes"));
+app.use("/api/mobile", require("./routers/mobile/mobileEventRoutes"));
 
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);

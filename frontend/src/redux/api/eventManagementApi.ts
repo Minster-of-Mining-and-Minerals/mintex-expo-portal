@@ -12,6 +12,14 @@ import type {
   CompanyPromotedProductItem,
   CompanyActivityItem,
   PublicEventOverview,
+  RegistrationEventPassItem,
+  EventCheckInItem,
+  AttendanceStatsData,
+  B2BMeetingItem,
+  B2BAnalyticsData,
+  EventNotificationItem,
+  PublicFloorPlanData,
+  UnifiedEventAnalyticsData,
 } from "../types/eventManagement";
 
 export const eventManagementApi = baseApi.injectEndpoints({
@@ -409,6 +417,175 @@ export const eventManagementApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["CompanyShowcases"],
     }),
+
+    // ==========================================
+    // ADVANCED EVENT ECOSYSTEM ENDPOINTS
+    // ==========================================
+    getPublicFloorPlan: builder.query<{ success: boolean; data: PublicFloorPlanData }, { event_id?: string; slug?: string } | void>({
+      query: (params) => ({
+        url: "/api/public/event-portal/floor-plan",
+        params: params || {},
+      }),
+      providesTags: ["ExhibitionAreas", "CompanyShowcases"],
+    }),
+
+    getDigitalPass: builder.query<{ success: boolean; data: RegistrationEventPassItem }, string>({
+      query: (tokenOrRef) => ({
+        url: `/api/event-attendance/pass/${tokenOrRef}`,
+      }),
+    }),
+
+    getAttendanceStats: builder.query<{ success: boolean; data: AttendanceStatsData }, { event_id?: string } | void>({
+      query: (params) => ({
+        url: "/api/event-attendance/stats",
+        params: params || {},
+      }),
+      providesTags: ["EventAttendance"],
+    }),
+
+    listEventPasses: builder.query<
+      { success: boolean; data: RegistrationEventPassItem[]; meta: any },
+      { event_id?: string; category?: string; search?: string; status?: string; page?: number; limit?: number }
+    >({
+      query: (params) => ({
+        url: "/api/event-attendance/passes",
+        params,
+      }),
+      providesTags: ["EventAttendance"],
+    }),
+
+    listCheckInLogs: builder.query<
+      { success: boolean; data: EventCheckInItem[]; meta: any },
+      { event_id?: string; entrance_name?: string; check_in_type?: string; page?: number; limit?: number }
+    >({
+      query: (params) => ({
+        url: "/api/event-attendance/logs",
+        params,
+      }),
+      providesTags: ["EventAttendance"],
+    }),
+
+    scanCheckIn: builder.mutation<
+      { success: boolean; duplicate_warning?: boolean; message: string; data: any },
+      { qr_token?: string; badge_reference?: string; registration_reference?: string; entrance_name: string; scan_method?: string; check_in_type?: string; notes?: string }
+    >({
+      query: (body) => ({
+        url: "/api/event-attendance/scan-check-in",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["EventAttendance"],
+    }),
+
+    issuePass: builder.mutation<
+      { success: boolean; data: RegistrationEventPassItem },
+      { registration_id: string; event_id: string }
+    >({
+      query: (body) => ({
+        url: "/api/event-attendance/issue-pass",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["EventAttendance"],
+    }),
+
+    // B2B Matchmaking
+    getB2BCompanies: builder.query<{ success: boolean; data: any[] }, { event_id?: string; search?: string; category?: string } | void>({
+      query: (params) => ({
+        url: "/api/b2b-meetings/companies",
+        params: params || {},
+      }),
+    }),
+
+    listB2BMeetings: builder.query<
+      { success: boolean; data: B2BMeetingItem[]; meta: any },
+      { event_id?: string; status?: string; registration_id?: string; search?: string; page?: number; limit?: number }
+    >({
+      query: (params) => ({
+        url: "/api/b2b-meetings/meetings",
+        params,
+      }),
+      providesTags: ["B2BMeetings"],
+    }),
+
+    requestB2BMeeting: builder.mutation<{ success: boolean; message: string; data: B2BMeetingItem }, Partial<B2BMeetingItem>>({
+      query: (body) => ({
+        url: "/api/b2b-meetings/request",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["B2BMeetings"],
+    }),
+
+    updateB2BMeetingStatus: builder.mutation<
+      { success: boolean; message: string; data: B2BMeetingItem },
+      { id: string; status: string; response_notes?: string; meeting_date?: string; start_time?: string; end_time?: string; venue_id?: string; slot_id?: string }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/api/b2b-meetings/${id}/status`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["B2BMeetings"],
+    }),
+
+    getB2BAnalytics: builder.query<{ success: boolean; data: B2BAnalyticsData }, { event_id?: string } | void>({
+      query: (params) => ({
+        url: "/api/b2b-meetings/analytics",
+        params: params || {},
+      }),
+      providesTags: ["B2BMeetings"],
+    }),
+
+    // In-App Notifications
+    getNotifications: builder.query<{ success: boolean; data: EventNotificationItem[]; meta: any }, { is_read?: boolean; page?: number; limit?: number; email?: string } | void>({
+      query: (params) => ({
+        url: "/api/event-notifications",
+        params: params || {},
+      }),
+      providesTags: ["Notifications"],
+    }),
+
+    getUnreadNotificationCount: builder.query<{ success: boolean; count: number }, { email?: string } | void>({
+      query: (params) => ({
+        url: "/api/event-notifications/unread-count",
+        params: params || {},
+      }),
+      providesTags: ["Notifications"],
+    }),
+
+    markNotificationRead: builder.mutation<{ success: boolean; message: string }, string>({
+      query: (id) => ({
+        url: `/api/event-notifications/${id}/read`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
+
+    // Personal Agenda
+    getPersonalAgenda: builder.query<{ success: boolean; data: any }, { event_id: string; client_token?: string }>({
+      query: (params) => ({
+        url: "/api/public/event-portal/my-agenda",
+        params,
+      }),
+    }),
+
+    syncPersonalAgenda: builder.mutation<{ success: boolean; message: string }, { event_id: string; client_token?: string; items: any[] }>({
+      query: (body) => ({
+        url: "/api/public/event-portal/my-agenda/sync",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    // Unified Analytics
+    getUnifiedAnalytics: builder.query<{ success: boolean; data: UnifiedEventAnalyticsData }, { event_id?: string } | void>({
+      query: (params) => ({
+        url: "/api/event-analytics/unified",
+        params: params || {},
+      }),
+      providesTags: ["EventEditions", "EventAttendance", "ExhibitionAreas", "B2BMeetings"],
+    }),
   }),
 });
 
@@ -420,6 +597,7 @@ export const {
   useGetPublicSpeakerBySlugQuery,
   useGetPublicExhibitorsQuery,
   useGetPublicExhibitorBySlugQuery,
+  useGetPublicFloorPlanQuery,
 
   useGetAdminEventsQuery,
   useGetAdminEventByIdQuery,
@@ -457,5 +635,27 @@ export const {
   useUpdateCompanyProfileMutation,
   useAddCompanyProductMutation,
   useAddCompanyActivityMutation,
+
+  useGetDigitalPassQuery,
+  useGetAttendanceStatsQuery,
+  useListEventPassesQuery,
+  useListCheckInLogsQuery,
+  useScanCheckInMutation,
+  useIssuePassMutation,
+
+  useGetB2BCompaniesQuery,
+  useListB2BMeetingsQuery,
+  useRequestB2BMeetingMutation,
+  useUpdateB2BMeetingStatusMutation,
+  useGetB2BAnalyticsQuery,
+
+  useGetNotificationsQuery,
+  useGetUnreadNotificationCountQuery,
+  useMarkNotificationReadMutation,
+
+  useGetPersonalAgendaQuery,
+  useSyncPersonalAgendaMutation,
+
+  useGetUnifiedAnalyticsQuery,
 } = eventManagementApi;
 

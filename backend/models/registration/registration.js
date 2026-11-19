@@ -53,6 +53,26 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "registration_id",
         as: "exhibitionProfile",
       });
+
+      Registration.hasOne(models.RegistrationEventPass, {
+        foreignKey: "registration_id",
+        as: "eventPass",
+      });
+
+      Registration.hasMany(models.EventCheckIn, {
+        foreignKey: "registration_id",
+        as: "checkIns",
+      });
+
+      Registration.hasMany(models.B2BMeeting, {
+        foreignKey: "requester_registration_id",
+        as: "sentMeetings",
+      });
+
+      Registration.hasMany(models.B2BMeeting, {
+        foreignKey: "target_registration_id",
+        as: "receivedMeetings",
+      });
     }
   }
 

@@ -5,12 +5,19 @@ import { Link, usePathname } from "@/i18n/navigation";
 import LocaleSwitcher from "../LanguageSwitcher/LocaleSwitcher";
 import { useBranding } from "@/providers/BrandingProvider";
 import { ORG_NAME_AM, ORG_NAME_EN } from "@/lib/organizationBranding";
+import { Bell, Check, Sparkles, X } from "lucide-react";
+import {
+  useGetNotificationsQuery,
+  useGetUnreadNotificationCountQuery,
+  useMarkNotificationReadMutation,
+} from "@/redux/api/eventManagementApi";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/event", label: "Event" },
   { href: "/speakers", label: "Speakers" },
   { href: "/exhibitors", label: "Exhibitors" },
+  { href: "/floor-plan", label: "Floor Plan" },
   { href: "/register", label: "Register" },
   { href: "/sponsor", label: "Sponsor" },
   { href: "/gallery", label: "Gallery" },
@@ -22,6 +29,12 @@ const PublicHeader = () => {
   const { logoSrc, systemNameAm, systemNameEn } = useBranding();
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const { data: unreadData } = useGetUnreadNotificationCountQuery();
+  const unreadCount = unreadData?.count || 0;
+  const { data: notifsData } = useGetNotificationsQuery({ limit: 5 }, { skip: !isNotifOpen });
+  const notifications = notifsData?.data || [];
+  const [markRead] = useMarkNotificationReadMutation();
   const logo = logoSrc || "/mintex/logo.png";
   const lineAm = systemNameAm?.trim() || ORG_NAME_AM;
   const lineEn = systemNameEn?.trim() || ORG_NAME_EN;
@@ -69,7 +82,67 @@ const PublicHeader = () => {
           })}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          {/* Notification Bell */}
+          <div className="relative">
+            <button
+              onClick={() => setIsNotifOpen(!isNotifOpen)}
+              className="relative p-2 rounded-full text-gray-700 hover:bg-gray-100 transition-colors"
+              aria-label="Event Notifications"
+            >
+              <Bell className="w-5 h-5" />
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 w-4 h-4 bg-golden-classic text-black font-extrabold text-[10px] rounded-full flex items-center justify-center shadow">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </button>
+
+            {/* Notification Dropdown */}
+            {isNotifOpen && (
+              <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 z-50 text-left space-y-3">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <div className="font-bold text-sm text-gray-900 flex items-center gap-1.5">
+                    <Bell className="w-4 h-4 text-golden-classic" />
+                    Event Announcements
+                  </div>
+                  <button
+                    onClick={() => {
+                      markRead("mark-all-read");
+                      setIsNotifOpen(false);
+                    }}
+                    className="text-[11px] text-golden-classic hover:underline font-semibold"
+                  >
+                    Mark all read
+                  </button>
+                </div>
+
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {notifications.length === 0 ? (
+                    <div className="text-center py-6 text-xs text-gray-400">
+                      No new announcements at this time.
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={`p-2.5 rounded-xl border text-xs space-y-1 transition ${
+                          !n.is_read ? "bg-amber-50/60 border-amber-200" : "bg-gray-50 border-gray-100"
+                        }`}
+                      >
+                        <div className="font-semibold text-gray-900">{n.title}</div>
+                        <p className="text-gray-600 line-clamp-2">{n.message}</p>
+                        <div className="text-[10px] text-gray-400">
+                          {new Date(n.created_at).toLocaleDateString()}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
           <LocaleSwitcher />
         </div>
       </div>

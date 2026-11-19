@@ -12,6 +12,7 @@ router.get("/speakers", controller.getPublicSpeakers);
 router.get("/speakers/:slug", controller.getPublicSpeakerBySlug);
 router.get("/exhibitors", controller.getPublicExhibitors);
 router.get("/exhibitors/:slug", controller.getPublicExhibitorBySlug);
+router.get("/floor-plan", controller.getPublicFloorPlan);
 
 module.exports = router;
 
