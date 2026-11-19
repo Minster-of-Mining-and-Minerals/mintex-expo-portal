@@ -33,3 +33,4 @@ router.post("/:id/duplicate", checkPermission("sponsorship_levels", "create"), c
 router.delete("/:id", checkPermission("sponsorship_levels", "archive"), controller.deleteLevel);
 
 module.exports = router;
+

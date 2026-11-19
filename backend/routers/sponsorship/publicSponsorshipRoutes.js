@@ -9,3 +9,4 @@ router.get("/levels", controller.getPublicLevels);
 router.get("/levels/:identifier", controller.getPublicLevelBySlug);
 
 module.exports = router;
+

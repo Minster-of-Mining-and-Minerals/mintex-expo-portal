@@ -383,3 +383,4 @@ module.exports = {
     await queryInterface.dropTable("sponsorship_levels");
   },
 };
+

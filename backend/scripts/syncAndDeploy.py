@@ -8,15 +8,34 @@ SERVER_PASS = 'mom_server'
 REMOTE_BASE = '/home/server-mom/Projects/mintex-expo-portal'
 
 CHANGED_FILES = [
-    'backend/controllers/registration/registrationSubmissionController.js',
-    'frontend/src/app/[locale]/(private)/attendance/page.tsx',
-    'frontend/src/app/[locale]/(private)/registrations/submissions/page.tsx',
-    'frontend/src/app/[locale]/(private)/schedules/page.tsx',
-    'frontend/src/components/ui/dropdown-menu.tsx',
-    'frontend/src/components/ui/select.tsx',
-    'frontend/src/features/dashboard/DashboardChartCard.tsx',
-    'frontend/src/features/dashboard/DashboardStatCard.tsx',
-    'frontend/src/features/dashboard/DashboardView.tsx',
+    'backend/app.js',
+    'backend/controllers/registration/publicRegistrationController.js',
+    'backend/controllers/sponsorship/publicSponsorshipController.js',
+    'backend/controllers/sponsorship/sponsorshipLevelController.js',
+    'backend/controllers/sponsorship/sponsorshipApplicationController.js',
+    'backend/migrations/20261119100001-create-sponsorship-system.js',
+    'backend/models/registration/registration.js',
+    'backend/models/sponsorship/sponsorshipLevel.js',
+    'backend/models/sponsorship/sponsorshipBenefit.js',
+    'backend/models/sponsorship/sponsorshipPayment.js',
+    'backend/routers/sponsorship/publicSponsorshipRoutes.js',
+    'backend/routers/sponsorship/sponsorshipLevelRoutes.js',
+    'backend/routers/sponsorship/sponsorshipApplicationRoutes.js',
+    'backend/scripts/seedSponsorshipData.js',
+    'backend/scripts/seedRegistrationData.js',
+    'backend/scripts/testSponsorshipE2E.js',
+    'frontend/src/app/[locale]/(private)/sponsorship/levels/page.tsx',
+    'frontend/src/app/[locale]/(private)/sponsorship/applications/page.tsx',
+    'frontend/src/app/[locale]/(public)/sponsor/page.tsx',
+    'frontend/src/app/[locale]/(public)/sponsor-registration/page.tsx',
+    'frontend/src/app/[locale]/(public)/register/page.tsx',
+    'frontend/src/components/registration/DynamicFormRenderer.tsx',
+    'frontend/src/lib/publicRoutes.ts',
+    'frontend/src/navigation.config.ts',
+    'frontend/src/redux/api/registrationApi.ts',
+    'frontend/src/redux/api/sponsorshipApi.ts',
+    'frontend/src/redux/baseApi.ts',
+    'frontend/src/redux/types/sponsorship.ts',
 ]
 
 def ensure_remote_dir(sftp, remote_dir):
@@ -37,7 +56,7 @@ def main():
 
     sftp = ssh.open_sftp()
 
-    print("\nUploading changed files via SFTP...")
+    print("\nUploading new & changed sponsorship files via SFTP...")
     for rel_path in CHANGED_FILES:
         local_path = os.path.normpath(os.path.join(os.getcwd(), rel_path))
         remote_path = f"{REMOTE_BASE}/{rel_path.replace(os.sep, '/')}"
@@ -49,6 +68,24 @@ def main():
 
     sftp.close()
     print("All files uploaded successfully.")
+
+    # Run database migration inside the running backend container
+    print("\nRunning database migration inside mintex-expo-backend container...")
+    migrate_cmd = 'docker exec mintex-expo-backend npx sequelize-cli db:migrate'
+    stdin, stdout, stderr = ssh.exec_command(migrate_cmd)
+    print(stdout.read().decode('utf-8', errors='replace'))
+    err = stderr.read().decode('utf-8', errors='replace')
+    if err:
+        print("[MIGRATE STDERR]", err)
+
+    # Run dynamic sponsorship seed & E2E tests
+    print("\nExecuting testSponsorshipE2E.js inside mintex-expo-backend container...")
+    test_cmd = 'docker exec mintex-expo-backend node scripts/testSponsorshipE2E.js'
+    stdin, stdout, stderr = ssh.exec_command(test_cmd)
+    print(stdout.read().decode('utf-8', errors='replace'))
+    err_test = stderr.read().decode('utf-8', errors='replace')
+    if err_test:
+        print("[TEST STDERR]", err_test)
 
     # Rebuild containers
     print("\nRebuilding backend and frontend Docker containers...")
@@ -77,27 +114,34 @@ def main():
     stdin, stdout, stderr = ssh.exec_command(ps_cmd)
     print(stdout.read().decode('utf-8', errors='replace'))
 
-    print("\n--- Verifying Endpoints ---")
+    print("\n--- Verifying Live Endpoints ---")
     
-    print("\n[1] Public Registration Cards on Port 4004 (backend):")
-    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/registration/cards')
+    print("\n[1] Public Sponsorship Levels Endpoint on Port 4004 (backend):")
+    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/sponsorship/levels')
+    print(stdout.read().decode('utf-8', errors='replace')[:400])
+
+    print("\n[2] Public Sponsorship Gold Level Detail on Port 4004 (backend):")
+    stdin, stdout, stderr = ssh.exec_command('curl -s http://127.0.0.1:4004/api/public/sponsorship/levels/gold')
+    print(stdout.read().decode('utf-8', errors='replace')[:400])
+
+    print("\n[3] Frontend Sponsorship Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/sponsor')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
-    print("\n[2] Frontend Landing Page on Port 3004:")
-    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en')
+    print("\n[4] Frontend Registration Page with Level Param on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/register?card=sponsor-registration&level=gold')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
-    print("\n[3] Frontend Submissions Page on Port 3004:")
-    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/registrations/submissions')
+    print("\n[5] Frontend Sponsorship Levels Admin Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/sponsorship/levels')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
-    print("\n[4] Frontend Dashboard Page on Port 3004:")
-    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/dashboard')
+    print("\n[6] Frontend Sponsorship Applications Admin Page on Port 3004:")
+    stdin, stdout, stderr = ssh.exec_command('curl -s -I http://127.0.0.1:3004/en/sponsorship/applications')
     print(stdout.read().decode('utf-8', errors='replace')[:300])
 
     ssh.close()
-    print("\nDeployment and verification complete!")
+    print("\nDeployment and live verification complete!")
 
 if __name__ == '__main__':
     main()
-

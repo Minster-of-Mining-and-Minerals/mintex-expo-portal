@@ -24,3 +24,4 @@ router.patch("/:id/payment-status", checkPermission("sponsorship_applications", 
 router.post("/:id/payments", checkPermission("sponsorship_payments", "verify"), controller.recordPayment);
 
 module.exports = router;
+

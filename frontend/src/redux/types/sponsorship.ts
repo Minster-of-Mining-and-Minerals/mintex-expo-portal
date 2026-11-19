@@ -156,3 +156,4 @@ export interface RecordPaymentPayload {
   notes?: string;
   auto_verify?: boolean;
 }
+
