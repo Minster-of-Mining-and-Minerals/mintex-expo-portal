@@ -13,11 +13,11 @@ import {
 
 export function ChartEmptyState({ message = "No data available" }: { message?: string }) {
   return (
-    <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/15 bg-white/5 px-6 py-10">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white/40">
+    <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-golden-classic/25 bg-white/5 px-6 py-10">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-golden-classic/10 text-golden-classic">
         <BarChart3 className="h-5 w-5" />
       </div>
-      <p className="text-sm text-white/40 text-center">{message}</p>
+      <p className="text-sm text-amber-200/70 text-center font-medium">{message}</p>
     </div>
   );
 }
@@ -46,14 +46,14 @@ export function DashboardChartCard({
   return (
     <Card
       className={cn(
-        "overflow-hidden rounded-2xl border border-white/10 bg-[#0D1F3C]/80 shadow-xl backdrop-blur-sm",
-        "transition-all duration-300 hover:shadow-2xl hover:border-golden-classic/30",
+        "overflow-hidden rounded-2xl border border-golden-classic/20 bg-[#0D1F3C]/90 shadow-xl backdrop-blur-sm",
+        "transition-all duration-300 hover:shadow-2xl hover:border-golden-classic/60 hover:bg-[#0D1F3C]",
         className
       )}
     >
-      <CardHeader className="border-b border-white/10 bg-transparent pb-4">
+      <CardHeader className="border-b border-golden-classic/15 bg-transparent pb-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-golden-classic/30 bg-golden-classic/10 text-golden-classic shadow-sm">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-golden-classic/40 bg-golden-classic/15 text-golden-classic shadow-sm">
             <Icon className="h-4 w-4" strokeWidth={2.25} />
           </div>
           <div className="min-w-0 space-y-0.5">
@@ -61,7 +61,7 @@ export function DashboardChartCard({
               {title}
             </CardTitle>
             {description && (
-              <CardDescription className="text-xs text-white/50 leading-relaxed">
+              <CardDescription className="text-xs text-amber-100/80 leading-relaxed font-medium">
                 {description}
               </CardDescription>
             )}

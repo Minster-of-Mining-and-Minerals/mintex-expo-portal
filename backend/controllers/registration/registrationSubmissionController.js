@@ -34,7 +34,18 @@ exports.listSubmissions = async (req, res) => {
     const offset = (Math.max(1, parseInt(page, 10)) - 1) * parseInt(limit, 10);
     const where = {};
 
-    if (card_id) where.registration_card_id = card_id;
+    if (card_id) {
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(card_id)) {
+        where.registration_card_id = card_id;
+      } else {
+        const foundCard = await RegistrationCard.findOne({ where: { slug: card_id } });
+        if (foundCard) {
+          where.registration_card_id = foundCard.id;
+        } else {
+          where.registration_card_id = card_id;
+        }
+      }
+    }
     if (form_id) where.form_id = form_id;
     if (status) where.status = status;
 
@@ -224,7 +235,18 @@ exports.exportSubmissions = async (req, res) => {
     const { card_id, form_id, status, format = "csv" } = req.query;
 
     const where = {};
-    if (card_id) where.registration_card_id = card_id;
+    if (card_id) {
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(card_id)) {
+        where.registration_card_id = card_id;
+      } else {
+        const foundCard = await RegistrationCard.findOne({ where: { slug: card_id } });
+        if (foundCard) {
+          where.registration_card_id = foundCard.id;
+        } else {
+          where.registration_card_id = card_id;
+        }
+      }
+    }
     if (form_id) where.form_id = form_id;
     if (status) where.status = status;
 
