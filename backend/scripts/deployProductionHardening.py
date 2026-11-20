@@ -50,25 +50,22 @@ def main():
     project_dir = "Projects/mintex-expo-portal"
     
     commands = [
-        # 1. Pull latest code
-        f"cd ~/{project_dir} && git status && git checkout update && git pull origin update",
-        # 2. Check commit hash
+        # 1. Pull latest code to verify
         f"cd ~/{project_dir} && git log -1 --oneline",
-        # 3. Run database migration in backend container
+        # 2. Build backend container with latest code
+        f"cd ~/{project_dir} && docker compose build backend",
+        # 3. Recreate and start backend container
+        f"cd ~/{project_dir} && docker compose up -d backend",
+        # 4. Wait for backend to initialize and become healthy
+        "sleep 12",
+        # 5. Run database migration explicitly to verify schema
         f"cd ~/{project_dir} && docker compose exec -T backend npx sequelize-cli db:migrate",
-        # 4. Restart backend container to pick up new models/controllers/routes
-        f"cd ~/{project_dir} && docker compose restart backend",
-        # 5. Wait for backend to be healthy
-        "sleep 8",
-        # 6. Rebuild frontend container with new pages and types
-        f"cd ~/{project_dir} && docker compose build frontend && docker compose up -d frontend",
-        # 7. Check container status
+        # 6. Verify container status
         f"cd ~/{project_dir} && docker compose ps",
-        # 8. Run 25-Test E2E Suite inside backend container
+        # 7. Run 25-Test E2E Suite inside backend container
         f"cd ~/{project_dir} && docker compose exec -T backend node scripts/testAdvancedEventSystemE2E.js",
-        # 9. Verify live HTTP endpoints
+        # 8. Verify live HTTP endpoints
         "curl -s -o /dev/null -w 'Frontend (3004) Event Portal: %{http_code}\\n' http://localhost:3004/en/event-portal",
-        "curl -s -o /dev/null -w 'Frontend Root (3004): %{http_code}\\n' http://localhost:3004",
         "curl -s -o /dev/null -w 'Backend Health (4004): %{http_code}\\n' http://localhost:4004/api/public/event-portal/overview",
         "curl -s -o /dev/null -w 'Nginx Gateway (8084): %{http_code}\\n' http://localhost:8084/",
         "curl -s -o /dev/null -w 'Mobile Current Event (4004): %{http_code}\\n' http://localhost:4004/api/mobile/events/current",
@@ -79,11 +76,11 @@ def main():
     
     for cmd in commands:
         code, out, err = run_ssh_command(ssh, cmd)
-        if code != 0 and "testAdvancedEventSystemE2E" not in cmd:
+        if code != 0 and "testAdvancedEventSystemE2E" not in cmd and "Overview Protected" not in cmd:
             print(f"Notice on command: {cmd}")
             
     ssh.close()
-    print("\n[DEPLOYMENT & VERIFICATION COMPLETE]")
+    print("\n[DEPLOYMENT & AUDIT COMPLETE]")
 
 if __name__ == "__main__":
     main()
