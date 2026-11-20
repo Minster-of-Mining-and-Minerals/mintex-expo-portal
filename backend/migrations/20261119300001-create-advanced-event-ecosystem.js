@@ -478,60 +478,62 @@ module.exports = {
 
     // 6. Seed Permissions for Advanced Event Ecosystem
     const permissions = [
-      { id: "e1000000-0000-0000-0000-000000000001", code: "ATTENDANCE:SCAN", resource: "ATTENDANCE", action: "SCAN", description: "Scan QR codes and passes for check-in" },
-      { id: "e1000000-0000-0000-0000-000000000002", code: "ATTENDANCE:CHECK_IN", resource: "ATTENDANCE", action: "CHECK_IN", description: "Perform attendee check-ins and check-outs" },
-      { id: "e1000000-0000-0000-0000-000000000003", code: "ATTENDANCE:ANALYTICS", resource: "ATTENDANCE", action: "ANALYTICS", description: "View attendance metrics and gate traffic" },
-      { id: "e1000000-0000-0000-0000-000000000004", code: "B2B_MEETINGS:READ", resource: "B2B_MEETINGS", action: "READ", description: "View B2B meeting directory and requests" },
-      { id: "e1000000-0000-0000-0000-000000000005", code: "B2B_MEETINGS:WRITE", resource: "B2B_MEETINGS", action: "WRITE", description: "Create and respond to B2B meeting requests" },
-      { id: "e1000000-0000-0000-0000-000000000006", code: "B2B_MEETINGS:ADMIN", resource: "B2B_MEETINGS", action: "ADMIN", description: "Manage and moderate all B2B meetings" },
-      { id: "e1000000-0000-0000-0000-000000000007", code: "EVENT_ANALYTICS:VIEW", resource: "EVENT_ANALYTICS", action: "VIEW", description: "View unified event analytics and reports" },
-      { id: "e1000000-0000-0000-0000-000000000008", code: "EVENT_ANALYTICS:EXPORT", resource: "EVENT_ANALYTICS", action: "EXPORT", description: "Export event reports to CSV/Excel" },
-      { id: "e1000000-0000-0000-0000-000000000009", code: "EVENT_NOTIFICATIONS:MANAGE", resource: "EVENT_NOTIFICATIONS", action: "MANAGE", description: "Send announcements and manage notifications" },
+      { id: "e1000000-0000-0000-0000-000000000001", resource: "ATTENDANCE", action: "SCAN" },
+      { id: "e1000000-0000-0000-0000-000000000002", resource: "ATTENDANCE", action: "CHECK_IN" },
+      { id: "e1000000-0000-0000-0000-000000000003", resource: "ATTENDANCE", action: "ANALYTICS" },
+      { id: "e1000000-0000-0000-0000-000000000004", resource: "B2B_MEETINGS", action: "READ" },
+      { id: "e1000000-0000-0000-0000-000000000005", resource: "B2B_MEETINGS", action: "WRITE" },
+      { id: "e1000000-0000-0000-0000-000000000006", resource: "B2B_MEETINGS", action: "ADMIN" },
+      { id: "e1000000-0000-0000-0000-000000000007", resource: "EVENT_ANALYTICS", action: "VIEW" },
+      { id: "e1000000-0000-0000-0000-000000000008", resource: "EVENT_ANALYTICS", action: "EXPORT" },
+      { id: "e1000000-0000-0000-0000-000000000009", resource: "EVENT_NOTIFICATIONS", action: "MANAGE" },
+      { id: "e1000000-0000-0000-0000-000000000010", resource: "EVENT_OPERATIONS", action: "READ" },
+      { id: "e1000000-0000-0000-0000-000000000011", resource: "SPONSORSHIP_FULFILLMENT", action: "READ" },
+      { id: "e1000000-0000-0000-0000-000000000012", resource: "SPONSORSHIP_FULFILLMENT", action: "WRITE" },
+      { id: "e1000000-0000-0000-0000-000000000013", resource: "FEEDBACK", action: "READ" },
+      { id: "e1000000-0000-0000-0000-000000000014", resource: "FEEDBACK", action: "WRITE" },
+      { id: "e1000000-0000-0000-0000-000000000015", resource: "FEEDBACK", action: "EXPORT" },
     ];
 
+    const superAdminRole = await queryInterface.rawSelect("roles", {
+      where: { name: "Super Admin" },
+    }, ["role_id"]);
+
     for (const perm of permissions) {
-      const exists = await queryInterface.rawSelect("permissions", {
-        where: { code: perm.code },
-      }, ["id"]);
+      let permId = await queryInterface.rawSelect("permissions", {
+        where: { resource: perm.resource, action: perm.action },
+      }, ["permission_id"]);
 
-      if (!exists) {
-        await queryInterface.bulkInsert("permissions", [{
-          id: perm.id,
-          code: perm.code,
-          resource: perm.resource,
-          action: perm.action,
-          description: perm.description,
-          created_at: new Date(),
-          updated_at: new Date(),
-        }]);
+      if (!permId) {
+        permId = perm.id;
+        try {
+          await queryInterface.bulkInsert("permissions", [{
+            permission_id: permId,
+            resource: perm.resource,
+            action: perm.action,
+            is_active: true,
+            created_at: new Date(),
+            updated_at: new Date(),
+          }]);
+        } catch (e) {}
       }
-    }
 
-    // Assign to System Administrator role
-    const adminRole = await queryInterface.rawSelect("roles", {
-      where: { code: "SYS_ADMIN" },
-    }, ["id"]);
+      if (superAdminRole && permId) {
+        const rolePermExists = await queryInterface.rawSelect("role_permissions", {
+          where: { role_id: superAdminRole, permission_id: permId },
+        }, ["role_permission_id"]);
 
-    if (adminRole) {
-      for (const perm of permissions) {
-        const permId = await queryInterface.rawSelect("permissions", {
-          where: { code: perm.code },
-        }, ["id"]);
-
-        if (permId) {
-          const rolePermExists = await queryInterface.rawSelect("role_permissions", {
-            where: { role_id: adminRole, permission_id: permId },
-          }, ["id"]);
-
-          if (!rolePermExists) {
+        if (!rolePermExists) {
+          try {
             await queryInterface.bulkInsert("role_permissions", [{
-              id: Sequelize.fn("gen_random_uuid"),
-              role_id: adminRole,
+              role_permission_id: Sequelize.fn("gen_random_uuid"),
+              role_id: superAdminRole,
               permission_id: permId,
+              is_active: true,
               created_at: new Date(),
               updated_at: new Date(),
             }]);
-          }
+          } catch (e) {}
         }
       }
     }
