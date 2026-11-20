@@ -193,6 +193,7 @@ app.use("/api/change-password", changePasswordRoutes);
 app.use("/api/permissions", permissionRoute);
 app.use("/api/permission-groups", permissionGroupRoute);
 app.use("/api/mobile-apk-roles", require("./routers/user/mobileApkRoleRoutes"));
+app.use("/api/mobile", require("./routers/mobile/mobileEventRoutes"));
 app.use("/api/mobile", require("./routers/mobile"));
 
 
@@ -240,7 +241,6 @@ app.use("/api/event-analytics", require("./routers/event/eventAnalyticsRoutes"))
 app.use("/api/event-operations", require("./routers/event/eventOperationsRoutes"));
 app.use("/api/sponsor-fulfillment", require("./routers/event/sponsorFulfillmentRoutes"));
 app.use("/api/event-feedback", require("./routers/event/eventFeedbackRoutes"));
-app.use("/api/mobile", require("./routers/mobile/mobileEventRoutes"));
 
 // ================== Api Attachment Routes =====================
 app.use("/api/attachments", attachmentRoute);

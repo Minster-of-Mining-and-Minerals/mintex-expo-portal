@@ -30,6 +30,7 @@ def sync_via_sftp():
         "backend/controllers/event/eventOperationsController.js",
         "backend/controllers/event/sponsorFulfillmentController.js",
         "backend/controllers/event/eventFeedbackController.js",
+        "backend/controllers/mobile/mobileEventController.js",
         "backend/routers/event/attendeeCheckInRoutes.js",
         "backend/routers/event/b2bMatchmakingRoutes.js",
         "backend/routers/event/eventAnalyticsRoutes.js",

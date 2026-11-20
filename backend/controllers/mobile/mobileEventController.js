@@ -137,8 +137,8 @@ const getSessions = async (req, res) => {
       venue: p.venue ? { id: p.venue.id, name: p.venue.name, roomNumber: p.venue.room_number } : null,
       speakers: (p.speakers || []).map((s) => ({
         id: s.id,
-        name: s.full_name,
-        title: s.title,
+        name: s.name || s.full_name,
+        title: s.job_title || s.title,
         organization: s.organization,
         photoUrl: s.photo_url,
       })),
@@ -161,27 +161,27 @@ const getSpeakers = async (req, res) => {
     const where = { status: "ACTIVE" };
     if (search) {
       where[Op.or] = [
-        { full_name: { [Op.iLike]: `%${search}%` } },
+        { name: { [Op.iLike]: `%${search}%` } },
         { organization: { [Op.iLike]: `%${search}%` } },
-        { title: { [Op.iLike]: `%${search}%` } },
+        { job_title: { [Op.iLike]: `%${search}%` } },
       ];
     }
 
     const speakers = await Speaker.findAll({
       where,
-      order: [["display_order", "ASC"], ["full_name", "ASC"]],
+      order: [["display_order", "ASC"], ["name", "ASC"]],
     });
 
     return res.status(200).json(
       speakers.map((s) => ({
         id: s.id,
-        name: s.full_name,
+        name: s.name,
         slug: s.slug,
-        title: s.title,
+        title: s.job_title,
         organization: s.organization,
-        category: s.speaker_category,
+        category: s.category,
         photoUrl: s.photo_url,
-        bio: s.bio,
+        bio: s.biography,
         expertiseAreas: s.expertise_areas || [],
       }))
     );
