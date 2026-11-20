@@ -18,3 +18,4 @@ router.get("/post-event-reports/executive", checkPermission("ATTENDANCE:ANALYTIC
 router.get("/post-event-reports/csv", checkPermission("ATTENDANCE:ANALYTICS"), controller.exportExecutiveReportCsv);
 
 module.exports = router;
+

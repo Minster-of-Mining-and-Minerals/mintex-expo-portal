@@ -11,3 +11,4 @@ router.use(authMiddleware);
 router.get("/overview", checkPermission("ATTENDANCE:ANALYTICS"), controller.getOperationsOverview);
 
 module.exports = router;
+
