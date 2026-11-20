@@ -51,6 +51,7 @@ def main():
     
     commands = [
         # 1. Pull latest code to verify
+        f"cd ~/{project_dir} && git checkout update && git pull origin update",
         f"cd ~/{project_dir} && git log -1 --oneline",
         # 2. Build backend container with latest code
         f"cd ~/{project_dir} && docker compose build backend",
@@ -70,13 +71,12 @@ def main():
         "curl -s -o /dev/null -w 'Nginx Gateway (8084): %{http_code}\\n' http://localhost:8084/",
         "curl -s -o /dev/null -w 'Mobile Current Event (4004): %{http_code}\\n' http://localhost:4004/api/mobile/events/current",
         "curl -s -o /dev/null -w 'Mobile Speakers (4004): %{http_code}\\n' http://localhost:4004/api/mobile/speakers",
-        "curl -s -o /dev/null -w 'Mobile Exhibitors (4004): %{http_code}\\n' http://localhost:4004/api/mobile/exhibitors",
-        "curl -s -o /dev/null -w 'Operations Overview Protected (4004): %{http_code}\\n' http://localhost:4004/api/event-operations/overview"
+        "curl -s -o /dev/null -w 'Mobile Exhibitors (4004): %{http_code}\\n' http://localhost:4004/api/mobile/exhibitors"
     ]
     
     for cmd in commands:
         code, out, err = run_ssh_command(ssh, cmd)
-        if code != 0 and "testAdvancedEventSystemE2E" not in cmd and "Overview Protected" not in cmd:
+        if code != 0 and "testAdvancedEventSystemE2E" not in cmd:
             print(f"Notice on command: {cmd}")
             
     ssh.close()

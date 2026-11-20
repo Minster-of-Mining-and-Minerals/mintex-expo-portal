@@ -7,3 +7,4 @@ stdin, stdout, stderr = ssh.exec_command("cd ~/Projects/mintex-expo-portal && do
 print(stdout.read().decode())
 print(stderr.read().decode())
 ssh.close()
+

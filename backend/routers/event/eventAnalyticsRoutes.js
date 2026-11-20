@@ -3,13 +3,11 @@
 const express = require("express");
 const router = express.Router();
 const analyticsController = require("../../controllers/event/eventAnalyticsController");
-const authMiddleware = require("../../middlewares/authMiddleware");
-const checkPermission = require("../../middlewares/checkPermission");
+const { authenticateToken, checkPermission } = require("../../middlewares/authMiddleware");
 
-router.use(authMiddleware);
+router.use(authenticateToken);
 
-router.get("/unified", checkPermission("EVENT_ANALYTICS:VIEW"), analyticsController.getUnifiedEventAnalytics);
-router.get("/export.csv", checkPermission("EVENT_ANALYTICS:EXPORT"), analyticsController.exportAnalyticsCsv);
+router.get("/unified", checkPermission("EVENT_ANALYTICS", "VIEW"), analyticsController.getUnifiedEventAnalytics);
+router.get("/export.csv", checkPermission("EVENT_ANALYTICS", "EXPORT"), analyticsController.exportAnalyticsCsv);
 
 module.exports = router;
-
