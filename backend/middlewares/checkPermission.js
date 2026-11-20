@@ -12,3 +12,4 @@ module.exports = (resourceOrCode, action) => {
   }
   return checkPermission(resourceOrCode, "");
 };
+

@@ -4,7 +4,7 @@ const express = require("express");
 const router = express.Router();
 const mobileController = require("../../controllers/mobile/mobileEventController");
 const attendeeCheckInController = require("../../controllers/event/attendeeCheckInController");
-const authMiddleware = require("../../middlewares/authMiddleware");
+const { authenticateToken } = require("../../middlewares/authMiddleware");
 const rateLimiter = require("../../middlewares/rateLimiter");
 
 const mobileRateLimiter = rateLimiter({
@@ -21,7 +21,7 @@ router.get("/exhibitors", mobileController.getExhibitors);
 router.get("/pass/:tokenOrRef", mobileRateLimiter, attendeeCheckInController.getPassByTokenOrRef);
 
 // Mobile staff check-in (requires auth)
-router.post("/check-in/scan", authMiddleware, attendeeCheckInController.recordCheckIn);
+router.post("/check-in/scan", authenticateToken, attendeeCheckInController.recordCheckIn);
 
 module.exports = router;
 
