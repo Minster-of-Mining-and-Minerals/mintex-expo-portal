@@ -46,6 +46,10 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         unique: true,
       },
+      qr_token_hash: {
+        type: DataTypes.STRING(64),
+        allowNull: true,
+      },
       badge_reference: {
         type: DataTypes.STRING(50),
         allowNull: false,

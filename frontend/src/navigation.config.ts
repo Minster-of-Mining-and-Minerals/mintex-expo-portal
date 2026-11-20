@@ -21,6 +21,7 @@ import {
   Globe,
   Calendar,
   Award,
+  MessageSquare,
 } from "lucide-react";
 
 export type NavItem = {
@@ -93,6 +94,30 @@ export const NAVIGATION: NavItem[] = [
         url: "/event-management/analytics",
         icon: Award,
         anyPermissions: ["EVENTS:READ", "EVENT_ANALYTICS:VIEW"],
+      },
+      {
+        title: "Operations Center",
+        url: "/event-management/operations",
+        icon: LayoutDashboard,
+        anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"],
+      },
+      {
+        title: "Sponsor Fulfillment",
+        url: "/event-management/sponsorship-fulfillment",
+        icon: Award,
+        anyPermissions: ["EVENTS:READ", "SPONSORSHIP:VIEW"],
+      },
+      {
+        title: "Feedback & Evaluations",
+        url: "/event-management/feedback",
+        icon: MessageSquare,
+        anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"],
+      },
+      {
+        title: "Post-Event Reports",
+        url: "/event-management/post-event-reports",
+        icon: FileText,
+        anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"],
       },
     ],
   },

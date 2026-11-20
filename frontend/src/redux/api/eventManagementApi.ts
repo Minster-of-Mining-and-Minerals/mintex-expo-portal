@@ -20,6 +20,12 @@ import type {
   EventNotificationItem,
   PublicFloorPlanData,
   UnifiedEventAnalyticsData,
+  OperationsOverviewData,
+  SponsorBenefitFulfillmentItem,
+  SponsorFulfillmentStatsData,
+  EventFeedbackItem,
+  EventFeedbackStatsData,
+  ExecutivePostEventReportData,
 } from "../types/eventManagement";
 
 export const eventManagementApi = baseApi.injectEndpoints({
@@ -586,6 +592,94 @@ export const eventManagementApi = baseApi.injectEndpoints({
       }),
       providesTags: ["EventEditions", "EventAttendance", "ExhibitionAreas", "B2BMeetings"],
     }),
+
+    // Live Operations Command Center
+    getOperationsOverview: builder.query<{ success: boolean; data: OperationsOverviewData }, { event_id?: string } | void>({
+      query: (params) => ({
+        url: "/api/event-operations/overview",
+        params: params || {},
+      }),
+      providesTags: ["EventEditions", "EventAttendance", "ExhibitionAreas", "B2BMeetings"],
+    }),
+
+    // Revoke Pass
+    revokePass: builder.mutation<{ success: boolean; message: string; data: any }, { pass_id: string; reason?: string }>({
+      query: (body) => ({
+        url: "/api/event-attendance/revoke-pass",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["EventAttendance"],
+    }),
+
+    // Sponsorship Benefit Fulfillment
+    listFulfillments: builder.query<
+      { success: boolean; data: SponsorBenefitFulfillmentItem[]; meta?: any },
+      { event_id?: string; status?: string; category?: string; search?: string; page?: number; limit?: number } | void
+    >({
+      query: (params) => ({
+        url: "/api/sponsor-fulfillment",
+        params: params || {},
+      }),
+      providesTags: ["SponsorshipLevels"],
+    }),
+
+    getFulfillmentStats: builder.query<{ success: boolean; data: SponsorFulfillmentStatsData }, { event_id?: string } | void>({
+      query: (params) => ({
+        url: "/api/sponsor-fulfillment/stats",
+        params: params || {},
+      }),
+      providesTags: ["SponsorshipLevels"],
+    }),
+
+    createFulfillment: builder.mutation<{ success: boolean; message: string; data: SponsorBenefitFulfillmentItem }, Partial<SponsorBenefitFulfillmentItem>>({
+      query: (body) => ({
+        url: "/api/sponsor-fulfillment",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["SponsorshipLevels"],
+    }),
+
+    updateFulfillmentStatus: builder.mutation<
+      { success: boolean; message: string; data: SponsorBenefitFulfillmentItem },
+      { id: string; status?: string; evidence_url?: string; evidence_notes?: string; notes?: string }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/api/sponsor-fulfillment/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["SponsorshipLevels"],
+    }),
+
+    // Feedback & Evaluations
+    listFeedbacks: builder.query<
+      { success: boolean; data: EventFeedbackItem[]; meta?: any },
+      { event_id?: string; feedback_type?: string; session_id?: string; page?: number; limit?: number } | void
+    >({
+      query: (params) => ({
+        url: "/api/event-feedback",
+        params: params || {},
+      }),
+      providesTags: ["EventEditions"],
+    }),
+
+    getFeedbackStats: builder.query<{ success: boolean; data: EventFeedbackStatsData }, { event_id?: string } | void>({
+      query: (params) => ({
+        url: "/api/event-feedback/stats",
+        params: params || {},
+      }),
+      providesTags: ["EventEditions"],
+    }),
+
+    getExecutiveReport: builder.query<{ success: boolean; data: ExecutivePostEventReportData }, { event_id?: string } | void>({
+      query: (params) => ({
+        url: "/api/event-feedback/post-event-reports/executive",
+        params: params || {},
+      }),
+      providesTags: ["EventEditions", "EventAttendance", "ExhibitionAreas", "B2BMeetings"],
+    }),
   }),
 });
 
@@ -642,6 +736,7 @@ export const {
   useListCheckInLogsQuery,
   useScanCheckInMutation,
   useIssuePassMutation,
+  useRevokePassMutation,
 
   useGetB2BCompaniesQuery,
   useListB2BMeetingsQuery,
@@ -657,5 +752,22 @@ export const {
   useSyncPersonalAgendaMutation,
 
   useGetUnifiedAnalyticsQuery,
+  useGetOperationsOverviewQuery,
+  useListFulfillmentsQuery,
+  useGetFulfillmentStatsQuery,
+  useCreateFulfillmentMutation,
+  useUpdateFulfillmentStatusMutation,
+  useListFeedbacksQuery,
+  useGetFeedbackStatsQuery,
+  useGetExecutiveReportQuery,
 } = eventManagementApi;
+
+export type {
+  OperationsOverviewData,
+  SponsorBenefitFulfillmentItem,
+  SponsorFulfillmentStatsData,
+  EventFeedbackItem,
+  EventFeedbackStatsData,
+  ExecutivePostEventReportData,
+} from "../types/eventManagement";
 

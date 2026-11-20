@@ -237,6 +237,9 @@ app.use("/api/event-attendance", require("./routers/event/attendeeCheckInRoutes"
 app.use("/api/b2b-meetings", require("./routers/event/b2bMatchmakingRoutes"));
 app.use("/api/event-notifications", require("./routers/event/eventNotificationRoutes"));
 app.use("/api/event-analytics", require("./routers/event/eventAnalyticsRoutes"));
+app.use("/api/event-operations", require("./routers/event/eventOperationsRoutes"));
+app.use("/api/sponsor-fulfillment", require("./routers/event/sponsorFulfillmentRoutes"));
+app.use("/api/event-feedback", require("./routers/event/eventFeedbackRoutes"));
 app.use("/api/mobile", require("./routers/mobile/mobileEventRoutes"));
 
 // ================== Api Attachment Routes =====================

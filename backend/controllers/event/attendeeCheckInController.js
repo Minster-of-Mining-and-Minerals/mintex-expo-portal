@@ -45,6 +45,13 @@ const getOrCreateEventPass = async (req, res) => {
       return res.status(404).json({ success: false, message: "Registration record not found" });
     }
 
+    if (registration.status !== "APPROVED") {
+      return res.status(403).json({
+        success: false,
+        message: `Registration must be APPROVED to issue digital pass (current status: ${registration.status})`,
+      });
+    }
+
     const event = await Event.findByPk(event_id);
     if (!event) {
       return res.status(404).json({ success: false, message: "Event not found" });
@@ -72,6 +79,7 @@ const getOrCreateEventPass = async (req, res) => {
 
     if (!pass) {
       const qrToken = generateSecureToken();
+      const qrTokenHash = crypto.createHash("sha256").update(qrToken).digest("hex");
       const badgeRef = await generateBadgeReference(event.edition);
 
       pass = await RegistrationEventPass.create({
@@ -80,6 +88,7 @@ const getOrCreateEventPass = async (req, res) => {
         event_id,
         participant_category: participantCategory,
         qr_token: qrToken,
+        qr_token_hash: qrTokenHash,
         badge_reference: badgeRef,
         access_level: accessLevel,
         status: "ACTIVE",
@@ -111,11 +120,13 @@ const getOrCreateEventPass = async (req, res) => {
 const getPassByTokenOrRef = async (req, res) => {
   try {
     const { tokenOrRef } = req.params;
+    const tokenHash = crypto.createHash("sha256").update(tokenOrRef).digest("hex");
 
     const pass = await RegistrationEventPass.findOne({
       where: {
         [Op.or]: [
           { qr_token: tokenOrRef },
+          { qr_token_hash: tokenHash },
           { badge_reference: tokenOrRef },
           { id: tokenOrRef },
         ],
@@ -160,6 +171,20 @@ const getPassByTokenOrRef = async (req, res) => {
       return res.status(404).json({ success: false, message: "Valid event pass not found" });
     }
 
+    if (pass.status !== "ACTIVE") {
+      return res.status(403).json({
+        success: false,
+        message: `Pass is ${pass.status}. Access denied.`,
+      });
+    }
+
+    if (pass.registration && pass.registration.status !== "APPROVED") {
+      return res.status(403).json({
+        success: false,
+        message: `Registration is not approved (status: ${pass.registration.status}). Access denied.`,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       data: pass,
@@ -177,6 +202,7 @@ const recordCheckIn = async (req, res) => {
   const t = await sequelize.transaction();
   try {
     const {
+      event_id,
       qr_token,
       badge_reference,
       registration_reference,
@@ -193,13 +219,17 @@ const recordCheckIn = async (req, res) => {
     let pass = null;
 
     if (qr_token) {
+      const tokenHash = crypto.createHash("sha256").update(qr_token).digest("hex");
       pass = await RegistrationEventPass.findOne({
-        where: { qr_token },
+        where: {
+          [Op.or]: [{ qr_token }, { qr_token_hash: tokenHash }],
+        },
         include: [
           { model: Registration, as: "registration" },
           { model: Event, as: "event" },
         ],
         transaction: t,
+        lock: t.LOCK.UPDATE,
       });
     } else if (badge_reference) {
       pass = await RegistrationEventPass.findOne({
@@ -209,6 +239,7 @@ const recordCheckIn = async (req, res) => {
           { model: Event, as: "event" },
         ],
         transaction: t,
+        lock: t.LOCK.UPDATE,
       });
     } else if (registration_reference) {
       const reg = await Registration.findOne({
@@ -223,6 +254,7 @@ const recordCheckIn = async (req, res) => {
             { model: Event, as: "event" },
           ],
           transaction: t,
+          lock: t.LOCK.UPDATE,
         });
       }
     }
@@ -241,6 +273,41 @@ const recordCheckIn = async (req, res) => {
         success: false,
         message: `Pass is ${pass.status}. Access denied.`,
       });
+    }
+
+    if (pass.registration && pass.registration.status !== "APPROVED") {
+      await t.rollback();
+      return res.status(403).json({
+        success: false,
+        message: `Registration is not approved (status: ${pass.registration.status}). Entry denied.`,
+      });
+    }
+
+    // Verify event edition matches if event_id is supplied
+    if (event_id && pass.event_id !== event_id) {
+      await t.rollback();
+      return res.status(400).json({
+        success: false,
+        message: "Cross-event check-in rejected: Pass belongs to a different event edition.",
+      });
+    }
+
+    // Check-out validation: must have prior check-in
+    if (check_in_type === "CHECK_OUT") {
+      const priorCheckIn = await EventCheckIn.findOne({
+        where: {
+          pass_id: pass.id,
+          check_in_type: "CHECK_IN",
+        },
+        transaction: t,
+      });
+      if (!priorCheckIn) {
+        await t.rollback();
+        return res.status(400).json({
+          success: false,
+          message: "Cannot check out: Attendee has no recorded prior check-in for this pass.",
+        });
+      }
     }
 
     // Check duplicate scan within last 5 minutes at the same entrance
@@ -486,10 +553,34 @@ const getAttendanceStats = async (req, res) => {
   }
 };
 
+const revokeEventPass = async (req, res) => {
+  try {
+    const { pass_id, reason } = req.body;
+    if (!pass_id) {
+      return res.status(400).json({ success: false, message: "pass_id is required" });
+    }
+    const pass = await RegistrationEventPass.findByPk(pass_id);
+    if (!pass) {
+      return res.status(404).json({ success: false, message: "Pass not found" });
+    }
+    pass.status = "REVOKED";
+    await pass.save();
+    return res.status(200).json({
+      success: true,
+      message: "Pass successfully revoked",
+      data: pass,
+    });
+  } catch (error) {
+    console.error("Error in revokeEventPass:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getOrCreateEventPass,
   getPassByTokenOrRef,
   recordCheckIn,
+  revokeEventPass,
   listEventPasses,
   listCheckInLogs,
   getAttendanceStats,

@@ -244,10 +244,13 @@ const updateMeetingStatus = async (req, res) => {
             start_time: checkTime,
             [Op.or]: [
               { target_registration_id: meeting.target_registration_id },
+              { requester_registration_id: meeting.target_registration_id },
+              { target_registration_id: meeting.requester_registration_id },
               { requester_registration_id: meeting.requester_registration_id },
             ],
           },
           transaction: t,
+          lock: t.LOCK.UPDATE,
         });
 
         if (conflict) {

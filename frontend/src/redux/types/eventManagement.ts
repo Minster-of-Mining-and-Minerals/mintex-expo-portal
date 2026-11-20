@@ -484,3 +484,164 @@ export interface UnifiedEventAnalyticsData {
     acceptanceRate: number;
   };
 }
+
+export interface OperationsOverviewData {
+  event: {
+    id: string;
+    title: string;
+    edition: string;
+    status: string;
+    venue: string;
+    startDate: string;
+    endDate: string;
+    daysCount: number;
+  };
+  attendance: {
+    totalApprovedRegistrations: number;
+    totalPassesIssued: number;
+    totalCheckInScans: number;
+    totalCheckOutScans: number;
+    uniqueAttendeesCheckedIn: number;
+    attendanceRate: number;
+    entranceBreakdown: { entrance: string; count: number }[];
+    recentScans: {
+      id: string;
+      attendeeName: string;
+      company: string | null;
+      category: string;
+      entrance: string;
+      type: string;
+      time: string;
+    }[];
+  };
+  exhibition: {
+    totalSlots: number;
+    allocatedSlots: number;
+    availableSlots: number;
+    reservedSlots: number;
+    occupancyRate: number;
+    recentAllocations: {
+      id: string;
+      slotCode?: string;
+      companyName?: string;
+      allocatedAt: string;
+    }[];
+  };
+  programs: {
+    totalSessions: number;
+    liveNow: number;
+    upcoming: number;
+    completed: number;
+    liveSessions: {
+      id: string;
+      title: string;
+      time: string;
+      room?: string;
+      speakers?: string;
+    }[];
+  };
+  b2b: {
+    total: number;
+    pending: number;
+    confirmed: number;
+    completed: number;
+    cancelled: number;
+  };
+  alerts: {
+    id: string;
+    severity: "INFO" | "WARNING" | "CRITICAL";
+    title: string;
+    message: string;
+  }[];
+}
+
+export interface SponsorBenefitFulfillmentItem {
+  id: string;
+  event_id: string;
+  registration_id: string;
+  sponsorship_level_id?: string;
+  sponsor_name: string;
+  benefit_name: string;
+  benefit_category: "BRANDING" | "BOOTH" | "SPEAKING" | "PROMOTION" | "PASSES" | "OTHER";
+  assigned_to_user_id?: string;
+  deadline_date?: string;
+  status: "PENDING" | "IN_PROGRESS" | "SUBMITTED_FOR_REVIEW" | "VERIFIED" | "COMPLETED" | "CANCELLED";
+  evidence_url?: string;
+  evidence_notes?: string;
+  verified_by_user_id?: string;
+  verified_at?: string;
+  notes?: string;
+  created_at: string;
+  event?: { event_id: string; title: string; edition: string };
+  registration?: { id: string; applicant_company?: string; applicant_name?: string; status: string };
+  assignedTo?: { user_id: string; name: string; email: string };
+  verifiedBy?: { user_id: string; name: string; email: string };
+}
+
+export interface SponsorFulfillmentStatsData {
+  total: number;
+  completed: number;
+  inProgress: number;
+  pending: number;
+  overdue: number;
+  completionRate: number;
+}
+
+export interface EventFeedbackItem {
+  id: string;
+  event_id: string;
+  feedback_type: "ATTENDEE" | "SESSION" | "EXHIBITOR" | "SPONSOR";
+  session_id?: string;
+  registration_id?: string;
+  rating_overall: number;
+  rating_registration?: number;
+  rating_venue?: number;
+  rating_organization?: number;
+  rating_content?: number;
+  rating_networking?: number;
+  comments?: string;
+  suggestions?: string;
+  submitted_by_name?: string;
+  submitted_by_email?: string;
+  created_at: string;
+  event?: { event_id: string; title: string; edition: string };
+  session?: { id: string; title: string; start_time: string; end_time: string };
+}
+
+export interface EventFeedbackStatsData {
+  totalResponses: number;
+  averageOverall: number;
+  satisfactionRate: number;
+  breakdown: {
+    registration?: string | null;
+    venue?: string | null;
+    organization?: string | null;
+    content?: string | null;
+    networking?: string | null;
+  };
+}
+
+export interface ExecutivePostEventReportData {
+  event: {
+    title: string;
+    edition: string;
+    startDate: string;
+    endDate: string;
+    venue: string;
+  };
+  metrics: {
+    totalRegistrations: number;
+    approvedRegistrations: number;
+    totalPassesIssued: number;
+    uniqueAttendeesCheckedIn: number;
+    turnoutRate: number;
+    totalCheckInScans: number;
+    totalBooths: number;
+    allocatedBooths: number;
+    occupancyRate: number;
+    totalB2BMeetings: number;
+    completedB2BMeetings: number;
+    feedbackSubmissions: number;
+    satisfactionRating: string;
+  };
+}
