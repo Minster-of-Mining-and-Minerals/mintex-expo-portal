@@ -85,16 +85,16 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
       onClick={handleBackdropClick}
     >
-      <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.35)] p-6 rounded-2xl w-full max-w-[750px] shadow-2xl max-h-[90vh] overflow-y-auto text-white">
+      <div className="bg-card border border-border p-6 rounded-xl w-full max-w-[750px] max-h-[90vh] overflow-y-auto text-slate-900">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-white tracking-tight">Create User</h2>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Create User</h2>
           <button
             onClick={handleClose}
-            className="text-[#9CA3AF] hover:text-white transition"
+            className="text-slate-500 hover:text-slate-900 transition"
           >
             <XIcon className="w-6 h-6 cursor-pointer" />
           </button>
@@ -104,7 +104,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
         <div className="w-full flex flex-col space-y-4">
           <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 pr-2">
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase tracking-wider text-golden-classic mb-1">
+              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
                 Full Name <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -115,7 +115,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
               />
             </div>
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase tracking-wider text-golden-classic mb-1">
+              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
                 Phone Number
               </Label>
               <Input
@@ -126,7 +126,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
               />
             </div>
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase tracking-wider text-golden-classic mb-1">
+              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
                 Gender <span className="text-red-500">*</span>
               </Label>
               <Select
@@ -136,14 +136,14 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                 <SelectTrigger className="w-full h-12">
                   <SelectValue placeholder="Select gender" />
                 </SelectTrigger>
-                <SelectContent className="bg-[#0D1829] border border-[rgba(212,175,55,0.3)] text-white">
-                  <SelectItem value="MALE" className="text-white hover:bg-[rgba(212,175,55,0.2)] hover:text-white">Male</SelectItem>
-                  <SelectItem value="FEMALE" className="text-white hover:bg-[rgba(212,175,55,0.2)] hover:text-white">Female</SelectItem>
+                <SelectContent className="bg-card border border-border text-slate-900">
+                  <SelectItem value="MALE" className="text-slate-900 hover:bg-slate-50 hover:text-slate-900">Male</SelectItem>
+                  <SelectItem value="FEMALE" className="text-slate-900 hover:bg-slate-50 hover:text-slate-900">Female</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase tracking-wider text-golden-classic mb-1">
+              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
                 Email <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -156,18 +156,18 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
             </div>
 
             <div className="w-full space-y-2">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-golden-classic mb-1">
+              <Label className="text-xs font-semibold uppercase text-primary mb-1">
                 Role <span className="text-red-500">*</span>
               </Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="w-full max-h-28 min-h-12 h-fit border border-[rgba(212,175,55,0.3)] p-2 rounded-md text-white bg-[#07101E] hover:bg-[rgba(212,175,55,0.1)] focus:outline-none focus:ring-1 focus:ring-golden-classic transition-all duration-200"
+                    className="w-full max-h-28 min-h-12 h-fit border border-border p-2 rounded-md text-slate-900 bg-card hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-ring transition-all duration-200"
                   >
                     <div className="flex flex-wrap items-center gap-2 w-full">
                       {selectedRoles.length === 0 && (
-                        <span className="text-sm w-full justify-between text-[#9CA3AF] flex items-center gap-2">
+                        <span className="text-sm w-full justify-between text-slate-500 flex items-center gap-2">
                           Select Role
                           <ChevronDown className="h-4 w-4 ml-auto" />
                         </span>
@@ -182,7 +182,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                         return (
                           <span
                             key={roleId}
-                            className="inline-flex items-center gap-1 rounded-md justify-center bg-[rgba(212,175,55,0.2)] text-[#F0D77A] border border-[rgba(212,175,55,0.3)] pl-2 text-xs"
+                            className="inline-flex items-center gap-1 rounded-md justify-center bg-slate-100 text-primary border border-border pl-2 text-xs"
                           >
                             <span className="truncate max-w-[120px] py-1">
                               {r.name}
@@ -195,7 +195,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                                   prev.filter((id) => id !== roleId)
                                 );
                               }}
-                              className="flex px-1 rounded-r-md items-center justify-center py-1 hover:text-white hover:bg-red-500 transition-colors"
+                              className="flex px-1 rounded-r-md items-center justify-center py-1 hover:text-red-800 hover:bg-red-100 transition-colors"
                             >
                               <XIcon className="h-3 w-3" />
                             </button>
@@ -203,14 +203,14 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                         );
                       })}
                       {selectedRoles.length > 0 && (
-                        <ChevronDown className="h-4 w-4 ml-auto text-[#9CA3AF]" />
+                        <ChevronDown className="h-4 w-4 ml-auto text-slate-500" />
                       )}
                     </div>
                   </button>
                 </PopoverTrigger>
 
                 <PopoverContent
-                  className="w-[300px] p-2 bg-[#0D1829] border border-[rgba(212,175,55,0.35)] text-white shadow-2xl"
+                  className="w-[300px] p-2 bg-card border border-border text-slate-900"
                   align="start"
                 >
                   <div className="max-h-64 overflow-y-auto">
@@ -223,7 +223,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                           onClick={() => {
                             setSelectedRoles((prev) => [...prev, r.role_id]);
                           }}
-                          className="w-full text-left px-3 py-2 text-sm text-[#D1D5DB] hover:bg-[rgba(212,175,55,0.2)] hover:text-white rounded-md cursor-pointer transition-colors"
+                          className="w-full text-left px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-md cursor-pointer transition-colors"
                         >
                           <span className="block truncate">{r.name}</span>
                         </button>
@@ -231,7 +231,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                     {roles.filter(
                       (r: any) => !selectedRoles.includes(r.role_id)
                     ).length === 0 && (
-                        <div className="px-3 py-2 text-sm text-[#9CA3AF] text-center">
+                        <div className="px-3 py-2 text-sm text-slate-500 text-center">
                           All roles selected
                         </div>
                       )}
@@ -243,7 +243,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-[rgba(212,175,55,0.2)]">
+        <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-border">
           <Button variant="outline" onClick={handleClose}>
             Cancel
           </Button>

@@ -332,63 +332,62 @@ export function DynamicFormRenderer({
   // ─── Render: Success Confirmation Screen ──────────────────────────────
   if (submissionSuccess) {
     return (
-      <div className="bg-white rounded-3xl p-8 md:p-12 shadow-2xl border border-gray-100 max-w-2xl mx-auto text-center animate-in fade-in zoom-in-95 duration-300">
-        <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+      <div className="bg-white rounded-xl p-8 md:p-12 border border-slate-100 max-w-2xl mx-auto text-center animate-in fade-in zoom-in-95 duration-300">
+        <div className="w-20 h-20 bg-emerald-100 text-green-700 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
           <CheckCircle2 className="w-12 h-12" />
         </div>
 
-        <span className="bg-[#b88f14]/10 text-[#b88f14] font-semibold text-xs uppercase px-4 py-1.5 rounded-full tracking-wider">
+        <span className="bg-amber-50 text-golden-deep font-medium text-xs px-4 py-1.5 rounded-full">
           Registration Confirmed
         </span>
 
-        <h2 className="text-3xl font-bold text-[#2F4858] mt-4 mb-2">
+        <h2 className="text-2xl sm:text-[28px] font-bold text-slate-700 mt-4 mb-2 tabular-nums">
           Thank You, {submissionSuccess.applicant_name}!
         </h2>
 
-        <p className="text-gray-600 text-sm md:text-base max-w-md mx-auto mb-8 leading-relaxed">
-          Your registration for <span className="font-semibold text-gray-800">{cardTitle || submissionSuccess.card_title}</span> has been received and is being processed by the Mintex 2025 organizing committee.
+        <p className="text-slate-600 text-sm md:text-base max-w-md mx-auto mb-8 leading-relaxed">
+          Your registration for <span className="font-semibold text-slate-800">{cardTitle || submissionSuccess.card_title}</span> has been received and is being processed by the Mintex 2025 organizing committee.
         </p>
 
         {/* Reference Number Card */}
-        <div className="bg-gray-50 border-2 border-dashed border-[#b88f14]/40 rounded-2xl p-6 mb-8 text-center relative group">
-          <div className="text-xs uppercase tracking-widest text-gray-500 mb-1 font-medium">
+        <div className="bg-slate-50 border-2 border-dashed border-amber-200 rounded-xl p-6 mb-8 text-center relative group">
+          <div className="text-xs text-slate-500 mb-1 font-medium">
             Your Official Reference Number
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-[#2F4858] tracking-wider select-all font-mono">
+          <div className="text-xl sm:text-2xl font-bold text-slate-700 select-all font-mono">
             {submissionSuccess.reference_number}
           </div>
           <button
             type="button"
             onClick={handleCopyRef}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#b88f14] hover:text-[#97730e] bg-white px-3 py-1.5 rounded-lg border border-gray-200 shadow-sm transition"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-golden-deep hover:text-[#97730e] bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm transition"
           >
-            {copiedRef ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedRef ? <Check className="w-3.5 h-3.5 text-green-700" /> : <Copy className="w-3.5 h-3.5" />}
             {copiedRef ? "Copied!" : "Copy Reference"}
           </button>
         </div>
 
         {/* Sponsorship Package & Payment Requirement Banner */}
         {submissionSuccess.sponsorship_level && (
-          <div className="bg-gradient-to-br from-[#0D1F3C] to-[#1a2f4c] text-white rounded-2xl p-6 mb-8 text-left border border-[#b88f14]/30 shadow-lg relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#b88f14]/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="text-slate-900 rounded-xl p-4 sm:p-6 mb-8 text-left border border-border relative overflow-hidden bg-slate-50">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-xs uppercase tracking-wider font-bold text-[#b88f14] bg-[#b88f14]/20 px-3 py-1 rounded-full">
+              <span className="text-xs font-medium text-golden-deep bg-amber-100 px-3 py-1 rounded-full">
                 Sponsorship Package
               </span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
                 Payment: {submissionSuccess.payment_status || "NOT_PAID"}
               </span>
             </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-white mb-1">
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 mb-1">
               {submissionSuccess.sponsorship_level.name}
             </div>
-            <div className="text-2xl font-black text-[#ffbd67] mb-3">
+            <div className="text-2xl font-bold text-primary mb-3 tabular-nums">
               {submissionSuccess.sponsorship_level.currency}{" "}
               {submissionSuccess.sponsorship_level.amount.toLocaleString()}
             </div>
             {submissionSuccess.sponsorship_level.payment_terms && (
-              <p className="text-xs text-amber-100/80 leading-relaxed border-t border-white/10 pt-3">
-                <span className="font-semibold text-[#b88f14]">Payment Terms: </span>
+              <p className="text-xs text-slate-600 leading-relaxed border-t border-border pt-3">
+                <span className="font-semibold text-golden-deep">Payment Terms: </span>
                 {submissionSuccess.sponsorship_level.payment_terms}
               </p>
             )}
@@ -396,26 +395,26 @@ export function DynamicFormRenderer({
         )}
 
         {/* Submission Details */}
-        <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 text-left text-sm mb-8 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-left text-sm mb-8 overflow-hidden shadow-sm">
           <div className="flex justify-between px-4 py-3">
-            <span className="text-gray-500">Applicant:</span>
-            <span className="font-semibold text-gray-800">{submissionSuccess.applicant_name}</span>
+            <span className="text-slate-500">Applicant:</span>
+            <span className="font-semibold text-slate-800">{submissionSuccess.applicant_name}</span>
           </div>
           {submissionSuccess.applicant_email && (
             <div className="flex justify-between px-4 py-3">
-              <span className="text-gray-500">Email:</span>
-              <span className="font-semibold text-gray-800">{submissionSuccess.applicant_email}</span>
+              <span className="text-slate-500">Email:</span>
+              <span className="font-semibold text-slate-800">{submissionSuccess.applicant_email}</span>
             </div>
           )}
           <div className="flex justify-between px-4 py-3">
-            <span className="text-gray-500">Status:</span>
+            <span className="text-slate-500">Status:</span>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
               {submissionSuccess.status || "SUBMITTED"}
             </span>
           </div>
           <div className="flex justify-between px-4 py-3">
-            <span className="text-gray-500">Submitted At:</span>
-            <span className="font-medium text-gray-700">
+            <span className="text-slate-500">Submitted At:</span>
+            <span className="font-medium text-slate-700">
               {new Date(submissionSuccess.submitted_at || Date.now()).toLocaleString()}
             </span>
           </div>
@@ -426,7 +425,7 @@ export function DynamicFormRenderer({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition text-sm"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition text-sm"
           >
             <Printer className="w-4 h-4" />
             Print Confirmation
@@ -438,7 +437,7 @@ export function DynamicFormRenderer({
               setFormValues(initialValues);
               setUploadedFiles({});
             }}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2F4858] text-white font-medium hover:bg-[#1f313c] transition text-sm shadow-md"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary/90 transition text-sm shadow-md"
           >
             Submit Another Registration
           </button>
@@ -466,16 +465,16 @@ export function DynamicFormRenderer({
     // Non-input fields
     if (field.type === "section_heading") {
       return (
-        <div key={field.key} className="col-span-12 pt-4 pb-2 border-b border-gray-100">
-          <h4 className="text-lg font-bold text-[#2F4858]">{field.label}</h4>
-          {field.help_text && <p className="text-xs text-gray-500 mt-1">{field.help_text}</p>}
+        <div key={field.key} className="col-span-12 pt-4 pb-2 border-b border-slate-100">
+          <h4 className="text-lg font-bold text-slate-700">{field.label}</h4>
+          {field.help_text && <p className="text-xs text-slate-500 mt-1">{field.help_text}</p>}
         </div>
       );
     }
 
     if (field.type === "description") {
       return (
-        <div key={field.key} className="col-span-12 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-100">
+        <div key={field.key} className="col-span-12 text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100">
           {field.label}
         </div>
       );
@@ -484,7 +483,7 @@ export function DynamicFormRenderer({
     if (field.type === "divider") {
       return (
         <div key={field.key} className="col-span-12 py-2">
-          <hr className="border-gray-200" />
+          <hr className="border-slate-200" />
         </div>
       );
     }
@@ -493,7 +492,7 @@ export function DynamicFormRenderer({
       <div key={field.key} id={`field-${field.key}`} className={`${widthClass} space-y-1.5`}>
         {/* Label */}
         {field.type !== "consent" && (
-          <label className="block text-sm font-semibold text-gray-700">
+          <label className="block text-sm font-semibold text-slate-700">
             {field.label}
             {field.required && <span className="text-red-500 ml-1">*</span>}
           </label>
@@ -512,8 +511,8 @@ export function DynamicFormRenderer({
                   readOnly={field.read_only}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
 
@@ -525,8 +524,8 @@ export function DynamicFormRenderer({
                   disabled={field.disabled}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm cursor-pointer`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm cursor-pointer`}
                 >
                   <option value="">{field.placeholder || "Select an option..."}</option>
                   {field.options?.map((opt, idx) => (
@@ -547,8 +546,8 @@ export function DynamicFormRenderer({
                         key={idx}
                         className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition ${
                           isChecked
-                            ? "bg-[#b88f14]/10 border-[#b88f14] text-[#2F4858]"
-                            : "border-gray-200 hover:bg-gray-50 text-gray-700"
+                            ? "bg-amber-50 border-ring text-slate-700"
+                            : "border-slate-200 hover:bg-slate-50 text-slate-700"
                         }`}
                       >
                         <input
@@ -557,7 +556,7 @@ export function DynamicFormRenderer({
                           value={opt.value}
                           checked={isChecked}
                           onChange={() => handleValueChange(field.key, opt.value)}
-                          className="w-4 h-4 text-[#b88f14] focus:ring-[#b88f14]"
+                          className="w-4 h-4 text-golden-deep focus:ring-[#b88f14]"
                         />
                         {opt.label}
                       </label>
@@ -578,8 +577,8 @@ export function DynamicFormRenderer({
                         key={idx}
                         className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer text-xs sm:text-sm font-medium transition ${
                           isChecked
-                            ? "bg-[#b88f14]/10 border-[#b88f14] text-[#2F4858]"
-                            : "border-gray-200 hover:bg-gray-50 text-gray-700"
+                            ? "bg-amber-50 border-ring text-slate-700"
+                            : "border-slate-200 hover:bg-slate-50 text-slate-700"
                         }`}
                       >
                         <input
@@ -595,7 +594,7 @@ export function DynamicFormRenderer({
                               );
                             }
                           }}
-                          className="w-4 h-4 rounded text-[#b88f14] focus:ring-[#b88f14]"
+                          className="w-4 h-4 rounded text-golden-deep focus:ring-[#b88f14]"
                         />
                         {opt.label}
                       </label>
@@ -615,8 +614,8 @@ export function DynamicFormRenderer({
                       onChange={(e) => handleValueChange(field.key, e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#b88f14]" />
-                    <span className="ml-3 text-sm font-medium text-gray-700">
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#b88f14]" />
+                    <span className="ml-3 text-sm font-medium text-slate-700">
                       {value ? "Yes" : "No"}
                     </span>
                   </label>
@@ -630,9 +629,9 @@ export function DynamicFormRenderer({
                     type="checkbox"
                     checked={Boolean(value)}
                     onChange={(e) => handleValueChange(field.key, e.target.checked)}
-                    className="w-5 h-5 mt-0.5 rounded text-[#b88f14] focus:ring-[#b88f14] cursor-pointer"
+                    className="w-5 h-5 mt-0.5 rounded text-golden-deep focus:ring-[#b88f14] cursor-pointer"
                   />
-                  <span className="text-xs sm:text-sm text-gray-700 leading-relaxed group-hover:text-black">
+                  <span className="text-xs sm:text-sm text-slate-700 leading-relaxed group-hover:text-black">
                     {field.label}
                     {field.required && <span className="text-red-500 ml-1">*</span>}
                   </span>
@@ -650,8 +649,8 @@ export function DynamicFormRenderer({
                 <div className="space-y-3">
                   <div
                     className={`border-2 border-dashed ${
-                      error ? "border-red-300 bg-red-50/20" : "border-gray-200 bg-gray-50 hover:bg-gray-100/50"
-                    } rounded-2xl p-6 text-center transition cursor-pointer relative`}
+                      error ? "border-red-300 bg-red-50/20" : "border-slate-200 bg-slate-50 hover:bg-slate-100/50"
+                    } rounded-xl p-6 text-center transition cursor-pointer relative`}
                   >
                     <input
                       type="file"
@@ -661,18 +660,18 @@ export function DynamicFormRenderer({
                     />
                     {isUploading ? (
                       <div className="flex flex-col items-center justify-center py-2">
-                        <Loader2 className="w-8 h-8 text-[#b88f14] animate-spin mb-2" />
-                        <span className="text-xs font-semibold text-gray-600">Uploading file to secure storage...</span>
+                        <Loader2 className="w-8 h-8 text-golden-deep animate-spin mb-2" />
+                        <span className="text-xs font-semibold text-slate-600">Uploading file to secure storage...</span>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center justify-center py-2">
-                        <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-[#b88f14] mb-2 border border-gray-100">
+                        <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-golden-deep mb-2 border border-slate-100">
                           <Upload className="w-5 h-5" />
                         </div>
-                        <span className="text-xs sm:text-sm font-semibold text-[#2F4858]">
+                        <span className="text-xs sm:text-sm font-semibold text-slate-700">
                           Click or drag file to upload
                         </span>
-                        <span className="text-[11px] text-gray-400 mt-1">
+                        <span className="text-[11px] text-slate-500 mt-1">
                           PDF, Word, Excel, Images up to 25MB
                         </span>
                       </div>
@@ -685,21 +684,21 @@ export function DynamicFormRenderer({
                       {currentFiles.map((fileObj, fIdx) => (
                         <div
                           key={fIdx}
-                          className="flex items-center justify-between bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-xs shadow-sm"
+                          className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs shadow-sm"
                         >
                           <div className="flex items-center gap-2 truncate">
-                            <FileText className="w-4 h-4 text-[#b88f14] shrink-0" />
-                            <span className="font-medium text-gray-700 truncate">
+                            <FileText className="w-4 h-4 text-golden-deep shrink-0" />
+                            <span className="font-medium text-slate-700 truncate">
                               {fileObj.original_filename}
                             </span>
-                            <span className="text-gray-400 shrink-0">
+                            <span className="text-slate-500 shrink-0">
                               ({(fileObj.file_size / 1024).toFixed(0)} KB)
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleRemoveFile(field.key, fIdx)}
-                            className="text-gray-400 hover:text-red-500 p-1 transition"
+                            className="text-slate-500 hover:text-red-500 p-1 transition"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -719,8 +718,8 @@ export function DynamicFormRenderer({
                   disabled={field.disabled}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
 
@@ -732,8 +731,8 @@ export function DynamicFormRenderer({
                   disabled={field.disabled}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
 
@@ -745,8 +744,8 @@ export function DynamicFormRenderer({
                   disabled={field.disabled}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
 
@@ -760,8 +759,8 @@ export function DynamicFormRenderer({
                   readOnly={field.read_only}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
 
@@ -775,8 +774,8 @@ export function DynamicFormRenderer({
                   readOnly={field.read_only}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
 
@@ -794,8 +793,8 @@ export function DynamicFormRenderer({
                   readOnly={field.read_only}
                   onChange={(e) => handleValueChange(field.key, e.target.value ? Number(e.target.value) : "")}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
 
@@ -809,15 +808,15 @@ export function DynamicFormRenderer({
                   readOnly={field.read_only}
                   onChange={(e) => handleValueChange(field.key, e.target.value)}
                   className={`w-full px-4 py-3 rounded-xl border ${
-                    error ? "border-red-400 focus:ring-red-200" : "border-gray-200 focus:border-[#b88f14] focus:ring-[#b88f14]/20"
-                  } focus:ring-2 outline-none transition bg-gray-50 focus:bg-white text-sm`}
+                    error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
+                  } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
                 />
               );
           }
         })()}
 
         {/* Help text */}
-        {field.help_text && <p className="text-xs text-gray-400">{field.help_text}</p>}
+        {field.help_text && <p className="text-xs text-slate-500">{field.help_text}</p>}
 
         {/* Error message */}
         {error && (
@@ -839,14 +838,14 @@ export function DynamicFormRenderer({
     return (
       <div key={section.id || sIdx} className="space-y-6 pt-4 first:pt-0">
         {(section.title || section.description) && (
-          <div className="border-b border-gray-100 pb-3">
+          <div className="border-b border-slate-100 pb-3">
             {section.title && (
-              <h3 className="text-xl font-bold text-[#2F4858] tracking-tight">
+              <h3 className="text-xl font-bold text-slate-700 tracking-tight">
                 {section.title}
               </h3>
             )}
             {section.description && (
-              <p className="text-sm text-gray-500 mt-1 leading-relaxed">
+              <p className="text-sm text-slate-500 mt-1 leading-relaxed">
                 {section.description}
               </p>
             )}
@@ -872,15 +871,15 @@ export function DynamicFormRenderer({
       )}
 
       {/* Submit Button */}
-      <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-xs text-gray-400">
+      <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="text-xs text-slate-500">
           Fields marked with <span className="text-red-500 font-bold">*</span> are mandatory.
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting || Boolean(uploadingField)}
-          className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white font-bold text-base shadow-lg shadow-[#D4AF37]/25 hover:shadow-xl border border-[rgba(212,175,55,0.4)] transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          className="w-full sm:w-auto px-8 py-4 rounded-xl text-white font-bold text-base border border-border transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer bg-primary hover:bg-primary/90"
         >
           {isSubmitting ? (
             <>

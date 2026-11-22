@@ -50,14 +50,14 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
       accessorKey: "name",
       header: "Group Name",
       cell: ({ row }) => (
-        <span className="font-semibold text-golden-classic">{row.getValue("name")}</span>
+        <span className="font-semibold text-primary">{row.getValue("name")}</span>
       ),
     },
     {
       accessorKey: "description",
       header: "Description",
       cell: ({ row }) => (
-        <span className="text-[#D1D5DB]">{row.getValue("description") || "—"}</span>
+        <span className="text-slate-600">{row.getValue("description") || "—"}</span>
       ),
     },
     {
@@ -84,7 +84,7 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
               size="icon"
               onClick={() => router.push(`/users/permission-groups/${group.permission_group_id}`)}
               title="Edit Group"
-              className="text-[#F0D77A] hover:text-white hover:bg-[rgba(212,175,55,0.2)]"
+              className="text-primary hover:text-slate-900 hover:bg-slate-50"
             >
               <Edit className="h-4 w-4" />
             </Button>
@@ -103,7 +103,7 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
                 }
               }}
               title="Delete Group"
-              className="text-red-400 hover:text-white hover:bg-red-600"
+              className="text-red-700 hover:bg-red-50 hover:text-red-800"
             >
               <Trash2 className="h-4 w-4" />
             </Button>

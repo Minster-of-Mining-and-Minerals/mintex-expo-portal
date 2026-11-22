@@ -118,14 +118,14 @@ function SessionCard({
       <div className="border-t border-slate-100 px-5 pb-5 pt-4 space-y-4 bg-slate-50/50">
         <div className="grid gap-3 sm:grid-cols-2 text-sm">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="text-xs font-medium text-slate-400">
               {t("session.scheduleStatus")}
             </p>
             <p className="mt-1 text-slate-800">{session.status}</p>
           </div>
           {session.closure_status && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-medium text-slate-400">
                 {t("session.closureStatus")}
               </p>
               <p className="mt-1 text-slate-800">{session.closure_status}</p>
@@ -133,7 +133,7 @@ function SessionCard({
           )}
           {session.closed_at && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-medium text-slate-400">
                 {t("session.closedAt")}
               </p>
               <p className="mt-1 text-slate-800">
@@ -152,7 +152,7 @@ function SessionCard({
 
             {recordings.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
+                <p className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
                   <Video className="h-3.5 w-3.5" />
                   {t("session.recording")}
                 </p>
@@ -171,7 +171,7 @@ function SessionCard({
 
             {session.attachments.photos.length > 0 && (
               <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <p className="text-xs font-medium text-slate-500">
                   {t("session.photos")}
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -196,7 +196,7 @@ function SessionCard({
 
             {(session.attachments.documents?.length ?? 0) > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
+                <p className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5" />
                   {t("session.referenceDocuments")}
                 </p>
@@ -246,7 +246,7 @@ function EventGroup({
           <div>
             <div className="flex items-center gap-2 text-primary mb-2">
               <Calendar className="h-5 w-5" />
-              <span className="text-xs font-bold uppercase tracking-widest">
+              <span className="text-xs font-medium">
                 {t("event.label")}
               </span>
             </div>
@@ -308,10 +308,10 @@ export default function PublicEventsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
+    <div className="min-h-screen bg-slate-50">
       <PublicHeader />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(var(--public-nav-h)+2rem)] pb-16">
         <div className="mb-8">
           <Link
             href="/"
@@ -325,7 +325,7 @@ export default function PublicEventsPage() {
               <Layers className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">{t("title")}</h1>
+              <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tabular-nums">{t("title")}</h1>
               <p className="mt-2 text-slate-600 max-w-2xl">{t("subtitle")}</p>
             </div>
           </div>

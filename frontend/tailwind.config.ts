@@ -11,6 +11,15 @@ const config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          "var(--font-latin)",
+          "var(--font-script)",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+      },
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
@@ -63,6 +72,10 @@ const config = {
           ring: "hsl(var(--sidebar-ring))",
         },
         golden: {
+          /* Design-system gold: bright = on navy only; deep = on white / gold buttons */
+          bright: "hsl(var(--golden-bright) / <alpha-value>)",
+          deep: "hsl(var(--golden-deep) / <alpha-value>)",
+          /* Legacy shades below — aliases kept until pages are migrated (removed in Step 7) */
           50: '#fbf7eb',
           100: '#f6ebcd',
           200: '#edd69b',

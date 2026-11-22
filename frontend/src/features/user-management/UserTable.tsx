@@ -177,10 +177,7 @@ export default function UserTable({ sideActions }: UserTableProps) {
         cell: ({ row }) => {
           const isActive = row.getValue("is_active") as boolean;
           return (
-            <Badge
-              className="text-white"
-              variant={isActive ? "default" : "secondary"}
-            >
+            <Badge variant={isActive ? "success" : "neutral"}>
               {formatStatus(isActive ? "Active" : "Inactive")}
             </Badge>
           );

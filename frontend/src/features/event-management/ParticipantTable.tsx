@@ -144,11 +144,11 @@ export const ParticipantTable: React.FC<ParticipantTableProps> = ({
       cell: ({ row }) => (
         <div className="flex items-center">
           {row.getValue("is_checked_in") ? (
-            <Badge className="bg-green-500 text-white flex gap-1 items-center">
+            <Badge variant="success" className="flex gap-1 items-center">
               <CheckCircle2 className="h-3 w-3" /> Yes
             </Badge>
           ) : (
-            <Badge variant="outline">No</Badge>
+            <Badge variant="neutral">No</Badge>
           )}
         </div>
       ),

@@ -13,7 +13,7 @@ export function MobileApkRoleManagementPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <CircleAlert className="h-7 w-7 text-[#094C81]" />
+          <CircleAlert className="h-7 w-7 text-primary" />
           Mobile APK Role Management
         </h1>
         <p className="text-muted-foreground mt-1 text-sm max-w-3xl">

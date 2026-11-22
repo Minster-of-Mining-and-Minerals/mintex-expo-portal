@@ -14,6 +14,15 @@ function sanitizeText(value) {
   return s.length > MAX_TEXT ? s.slice(0, MAX_TEXT) : s;
 }
 
+const BRANDING_INCLUDE = [
+  { model: Attachment, as: "logo", required: false },
+  { model: Attachment, as: "heroImage", required: false },
+];
+
+function normalizePath(filePath) {
+  return filePath ? String(filePath).replace(/\\/g, "/") : null;
+}
+
 function formatBrandingPayload(row) {
   const logo = row?.logo;
   const logo_file_path = logo?.file_path
@@ -24,6 +33,8 @@ function formatBrandingPayload(row) {
     accent_hex: row?.accent_hex || "#000000",
     logo_attachment_id: row?.logo_attachment_id || null,
     logo_file_path,
+    hero_image_attachment_id: row?.hero_image_attachment_id || null,
+    hero_image_file_path: normalizePath(row?.heroImage?.file_path),
     system_name_en: row?.system_name_en ?? null,
     system_name_am: row?.system_name_am ?? null,
     hero_tagline_en: row?.hero_tagline_en ?? null,
@@ -39,7 +50,7 @@ function formatBrandingPayload(row) {
 const getPublicBranding = async (req, res) => {
   try {
     const row = await SystemBranding.findByPk(BRANDING_ROW_ID, {
-      include: [{ model: Attachment, as: "logo", required: false }],
+      include: BRANDING_INCLUDE,
     });
     if (!row) {
       return res.status(200).json({
@@ -67,6 +78,7 @@ const updateBranding = async (req, res) => {
       primary_hex,
       accent_hex,
       logo_attachment_id,
+      hero_image_attachment_id,
       system_name_en,
       system_name_am,
       hero_tagline_en,
@@ -118,6 +130,20 @@ const updateBranding = async (req, res) => {
         patch.logo_attachment_id = logo_attachment_id;
       }
     }
+    if (hero_image_attachment_id !== undefined) {
+      if (hero_image_attachment_id === null || hero_image_attachment_id === "") {
+        patch.hero_image_attachment_id = null;
+      } else {
+        const att = await Attachment.findByPk(hero_image_attachment_id);
+        if (!att) {
+          return res.status(400).json({
+            success: false,
+            message: "hero_image_attachment_id not found",
+          });
+        }
+        patch.hero_image_attachment_id = hero_image_attachment_id;
+      }
+    }
 
     const textKeys = [
       "system_name_en",
@@ -138,7 +164,7 @@ const updateBranding = async (req, res) => {
     await row.update(patch);
 
     const fresh = await SystemBranding.findByPk(BRANDING_ROW_ID, {
-      include: [{ model: Attachment, as: "logo", required: false }],
+      include: BRANDING_INCLUDE,
     });
 
     return res.status(200).json({

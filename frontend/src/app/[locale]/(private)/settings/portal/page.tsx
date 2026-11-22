@@ -67,7 +67,7 @@ export default function PortalSettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Portal settings</h1>
         <p className="mt-2 text-sm text-slate-600">

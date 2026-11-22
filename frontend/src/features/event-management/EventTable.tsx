@@ -47,7 +47,7 @@ export const EventTable: React.FC<EventTableProps> = ({
       cell: ({ row }) => (
         <Link 
           href={`/events/${row.original.event_id}`}
-          className="font-medium text-golden-600 hover:underline transition-all"
+          className="font-medium text-primary hover:underline transition-all"
         >
           {row.getValue("title")}
         </Link>
@@ -121,7 +121,7 @@ export const EventTable: React.FC<EventTableProps> = ({
                   </>
                 ) : (
                   <>
-                    <ToggleLeft className="mr-2 h-4 w-4 text-gray-500" /> Activate
+                    <ToggleLeft className="mr-2 h-4 w-4 text-slate-500" /> Activate
                   </>
                 )}
               </DropdownMenuItem>

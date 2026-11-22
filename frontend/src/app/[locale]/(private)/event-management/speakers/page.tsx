@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { KpiTile } from "@/components/common/KpiTile";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
@@ -165,21 +166,21 @@ export default function AdminSpeakersPage() {
         const item = row.original;
         return (
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden flex-shrink-0 border">
+            <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden flex-shrink-0 border">
               {item.photo_url ? (
                 <img src={item.photo_url} alt={item.name} className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-bold text-gray-500">
+                <div className="w-full h-full flex items-center justify-center font-bold text-slate-500">
                   {item.name.charAt(0)}
                 </div>
               )}
             </div>
             <div>
-              <div className="font-bold text-gray-900 flex items-center gap-1.5">
+              <div className="font-bold text-slate-900 flex items-center gap-1.5">
                 {item.name}
-                {item.is_featured && <Star className="w-3.5 h-3.5 text-[#b88f14] fill-[#b88f14]" />}
+                {item.is_featured && <Star className="w-3.5 h-3.5 text-golden-deep fill-golden-deep" />}
               </div>
-              <div className="text-xs text-gray-500">{item.country || "Ethiopia"}</div>
+              <div className="text-xs text-slate-500">{item.country || "Ethiopia"}</div>
             </div>
           </div>
         );
@@ -192,8 +193,8 @@ export default function AdminSpeakersPage() {
         const item = row.original;
         return (
           <div className="text-xs space-y-0.5">
-            <div className="font-semibold text-gray-800">{item.job_title || "—"}</div>
-            <div className="text-gray-500">{item.organization || "Independent"}</div>
+            <div className="font-semibold text-slate-800">{item.job_title || "—"}</div>
+            <div className="text-slate-500">{item.organization || "Independent"}</div>
           </div>
         );
       },
@@ -204,7 +205,7 @@ export default function AdminSpeakersPage() {
       cell: ({ row }) => {
         const item = row.original;
         return (
-          <Badge variant="outline" className="border-[#b88f14]/40 text-[#b88f14] bg-[#b88f14]/10 text-xs font-semibold">
+          <Badge variant="outline" className="border-amber-200 text-golden-deep bg-amber-50 text-xs font-semibold">
             {item.category}
           </Badge>
         );
@@ -216,8 +217,8 @@ export default function AdminSpeakersPage() {
       cell: ({ row }) => {
         const count = row.original.programs?.length || 0;
         return (
-          <span className="text-xs font-semibold text-gray-700 flex items-center gap-1">
-            <Mic className="w-3.5 h-3.5 text-[#b88f14]" />
+          <span className="text-xs font-semibold text-slate-700 flex items-center gap-1">
+            <Mic className="w-3.5 h-3.5 text-golden-deep" />
             {count} {count === 1 ? "Session" : "Sessions"}
           </span>
         );
@@ -229,7 +230,7 @@ export default function AdminSpeakersPage() {
       cell: ({ row }) => {
         const isActive = row.original.status === "ACTIVE";
         return (
-          <Badge className={isActive ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-700"}>
+          <Badge variant={isActive ? "success" : "neutral"}>
             {row.original.status}
           </Badge>
         );
@@ -245,7 +246,7 @@ export default function AdminSpeakersPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 text-xs hover:border-[#b88f14] hover:text-[#b88f14]"
+              className="h-8 text-xs hover:border-slate-400 hover:text-primary"
               onClick={() => handleOpenEdit(item)}
             >
               <Edit className="w-3.5 h-3.5 mr-1" />
@@ -266,43 +267,13 @@ export default function AdminSpeakersPage() {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Total Speakers</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">{speakers.length}</div>
-          </div>
-          <Users className="w-8 h-8 text-[#b88f14]" />
-        </div>
-        <div className="bg-[#18181b] border border-emerald-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-emerald-200/70">Keynote Speakers</div>
-            <div className="text-3xl font-extrabold text-emerald-400 mt-1">
-              {speakers.filter((s) => s.category === "Keynote Speaker").length}
-            </div>
-          </div>
-          <Mic className="w-8 h-8 text-emerald-500" />
-        </div>
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Featured VIPs</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">
-              {speakers.filter((s) => s.is_featured).length}
-            </div>
-          </div>
-          <Star className="w-8 h-8 text-[#b88f14]" />
-        </div>
-        <div className="bg-[#18181b] border border-blue-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-blue-200/70">Active Roster</div>
-            <div className="text-3xl font-extrabold text-blue-400 mt-1">
-              {speakers.filter((s) => s.status === "ACTIVE").length}
-            </div>
-          </div>
-          <Sparkles className="w-8 h-8 text-blue-400" />
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiTile label="Total Speakers" value={speakers.length} icon={Users} />
+        <KpiTile label="Keynote Speakers" value={speakers.filter((s) => s.category === "Keynote Speaker").length} icon={Mic} tone="success" />
+        <KpiTile label="Featured VIPs" value={speakers.filter((s) => s.is_featured).length} icon={Star} />
+        <KpiTile label="Active Roster" value={speakers.filter((s) => s.status === "ACTIVE").length} icon={Sparkles} tone="info" />
       </div>
 
       <TableLayout
@@ -336,8 +307,8 @@ export default function AdminSpeakersPage() {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Mic className="w-5 h-5 text-[#b88f14]" />
+            <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Mic className="w-5 h-5 text-golden-deep" />
               {selectedSpeaker ? "Edit Speaker Profile" : "Register New Speaker"}
             </DialogTitle>
           </DialogHeader>
@@ -460,8 +431,8 @@ export default function AdminSpeakersPage() {
 
             <div className="flex items-center justify-between pt-2 border-t">
               <div>
-                <div className="font-semibold text-sm text-gray-900">Featured Speaker</div>
-                <div className="text-xs text-gray-500">Highlight this speaker on the summit landing page</div>
+                <div className="font-semibold text-sm text-slate-900">Featured Speaker</div>
+                <div className="text-xs text-slate-500">Highlight this speaker on the summit landing page</div>
               </div>
               <Switch
                 checked={formData.is_featured}
@@ -475,7 +446,7 @@ export default function AdminSpeakersPage() {
               Cancel
             </Button>
             <Button
-              className="bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               onClick={handleSubmit}
               disabled={isCreating || isUpdating}
             >

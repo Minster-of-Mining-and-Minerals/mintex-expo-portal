@@ -38,18 +38,18 @@ const STATUS_STYLES: Record<
   }
 > = {
   all: {
-    bar: "bg-[#094C81]",
-    barGlow: "shadow-[0_0_8px_rgba(9,76,129,0.45)]",
-    track: "bg-[#094C81]/12",
-    rowBg: "bg-[#094C81]/[0.04]",
-    rowBorder: "border-[#094C81]/15",
-    activeRow: "border-[#094C81]/35 bg-[#094C81]/10 ring-1 ring-[#094C81]/20",
-    dot: "bg-[#094C81]",
-    value: "text-[#094C81]",
+    bar: "bg-primary",
+    barGlow: "",
+    track: "bg-primary/10",
+    rowBg: "bg-primary/[0.04]",
+    rowBorder: "border-primary/15",
+    activeRow: "border-primary/35 bg-primary/10 ring-1 ring-primary/20",
+    dot: "bg-primary",
+    value: "text-primary",
   },
   PRESENT: {
     bar: "bg-emerald-500",
-    barGlow: "shadow-[0_0_8px_rgba(16,185,129,0.45)]",
+    barGlow: "",
     track: "bg-emerald-100",
     rowBg: "bg-emerald-50/70",
     rowBorder: "border-emerald-200/70",
@@ -59,7 +59,7 @@ const STATUS_STYLES: Record<
   },
   ABSENT: {
     bar: "bg-red-500",
-    barGlow: "shadow-[0_0_8px_rgba(239,68,68,0.4)]",
+    barGlow: "",
     track: "bg-red-100",
     rowBg: "bg-red-50/70",
     rowBorder: "border-red-200/70",
@@ -106,10 +106,10 @@ export function ParticipantAttendanceSummaryCard({
   const activeStyles = STATUS_STYLES[activeKey];
 
   return (
-    <Card className="w-full lg:w-56 xl:w-64 shrink-0 border-[#094C81]/15 shadow-sm">
+    <Card className="w-full lg:w-56 xl:w-64 shrink-0 border-primary/15 shadow-sm">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-semibold text-[#073954] flex items-center gap-2">
-          <Users className="h-4 w-4 text-[#094C81]" />
+        <CardTitle className="text-sm font-semibold text-primary flex items-center gap-2">
+          <Users className="h-4 w-4 text-primary" />
           Attendance total
         </CardTitle>
       </CardHeader>
@@ -128,7 +128,7 @@ export function ParticipantAttendanceSummaryCard({
               {filteredTotal}
             </p>
           )}
-          <p className="mt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="mt-2 text-xs font-medium text-muted-foreground">
             {activeLabel}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -137,7 +137,7 @@ export function ParticipantAttendanceSummaryCard({
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-xs font-medium text-muted-foreground">
             By status
           </p>
           {breakdown.map((row) => {
@@ -159,7 +159,7 @@ export function ParticipantAttendanceSummaryCard({
                 )}
               >
                 <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                  <span className="flex items-center gap-2 text-gray-700 min-w-0">
+                  <span className="flex items-center gap-2 text-slate-700 min-w-0">
                     <span
                       className={cn("h-2 w-2 shrink-0 rounded-full", styles.dot)}
                       aria-hidden

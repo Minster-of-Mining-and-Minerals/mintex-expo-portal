@@ -70,52 +70,75 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           control: (provided, state) => ({
             ...provided,
             minHeight: '36px',
+            backgroundColor: 'hsl(var(--card))',
             border: state.isFocused
-              ? '1px solid #0c4A6b'
+              ? '1px solid hsl(var(--ring))'
               : error
-                ? '1px solid #dc2626'
-                : '1px solid #d1d5db',
-            borderRadius: '6px',
+                ? '1px solid hsl(var(--destructive))'
+                : '1px solid hsl(var(--input))',
+            borderRadius: 'calc(var(--radius) - 2px)',
             boxShadow: state.isFocused
-              ? '0 0 0 1px #0c4A6b'
+              ? '0 0 0 3px hsl(var(--ring) / 0.5)'
               : error
-                ? '0 0 0 1px #dc2626'
+                ? '0 0 0 3px hsl(var(--destructive) / 0.2)'
                 : 'none',
             '&:hover': {
-              border: '1px solid #0c4A6b',
+              border: state.isFocused
+                ? '1px solid hsl(var(--ring))'
+                : '1px solid #94a3b8',
             },
+          }),
+          placeholder: (provided) => ({
+            ...provided,
+            color: 'hsl(var(--muted-foreground))',
+          }),
+          singleValue: (provided) => ({
+            ...provided,
+            color: 'hsl(var(--foreground))',
+          }),
+          input: (provided) => ({
+            ...provided,
+            color: 'hsl(var(--foreground))',
           }),
           option: (provided, state) => ({
             ...provided,
             backgroundColor: state.isSelected
-              ? '#0c4A6b'
+              ? 'hsl(var(--primary))'
               : state.isFocused
-                ? '#f3f4f6'
+                ? 'hsl(var(--accent))'
                 : 'transparent',
-            color: state.isSelected ? 'white' : '#374151',
+            color: state.isSelected
+              ? 'hsl(var(--primary-foreground))'
+              : 'hsl(var(--foreground))',
             '&:hover': {
-              backgroundColor: state.isSelected ? '#0c4A6b' : '#f3f4f6',
+              backgroundColor: state.isSelected
+                ? 'hsl(var(--primary))'
+                : 'hsl(var(--accent))',
             },
           }),
           menu: (provided) => ({
             ...provided,
             zIndex: 99999,
+            backgroundColor: 'hsl(var(--popover))',
+            border: '1px solid hsl(var(--border))',
+            borderRadius: 'var(--radius)',
+            boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
           }),
           multiValue: (provided) => ({
             ...provided,
-            backgroundColor: '#0c4A6b',
-            color: 'white',
+            backgroundColor: 'hsl(var(--secondary))',
+            borderRadius: 'calc(var(--radius) - 4px)',
           }),
           multiValueLabel: (provided) => ({
             ...provided,
-            color: 'white',
+            color: 'hsl(var(--secondary-foreground))',
           }),
           multiValueRemove: (provided) => ({
             ...provided,
-            color: 'white',
+            color: 'hsl(var(--secondary-foreground))',
             '&:hover': {
-              backgroundColor: '#dc2626',
-              color: 'white',
+              backgroundColor: '#fee2e2',
+              color: '#b91c1c',
             },
           }),
         }}
@@ -132,11 +155,11 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             return (
               <div className="flex items-center space-x-2">
                 {option.data?.icon && (
-                  <span className="text-gray-400">{option.data.icon}</span>
+                  <span className="text-slate-500">{option.data.icon}</span>
                 )}
                 <span>{option.label}</span>
                 {option.data?.description && (
-                  <span className="text-xs text-gray-500 ml-auto">
+                  <span className="text-xs text-slate-500 ml-auto">
                     {option.data.description}
                   </span>
                 )}

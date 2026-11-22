@@ -31,7 +31,7 @@ export function ClosureMediaPreview({
         target="_blank"
         rel="noopener noreferrer"
         className={cn(
-          "inline-flex items-center gap-1 text-sm text-[#094C81] hover:underline",
+          "inline-flex items-center gap-1 text-sm text-primary hover:underline",
           className
         )}
       >
@@ -47,14 +47,14 @@ export function ClosureMediaPreview({
     <>
       <div
         className={cn(
-          "flex items-center justify-between gap-2 rounded-md border border-gray-200 bg-gray-50",
+          "flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50",
           compact ? "p-2" : "p-2.5",
           className
         )}
       >
         <span
           className={cn(
-            "truncate text-gray-700 flex-1 min-w-0",
+            "truncate text-slate-700 flex-1 min-w-0",
             compact ? "text-xs" : "text-sm"
           )}
           title={fileName}
@@ -66,7 +66,7 @@ export function ClosureMediaPreview({
           variant="ghost"
           size="icon"
           onClick={() => setOpen(true)}
-          className="h-8 w-8 shrink-0 text-[#094C81] hover:bg-gray-100"
+          className="h-8 w-8 shrink-0 text-primary hover:bg-slate-100"
           aria-label={`Preview ${fileName}`}
         >
           <Eye className="h-5 w-5" />
@@ -87,7 +87,7 @@ export function ClosureMediaPreview({
           >
             <button
               type="button"
-              className="absolute top-2 right-2 rounded-full p-2 hover:bg-gray-200"
+              className="absolute top-2 right-2 rounded-full p-2 hover:bg-slate-200"
               onClick={() => setOpen(false)}
               aria-label="Close preview"
             >

@@ -37,26 +37,45 @@ import {
 } from "lucide-react";
 import { DashboardChartCard } from "./DashboardChartCard";
 
-const PIE_COLORS = [
-  "hsl(142 70% 40%)",
-  "hsl(0 72% 51%)",
-  "hsl(38 92% 50%)",
-  "hsl(45 100% 50%)",
-];
+/**
+ * Chart colours (design system §2) — the one place chart hex values live.
+ * Present/absent are status colours, so every chart also gives them a second cue
+ * (legend + direct labels, dashed/hollow "Absent" line, 2px gaps between segments).
+ */
+const CHART = {
+  present: "#1B7A3E", // Completed / success
+  absent: "#B42318", // Problem
+  inProgress: "#E0A23A",
+  pending: "#94A3B8",
+  primary: "#0B3B5C", // Main series (navy)
+  surface: "#FFFFFF",
+  grid: "#E2E8F0", // slate-200
+  axisText: "#475569", // slate-600
+  text: "#0F172A", // slate-900
+  cursor: "#F1F5F9", // slate-100
+} as const;
+
+/** Fixed order — never cycled by rank. */
+const PIE_COLORS = [CHART.present, CHART.absent, CHART.inProgress, CHART.pending];
 
 const attendancePieConfig = {
-  present: { label: "Present", color: "hsl(142 70% 40%)" },
-  absent: { label: "Absent", color: "hsl(0 72% 51%)" },
+  present: { label: "Present", color: CHART.present },
+  absent: { label: "Absent", color: CHART.absent },
 } satisfies ChartConfig;
 
 const tooltipStyle = {
-  borderRadius: "12px",
-  border: "1px solid rgba(212, 175, 55, 0.35)",
-  background: "#0D1829",
-  color: "#ffffff",
-  boxShadow: "0 10px 40px -10px rgba(0, 0, 0, 0.7)",
+  borderRadius: "8px",
+  border: `1px solid ${CHART.grid}`,
+  background: CHART.surface,
+  color: CHART.text,
+  boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
   fontSize: "12px",
 };
+
+const axisTick = { fontSize: 12, fill: CHART.axisText };
+const legendText = (value: string) => (
+  <span style={{ color: CHART.axisText, fontSize: 12 }}>{value}</span>
+);
 
 function formatPeriod(value: string) {
   try {
@@ -64,6 +83,30 @@ function formatPeriod(value: string) {
   } catch {
     return value;
   }
+}
+
+type PieLabelProps = {
+  x?: number;
+  y?: number;
+  textAnchor?: string;
+  name?: string;
+  percent?: number;
+};
+
+/** Direct label in text colour (never the series colour). */
+function renderPieLabel({ x, y, textAnchor, name, percent }: PieLabelProps) {
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor={textAnchor as "start" | "middle" | "end" | undefined}
+      dominantBaseline="central"
+      fill={CHART.axisText}
+      fontSize={12}
+    >
+      {`${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
+    </text>
+  );
 }
 
 export function AttendancePieChart({
@@ -90,12 +133,11 @@ export function AttendancePieChart({
             cy="50%"
             innerRadius={55}
             outerRadius={95}
-            paddingAngle={2}
-            stroke="rgba(255, 255, 255, 0.1)"
+            paddingAngle={0}
+            stroke={CHART.surface}
             strokeWidth={2}
-            label={({ name, percent }) =>
-              `${name} ${(percent * 100).toFixed(0)}%`
-            }
+            label={renderPieLabel}
+            labelLine={{ stroke: CHART.grid }}
           >
             {chartData.map((_, i) => (
               <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
@@ -125,27 +167,27 @@ export function ScheduleStatusBarChart({
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="sessionBar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffbf00" />
-              <stop offset="100%" stopColor="#b8891f" />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 12, fill: "#D1D5DB" }}
+            tick={axisTick}
             tickLine={false}
-            axisLine={{ stroke: "rgba(212, 175, 55, 0.25)" }}
+            axisLine={{ stroke: CHART.grid }}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "#D1D5DB" }}
+            tick={axisTick}
             tickLine={false}
             axisLine={false}
           />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Bar dataKey="count" fill="url(#sessionBar)" radius={[8, 8, 2, 2]} name="Sessions" />
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: CHART.cursor }} />
+          <Bar
+            dataKey="count"
+            fill={CHART.primary}
+            radius={[4, 4, 0, 0]}
+            maxBarSize={48}
+            name="Sessions"
+          />
         </BarChart>
       </ResponsiveContainer>
     </DashboardChartCard>
@@ -173,24 +215,47 @@ export function StructurePerformanceChart({
           layout="vertical"
           margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" horizontal={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} horizontal={false} />
           <XAxis
             type="number"
             allowDecimals={false}
-            tick={{ fontSize: 11, fill: "rgba(255, 255, 255, 0.5)" }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.1)" }}
+            tick={axisTick}
+            axisLine={{ stroke: CHART.grid }}
+            tickLine={false}
           />
           <YAxis
             type="category"
             dataKey="name"
             width={100}
-            tick={{ fontSize: 11, fill: "rgba(255, 255, 255, 0.5)" }}
+            tick={axisTick}
             axisLine={false}
+            tickLine={false}
           />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px", color: "rgba(255, 255, 255, 0.7)" }} />
-          <Bar dataKey="present" stackId="a" fill="hsl(142 70% 40%)" name="Present" radius={[0, 0, 0, 0]} />
-          <Bar dataKey="absent" stackId="a" fill="hsl(0 72% 51%)" name="Absent" />
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: CHART.cursor }} />
+          <Legend
+            wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
+            formatter={legendText}
+          />
+          {/* 2px surface gap between stacked segments */}
+          <Bar
+            dataKey="present"
+            stackId="a"
+            fill={CHART.present}
+            stroke={CHART.surface}
+            strokeWidth={2}
+            name="Present"
+            maxBarSize={24}
+          />
+          <Bar
+            dataKey="absent"
+            stackId="a"
+            fill={CHART.absent}
+            stroke={CHART.surface}
+            strokeWidth={2}
+            name="Absent"
+            radius={[0, 4, 4, 0]}
+            maxBarSize={24}
+          />
         </BarChart>
       </ResponsiveContainer>
     </DashboardChartCard>
@@ -218,35 +283,42 @@ export function AttendanceTrendChart({
     >
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
           <XAxis
             dataKey="periodLabel"
-            tick={{ fontSize: 11, fill: "#D1D5DB" }}
-            axisLine={{ stroke: "rgba(212, 175, 55, 0.25)" }}
+            tick={axisTick}
+            tickLine={false}
+            axisLine={{ stroke: CHART.grid }}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "#D1D5DB" }}
+            tick={axisTick}
+            tickLine={false}
             axisLine={false}
           />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px", color: "rgba(255, 255, 255, 0.7)" }} />
+          <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: CHART.grid }} />
+          <Legend
+            wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
+            formatter={legendText}
+          />
           <Line
             type="monotone"
             dataKey="present"
-            stroke="hsl(142 70% 40%)"
-            strokeWidth={2.5}
-            dot={{ r: 3, fill: "hsl(142 70% 40%)" }}
-            activeDot={{ r: 5 }}
+            stroke={CHART.present}
+            strokeWidth={2}
+            dot={{ r: 4, fill: CHART.present, stroke: CHART.surface, strokeWidth: 2 }}
+            activeDot={{ r: 5, stroke: CHART.surface, strokeWidth: 2 }}
             name="Present"
           />
+          {/* Dashed line + hollow markers: second cue besides colour */}
           <Line
             type="monotone"
             dataKey="absent"
-            stroke="hsl(0 72% 51%)"
-            strokeWidth={2.5}
-            dot={{ r: 3, fill: "hsl(0 72% 51%)" }}
-            activeDot={{ r: 5 }}
+            stroke={CHART.absent}
+            strokeWidth={2}
+            strokeDasharray="6 4"
+            dot={{ r: 4, fill: CHART.surface, stroke: CHART.absent, strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: CHART.surface, stroke: CHART.absent, strokeWidth: 2 }}
             name="Absent"
           />
         </LineChart>
@@ -277,25 +349,27 @@ export function EventsOverTimeChart({
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="eventsBar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffbf00" />
-              <stop offset="100%" stopColor="#b8891f" />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
           <XAxis
             dataKey="periodLabel"
-            tick={{ fontSize: 11, fill: "#D1D5DB" }}
-            axisLine={{ stroke: "rgba(212, 175, 55, 0.25)" }}
+            tick={axisTick}
+            tickLine={false}
+            axisLine={{ stroke: CHART.grid }}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "#D1D5DB" }}
+            tick={axisTick}
+            tickLine={false}
             axisLine={false}
           />
-          <Tooltip contentStyle={tooltipStyle} />
-          <Bar dataKey="count" fill="url(#eventsBar)" name="Events" radius={[8, 8, 2, 2]} />
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: CHART.cursor }} />
+          <Bar
+            dataKey="count"
+            fill={CHART.primary}
+            name="Events"
+            radius={[4, 4, 0, 0]}
+            maxBarSize={48}
+          />
         </BarChart>
       </ResponsiveContainer>
     </DashboardChartCard>

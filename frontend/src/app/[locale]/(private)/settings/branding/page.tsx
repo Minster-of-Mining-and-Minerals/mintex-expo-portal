@@ -7,6 +7,8 @@ import {
   useUpdateBrandingMutation,
 } from "@/redux/api/brandingApi";
 import { FileUploadComponent } from "@/components/common/FileUploadField";
+import { getFileUrl } from "@/utils/fileUrl";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -32,6 +34,7 @@ export default function BrandingSettingsPage() {
   const [primaryHex, setPrimaryHex] = useState("#d4af37");
   const [accentHex, setAccentHex] = useState("#000000");
   const [logoIds, setLogoIds] = useState<string[]>([]);
+  const [heroImageIds, setHeroImageIds] = useState<string[]>([]);
   const [systemNameEn, setSystemNameEn] = useState("");
   const [systemNameAm, setSystemNameAm] = useState("");
   const [heroTaglineEn, setHeroTaglineEn] = useState("");
@@ -46,6 +49,7 @@ export default function BrandingSettingsPage() {
     setPrimaryHex(b.primary_hex);
     setAccentHex(b.accent_hex);
     setLogoIds(b.logo_attachment_id ? [b.logo_attachment_id] : []);
+    setHeroImageIds(b.hero_image_attachment_id ? [b.hero_image_attachment_id] : []);
     setSystemNameEn(b.system_name_en ?? "");
     setSystemNameAm(b.system_name_am ?? "");
     setHeroTaglineEn(b.hero_tagline_en ?? "");
@@ -81,6 +85,7 @@ export default function BrandingSettingsPage() {
         primary_hex: primaryHex,
         accent_hex: accentHex,
         logo_attachment_id: logoIds[0] ?? null,
+        hero_image_attachment_id: heroImageIds[0] ?? null,
         system_name_en: systemNameEn || null,
         system_name_am: systemNameAm || null,
         hero_tagline_en: heroTaglineEn || null,
@@ -99,7 +104,7 @@ export default function BrandingSettingsPage() {
   const disabledFields = !canSave;
 
   return (
-    <div className="w-full min-w-0 max-w-6xl 2xl:max-w-7xl mx-auto space-y-4 sm:space-y-6 pb-8">
+    <div className="w-full min-w-0 space-y-4 pb-8">
       <Card className="gap-4 py-4 shadow-sm sm:gap-6 sm:py-6">
         <CardHeader className="gap-2 px-4 sm:px-6">
           <CardTitle className="text-xl sm:text-2xl">Branding</CardTitle>
@@ -185,6 +190,62 @@ export default function BrandingSettingsPage() {
                   placeholder={ORG_NAME_AM}
                   className="w-full min-w-0"
                 />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="gap-0 overflow-hidden py-0">
+            <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
+              <CardTitle className="text-base sm:text-lg">
+                Home page background image
+              </CardTitle>
+              <CardDescription className="text-pretty">
+                Shown behind the hero at the top of the home page, with a navy
+                shade on the left so the text stays readable. With no image
+                uploaded, the default photo below is shown.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-2 lg:gap-6">
+              <div className="min-w-0 space-y-2">
+                <FileUploadComponent
+                  id="hero-background-image"
+                  label="Upload image"
+                  value={heroImageIds}
+                  onChange={setHeroImageIds}
+                  multiple={false}
+                  accept="image/png,image/jpeg,image/webp"
+                  fieldClass="min-h-[10rem] py-6"
+                />
+                <p className="text-[13px] text-slate-500">
+                  JPG, PNG or WebP. Best size: 1920 × 1080 px or larger, landscape.
+                  Keep the main subject on the right so the text stays readable.
+                </p>
+              </div>
+              <div className="min-w-0 space-y-2">
+                <span className="text-sm font-medium text-slate-900">Current image</span>
+                {heroImageIds.length > 0 && heroImageIds[0] !== b?.hero_image_attachment_id ? (
+                  <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-border bg-slate-50 px-4 text-center text-sm text-slate-600">
+                    New image selected. Save changes to show it on the home page.
+                  </div>
+                ) : (
+                  <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-slate-100">
+                    <img
+                      src={
+                        b?.hero_image_file_path && heroImageIds.length > 0
+                          ? getFileUrl(b.hero_image_file_path)
+                          : "/mintex/hands.jpg"
+                      }
+                      alt="Current home page background"
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-sm bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                      {b?.hero_image_file_path && heroImageIds.length > 0
+                        ? "Live on home page"
+                        : "Default photo · live on home page"}
+                    </span>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

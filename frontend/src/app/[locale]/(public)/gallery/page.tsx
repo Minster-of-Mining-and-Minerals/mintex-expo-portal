@@ -6,16 +6,16 @@ import { galleryEvents } from "./data";
 
 export default function GalleryPage() {
   return (
-    <div className="min-h-screen bg-gray-50 font-sans relative" style={{ fontFamily: "Poppins, sans-serif" }}>
+    <div className="min-h-screen bg-gray-50 font-sans relative">
       <PublicHeader />
-      <div className="pt-[72px]" />
+      <div className="public-nav-spacer" aria-hidden="true" />
       
       {/* Hero */}
       <div className="relative h-[40vh] min-h-[300px] flex items-center justify-center bg-cover bg-center" style={{ backgroundImage: "url('/mintex/constract.png')" }}>
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/40 z-10" />
         <div className="relative z-20 text-center px-4 w-full max-w-[1200px] flex flex-col items-start md:items-center">
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">Our Gallery</h1>
-          <p className="text-[#b88f14] text-lg md:text-xl max-w-2xl font-medium text-left md:text-center">
+          <p className="text-golden-deep text-lg md:text-xl max-w-2xl font-medium text-left md:text-center">
             Relive the highlights and key moments from previous MINTEX exhibitions.
           </p>
         </div>
@@ -29,8 +29,8 @@ export default function GalleryPage() {
               
               {/* Text Column */}
               <div className="w-full lg:w-5/12 flex flex-col gap-6 text-center lg:text-left">
-                <div className={`w-16 h-1 bg-[#b88f14] rounded-full mb-2 mx-auto ${isEven ? 'lg:mx-0' : 'lg:ml-auto'}`}></div>
-                <h2 className="text-4xl font-bold text-[#2F4858] leading-tight">
+                <div className={`w-16 h-1 bg-golden-deep rounded-full mb-2 mx-auto ${isEven ? 'lg:mx-0' : 'lg:ml-auto'}`}></div>
+                <h2 className="text-4xl font-bold text-slate-900 leading-tight">
                   {event.name}
                 </h2>
                 <p className="text-gray-600 leading-relaxed text-lg text-justify lg:text-left">
@@ -39,7 +39,7 @@ export default function GalleryPage() {
                 <div className={`mt-4 flex justify-center ${isEven ? 'lg:justify-start' : 'lg:justify-end'}`}>
                   <Link 
                     href={`/gallery/${event.id}`} 
-                    className="inline-flex items-center gap-3 bg-white border border-[#b88f14] text-[#b88f14] px-8 py-3 rounded-full font-bold hover:bg-[#b88f14] hover:text-white transition-all shadow-sm hover:shadow-lg hover:-translate-y-1 group whitespace-nowrap"
+                    className="inline-flex items-center gap-3 bg-white border border-golden-deep text-golden-deep px-8 py-3 rounded-full font-bold hover:bg-golden-deep hover:text-white transition-all shadow-sm hover:shadow-lg hover:-translate-y-1 group whitespace-nowrap"
                   >
                     View All Photos
                     <svg className="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,7 +60,7 @@ export default function GalleryPage() {
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                       onError={(e) => { e.currentTarget.src = "https://placehold.co/600x800/e9ebee/2F4858?text=Image+Not+Found" }}
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-[#b88f14]/20 transition-colors duration-500" />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-amber-100 transition-colors duration-500" />
                   </div>
                 )}
                 {/* Top Right Image */}
@@ -72,7 +72,7 @@ export default function GalleryPage() {
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                       onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400/e9ebee/2F4858?text=Image+Not+Found" }}
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-[#b88f14]/20 transition-colors duration-500" />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-amber-100 transition-colors duration-500" />
                   </div>
                 )}
                 {/* Bottom Right Image */}
@@ -84,7 +84,7 @@ export default function GalleryPage() {
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                       onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400/e9ebee/2F4858?text=Image+Not+Found" }}
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-[#b88f14]/20 transition-colors duration-500" />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-amber-100 transition-colors duration-500" />
                   </div>
                 )}
               </div>

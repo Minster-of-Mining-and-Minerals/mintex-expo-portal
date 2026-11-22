@@ -270,11 +270,11 @@ export default function AdminDailyProgramsPage() {
         const item = row.original;
         return (
           <div className="text-xs space-y-1">
-            <div className="font-bold text-gray-900 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#b88f14]" />
+            <div className="font-bold text-slate-900 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-golden-deep" />
               {item.start_time} – {item.end_time}
             </div>
-            <div className="text-gray-500 font-medium">
+            <div className="text-slate-500 font-medium">
               {item.day?.title || `Day ${item.day?.day_number || "—"}`}
             </div>
           </div>
@@ -289,13 +289,15 @@ export default function AdminDailyProgramsPage() {
         const cat = item.category;
         return (
           <div className="space-y-1 max-w-md">
-            <div className="font-bold text-gray-900 leading-snug">{item.title}</div>
+            <div className="font-bold text-slate-900 leading-snug">{item.title}</div>
             <div className="flex items-center gap-2">
               {cat && (
-                <span
-                  className="px-2 py-0.5 rounded text-[10px] font-bold text-white uppercase tracking-wider"
-                  style={{ backgroundColor: cat.color_code || "#b88f14" }}
-                >
+                <span className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: cat.color_code || "#94A3B8" }}
+                    aria-hidden="true"
+                  />
                   {cat.name}
                 </span>
               )}
@@ -315,8 +317,8 @@ export default function AdminDailyProgramsPage() {
       cell: ({ row }) => {
         const item = row.original;
         return (
-          <div className="text-xs text-gray-700 flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-gray-400" />
+          <div className="text-xs text-slate-700 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-slate-500" />
             {item.venue?.name || item.stage_or_area || "General Hall"}
           </div>
         );
@@ -328,16 +330,16 @@ export default function AdminDailyProgramsPage() {
       cell: ({ row }) => {
         const speakers = row.original.speakers || [];
         if (speakers.length === 0) {
-          return <span className="text-xs text-gray-400 italic">None assigned</span>;
+          return <span className="text-xs text-slate-500 italic">None assigned</span>;
         }
         return (
           <div className="flex flex-wrap gap-1 max-w-xs">
             {speakers.map((spk) => (
               <span
                 key={spk.id}
-                className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 text-[11px] font-medium border flex items-center gap-1"
+                className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-medium border flex items-center gap-1"
               >
-                <Mic className="w-3 h-3 text-[#b88f14]" />
+                <Mic className="w-3 h-3 text-golden-deep" />
                 {spk.name}
               </span>
             ))}
@@ -352,12 +354,12 @@ export default function AdminDailyProgramsPage() {
         const status = row.original.publication_status;
         return (
           <Badge
-            className={
+            variant={
               status === "PUBLISHED"
-                ? "bg-emerald-600 text-white"
+                ? "success"
                 : status === "DRAFT"
-                ? "bg-gray-200 text-gray-800"
-                : "bg-red-600 text-white"
+                ? "neutral"
+                : "danger"
             }
           >
             {status}
@@ -375,7 +377,7 @@ export default function AdminDailyProgramsPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 text-xs hover:border-[#b88f14] hover:text-[#b88f14]"
+              className="h-8 text-xs hover:border-slate-400 hover:text-primary"
               onClick={() => handleOpenEdit(item)}
             >
               <Edit className="w-3.5 h-3.5 mr-1" />
@@ -396,19 +398,19 @@ export default function AdminDailyProgramsPage() {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       {/* Event Selector & Day Filters Bar */}
-      <div className="bg-[#18181b] border border-amber-900/40 rounded-xl p-5 text-white shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl border border-border bg-card p-3 sm:p-4 text-slate-900 space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-amber-200/70 font-bold">Selected Event Edition</div>
-            <div className="text-xl font-extrabold text-[#d4af37] mt-0.5">
+            <div className="text-xs font-medium text-slate-500">Selected Event Edition</div>
+            <div className="text-lg font-semibold text-slate-900 mt-0.5">
               {activeEvent?.title || "Select an Event"}
             </div>
           </div>
-          <div className="w-72">
+          <div className="w-full sm:w-72">
             <Select value={selectedEventId} onValueChange={setSelectedEventId}>
-              <SelectTrigger className="bg-black/60 border-amber-500/30 text-white">
+              <SelectTrigger className="w-full" aria-label="Event edition">
                 <SelectValue placeholder="Choose Event Edition..." />
               </SelectTrigger>
               <SelectContent>
@@ -424,13 +426,13 @@ export default function AdminDailyProgramsPage() {
 
         {/* Day Tabs */}
         {eventDays.length > 0 && (
-          <div className="flex flex-wrap gap-2 pt-3 border-t border-white/10">
+          <div className="flex flex-wrap gap-2 border-t border-border pt-3">
             <button
               onClick={() => setSelectedDayId("ALL")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              className={`h-8 px-3 rounded-md text-sm font-medium transition-colors ${
                 selectedDayId === "ALL"
-                  ? "bg-[#b88f14] text-black shadow"
-                  : "bg-white/10 text-white/80 hover:bg-white/20"
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-input bg-card text-slate-700 hover:bg-slate-50"
               }`}
             >
               All Days ({eventDays.length})
@@ -439,10 +441,10 @@ export default function AdminDailyProgramsPage() {
               <button
                 key={d.id}
                 onClick={() => setSelectedDayId(d.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
+                className={`h-8 px-3 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5 ${
                   selectedDayId === d.id
-                    ? "bg-[#b88f14] text-black shadow"
-                    : "bg-white/10 text-white/80 hover:bg-white/20"
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-input bg-card text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 <Calendar className="w-3 h-3" />
@@ -486,8 +488,8 @@ export default function AdminDailyProgramsPage() {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#b88f14]" />
+            <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Clock className="w-5 h-5 text-golden-deep" />
               {editingProgram ? "Edit Program Session" : "Schedule New Program Session"}
             </DialogTitle>
           </DialogHeader>
@@ -510,7 +512,7 @@ export default function AdminDailyProgramsPage() {
                   id="override"
                   checked={formData.force_override}
                   onChange={(e) => setFormData({ ...formData, force_override: e.target.checked })}
-                  className="rounded text-[#b88f14]"
+                  className="rounded text-golden-deep"
                 />
                 <label htmlFor="override" className="font-semibold text-amber-900 cursor-pointer">
                   I understand the conflict; override and save anyway
@@ -625,24 +627,24 @@ export default function AdminDailyProgramsPage() {
                 className="text-xs"
                 onClick={handleRunConflictCheck}
               >
-                <CheckCircle className="w-3.5 h-3.5 mr-1 text-[#b88f14]" />
+                <CheckCircle className="w-3.5 h-3.5 mr-1 text-golden-deep" />
                 Check Venue & Speaker Conflicts
               </Button>
             </div>
 
             {/* Speakers multi-select */}
             <div className="space-y-1">
-              <Label className="text-[#F0D77A] font-semibold text-xs">Assigned Speakers</Label>
-              <div className="border border-[rgba(212,175,55,0.25)] rounded-lg p-2 max-h-36 overflow-y-auto space-y-1.5 bg-[#07101E]">
+              <Label className="text-primary font-semibold text-xs">Assigned Speakers</Label>
+              <div className="border border-border rounded-lg p-2 max-h-36 overflow-y-auto space-y-1.5 bg-card">
                 {speakers.length === 0 ? (
-                  <div className="text-xs text-[#9CA3AF] italic p-1">No speakers available. Add speakers in Speakers section.</div>
+                  <div className="text-xs text-slate-500 italic p-1">No speakers available. Add speakers in Speakers section.</div>
                 ) : (
                   speakers.map((spk) => {
                     const isSelected = formData.selectedSpeakerIds.includes(spk.id);
                     return (
                       <label
                         key={spk.id}
-                        className="flex items-center gap-2 p-1.5 rounded hover:bg-[rgba(212,175,55,0.15)] text-xs text-[#D1D5DB] cursor-pointer"
+                        className="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 text-xs text-slate-600 cursor-pointer"
                       >
                         <input
                           type="checkbox"
@@ -660,10 +662,10 @@ export default function AdminDailyProgramsPage() {
                               });
                             }
                           }}
-                          className="rounded text-[#b88f14]"
+                          className="rounded text-golden-deep"
                         />
-                        <span className="font-semibold text-gray-800">{spk.name}</span>
-                        <span className="text-gray-500">({spk.organization || spk.category})</span>
+                        <span className="font-semibold text-slate-800">{spk.name}</span>
+                        <span className="text-slate-500">({spk.organization || spk.category})</span>
                       </label>
                     );
                   })
@@ -696,7 +698,7 @@ export default function AdminDailyProgramsPage() {
               Cancel
             </Button>
             <Button
-              className="bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               onClick={handleSubmit}
               disabled={isCreating || isUpdating}
             >

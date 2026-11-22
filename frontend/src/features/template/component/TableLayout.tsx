@@ -31,30 +31,31 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
   );
 
   return (
-    <div className="p-6 border border-[rgba(212,175,55,0.25)] rounded-2xl w-full bg-[#0D1829] shadow-xl text-white">
-      <div className="space-y-6 w-full">
+    <div className="w-full rounded-xl border border-border bg-card p-3 text-card-foreground sm:p-4">
+      <div className="w-full space-y-4">
         {/* Page Header - Single Line Layout */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           {/* Left side - Title and Description */}
-          <div>
+          <div className="min-w-0">
             {title && (
-              <h1 className="text-xl font-bold text-white tracking-tight">{title}</h1>
+              <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h1>
             )}
             {description && (
-              <p className="text-[#9CA3AF] text-sm mt-0.5">{description}</p>
+              <p className="mt-1 text-sm text-slate-600">{description}</p>
             )}
           </div>
 
           {/* Right side - Search, Filters, and Actions in one line */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto lg:shrink-0 lg:justify-end">
             {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
               <Input
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-10 w-64 bg-[#07101E] border-[rgba(212,175,55,0.3)] text-white placeholder:text-[#9CA3AF] focus-visible:border-[#D4AF37]"
+                aria-label="Search"
+                className="w-full pl-9"
               />
             </div>
 
@@ -66,34 +67,27 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
               />
             )}
 
-            {actions.length > 0 && (
-              <div className="flex items-center space-x-2">
-                {actions.map((action, index) => (
-                  <Button
-                    key={index}
-                    variant={action.variant || "default"}
-                    size={action.size || "default"}
-                    onClick={action.onClick}
-                    disabled={action.disabled || action.loading}
-                    className="flex items-center space-x-2"
-                  >
-                    {action.loading ? (
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                    ) : (
-                      action.icon && (
-                        <span className="h-4 w-4">{action.icon}</span>
-                      )
-                    )}
-                    <span>{action.label}</span>
-                  </Button>
-                ))}
-              </div>
-            )}
+            {actions.map((action, index) => (
+              <Button
+                key={index}
+                variant={action.variant || "default"}
+                size={action.size || "default"}
+                onClick={action.onClick}
+                disabled={action.disabled}
+                loading={action.loading}
+                className="w-full sm:w-auto"
+              >
+                {!action.loading && action.icon && (
+                  <span className="inline-flex h-4 w-4 items-center justify-center">{action.icon}</span>
+                )}
+                <span>{action.label}</span>
+              </Button>
+            ))}
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="w-full bg-transparent">{children}</div>
+        <div className="w-full">{children}</div>
       </div>
     </div>
   );

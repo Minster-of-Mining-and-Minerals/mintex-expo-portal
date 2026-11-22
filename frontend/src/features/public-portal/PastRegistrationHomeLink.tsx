@@ -15,7 +15,7 @@ export function PastRegistrationHomeLink() {
   return (
     <Link
       href="/golden-monday/past-registration"
-      className="px-8 py-4 bg-white text-primary font-semibold rounded-xl border border-primary/20 hover:border-primary/40 hover:bg-golden-metallic transition-all duration-200 text-lg"
+      className="px-8 py-4 bg-white text-primary font-semibold rounded-xl border border-primary/20 hover:border-primary/40 hover:bg-amber-50 transition-all duration-200 text-lg"
     >
       {t("actions.pastRegistration")}
     </Link>

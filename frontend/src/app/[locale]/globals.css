@@ -2,44 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens — single source of truth (Enterprise UI/UX Design System).
+ * Components use role tokens (bg-primary, text-foreground, border-border, ring-ring),
+ * never brand hex values. Values are HSL triplets read as hsl(var(--token)).
+ */
 @layer base {
   :root {
-    --background: 216 60% 10%;
-    --foreground: 0 0% 100%;
-    --card: 216 52% 11%;
-    --card-foreground: 0 0% 100%;
-    --popover: 216 52% 11%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 46 65% 52%; /* #D4AF37 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 216 49% 15%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 216 49% 15%;
-    --muted-foreground: 218 11% 65%; /* #9CA3AF */
-    --accent: 216 49% 18%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%; /* #DC2626 */
+    /* Neutrals (Tailwind slate) */
+    --background: 210 40% 98%; /* slate-50  page background */
+    --foreground: 222 47% 11%; /* slate-900 main text */
+    --card: 0 0% 100%; /* white surfaces */
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --secondary: 210 40% 96%; /* slate-100 */
+    --secondary-foreground: 201 85% 18%; /* navy */
+    --muted: 210 40% 96%; /* slate-100 */
+    --muted-foreground: 215 16% 47%; /* slate-500 */
+    --accent: 210 40% 96%; /* hover / subtle (slate-100) */
+    --accent-foreground: 201 85% 18%;
+    --border: 214 32% 91%; /* slate-200 cards, dividers */
+    --input: 213 27% 84%; /* slate-300 inputs, outline buttons */
+
+    /* Brand: navy primary */
+    --primary: 201 85% 18%; /* #073A55 */
+    --primary-foreground: 0 0% 100%; /* white on navy: 12:1 */
+
+    /* Brand: gold accent */
+    --ring: 45 80% 40%; /* #B88F14 focus ring */
+    --golden-bright: 43 74% 66%; /* #E8C468 on navy only (sidebar, header line, tab underline) */
+    --golden-deep: 44 82% 30%; /* #8B6A0E gold button with white text: 5:1 */
+
+    /* Status */
+    --destructive: 0 72% 51%; /* red-600 */
     --destructive-foreground: 0 0% 100%;
-    --border: 45 65% 52% / 0.25; /* rgba(212,175,55,0.25) */
-    --input: 45 65% 52% / 0.25;
-    --ring: 46 65% 52%;
-    --radius: 0.625rem;
-    --chart-1: 45 80% 50%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 217 70% 55%;
-    --chart-5: 27 87% 67%;
 
-    --sidebar-background: 216 60% 10%; /* dark navy matching #0A1628 */
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 46 65% 52%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 49% 16%;
-    --sidebar-accent-foreground: 46 65% 52%;
-    --sidebar-border: 45 65% 52% / 0.25;
-    --sidebar-ring: 46 65% 52%;
+    --radius: 0.625rem; /* 10px; md = 8px, sm = 6px */
 
-    /* golden colors — MoM brand palette */
+    /* Charts: main series navy, blue, completed, in progress, problem */
+    --chart-1: 205 79% 20%; /* #0B3B5C */
+    --chart-2: 213 68% 50%; /* #2A78D6 */
+    --chart-3: 142 64% 29%; /* #1B7A3E */
+    --chart-4: 38 72% 55%; /* #E0A23A */
+    --chart-5: 4 76% 40%; /* #B42318 */
+
+    /* Sidebar = navy, with gold for the active item */
+    --sidebar-background: 201 85% 18%;
+    --sidebar-foreground: 210 40% 92%;
+    --sidebar-primary: 43 74% 66%;
+    --sidebar-primary-foreground: 201 85% 18%;
+    --sidebar-accent: 201 60% 25%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 201 50% 26%;
+    --sidebar-ring: 43 74% 66%;
+
+    /*
+     * Legacy gold tokens — kept as aliases while pages are migrated (Step 5).
+     * Removed in Step 7 once nothing uses them. Prefer golden-bright / golden-deep / ring.
+     */
     --golden-dark: 45 80% 40%;
     --golden-metallic: 43 85% 55% / 0.1;
     --golden-light: 45 80% 40% / 0.5;
@@ -58,9 +79,6 @@
     --golden-dark-90: 45 80% 40% / 0.9;
   }
 
-  /* previous bg */
-  /* --sidebar-background: 0 0% 98%;
-  --sidebar-foreground: 0 0% 3.9%; */
   .dark {
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
@@ -98,44 +116,33 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    line-height: 1.3;
   }
 }
 
-/* Success Toast */
-.sonner-toast[data-type="success"] {
-  background: #e6f7ee;
-  color: #0c6b3e;
-  border: 1px solid #a9e5c1;
-  font-weight: 500;
+/* Respect reduced-motion preferences (WCAG 2.2) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-/* Error Toast */
-.sonner-toast[data-type="error"] {
-  background: #fde8e8;
-  color: #b91c1c;
-  border: 1px solid #f5b5b5;
-  font-weight: 500;
-}
-
-/* System-wide invisible scrollbars while preserving full scrollability */
-html,
-body,
-*,
-*::before,
-*::after {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-::-webkit-scrollbar {
-  display: none !important;
-  width: 0px !important;
-  height: 0px !important;
-  background: transparent !important;
-}
-
-/* Hide scrollbar utility class */
+/* Hide scrollbar utility class (opt-in only; scrollbars are visible by default) */
 .hide-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
@@ -145,6 +152,27 @@ body,
   display: none !important;
   width: 0px !important;
   height: 0px !important;
+}
+
+/*
+ * Public navbar offset. The public navbar is position: fixed, so pages reserve its
+ * height with .public-nav-spacer (or the --public-nav-h variable).
+ * Phone: 8px + 58px logo + 8px = 74px. Desktop (lg): 12px + 74px bar + 12px = 98px.
+ */
+:root {
+  --public-nav-h: 74px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --public-nav-h: 98px;
+  }
+}
+.public-nav-spacer {
+  height: var(--public-nav-h);
+}
+/* In-page links (#section) stop just below the fixed navbar */
+html:has([data-public-nav]) {
+  scroll-padding-top: calc(var(--public-nav-h) + 16px);
 }
 
 /* global.css */

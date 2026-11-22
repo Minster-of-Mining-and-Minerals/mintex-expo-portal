@@ -148,8 +148,8 @@ export default function FormDesignerPage({
   if (isLoading || !form) {
     return (
       <div className="h-[80vh] flex flex-col items-center justify-center text-center">
-        <Loader2 className="w-10 h-10 text-[#b88f14] animate-spin mb-3" />
-        <p className="text-sm font-semibold text-gray-600">Loading Form Designer Canvas...</p>
+        <Loader2 className="w-10 h-10 text-golden-deep animate-spin mb-3" />
+        <p className="text-sm font-semibold text-slate-600">Loading Form Designer Canvas...</p>
       </div>
     );
   }
@@ -364,13 +364,13 @@ function FormDesignerCanvas({
   const isFormActive = form.status === "ACTIVE";
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)] overflow-hidden bg-[#07101E]">
+    <div className="flex flex-col h-[calc(100vh-80px)] overflow-hidden bg-card">
       {/* Top Designer Toolbar */}
-      <header className="bg-[#0D1829] border-b border-[rgba(212,175,55,0.25)] px-6 py-3.5 flex items-center justify-between shrink-0 shadow-lg z-30 text-white">
+      <header className="bg-card border-b border-border px-6 py-3.5 flex items-center justify-between shrink-0 shadow-lg z-30 text-slate-900">
         <div className="flex items-center gap-4">
           <Link
             href="/registrations/forms"
-            className="p-2 rounded-xl text-[#9CA3AF] hover:text-white hover:bg-[rgba(212,175,55,0.15)] transition"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition"
             title="Back to Forms"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -378,23 +378,23 @@ function FormDesignerCanvas({
 
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-lg font-extrabold text-white truncate max-w-sm sm:max-w-md">
+              <h1 className="text-lg font-bold text-slate-900 truncate max-w-sm sm:max-w-md">
                 {form.title}
               </h1>
-              <span className="bg-blue-500/20 text-blue-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-500/30 font-mono">
+              <span className="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-sky-200 font-mono">
                 v{currentVersionNum}
               </span>
               <span
                 className={`text-[11px] font-bold px-2 py-0.5 rounded-full uppercase ${
                   isFormActive
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                    ? "bg-green-100 text-green-800 border border-green-200"
+                    : "bg-amber-100 text-amber-900 border border-amber-200"
                 }`}
               >
                 {form.status}
               </span>
             </div>
-            <div className="text-xs text-[#9CA3AF] font-mono mt-0.5">
+            <div className="text-xs text-slate-500 font-mono mt-0.5">
               Slug: /{form.slug} • {allFlattenedFields.length} configured fields
             </div>
           </div>
@@ -403,18 +403,18 @@ function FormDesignerCanvas({
         {/* Action Controls */}
         <div className="flex items-center gap-3">
           {isFormActive && (
-            <div className="hidden lg:flex items-center gap-1.5 text-xs text-amber-300 bg-amber-500/15 border border-amber-500/30 px-3 py-1.5 rounded-xl">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+            <div className="hidden lg:flex items-center gap-1.5 text-xs text-amber-900 bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-xl">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-900" />
               <span>Editing active form creates a new version upon save</span>
             </div>
           )}
 
-          <label className="hidden sm:flex items-center gap-1.5 text-xs text-[#D1D5DB] cursor-pointer select-none">
+          <label className="hidden sm:flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={forceNewVersion}
               onChange={(e) => setForceNewVersion(e.target.checked)}
-              className="rounded text-[#D4AF37] focus:ring-[#D4AF37]"
+              className="rounded text-primary focus:ring-ring/50"
             />
             <span>Force new version</span>
           </label>
@@ -422,9 +422,9 @@ function FormDesignerCanvas({
           <button
             type="button"
             onClick={() => setIsPreviewOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[rgba(212,175,55,0.35)] bg-[#0A1628]/80 text-white hover:bg-[rgba(212,175,55,0.15)] hover:border-[#D4AF37] font-semibold text-xs transition shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border bg-background text-slate-900 hover:bg-slate-50 hover:border-slate-400 font-semibold text-xs transition shadow-sm cursor-pointer"
           >
-            <Eye className="w-4 h-4 text-[#F0D77A]" />
+            <Eye className="w-4 h-4 text-primary" />
             Live Preview
           </button>
 
@@ -432,7 +432,7 @@ function FormDesignerCanvas({
             type="button"
             onClick={() => handleSaveSchema(false)}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white font-semibold text-xs transition shadow-md border border-[rgba(212,175,55,0.4)] disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-white font-semibold text-xs transition border border-border disabled:opacity-50 cursor-pointer bg-primary hover:bg-primary/90"
           >
             {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save Form
@@ -445,12 +445,12 @@ function FormDesignerCanvas({
         {/* =========================================================================
             PANEL 1 (LEFT): Field Types Palette
            ========================================================================= */}
-        <aside className="w-72 bg-[#0D1829] border-r border-[rgba(212,175,55,0.25)] flex flex-col shrink-0 overflow-y-auto z-20 text-white">
-          <div className="p-4 border-b border-[rgba(212,175,55,0.2)] sticky top-0 bg-[#0D1829]/95 backdrop-blur-sm z-10">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#F0D77A]">
+        <aside className="w-72 bg-card border-r border-border flex flex-col shrink-0 overflow-y-auto z-20 text-slate-900">
+          <div className="p-4 border-b border-border sticky top-0 bg-card z-10">
+            <div className="text-xs font-medium text-primary">
               Field Palette
             </div>
-            <p className="text-[11px] text-[#9CA3AF] mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5">
               Click any element to append to current section
             </p>
           </div>
@@ -458,7 +458,7 @@ function FormDesignerCanvas({
           <div className="p-3 space-y-6">
             {PALETTE_GROUPS.map((grp, gIdx) => (
               <div key={gIdx} className="space-y-1.5">
-                <div className="text-[10px] uppercase tracking-wider font-extrabold text-[#9CA3AF] px-2">
+                <div className="text-[10px] uppercase font-bold text-slate-500 px-2">
                   {grp.category}
                 </div>
                 <div className="grid grid-cols-1 gap-1">
@@ -469,13 +469,13 @@ function FormDesignerCanvas({
                         key={iIdx}
                         type="button"
                         onClick={() => handleAddFieldFromPalette(item.type, item.label)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-[rgba(212,175,55,0.15)] text-[#D1D5DB] hover:text-white text-xs font-medium transition group border border-transparent hover:border-[rgba(212,175,55,0.3)] cursor-pointer"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-xs font-medium transition group border border-transparent hover:border-border cursor-pointer"
                       >
-                        <div className="w-6 h-6 rounded-lg bg-[#07101E] text-[#F0D77A] group-hover:bg-[#D4AF37]/20 flex items-center justify-center transition">
+                        <div className="w-6 h-6 rounded-lg bg-card text-primary group-hover:bg-slate-100 flex items-center justify-center transition">
                           <Icon className="w-3.5 h-3.5" />
                         </div>
                         <span className="truncate">{item.label}</span>
-                        <Plus className="w-3.5 h-3.5 text-[#9CA3AF] group-hover:text-[#F0D77A] ml-auto" />
+                        <Plus className="w-3.5 h-3.5 text-slate-500 group-hover:text-primary ml-auto" />
                       </button>
                     );
                   })}
@@ -488,7 +488,7 @@ function FormDesignerCanvas({
         {/* =========================================================================
             PANEL 2 (CENTER): Visual Form Canvas
            ========================================================================= */}
-        <main className="flex-1 bg-[#07101E] overflow-y-auto p-6 md:p-8 space-y-6">
+        <main className="flex-1 bg-card overflow-y-auto p-6 md:p-8 space-y-6">
           <div className="max-w-3xl mx-auto space-y-6">
             {/* Sections */}
             {sections.map((section, sIdx) => {
@@ -497,21 +497,21 @@ function FormDesignerCanvas({
                 <div
                   key={section.id}
                   onClick={() => setActiveSectionId(section.id)}
-                  className={`bg-[#0D1829] rounded-3xl p-6 md:p-8 shadow-xl border transition-all duration-200 text-white ${
+                  className={`bg-card rounded-xl p-6 md:p-8 border transition-all duration-200 text-slate-900 ${
                     isSectionActive
-                      ? "border-[#D4AF37] ring-2 ring-[#D4AF37]/20"
-                      : "border-[rgba(212,175,55,0.25)] hover:border-[rgba(212,175,55,0.4)]"
+                      ? "border-ring ring-2 ring-ring/30"
+                      : "border-border hover:border-border"
                   }`}
                 >
                   {/* Section Header Controls */}
-                  <div className="flex items-start justify-between gap-4 pb-4 border-b border-[rgba(212,175,55,0.2)] mb-6">
+                  <div className="flex items-start justify-between gap-4 pb-4 border-b border-border mb-6">
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#F0D77A] bg-[rgba(212,175,55,0.15)] px-2.5 py-0.5 rounded-full border border-[rgba(212,175,55,0.3)]">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary bg-slate-100 px-2.5 py-0.5 rounded-full border border-border">
                           Section {sIdx + 1}
                         </span>
                         {section.conditions && (
-                          <span className="text-[10px] font-semibold text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full border border-purple-500/30">
+                          <span className="text-[10px] font-semibold text-violet-800 bg-violet-100 px-2 py-0.5 rounded-full border border-violet-200">
                             Conditional Section
                           </span>
                         )}
@@ -527,7 +527,7 @@ function FormDesignerCanvas({
                           );
                         }}
                         placeholder="Section Title..."
-                        className="text-lg font-bold text-white bg-transparent w-full border-b border-transparent hover:border-[rgba(212,175,55,0.3)] focus:border-[#D4AF37] outline-none pb-1 transition"
+                        className="text-lg font-bold text-slate-900 bg-transparent w-full border-b border-transparent hover:border-border focus:border-ring outline-none pb-1 transition"
                       />
 
                       <input
@@ -540,7 +540,7 @@ function FormDesignerCanvas({
                           );
                         }}
                         placeholder="Optional section description or instructions..."
-                        className="text-xs text-[#9CA3AF] bg-transparent w-full border-b border-transparent hover:border-[rgba(212,175,55,0.3)] focus:border-[#D4AF37] outline-none pb-1 transition"
+                        className="text-xs text-slate-500 bg-transparent w-full border-b border-transparent hover:border-border focus:border-ring outline-none pb-1 transition"
                       />
                     </div>
 
@@ -553,7 +553,7 @@ function FormDesignerCanvas({
                           handleMoveSection(sIdx, "up");
                         }}
                         disabled={sIdx === 0}
-                        className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-[rgba(212,175,55,0.15)] disabled:opacity-30"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-50 disabled:opacity-30"
                         title="Move Section Up"
                       >
                         <MoveUp className="w-4 h-4" />
@@ -565,7 +565,7 @@ function FormDesignerCanvas({
                           handleMoveSection(sIdx, "down");
                         }}
                         disabled={sIdx === sections.length - 1}
-                        className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-[rgba(212,175,55,0.15)] disabled:opacity-30"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-50 disabled:opacity-30"
                         title="Move Section Down"
                       >
                         <MoveDown className="w-4 h-4" />
@@ -576,7 +576,7 @@ function FormDesignerCanvas({
                           e.stopPropagation();
                           handleDeleteSection(section.id);
                         }}
-                        className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-400 hover:bg-rose-500/10"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-red-100"
                         title="Delete Section"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -587,10 +587,10 @@ function FormDesignerCanvas({
                   {/* Fields in Section */}
                   <div className="space-y-3">
                     {section.fields?.length === 0 ? (
-                      <div className="border-2 border-dashed border-[rgba(212,175,55,0.2)] rounded-2xl p-8 text-center bg-[#07101E]">
-                        <Type className="w-8 h-8 text-[#9CA3AF] mx-auto mb-2" />
-                        <div className="text-xs font-semibold text-white">This section has no fields yet</div>
-                        <p className="text-[11px] text-[#9CA3AF] mt-0.5">
+                      <div className="border-2 border-dashed border-border rounded-xl p-8 text-center bg-card">
+                        <Type className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                        <div className="text-xs font-semibold text-slate-900">This section has no fields yet</div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
                           Click any field type from the Left Palette to add fields here.
                         </p>
                       </div>
@@ -609,32 +609,32 @@ function FormDesignerCanvas({
                               e.stopPropagation();
                               setSelectedFieldKey(field.key);
                             }}
-                            className={`p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 ${
+                            className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 ${
                               isSelected
-                                ? "bg-[rgba(212,175,55,0.15)] border-[#D4AF37] shadow-md ring-1 ring-[#D4AF37]"
-                                : "bg-[#07101E] hover:bg-[#0A1628] border-[rgba(212,175,55,0.2)]"
+                                ? "bg-slate-100 border-ring shadow-md ring-1 ring-ring"
+                                : "bg-card hover:bg-slate-50 border-border"
                             }`}
                           >
                             <div className="flex items-center gap-3 truncate">
-                              <GripVertical className="w-4 h-4 text-[#9CA3AF] shrink-0 cursor-grab" />
+                              <GripVertical className="w-4 h-4 text-slate-500 shrink-0 cursor-grab" />
                               <div className="space-y-1 truncate">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-bold text-sm text-white truncate">
+                                  <span className="font-bold text-sm text-slate-900 truncate">
                                     {field.label}
                                   </span>
                                   {field.required && (
-                                    <span className="text-rose-400 text-xs font-bold" title="Required field">
+                                    <span className="text-red-700 text-xs font-bold" title="Required field">
                                       *
                                     </span>
                                   )}
-                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[rgba(212,175,55,0.15)] text-[#F0D77A] border border-[rgba(212,175,55,0.3)] font-mono">
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-primary border border-border font-mono">
                                     {field.type}
                                   </span>
-                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#0D1829] text-[#9CA3AF]">
+                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-card text-slate-500">
                                     {field.width || "1/2"}
                                   </span>
                                 </div>
-                                <div className="text-[11px] text-[#9CA3AF] font-mono truncate">
+                                <div className="text-[11px] text-slate-500 font-mono truncate">
                                   key: {field.key}
                                 </div>
                               </div>
@@ -642,7 +642,7 @@ function FormDesignerCanvas({
 
                             <div className="flex items-center gap-2 shrink-0">
                               {hasConditions && (
-                                <span className="text-[10px] font-bold text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full border border-purple-500/30">
+                                <span className="text-[10px] font-bold text-violet-800 bg-violet-100 px-2 py-0.5 rounded-full border border-violet-200">
                                   Conditional
                                 </span>
                               )}
@@ -654,7 +654,7 @@ function FormDesignerCanvas({
                                   handleMoveField(section.id, fIdx, "up");
                                 }}
                                 disabled={fIdx === 0}
-                                className="p-1 text-[#9CA3AF] hover:text-white disabled:opacity-20"
+                                className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-20"
                                 title="Move Field Up"
                               >
                                 <MoveUp className="w-3.5 h-3.5" />
@@ -666,7 +666,7 @@ function FormDesignerCanvas({
                                   handleMoveField(section.id, fIdx, "down");
                                 }}
                                 disabled={fIdx === (section.fields?.length || 0) - 1}
-                                className="p-1 text-[#9CA3AF] hover:text-white disabled:opacity-20"
+                                className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-20"
                                 title="Move Field Down"
                               >
                                 <MoveDown className="w-3.5 h-3.5" />
@@ -677,7 +677,7 @@ function FormDesignerCanvas({
                                   e.stopPropagation();
                                   handleDeleteField(field.key);
                                 }}
-                                className="p-1 text-[#9CA3AF] hover:text-rose-400"
+                                className="p-1 text-slate-500 hover:text-rose-400"
                                 title="Delete Field"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -696,7 +696,7 @@ function FormDesignerCanvas({
             <button
               type="button"
               onClick={handleAddSection}
-              className="w-full py-4 rounded-2xl border-2 border-dashed border-[rgba(212,175,55,0.3)] hover:border-[#D4AF37] hover:bg-[#0D1829] text-[#D1D5DB] hover:text-[#F0D77A] font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+              className="w-full py-4 rounded-xl border-2 border-dashed border-border hover:border-slate-400 hover:bg-slate-50 text-slate-600 hover:text-primary font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Another Section
@@ -707,45 +707,45 @@ function FormDesignerCanvas({
         {/* =========================================================================
             PANEL 3 (RIGHT): Field Property Inspector
            ========================================================================= */}
-        <aside className="w-84 bg-[#0D1829] border-l border-[rgba(212,175,55,0.25)] flex flex-col shrink-0 overflow-y-auto z-20 text-white">
+        <aside className="w-84 bg-card border-l border-border flex flex-col shrink-0 overflow-y-auto z-20 text-slate-900">
           {!selectedFieldData ? (
-            <div className="h-full flex flex-col items-center justify-center p-6 text-center text-[#9CA3AF]">
-              <Sliders className="w-10 h-10 text-[#9CA3AF]/40 mb-2" />
-              <div className="text-xs font-bold uppercase tracking-wider text-white">No Field Selected</div>
-              <p className="text-[11px] text-[#9CA3AF] mt-1 max-w-[200px]">
+            <div className="h-full flex flex-col items-center justify-center p-6 text-center text-slate-500">
+              <Sliders className="w-10 h-10 text-slate-500 mb-2" />
+              <div className="text-xs font-medium text-slate-900">No Field Selected</div>
+              <p className="text-[11px] text-slate-500 mt-1 max-w-[200px]">
                 Click on any field on the canvas to configure properties, options, validation, or conditional visibility.
               </p>
             </div>
           ) : (
             <div className="flex flex-col h-full">
               {/* Header */}
-              <div className="p-4 border-b border-[rgba(212,175,55,0.2)] flex items-center justify-between sticky top-0 bg-[#0D1829]/95 backdrop-blur-sm z-10">
+              <div className="p-4 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
                 <div>
-                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#F0D77A]">
+                  <div className="text-xs font-medium text-primary">
                     Field Properties
                   </div>
-                  <div className="text-sm font-bold text-white truncate max-w-[180px]">
+                  <div className="text-sm font-bold text-slate-900 truncate max-w-[180px]">
                     {selectedFieldData.field.label}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedFieldKey(null)}
-                  className="p-1 rounded-full text-[#9CA3AF] hover:text-white hover:bg-white/10"
+                  className="p-1 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Tabs */}
-              <div className="flex border-b border-[rgba(212,175,55,0.2)] text-xs font-semibold px-2">
+              <div className="flex border-b border-border text-xs font-semibold px-2">
                 <button
                   type="button"
                   onClick={() => setInspectorTab("general")}
                   className={`px-3 py-2.5 border-b-2 transition ${
                     inspectorTab === "general"
-                      ? "border-[#D4AF37] text-[#F0D77A]"
-                      : "border-transparent text-[#9CA3AF] hover:text-white"
+                      ? "border-ring text-primary"
+                      : "border-transparent text-slate-500 hover:text-slate-900"
                   }`}
                 >
                   General
@@ -757,8 +757,8 @@ function FormDesignerCanvas({
                     onClick={() => setInspectorTab("options")}
                     className={`px-3 py-2.5 border-b-2 transition ${
                       inspectorTab === "options"
-                        ? "border-[#b88f14] text-[#b88f14]"
-                        : "border-transparent text-gray-500 hover:text-gray-700"
+                        ? "border-ring text-golden-deep"
+                        : "border-transparent text-slate-500 hover:text-slate-700"
                     }`}
                   >
                     Options
@@ -770,8 +770,8 @@ function FormDesignerCanvas({
                   onClick={() => setInspectorTab("validation")}
                   className={`px-3 py-2.5 border-b-2 transition ${
                     inspectorTab === "validation"
-                      ? "border-[#b88f14] text-[#b88f14]"
-                      : "border-transparent text-gray-500 hover:text-gray-700"
+                      ? "border-ring text-golden-deep"
+                      : "border-transparent text-slate-500 hover:text-slate-700"
                   }`}
                 >
                   Validation
@@ -782,8 +782,8 @@ function FormDesignerCanvas({
                   onClick={() => setInspectorTab("conditions")}
                   className={`px-3 py-2.5 border-b-2 transition ${
                     inspectorTab === "conditions"
-                      ? "border-[#b88f14] text-[#b88f14]"
-                      : "border-transparent text-gray-500 hover:text-gray-700"
+                      ? "border-ring text-golden-deep"
+                      : "border-transparent text-slate-500 hover:text-slate-700"
                   }`}
                 >
                   Conditions
@@ -791,24 +791,24 @@ function FormDesignerCanvas({
               </div>
 
               {/* Tab Contents */}
-              <div className="p-4 space-y-4 flex-1 overflow-y-auto text-xs text-white">
+              <div className="p-4 space-y-4 flex-1 overflow-y-auto text-xs text-slate-900">
                 {/* ─── TAB: General ─────────────────────────────────── */}
                 {inspectorTab === "general" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block font-bold text-[#F0D77A] mb-1">Field Label *</label>
+                      <label className="block font-bold text-primary mb-1">Field Label *</label>
                       <input
                         type="text"
                         value={selectedFieldData.field.label}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { label: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs focus:border-[#D4AF37] outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-[#F0D77A] mb-1">Field Key (Internal ID) *</label>
+                      <label className="block font-bold text-primary mb-1">Field Key (Internal ID) *</label>
                       <input
                         type="text"
                         value={selectedFieldData.field.key}
@@ -817,39 +817,39 @@ function FormDesignerCanvas({
                             key: generateFieldKey(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs font-mono focus:border-[#D4AF37] outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs font-mono focus:border-ring outline-none"
                       />
-                      <span className="text-[10px] text-[#9CA3AF] mt-0.5 block">
+                      <span className="text-[10px] text-slate-500 mt-0.5 block">
                         Unique key used to store submitted response values.
                       </span>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-[#F0D77A] mb-1">Placeholder Text</label>
+                      <label className="block font-bold text-primary mb-1">Placeholder Text</label>
                       <input
                         type="text"
                         value={selectedFieldData.field.placeholder || ""}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { placeholder: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs focus:border-[#D4AF37] outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-[#F0D77A] mb-1">Help / Subtext</label>
+                      <label className="block font-bold text-primary mb-1">Help / Subtext</label>
                       <input
                         type="text"
                         value={selectedFieldData.field.help_text || ""}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { help_text: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs focus:border-[#D4AF37] outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-[#F0D77A] mb-1">Field Width / Column Span</label>
+                      <label className="block font-bold text-primary mb-1">Field Width / Column Span</label>
                       <select
                         value={selectedFieldData.field.width || "1/2"}
                         onChange={(e) =>
@@ -857,7 +857,7 @@ function FormDesignerCanvas({
                             width: e.target.value as "full" | "1/2" | "1/3" | "2/3",
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] text-xs bg-[#07101E] text-white outline-none cursor-pointer"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-xs bg-card text-slate-900 outline-none cursor-pointer"
                       >
                         <option value="1/2">Half Width (50% / 2 Columns)</option>
                         <option value="full">Full Width (100% / 1 Column)</option>
@@ -866,27 +866,27 @@ function FormDesignerCanvas({
                       </select>
                     </div>
 
-                    <div className="pt-2 border-t border-[rgba(212,175,55,0.2)] space-y-2">
-                      <label className="flex items-center gap-2 cursor-pointer font-semibold text-white">
+                    <div className="pt-2 border-t border-border space-y-2">
+                      <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-900">
                         <input
                           type="checkbox"
                           checked={Boolean(selectedFieldData.field.required)}
                           onChange={(e) =>
                             handleUpdateFieldProperty(selectedFieldData.field.key, { required: e.target.checked })
                           }
-                          className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37]"
+                          className="w-4 h-4 rounded text-primary focus:ring-ring/50"
                         />
                         Required Field
                       </label>
 
-                      <label className="flex items-center gap-2 cursor-pointer font-semibold text-white">
+                      <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-900">
                         <input
                           type="checkbox"
                           checked={Boolean(selectedFieldData.field.read_only)}
                           onChange={(e) =>
                             handleUpdateFieldProperty(selectedFieldData.field.key, { read_only: e.target.checked })
                           }
-                          className="w-4 h-4 rounded text-[#D4AF37] focus:ring-[#D4AF37]"
+                          className="w-4 h-4 rounded text-primary focus:ring-ring/50"
                         />
                         Read-Only Field
                       </label>
@@ -898,7 +898,7 @@ function FormDesignerCanvas({
                 {inspectorTab === "options" && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <label className="font-bold text-[#F0D77A]">Configured Options</label>
+                      <label className="font-bold text-primary">Configured Options</label>
                       <button
                         type="button"
                         onClick={() => {
@@ -911,7 +911,7 @@ function FormDesignerCanvas({
                             ],
                           });
                         }}
-                        className="text-[11px] font-bold text-[#F0D77A] hover:underline flex items-center gap-1"
+                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Option
@@ -920,7 +920,7 @@ function FormDesignerCanvas({
 
                     <div className="space-y-2">
                       {selectedFieldData.field.options?.map((opt, oIdx) => (
-                        <div key={oIdx} className="flex items-center gap-1.5 p-2 bg-[#07101E] rounded-xl border border-[rgba(212,175,55,0.25)]">
+                        <div key={oIdx} className="flex items-center gap-1.5 p-2 bg-card rounded-xl border border-border">
                           <input
                             type="text"
                             placeholder="Label"
@@ -930,7 +930,7 @@ function FormDesignerCanvas({
                               opts[oIdx] = { ...opts[oIdx], label: e.target.value };
                               handleUpdateFieldProperty(selectedFieldData.field.key, { options: opts });
                             }}
-                            className="w-1/2 px-2 py-1 text-xs bg-[#0A1628] text-white rounded border border-[rgba(212,175,55,0.3)] outline-none"
+                            className="w-1/2 px-2 py-1 text-xs bg-background text-slate-900 rounded border border-border outline-none"
                           />
                           <input
                             type="text"
@@ -941,7 +941,7 @@ function FormDesignerCanvas({
                               opts[oIdx] = { ...opts[oIdx], value: e.target.value };
                               handleUpdateFieldProperty(selectedFieldData.field.key, { options: opts });
                             }}
-                            className="w-1/2 px-2 py-1 text-xs bg-[#0A1628] text-white rounded border border-[rgba(212,175,55,0.3)] outline-none font-mono"
+                            className="w-1/2 px-2 py-1 text-xs bg-background text-slate-900 rounded border border-border outline-none font-mono"
                           />
                           <button
                             type="button"
@@ -949,7 +949,7 @@ function FormDesignerCanvas({
                               const opts = selectedFieldData.field.options?.filter((_, idx) => idx !== oIdx);
                               handleUpdateFieldProperty(selectedFieldData.field.key, { options: opts });
                             }}
-                            className="text-[#9CA3AF] hover:text-rose-400 p-1"
+                            className="text-slate-500 hover:text-rose-400 p-1"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -964,7 +964,7 @@ function FormDesignerCanvas({
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block font-bold text-gray-700 mb-1">Min Length</label>
+                        <label className="block font-bold text-slate-700 mb-1">Min Length</label>
                         <input
                           type="number"
                           value={selectedFieldData.field.min_length ?? ""}
@@ -973,11 +973,11 @@ function FormDesignerCanvas({
                               min_length: e.target.value ? parseInt(e.target.value, 10) : undefined,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none"
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-gray-700 mb-1">Max Length</label>
+                        <label className="block font-bold text-slate-700 mb-1">Max Length</label>
                         <input
                           type="number"
                           value={selectedFieldData.field.max_length ?? ""}
@@ -986,13 +986,13 @@ function FormDesignerCanvas({
                               max_length: e.target.value ? parseInt(e.target.value, 10) : undefined,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none"
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">Regex Pattern</label>
+                      <label className="block font-bold text-slate-700 mb-1">Regex Pattern</label>
                       <input
                         type="text"
                         placeholder="e.g. ^[0-9]{10}$"
@@ -1000,12 +1000,12 @@ function FormDesignerCanvas({
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { pattern: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-mono outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">Custom Error Message</label>
+                      <label className="block font-bold text-slate-700 mb-1">Custom Error Message</label>
                       <input
                         type="text"
                         placeholder="e.g. Please enter a valid registration ID"
@@ -1015,7 +1015,7 @@ function FormDesignerCanvas({
                             custom_error_message: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none"
                       />
                     </div>
                   </div>
@@ -1025,7 +1025,7 @@ function FormDesignerCanvas({
                 {inspectorTab === "conditions" && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <label className="font-bold text-gray-700">Visibility Rules</label>
+                      <label className="font-bold text-slate-700">Visibility Rules</label>
                       <button
                         type="button"
                         onClick={() => {
@@ -1049,7 +1049,7 @@ function FormDesignerCanvas({
                             },
                           });
                         }}
-                        className="text-[11px] font-bold text-[#b88f14] hover:underline flex items-center gap-1"
+                        className="text-[11px] font-bold text-golden-deep hover:underline flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Rule
@@ -1059,7 +1059,7 @@ function FormDesignerCanvas({
                     {selectedFieldData.field.conditions && (
                       <div className="grid grid-cols-2 gap-2 pb-2">
                         <div>
-                          <label className="block text-[10px] uppercase font-bold text-[#F0D77A] mb-0.5">
+                          <label className="block text-[10px] uppercase font-bold text-primary mb-0.5">
                             Action
                           </label>
                           <select
@@ -1072,7 +1072,7 @@ function FormDesignerCanvas({
                                 },
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-lg border border-[rgba(212,175,55,0.3)] text-xs bg-[#07101E] text-white"
+                            className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-card text-slate-900"
                           >
                             <option value="SHOW">SHOW field when...</option>
                             <option value="HIDE">HIDE field when...</option>
@@ -1080,7 +1080,7 @@ function FormDesignerCanvas({
                         </div>
 
                         <div>
-                          <label className="block text-[10px] uppercase font-bold text-[#F0D77A] mb-0.5">
+                          <label className="block text-[10px] uppercase font-bold text-primary mb-0.5">
                             Logic
                           </label>
                           <select
@@ -1093,7 +1093,7 @@ function FormDesignerCanvas({
                                 },
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-lg border border-[rgba(212,175,55,0.3)] text-xs bg-[#07101E] text-white"
+                            className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-card text-slate-900"
                           >
                             <option value="AND">Match ALL (AND)</option>
                             <option value="OR">Match ANY (OR)</option>
@@ -1105,9 +1105,9 @@ function FormDesignerCanvas({
                     {/* Rules List */}
                     <div className="space-y-3">
                       {selectedFieldData.field.conditions?.rules?.map((rule, rIdx) => (
-                        <div key={rIdx} className="p-3 bg-[#07101E] rounded-xl border border-[rgba(212,175,55,0.25)] space-y-2">
+                        <div key={rIdx} className="p-3 bg-card rounded-xl border border-border space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-[10px] text-[#F0D77A] uppercase">
+                            <span className="font-bold text-[10px] text-primary uppercase">
                               Rule {rIdx + 1}
                             </span>
                             <button
@@ -1123,7 +1123,7 @@ function FormDesignerCanvas({
                                   },
                                 });
                               }}
-                              className="text-[#9CA3AF] hover:text-rose-400"
+                              className="text-slate-500 hover:text-rose-400"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1138,7 +1138,7 @@ function FormDesignerCanvas({
                                 conditions: { ...selectedFieldData.field.conditions!, rules },
                               });
                             }}
-                            className="w-full px-2 py-1.5 rounded-lg border border-[rgba(212,175,55,0.3)] text-xs bg-[#0A1628] text-white"
+                            className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-background text-slate-900"
                           >
                             <option value="">Select dependent field...</option>
                             {allFlattenedFields
@@ -1160,7 +1160,7 @@ function FormDesignerCanvas({
                                   conditions: { ...selectedFieldData.field.conditions!, rules },
                                 });
                               }}
-                              className="w-full px-2 py-1.5 rounded-lg border border-[rgba(212,175,55,0.3)] text-xs bg-[#0A1628] text-white"
+                              className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-background text-slate-900"
                             >
                               <option value="equals">Equals</option>
                               <option value="not_equals">Not Equals</option>
@@ -1184,7 +1184,7 @@ function FormDesignerCanvas({
                                   conditions: { ...selectedFieldData.field.conditions!, rules },
                                 });
                               }}
-                              className="w-full px-2 py-1.5 rounded-lg border border-[rgba(212,175,55,0.3)] text-xs bg-[#0A1628] text-white"
+                              className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-background text-slate-900"
                             />
                           </div>
                         </div>
@@ -1200,22 +1200,22 @@ function FormDesignerCanvas({
 
       {/* Live Preview Modal */}
       {isPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-[#0D1829] rounded-3xl max-w-4xl w-full p-6 md:p-10 shadow-2xl border border-[rgba(212,175,55,0.35)] text-white relative my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-card rounded-xl max-w-4xl w-full p-6 md:p-10 border border-border text-slate-900 relative my-8">
             <button
               type="button"
               onClick={() => setIsPreviewOpen(false)}
-              className="absolute top-6 right-6 text-[#9CA3AF] hover:text-white p-1.5 rounded-full border border-[rgba(212,175,55,0.3)] hover:bg-white/10"
+              className="absolute top-6 right-6 text-slate-500 hover:text-slate-900 p-1.5 rounded-full border border-border hover:bg-slate-100"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="mb-6 pb-4 border-b border-[rgba(212,175,55,0.2)] flex items-center justify-between">
+            <div className="mb-6 pb-4 border-b border-border flex items-center justify-between">
               <div>
-                <span className="bg-[rgba(212,175,55,0.15)] text-[#F0D77A] font-bold text-xs uppercase px-3 py-1 rounded-full border border-[rgba(212,175,55,0.3)]">
+                <span className="bg-slate-100 text-primary font-medium text-xs px-3 py-1 rounded-full border border-border">
                   Interactive Live Preview
                 </span>
-                <h3 className="text-xl font-bold text-white mt-2">{form?.title}</h3>
+                <h3 className="text-xl font-bold text-slate-900 mt-2">{form?.title}</h3>
               </div>
             </div>
 

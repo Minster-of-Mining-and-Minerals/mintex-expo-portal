@@ -150,11 +150,11 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
         htmlFor={id}
         className={`${labelClass ?? "text-sm font-medium"}  cursor-pointer`}
       >
-        {label} {required && <span className="text-red-500">*</span>}
+        {label} {required && <span className="text-red-600" aria-hidden="true">*</span>}
       </Label>
 
       <div
-        className={`${fieldClass} mt-2 relative flex flex-col items-center justify-center border border-[#B1C9E3] rounded-md border-dashed p-3 hover:bg-gray-50 transition cursor-pointer ${error ? "border-red-500" : ""
+        className={`${fieldClass} mt-2 relative flex flex-col items-center justify-center border border-input rounded-lg border-dashed bg-card p-4 hover:bg-slate-50 transition-colors cursor-pointer focus-within:ring-[3px] focus-within:ring-ring/50 ${error ? "border-red-600" : ""
           }`}
       >
         <input
@@ -168,11 +168,11 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
         />
 
         {isUploading ? (
-          <Loader2 className="animate-spin w-6 h-6 text-gray-500" />
+          <Loader2 className="animate-spin w-6 h-6 text-slate-500" />
         ) : (
           <div className="flex flex-col items-center justify-center space-y-2">
-            <Upload className="w-6 h-6 text-gray-500" />
-            <p className="text-sm text-gray-600">Click or drag to upload</p>
+            <Upload className="w-6 h-6 text-slate-500" />
+            <p className="text-sm text-slate-600">Click or drag to upload</p>
           </div>
         )}
       </div>
@@ -183,10 +183,10 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
           {files.map((file) => (
             <div
               key={file.attachment_id}
-              className="flex items-center justify-between border border-gray-200 rounded-md p-2 bg-gray-50"
+              className="flex items-center justify-between rounded-lg border border-border bg-slate-50 p-2"
             >
               <span
-                className="text-sm text-gray-700 truncate flex-1 min-w-0"
+                className="text-sm text-slate-700 truncate flex-1 min-w-0"
                 title={file.file_name}
               >
                 {file.file_name}
@@ -197,18 +197,20 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={() => setPreviewFile(file)}
-                  className="w-8 h-8 text-[#094C81] hover:bg-gray-100"
+                  aria-label={`Preview ${file.file_name}`}
+                  className="w-8 h-8 text-primary hover:bg-slate-100"
                 >
-                  <Eye className="w-5 h-5" />
+                  <Eye className="w-4 h-4" />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   onClick={() => handleDelete(file.attachment_id)}
+                  aria-label={`Remove ${file.file_name}`}
                   className="w-8 h-8 text-red-600 hover:bg-red-50"
                 >
-                  <Trash2 className="w-5 h-5" />
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
             </div>
@@ -216,20 +218,22 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
         </div>
       )}
 
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {error && <p role="alert" className="text-[13px] text-red-700">{error}</p>}
 
       {/* Modal */}
       {previewFile && showPreview && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] p-4 relative overflow-auto">
+          <div className="bg-card rounded-xl border border-border shadow-lg max-w-3xl w-full max-h-[90vh] p-4 relative overflow-auto">
             <button
-              className="absolute top-2 right-2 p-2 rounded-full hover:bg-gray-200"
+              type="button"
+              aria-label="Close preview"
+              className="absolute top-2 right-2 p-2 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               onClick={() => setPreviewFile(null)}
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-lg font-semibold mb-4">{previewFile.file_name}</h3>
+            <h3 className="text-base font-semibold text-slate-900 mb-4 pr-10">{previewFile.file_name}</h3>
 
             {getFileType(previewFile.file_name) === "image" &&
               previewFile.previewUrl && (
@@ -268,7 +272,7 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
               )}
 
             {!previewFile.previewUrl && (
-              <p className="text-gray-600">Cannot preview this file type.</p>
+              <p className="text-sm text-slate-600">Cannot preview this file type.</p>
             )}
           </div>
         </div>

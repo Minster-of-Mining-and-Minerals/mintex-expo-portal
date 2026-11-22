@@ -6,19 +6,24 @@ import {
   useEffect,
   useMemo,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { useGetPublicBrandingQuery } from "@/redux/api/brandingApi";
 import { getFileUrl } from "@/utils/fileUrl";
-import { applyBrandingFromHex } from "@/lib/brandingTheme";
+import { brandingCssVars } from "@/lib/brandingTheme";
 
 export type BrandingContextValue = {
   isLoading: boolean;
+  /** True once saved branding has loaded (colours are only applied then). */
+  hasBranding: boolean;
   primaryHex: string;
   accentHex: string;
   logoAttachmentId: string | null;
   /** Absolute URL for `<img src>`; null when no uploaded logo */
   logoSrc: string | null;
+  /** Home page hero background image URL; null = plain hero */
+  heroImageSrc: string | null;
   systemNameEn: string | null;
   systemNameAm: string | null;
   heroTaglineEn: string | null;
@@ -31,10 +36,12 @@ export type BrandingContextValue = {
 
 const defaultValue: BrandingContextValue = {
   isLoading: true,
+  hasBranding: false,
   primaryHex: "#d4af37",
   accentHex: "#000000",
   logoAttachmentId: null,
   logoSrc: null,
+  heroImageSrc: null,
   systemNameEn: null,
   systemNameAm: null,
   heroTaglineEn: null,
@@ -56,28 +63,29 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     setHasMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!branding) return;
-    applyBrandingFromHex(
-      document.documentElement,
-      branding.primary_hex,
-      branding.accent_hex
-    );
-  }, [branding?.primary_hex, branding?.accent_hex]);
+  // Branding colours are no longer written onto <html> (that recoloured the whole
+  // admin portal). Public / sign-in pages apply them locally with <BrandedArea>.
 
   const logoSrc = useMemo(() => {
     if (!hasMounted || !branding?.logo_file_path) return null;
     return getFileUrl(branding.logo_file_path);
   }, [hasMounted, branding?.logo_file_path]);
 
+  const heroImageSrc = useMemo(() => {
+    if (!hasMounted || !branding?.hero_image_file_path) return null;
+    return getFileUrl(branding.hero_image_file_path);
+  }, [hasMounted, branding?.hero_image_file_path]);
+
   const value = useMemo<BrandingContextValue>(() => {
     const active = hasMounted ? branding : null;
     return {
       isLoading: isLoading || isFetching,
+      hasBranding: Boolean(active?.primary_hex && active?.accent_hex),
       primaryHex: active?.primary_hex ?? defaultValue.primaryHex,
       accentHex: active?.accent_hex ?? defaultValue.accentHex,
       logoAttachmentId: active?.logo_attachment_id ?? null,
       logoSrc,
+      heroImageSrc,
       systemNameEn: active?.system_name_en ?? null,
       systemNameAm: active?.system_name_am ?? null,
       heroTaglineEn: active?.hero_tagline_en ?? null,
@@ -87,7 +95,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       heroDescriptionEn: active?.hero_description_en ?? null,
       heroDescriptionAm: active?.hero_description_am ?? null,
     };
-  }, [hasMounted, isLoading, isFetching, branding, logoSrc]);
+  }, [hasMounted, isLoading, isFetching, branding, logoSrc, heroImageSrc]);
   return (
     <BrandingContext.Provider value={value}>
       {children}
@@ -97,4 +105,25 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
 export function useBranding(): BrandingContextValue {
   return useContext(BrandingContext);
+}
+
+/**
+ * Applies the admin-configured branding colours to its children only
+ * (CSS variables on a `display: contents` wrapper, inherited down the DOM tree).
+ * Use on public and sign-in pages; the admin portal keeps the design-system navy.
+ */
+export function BrandedArea({ children }: { children: ReactNode }) {
+  const { hasBranding, primaryHex, accentHex } = useBranding();
+  const style = useMemo(
+    () =>
+      hasBranding
+        ? (brandingCssVars(primaryHex, accentHex) as CSSProperties)
+        : undefined,
+    [hasBranding, primaryHex, accentHex]
+  );
+  return (
+    <div className="contents" style={style}>
+      {children}
+    </div>
+  );
 }

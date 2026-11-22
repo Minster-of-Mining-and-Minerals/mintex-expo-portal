@@ -11,6 +11,7 @@ import {
 } from "@/redux/api/eventScheduleApi";
 import { Calendar, Info, ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useBreadcrumbTitleById, useBreadcrumbTitleEffect } from "@/hooks/useBreadcrumbTitleEffect";
 import { Button } from "@/components/ui/button";
 import { ScheduleFormModal } from "./ScheduleFormModal";
 import { ScheduleCalendar, getInitialCalendarRange } from "./ScheduleCalendar";
@@ -38,6 +39,8 @@ export default function EventDetail({ id }: EventDetailProps) {
   const [calendarRange, setCalendarRange] = useState(() => getInitialCalendarRange());
 
   const { data: event, isLoading: isEventLoading, isError: isEventError } = useGetEventByIdQuery(id);
+  // Show the event title (not the id) in the header breadcrumb
+  useBreadcrumbTitleEffect(event?.title, id);
   const { data: schedulesResponse, isLoading: isSchedulesLoading } = useGetSchedulesQuery({
     event_id: id,
     from_date: calendarRange.from.toISOString(),
@@ -156,7 +159,7 @@ export default function EventDetail({ id }: EventDetailProps) {
     return (
       <div className="text-center py-12">
         <h2 className="text-2xl font-bold text-red-600">Error</h2>
-        <p className="text-gray-500">Failed to load event details.</p>
+        <p className="text-slate-500">Failed to load event details.</p>
         <Button variant="link" onClick={() => router.push("/events")}>
           Back to Events
         </Button>
@@ -169,20 +172,20 @@ export default function EventDetail({ id }: EventDetailProps) {
       <div className="bg-white p-6 rounded-lg border shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Link href="/events" className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-              <ChevronLeft className="h-6 w-6 text-gray-500" />
+            <Link href="/events" className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+              <ChevronLeft className="h-6 w-6 text-slate-500" />
             </Link>
-            <div className="p-3 bg-golden-50 rounded-xl">
-              <Calendar className="h-8 w-8 text-golden-600" />
+            <div className="p-3 bg-slate-100 rounded-xl">
+              <Calendar className="h-8 w-8 text-primary" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-gray-900">{event.title}</h1>
+                <h1 className="text-2xl font-bold text-slate-900">{event.title}</h1>
                 <Badge variant={event.is_active ? "default" : "secondary"}>
                   {event.is_active ? "Active" : "Inactive"}
                 </Badge>
               </div>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-slate-500">
                 Organized by: <span className="font-medium">{event.structure?.name}</span>
               </p>
             </div>
@@ -191,10 +194,10 @@ export default function EventDetail({ id }: EventDetailProps) {
 
         {event.description && (
           <div className="border-t pt-4">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 flex items-center">
+            <h3 className="text-sm font-semibold text-slate-500 uppercase mb-2 flex items-center">
               <Info className="h-4 w-4 mr-2" /> Description
             </h3>
-            <p className="text-gray-700 leading-relaxed">{event.description}</p>
+            <p className="text-slate-700 leading-relaxed">{event.description}</p>
           </div>
         )}
       </div>

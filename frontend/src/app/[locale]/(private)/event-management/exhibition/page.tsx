@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { KpiTile } from "@/components/common/KpiTile";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
@@ -215,12 +216,12 @@ export default function AdminExhibitionPage() {
         const item = row.original;
         return (
           <div className="space-y-0.5">
-            <div className="font-extrabold text-sm text-gray-900 font-mono flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded bg-gray-100 border text-[#b88f14] font-bold">
+            <div className="font-bold text-sm text-slate-900 font-mono flex items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded bg-slate-100 border text-golden-deep font-bold">
                 {item.slot_code}
               </span>
             </div>
-            <div className="text-xs text-gray-500">{item.slot_name}</div>
+            <div className="text-xs text-slate-500">{item.slot_name}</div>
           </div>
         );
       },
@@ -232,11 +233,11 @@ export default function AdminExhibitionPage() {
         const item = row.original;
         return (
           <div className="text-xs space-y-0.5">
-            <div className="font-semibold text-gray-800 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-gray-400" />
+            <div className="font-semibold text-slate-800 flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-slate-500" />
               {item.area?.name || "Main Pavilion"}
             </div>
-            <div className="text-gray-500">
+            <div className="text-slate-500">
               {item.dimensions} ({item.area_sqm} sqm) · {item.slot_type}
             </div>
           </div>
@@ -249,15 +250,15 @@ export default function AdminExhibitionPage() {
       cell: ({ row }) => {
         const alloc = row.original.allocation;
         if (!alloc) {
-          return <span className="text-xs text-emerald-600 font-medium italic">Available for allocation</span>;
+          return <span className="text-xs text-green-700 font-medium italic">Available for allocation</span>;
         }
         return (
           <div className="text-xs space-y-0.5">
-            <div className="font-bold text-gray-900 flex items-center gap-1.5">
+            <div className="font-bold text-slate-900 flex items-center gap-1.5">
               <Building className="w-3.5 h-3.5 text-blue-600" />
               {alloc.company_name}
             </div>
-            <div className="text-gray-400 font-mono text-[10px]">
+            <div className="text-slate-500 font-mono text-[10px]">
               {alloc.registration?.applicant_email || "Allocated"}
             </div>
           </div>
@@ -276,7 +277,7 @@ export default function AdminExhibitionPage() {
             ? "bg-blue-100 text-blue-800 border-blue-300"
             : status === "RESERVED"
             ? "bg-amber-100 text-amber-800 border-amber-300"
-            : "bg-gray-100 text-gray-600 border-gray-300";
+            : "bg-slate-100 text-slate-600 border-slate-300";
         return (
           <Badge variant="outline" className={`font-bold text-xs ${colorClass}`}>
             {status}
@@ -293,7 +294,7 @@ export default function AdminExhibitionPage() {
           return (
             <Button
               size="sm"
-              className="h-8 text-xs bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+              className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               onClick={() => handleOpenAllocate(item)}
             >
               <Lock className="w-3 h-3 mr-1" />
@@ -320,18 +321,18 @@ export default function AdminExhibitionPage() {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       {/* Event Selector & Top Stats Bar */}
-      <div className="bg-[#18181b] border border-amber-900/40 rounded-xl p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl border border-border bg-card p-3 sm:p-4 text-slate-900 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="text-xs uppercase tracking-wider text-amber-200/70 font-bold">Exhibition Management</div>
-          <div className="text-xl font-extrabold text-[#d4af37] mt-0.5">
+          <div className="text-xs font-medium text-slate-500">Exhibition Management</div>
+          <div className="text-lg font-semibold text-slate-900 mt-0.5">
             {activeEvent?.title || "Select Event Edition"}
           </div>
         </div>
-        <div className="w-72">
+        <div className="w-full sm:w-72">
           <Select value={selectedEventId} onValueChange={setSelectedEventId}>
-            <SelectTrigger className="bg-black/60 border-amber-500/30 text-white">
+            <SelectTrigger className="w-full" aria-label="Event edition">
               <SelectValue placeholder="Choose Event Edition..." />
             </SelectTrigger>
             <SelectContent>
@@ -346,39 +347,11 @@ export default function AdminExhibitionPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Total Booth Slots</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">{slots.length}</div>
-          </div>
-          <Building2 className="w-8 h-8 text-[#b88f14]" />
-        </div>
-        <div className="bg-[#18181b] border border-blue-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-blue-200/70">Allocated / Occupied</div>
-            <div className="text-3xl font-extrabold text-blue-400 mt-1">
-              {slots.filter((s) => s.status === "ALLOCATED" || s.status === "OCCUPIED").length}
-            </div>
-          </div>
-          <Lock className="w-8 h-8 text-blue-400" />
-        </div>
-        <div className="bg-[#18181b] border border-emerald-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-emerald-200/70">Available Booths</div>
-            <div className="text-3xl font-extrabold text-emerald-400 mt-1">
-              {slots.filter((s) => s.status === "AVAILABLE").length}
-            </div>
-          </div>
-          <CheckCircle className="w-8 h-8 text-emerald-500" />
-        </div>
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Exhibition Zones</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">{areas.length}</div>
-          </div>
-          <MapPin className="w-8 h-8 text-[#b88f14]" />
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiTile label="Total Booth Slots" value={slots.length} icon={Building2} />
+        <KpiTile label="Allocated / Occupied" value={slots.filter((s) => s.status === "ALLOCATED" || s.status === "OCCUPIED").length} icon={Lock} tone="info" />
+        <KpiTile label="Available Booths" value={slots.filter((s) => s.status === "AVAILABLE").length} icon={CheckCircle} tone="success" />
+        <KpiTile label="Exhibition Zones" value={areas.length} icon={MapPin} />
       </div>
 
       {/* Main Tabs: Visual Floor Grid vs Table View */}
@@ -410,7 +383,7 @@ export default function AdminExhibitionPage() {
             </Button>
             <Button
               size="sm"
-              className="text-xs bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+              className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               onClick={() => {
                 setNewSlotData({
                   slot_code: "",
@@ -433,15 +406,15 @@ export default function AdminExhibitionPage() {
 
         {/* TAB 1: VISUAL INTERACTIVE FLOOR GRID */}
         <TabsContent value="grid">
-          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl p-6 shadow-xl space-y-6 text-white">
+          <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-6 text-slate-900">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-white text-lg">Interactive Exhibition Floor Map</h3>
-                <p className="text-xs text-[#9CA3AF]">
+                <h3 className="font-bold text-slate-900 text-lg">Interactive Exhibition Floor Map</h3>
+                <p className="text-xs text-slate-500">
                   Click on an available booth (green) to immediately allocate it to an approved exhibitor company.
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs font-semibold text-[#D1D5DB]">
+              <div className="flex items-center gap-4 text-xs font-semibold text-slate-600">
                 <span className="flex items-center gap-1.5">
                   <span className="w-3 h-3 rounded-full bg-emerald-500" /> Available
                 </span>
@@ -455,7 +428,7 @@ export default function AdminExhibitionPage() {
             </div>
 
             {/* Floor Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 pt-4 border-t border-[rgba(212,175,55,0.2)]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 pt-4 border-t border-border">
               {slots.map((slot) => {
                 const isAllocated = slot.status === "ALLOCATED";
                 const isAvailable = slot.status === "AVAILABLE";
@@ -472,17 +445,17 @@ export default function AdminExhibitionPage() {
                         ? "bg-emerald-50/60 border-emerald-300 hover:border-emerald-500 hover:shadow cursor-pointer"
                         : isAllocated
                         ? "bg-blue-50 border-blue-300 text-blue-900"
-                        : "bg-gray-50 border-gray-200 text-gray-500"
+                        : "bg-slate-50 border-slate-200 text-slate-500"
                     }`}
                   >
                     <div>
-                      <span className="font-mono font-extrabold text-sm block tracking-wider">
+                      <span className="font-mono font-bold text-sm block">
                         {slot.slot_code}
                       </span>
-                      <span className="text-[10px] text-gray-500 block">{slot.dimensions}</span>
+                      <span className="text-[10px] text-slate-500 block">{slot.dimensions}</span>
                     </div>
 
-                    <div className="mt-2 pt-2 border-t border-gray-200/60">
+                    <div className="mt-2 pt-2 border-t border-slate-200/60">
                       {isAllocated ? (
                         <span className="text-[11px] font-bold text-blue-700 block truncate" title={allocCompany}>
                           {allocCompany}
@@ -529,13 +502,13 @@ export default function AdminExhibitionPage() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
-              <Lock className="w-5 h-5 text-[#b88f14]" />
+              <Lock className="w-5 h-5 text-golden-deep" />
               Allocate Booth {selectedSlotForAction?.slot_code}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 mt-2">
-            <div className="bg-gray-50 p-3 rounded-lg border text-xs space-y-1">
+            <div className="bg-slate-50 p-3 rounded-lg border text-xs space-y-1">
               <div><strong>Zone:</strong> {selectedSlotForAction?.area?.name || "Main Pavilion"}</div>
               <div><strong>Dimensions:</strong> {selectedSlotForAction?.dimensions} ({selectedSlotForAction?.area_sqm} sqm)</div>
               <div><strong>Booth Type:</strong> {selectedSlotForAction?.slot_type}</div>
@@ -549,7 +522,7 @@ export default function AdminExhibitionPage() {
                 </SelectTrigger>
                 <SelectContent className="max-h-56">
                   {eligibleCompanies.length === 0 ? (
-                    <div className="p-2 text-xs text-gray-500 italic">No unallocated approved companies found</div>
+                    <div className="p-2 text-xs text-slate-500 italic">No unallocated approved companies found</div>
                   ) : (
                     eligibleCompanies.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
@@ -576,7 +549,7 @@ export default function AdminExhibitionPage() {
               Cancel
             </Button>
             <Button
-              className="bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               onClick={handleConfirmAllocation}
               disabled={isAllocating}
             >
@@ -643,7 +616,7 @@ export default function AdminExhibitionPage() {
               Cancel
             </Button>
             <Button
-              className="bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               onClick={handleCreateSlotSubmit}
               disabled={isCreatingSlot}
             >
@@ -682,7 +655,7 @@ export default function AdminExhibitionPage() {
               Cancel
             </Button>
             <Button
-              className="bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               onClick={handleCreateAreaSubmit}
               disabled={isCreatingArea}
             >

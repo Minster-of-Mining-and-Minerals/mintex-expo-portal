@@ -1,30 +1,37 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:h-4 [&_svg]:w-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:h-4 [&_svg]:w-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
-        default:
-          "bg-gradient-to-r from-[#D4AF37] to-[#C5A028] text-white hover:from-[#C5A028] hover:to-[#A88419] shadow-md border border-[rgba(212,175,55,0.4)] font-semibold transition-all hover:text-white",
+        /* The one main action of a view: navy, white text */
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        /* Highlighted secondary action (rare): deep gold, white text */
+        accent: "bg-golden-deep text-white hover:bg-golden-deep/90",
+        /* Delete / remove — always confirmed */
         destructive:
-          "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500/30 font-semibold shadow-sm",
+          "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500/30",
+        /* Most secondary actions: white, slate-300 border, navy text */
         outline:
-          "border border-[rgba(212,175,55,0.35)] bg-[#0A1628]/80 text-white shadow-sm hover:bg-[rgba(212,175,55,0.15)] hover:border-[#D4AF37] hover:text-white",
+          "border border-input bg-card text-primary hover:bg-slate-50",
+        /* Low-emphasis actions: slate-100, navy text */
         secondary:
-          "bg-[#132238] border border-[rgba(212,175,55,0.25)] text-white hover:bg-[#1C3252] hover:text-white",
-        ghost:
-          "text-[#D1D5DB] hover:bg-[rgba(212,175,55,0.15)] hover:text-white",
-        link: "text-[#F0D77A] underline-offset-4 hover:underline hover:text-[#D4AF37]",
+          "bg-secondary text-secondary-foreground hover:bg-slate-200",
+        /* Toolbars, "Cancel" inside panels */
+        ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+        /* Inline links */
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md gap-1.5 px-3",
-        lg: "h-10 rounded-md px-6",
+        sm: "h-8 gap-1.5 px-3",
+        lg: "h-10 px-6",
         icon: "h-9 w-9",
         "icon-sm": "h-8 w-8",
         "icon-lg": "h-10 w-10",
@@ -42,10 +49,15 @@ function Button({
   variant,
   size,
   asChild = false,
+  loading = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /** Shows a spinner and disables the button so it can't be pressed twice. */
+    loading?: boolean
   }) {
   const Comp = asChild ? Slot : "button"
 
@@ -53,8 +65,19 @@ function Button({
     <Comp
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
-    />
+    >
+      {loading && !asChild ? (
+        <>
+          <Loader2 className="animate-spin" aria-hidden="true" />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 

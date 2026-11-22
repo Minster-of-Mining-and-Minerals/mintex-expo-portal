@@ -72,9 +72,9 @@ export default function RegisterPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans relative" style={{ fontFamily: "Poppins, sans-serif" }}>
+    <div className="min-h-screen bg-gray-50 font-sans relative">
       <PublicHeader />
-      <div className="pt-[72px]" />
+      <div className="public-nav-spacer" aria-hidden="true" />
 
       {/* Hero Section */}
       <div
@@ -83,13 +83,13 @@ export default function RegisterPage() {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/70 to-black/60 z-10" />
         <div className="relative z-20 text-center px-4 w-full max-w-[1200px] flex flex-col items-center mt-6">
-          <span className="bg-[#b88f14] text-white text-xs uppercase px-3.5 py-1 rounded-full font-semibold tracking-wider mb-3">
+          <span className="bg-golden-deep text-white text-xs px-3.5 py-1 rounded-full font-medium mb-3">
             Mintex Ethiopia 2025
           </span>
-          <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-3 tracking-tight drop-shadow-sm">
+          <h1 className="text-3xl md:text-5xl font-bold text-white mb-3 tracking-tight">
             {activeCardData?.title || "Event Registration"}
           </h1>
-          <p className="text-gray-300 text-sm md:text-base font-normal max-w-2xl mx-auto drop-shadow-sm leading-relaxed">
+          <p className="text-gray-300 text-sm md:text-base font-normal max-w-2xl mx-auto leading-relaxed">
             {activeCardData?.short_description ||
               "Select your participation category and complete the dynamic registration form below."}
           </p>
@@ -100,7 +100,7 @@ export default function RegisterPage() {
         {/* Registration Categories Selector (Tabs) */}
         {!cardsLoading && cards.length > 1 && (
           <div className="mb-10">
-            <div className="text-xs uppercase tracking-wider text-gray-400 font-bold mb-3 text-center sm:text-left">
+            <div className="text-xs text-gray-400 font-medium mb-3 text-center sm:text-left">
               Registration Categories
             </div>
             <div className="flex flex-wrap gap-2.5 justify-center sm:justify-start">
@@ -112,17 +112,17 @@ export default function RegisterPage() {
                     href={`/register?card=${c.slug}`}
                     className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer shadow-sm ${
                       isActive
-                        ? "bg-[#2F4858] text-white shadow-md shadow-[#2F4858]/20 scale-[1.02]"
+                        ? "bg-primary text-white shadow-md scale-[1.02]"
                         : "bg-white text-gray-700 hover:bg-gray-100/80 border border-gray-200"
                     }`}
                   >
-                    <DynamicIcon name={c.icon} className="w-4 h-4 shrink-0 text-[#b88f14]" />
+                    <DynamicIcon name={c.icon} className="w-4 h-4 shrink-0 text-golden-deep" />
                     <span>{c.title}</span>
                     {c.badge_text && (
                       <span
                         className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
                           isActive
-                            ? "bg-[#b88f14] text-white"
+                            ? "bg-golden-deep text-white"
                             : "bg-gray-100 text-gray-600"
                         }`}
                       >
@@ -139,8 +139,8 @@ export default function RegisterPage() {
         {/* Loading State */}
         {(cardsLoading || (activeSlug && cardDataLoading)) && (
           <div className="bg-white p-16 rounded-3xl shadow-xl border border-gray-100 flex flex-col items-center justify-center text-center">
-            <Loader2 className="w-10 h-10 text-[#b88f14] animate-spin mb-4" />
-            <h3 className="text-lg font-bold text-[#2F4858]">Loading Form Configuration...</h3>
+            <Loader2 className="w-10 h-10 text-golden-deep animate-spin mb-4" />
+            <h3 className="text-lg font-bold text-slate-900">Loading Form Configuration...</h3>
             <p className="text-sm text-gray-500 mt-1">Retrieving dynamic form fields and validation rules</p>
           </div>
         )}
@@ -149,14 +149,14 @@ export default function RegisterPage() {
         {!cardsLoading && !cardDataLoading && (cardDataError || !activeCardData) && (
           <div className="bg-white p-12 rounded-3xl shadow-xl border border-gray-100 text-center max-w-lg mx-auto">
             <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-[#2F4858]">Registration Unavailable</h3>
+            <h3 className="text-xl font-bold text-slate-900">Registration Unavailable</h3>
             <p className="text-sm text-gray-600 mt-2">
               The selected registration form is currently not published or accepting submissions.
             </p>
             <div className="mt-6">
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#2F4858] text-white text-sm font-semibold hover:bg-[#1e2f3a] transition"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition"
               >
                 Return to About Page
               </Link>
@@ -168,12 +168,12 @@ export default function RegisterPage() {
         {activeCardData && (
           <div className="bg-white p-6 sm:p-10 md:p-14 rounded-3xl shadow-2xl border border-gray-100 relative overflow-hidden">
             {/* Top gold bar */}
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#b88f14] via-[#dfb636] to-[#b88f14]" />
+            <div className="absolute top-0 left-0 w-full h-2 bg-golden-deep" />
 
             {/* Form Header Info */}
-            <div className="mb-8 pb-6 border-b border-gray-100">
+            <div className="mb-8 pb-4 border-b border-gray-100">
               <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#b88f14] bg-[#b88f14]/10 px-3 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-golden-deep bg-amber-50 px-3 py-1 rounded-full">
                   <DynamicIcon name={activeCardData.icon} className="w-3.5 h-3.5" />
                   {activeCardData.form?.category || "Official Registration"}
                 </span>
@@ -194,7 +194,7 @@ export default function RegisterPage() {
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2F4858]">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
                 {activeCardData.form?.title || activeCardData.title}
               </h2>
 
@@ -207,29 +207,28 @@ export default function RegisterPage() {
 
             {/* Selected Sponsorship Level Summary (Prompt Requirement 6.1) */}
             {isSponsorshipCard && selectedLevelData && (
-              <div className="mb-10 bg-gradient-to-br from-[#0D1F3C] to-[#162a4d] text-white rounded-3xl p-6 sm:p-8 border-2 border-[#b88f14]/40 shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-48 h-48 bg-[#b88f14]/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="mb-10 text-white rounded-3xl p-6 sm:p-8 border-2 border-amber-200 shadow-xl relative overflow-hidden bg-sidebar">
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-5 border-b border-white/10">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-[#b88f14]/40 flex items-center justify-center text-[#ffbd67]">
+                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-amber-200 flex items-center justify-center text-golden-bright">
                       <DynamicIcon name={selectedLevelData.icon || "Award"} className="w-6 h-6" />
                     </div>
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#ffbd67] bg-[#b88f14]/20 px-2.5 py-0.5 rounded-full inline-block mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-golden-bright bg-amber-100 px-2.5 py-0.5 rounded-full inline-block mb-1">
                         Selected Sponsorship Package
                       </span>
-                      <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                      <h3 className="text-xl sm:text-2xl font-bold text-white">
                         {selectedLevelData.name}
                       </h3>
                     </div>
                   </div>
 
                   <div className="text-left sm:text-right">
-                    <div className="text-xs uppercase tracking-wider text-amber-200/80 font-semibold mb-0.5">
+                    <div className="text-xs text-amber-200/80 font-medium mb-0.5">
                       Authoritative Required Payment
                     </div>
-                    <div className="text-2xl sm:text-3xl font-black text-[#ffbd67] tracking-tight">
+                    <div className="text-xl sm:text-2xl font-bold text-golden-bright">
                       {selectedLevelData.currency} {Number(selectedLevelData.amount).toLocaleString()}
                     </div>
                   </div>
@@ -238,8 +237,8 @@ export default function RegisterPage() {
                 {/* Selected Benefits Preview */}
                 {selectedLevelData.benefits && selectedLevelData.benefits.length > 0 && (
                   <div className="mb-5">
-                    <div className="text-xs uppercase tracking-wider text-amber-200/80 font-bold mb-3 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#ffbd67]" />
+                    <div className="text-xs text-amber-200/80 font-medium mb-3 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-golden-bright" />
                       Package Privileges & Inclusions:
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -257,7 +256,7 @@ export default function RegisterPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10 text-xs">
                   {selectedLevelData.payment_terms ? (
                     <div className="text-amber-100/75 max-w-lg">
-                      <span className="font-bold text-[#ffbd67]">Payment Terms: </span>
+                      <span className="font-bold text-golden-bright">Payment Terms: </span>
                       {selectedLevelData.payment_terms}
                     </div>
                   ) : (
@@ -268,7 +267,7 @@ export default function RegisterPage() {
 
                   <Link
                     href="/sponsor"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ffbd67] hover:text-white transition cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-golden-bright hover:text-white transition cursor-pointer shrink-0"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     Change Sponsorship Level
@@ -279,9 +278,9 @@ export default function RegisterPage() {
 
             {/* If on sponsorship card but no level has been selected yet */}
             {isSponsorshipCard && !selectedLevelData && (
-              <div className="mb-10 bg-amber-50/80 border-2 border-dashed border-[#b88f14]/50 rounded-3xl p-6 sm:p-8 text-center">
-                <Award className="w-10 h-10 text-[#b88f14] mx-auto mb-3" />
-                <h3 className="text-lg sm:text-xl font-bold text-[#2F4858]">
+              <div className="mb-10 bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-3xl p-6 sm:p-8 text-center">
+                <Award className="w-10 h-10 text-golden-deep mx-auto mb-3" />
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
                   Select a Sponsorship Level to Proceed
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-lg mx-auto">
@@ -294,9 +293,9 @@ export default function RegisterPage() {
                       <Link
                         key={lvl.id}
                         href={`/register?card=sponsor-registration&level=${lvl.slug}`}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#b88f14]/40 text-xs font-bold text-[#2F4858] hover:bg-[#b88f14] hover:text-white transition shadow-sm"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-amber-200 text-xs font-bold text-slate-900 hover:bg-golden-deep hover:text-white transition shadow-sm"
                       >
-                        <DynamicIcon name={lvl.icon || "Award"} className="w-3.5 h-3.5 text-[#b88f14]" />
+                        <DynamicIcon name={lvl.icon || "Award"} className="w-3.5 h-3.5 text-golden-deep" />
                         <span>{lvl.name}</span>
                         <span className="text-[10px] text-gray-500 font-mono">
                           ({lvl.currency} {Number(lvl.amount).toLocaleString()})
@@ -309,7 +308,7 @@ export default function RegisterPage() {
                 <div className="mt-4">
                   <Link
                     href="/sponsor"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#b88f14] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-golden-deep hover:underline"
                   >
                     Explore all packages and privileges on Sponsorship Page →
                   </Link>

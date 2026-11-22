@@ -1,5 +1,5 @@
 import React from "react";
-import { X, ChevronDown } from "lucide-react";
+import { X, ChevronDown, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -167,14 +167,14 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-25 z-40"
+        className="fixed inset-0 z-40 bg-black/50"
         onClick={onClose}
       />
 
       {/* Drawer */}
       <div
         className={cn(
-          "fixed top-0 right-0 h-full bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out",
+          "fixed top-0 right-0 z-50 h-full max-w-full transform bg-card shadow-lg transition-transform duration-200 ease-in-out",
           isOpen ? "translate-x-0" : "translate-x-full",
           className
         )}
@@ -184,8 +184,8 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900">
+          <div className="flex items-center justify-between border-b border-border p-4">
+            <h3 className="text-base font-semibold text-slate-900">
               Filters
             </h3>
             <Button
@@ -193,13 +193,14 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
               size="sm"
               onClick={onClose}
               className="h-8 w-8 p-0"
+              aria-label="Close filters"
             >
               <X className="h-4 w-4" />
             </Button>
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4">
             <div
               className={cn(
                 "grid gap-6",
@@ -214,7 +215,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 p-6 border-t border-gray-200">
+          <div className="flex items-center justify-end gap-2 border-t border-border p-4">
             <Button variant="outline" onClick={onClear} className="px-6">
               Clear
             </Button>
@@ -251,7 +252,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className="text-sm font-medium text-slate-700"
             >
               {field.label}
             </Label>
@@ -270,7 +271,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className="text-sm font-medium text-slate-700"
             >
               {field.label}
             </Label>
@@ -311,7 +312,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className="text-sm font-medium text-slate-700"
             >
               {field.label}
             </Label>
@@ -340,7 +341,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className="text-sm font-medium text-slate-700"
             >
               {field.label}
             </Label>
@@ -359,13 +360,13 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <div key={field.key} className="space-y-2">
             <Label
               htmlFor={field.key}
-              className="text-xs font-medium text-gray-700 uppercase tracking-wide"
+              className="text-sm font-medium text-slate-700"
             >
               {field.label}
             </Label>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="text-xs text-gray-500">
+                <Label className="text-xs text-slate-500">
                   From
                 </Label>
                 <Input
@@ -380,7 +381,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
                 />
               </div>
               <div>
-                <Label className="text-xs text-gray-500">
+                <Label className="text-xs text-slate-500">
                   To
                 </Label>
                 <Input
@@ -406,20 +407,8 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="flex items-center space-x-2">
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-            />
-          </svg>
+        <Button variant="outline" className="flex items-center">
+          <Filter className="h-4 w-4" aria-hidden="true" />
           <span>
             Filters
           </span>
@@ -427,7 +416,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="p-5 bg-[#0D1829] border border-[rgba(212,175,55,0.35)] text-white shadow-2xl rounded-2xl"
+        className="max-w-[calc(100vw-2rem)] p-4"
         align="end"
         style={{
           width: `${320 * columnsPerRow}px`, // 320px base width * column count
@@ -435,7 +424,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-slate-900">
               Filters
             </h3>
           </div>
@@ -457,7 +446,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
 
           {/* Only show action buttons if onApply and onClear are provided */}
           {(onApply || onClear) && (
-            <div className="flex space-x-2 pt-2 border-t">
+            <div className="flex gap-2 border-t border-border pt-3">
               {onClear && (
                 <Button
                   variant="outline"

@@ -184,7 +184,7 @@ export default function PermissionList() {
   }
 
   return (
-    <div className="w-full flex items-center justify-center bg-transparent rounded-2xl text-white">
+    <div className="w-full flex items-center justify-center bg-transparent rounded-xl text-slate-900">
       <div className="w-full">
         <PermissionHeader />
 
@@ -194,26 +194,26 @@ export default function PermissionList() {
         </div>
 
         {/* Permissions Accordion */}
-        <div className="w-full bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl shadow-xl">
-          <div className="p-6 border-b border-[rgba(212,175,55,0.2)]">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="w-full bg-card border border-border rounded-xl">
+          <div className="p-6 border-b border-border">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-xl font-bold text-white tracking-tight">
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
                   Permissions List
                 </h2>
-                <p className="text-sm text-[#9CA3AF] mt-1">
+                <p className="text-sm text-slate-500 mt-1">
                   {permissions.length} total permissions • {stats.active} active
                   • {stats.inactive} inactive
                 </p>
               </div>
               <div className="relative w-full md:w-auto">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-[#F0D77A]" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-primary" />
                 <Input
                   type="text"
                   placeholder="Search permissions..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full md:w-64 pl-10 h-11 pr-4 py-2 border border-[rgba(212,175,55,0.3)] rounded-xl bg-[#07101E] text-white placeholder:text-[#9CA3AF] focus:border-[#D4AF37] outline-none transition-colors text-sm"
+                  className="w-full md:w-64 pl-10 h-11 pr-4 py-2 border border-border rounded-xl bg-card text-slate-900 placeholder:text-slate-500 focus:border-ring outline-none transition-colors text-sm"
                 />
               </div>
             </div>

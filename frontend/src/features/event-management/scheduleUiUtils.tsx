@@ -6,19 +6,17 @@ import { SCHEDULE_STATUS_STYLES } from "./scheduleCalendarUtils";
 export function ScheduleStatusBadge({ status }: { status: EventSchedule["status"] }) {
   switch (status) {
     case "UPCOMING":
-      return <Badge variant="secondary">Upcoming</Badge>;
+      return <Badge variant="neutral">Upcoming</Badge>;
     case "ONGOING":
       return (
-        <Badge variant="default" className="bg-emerald-500 hover:bg-emerald-600">
-          Ongoing
-        </Badge>
+        <Badge variant="info">Ongoing</Badge>
       );
     case "COMPLETED":
-      return <Badge variant="outline">Completed</Badge>;
+      return <Badge variant="success">Completed</Badge>;
     case "CANCELLED":
-      return <Badge variant="destructive">Cancelled</Badge>;
+      return <Badge variant="danger">Cancelled</Badge>;
     default:
-      return <Badge variant="outline">{status}</Badge>;
+      return <Badge variant="neutral">{status}</Badge>;
   }
 }
 
@@ -29,10 +27,10 @@ export function ScheduleClosureBadge({
 }) {
   switch (closureStatus) {
     case "CLOSED":
-      return <Badge variant="outline" className="ml-1">Session closed</Badge>;
+      return <Badge variant="neutral" className="ml-1">Session closed</Badge>;
     case "PENDING_CLOSURE":
       return (
-        <Badge variant="outline" className="ml-1 border-amber-500 text-amber-700">
+        <Badge variant="warning" className="ml-1">
           Pending closure
         </Badge>
       );

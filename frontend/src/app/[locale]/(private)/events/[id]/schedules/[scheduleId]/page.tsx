@@ -8,7 +8,7 @@ export default function ScheduleDetailPage() {
   const { id, scheduleId } = useParams<{ id: string; scheduleId: string }>();
 
   return (
-    <div className="mx-auto py-6">
+    <div className="w-full">
       <ScheduleDetail eventId={id} scheduleId={scheduleId} />
     </div>
   );

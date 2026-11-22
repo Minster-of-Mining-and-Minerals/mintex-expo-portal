@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useGetPublicFloorPlanQuery } from "@/redux/api/eventManagementApi";
 import { Link } from "@/i18n/navigation";
+import PublicHeader from "@/components/layout/public-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -50,31 +51,34 @@ export default function PublicFloorPlanPage() {
   });
 
   return (
-    <div className="w-full min-h-screen bg-neutral-950 text-white pt-24 pb-16">
+    <div className="w-full min-h-screen bg-slate-50 text-slate-900 pt-[calc(var(--public-nav-h)+1.5rem)] pb-16">
+      {/* Public site navbar (fixed; pt-24 above leaves room for it) */}
+      <PublicHeader />
+
       {/* Hero Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-800 pb-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-golden-classic/10 border border-golden-classic/30 text-golden-classic text-xs font-semibold mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-input text-primary text-xs font-semibold mb-2">
               <Building2 className="w-3.5 h-3.5" />
               Interactive Exhibition Floor Map
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
               Exhibition Halls & Booth Navigator
             </h1>
-            <p className="text-sm text-neutral-400 mt-1 max-w-2xl">
+            <p className="text-sm text-slate-500 mt-1 max-w-2xl">
               Explore participating companies, locate allocated exhibition booths, and discover available spaces across {event?.title || "Mintex Expo 2026"}.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <Link href="/exhibitors">
-              <Button variant="outline" size="sm" className="border-neutral-700 text-neutral-300 text-xs">
+              <Button variant="outline" size="sm" className="border-input text-slate-600 text-xs">
                 View Exhibitor Directory
               </Button>
             </Link>
             <Link href="/register">
-              <Button size="sm" className="bg-golden-classic text-black hover:bg-golden-hover font-bold text-xs">
+              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xs">
                 Book Exhibition Space
               </Button>
             </Link>
@@ -89,13 +93,13 @@ export default function PublicFloorPlanPage() {
               onClick={() => setSelectedAreaId(area.id)}
               className={`px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 border ${
                 activeArea?.id === area.id
-                  ? "bg-golden-classic text-black border-golden-classic shadow-lg shadow-golden-classic/10 font-bold"
-                  : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                  ? "bg-primary text-primary-foreground border-ring shadow-lg font-bold"
+                  : "bg-card text-slate-600 border-border hover:border-neutral-700"
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
               {area.name}
-              <span className={`px-1.5 py-0.5 rounded text-[10px] ${activeArea?.id === area.id ? "bg-black/20 text-black font-mono" : "bg-neutral-800 text-neutral-400"}`}>
+              <span className={`px-1.5 py-0.5 rounded text-[10px] ${activeArea?.id === area.id ? "bg-slate-50 text-black font-mono" : "bg-card text-slate-500"}`}>
                 {area.total_slots} booths
               </span>
             </button>
@@ -103,25 +107,25 @@ export default function PublicFloorPlanPage() {
         </div>
 
         {/* Filter & Legend Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-neutral-900 p-4 rounded-2xl border border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-4 rounded-xl border border-border">
           <div className="flex items-center gap-3 flex-1 max-w-md">
             <div className="relative w-full">
               <Input
                 placeholder="Search booth code (e.g. A-001) or company name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-neutral-950 border-neutral-700 text-white placeholder:text-neutral-500 text-xs pl-9 h-10 rounded-xl"
+                className="bg-slate-50 border-input text-slate-900 placeholder:text-neutral-500 text-xs pl-9 h-10 rounded-xl"
               />
               <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-3" />
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-xl bg-neutral-950 p-1 border border-neutral-800">
+            <div className="inline-flex rounded-xl bg-slate-50 p-1 border border-border">
               <button
                 onClick={() => setStatusFilter("ALL")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                  statusFilter === "ALL" ? "bg-neutral-800 text-white font-bold" : "text-neutral-400"
+                  statusFilter === "ALL" ? "bg-card text-slate-900 font-bold" : "text-slate-500"
                 }`}
               >
                 All Booths
@@ -129,7 +133,7 @@ export default function PublicFloorPlanPage() {
               <button
                 onClick={() => setStatusFilter("ALLOCATED")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                  statusFilter === "ALLOCATED" ? "bg-blue-600 text-white font-bold" : "text-neutral-400"
+                  statusFilter === "ALLOCATED" ? "bg-blue-600 text-slate-900 font-bold" : "text-slate-500"
                 }`}
               >
                 Exhibitors
@@ -137,7 +141,7 @@ export default function PublicFloorPlanPage() {
               <button
                 onClick={() => setStatusFilter("AVAILABLE")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                  statusFilter === "AVAILABLE" ? "bg-emerald-600 text-white font-bold" : "text-neutral-400"
+                  statusFilter === "AVAILABLE" ? "bg-emerald-600 text-slate-900 font-bold" : "text-slate-500"
                 }`}
               >
                 Available Spaces
@@ -145,16 +149,16 @@ export default function PublicFloorPlanPage() {
             </div>
 
             {/* Legend */}
-            <div className="hidden lg:flex items-center gap-3 pl-4 border-l border-neutral-800 text-xs">
-              <span className="flex items-center gap-1.5 text-neutral-400">
+            <div className="hidden lg:flex items-center gap-3 pl-4 border-l border-border text-xs">
+              <span className="flex items-center gap-1.5 text-slate-500">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
                 Allocated
               </span>
-              <span className="flex items-center gap-1.5 text-neutral-400">
+              <span className="flex items-center gap-1.5 text-slate-500">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                 Available
               </span>
-              <span className="flex items-center gap-1.5 text-neutral-400">
+              <span className="flex items-center gap-1.5 text-slate-500">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
                 Reserved
               </span>
@@ -163,22 +167,22 @@ export default function PublicFloorPlanPage() {
         </div>
 
         {/* Visual Interactive Floor Plan Grid */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-          <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
+        <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
                 {activeArea?.name || "Main Exhibition Concourse"}
-                <Badge variant="outline" className="text-xs border-neutral-700 text-neutral-400">
+                <Badge variant="outline" className="text-xs border-input text-slate-500">
                   {activeArea?.floor || "Ground Level"}
                 </Badge>
               </h2>
               {activeArea?.description && (
-                <p className="text-xs text-neutral-400 mt-1">{activeArea.description}</p>
+                <p className="text-xs text-slate-500 mt-1">{activeArea.description}</p>
               )}
             </div>
             <div className="text-right text-xs">
               <span className="text-neutral-500">Capacity: </span>
-              <span className="font-bold text-golden-classic">{activeArea?.allocated_slots || 0} / {activeArea?.total_slots || 0} Allocated</span>
+              <span className="font-bold text-primary">{activeArea?.allocated_slots || 0} / {activeArea?.total_slots || 0} Allocated</span>
             </div>
           </div>
 
@@ -193,17 +197,17 @@ export default function PublicFloorPlanPage() {
                 <div
                   key={slot.id}
                   onClick={() => setSelectedSlot(slot)}
-                  className={`cursor-pointer rounded-2xl p-4 border transition-all duration-200 transform hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between min-h-[140px] relative overflow-hidden ${
+                  className={`cursor-pointer rounded-xl p-4 border transition-all duration-200 transform hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between min-h-[140px] relative overflow-hidden ${
                     isAllocated
-                      ? "bg-neutral-950 border-blue-500/40 hover:border-blue-400 text-white"
+                      ? "bg-slate-50 border-sky-200 hover:border-blue-400 text-slate-900"
                       : isAvailable
-                      ? "bg-neutral-950 border-emerald-500/40 hover:border-emerald-400 text-neutral-200"
-                      : "bg-neutral-950 border-amber-500/40 hover:border-amber-400 text-neutral-300"
+                      ? "bg-slate-50 border-green-200 hover:border-emerald-400 text-neutral-200"
+                      : "bg-slate-50 border-amber-200 hover:border-amber-400 text-slate-600"
                   }`}
                 >
                   {/* Top Slot Code */}
                   <div className="flex items-start justify-between">
-                    <span className="font-mono font-black text-sm text-golden-classic">
+                    <span className="font-mono font-bold text-sm text-primary">
                       {slot.slot_code}
                     </span>
                     <span
@@ -217,17 +221,17 @@ export default function PublicFloorPlanPage() {
                   <div className="my-2">
                     {isAllocated && slot.company ? (
                       <div>
-                        <div className="font-bold text-xs text-white line-clamp-1">
+                        <div className="font-bold text-xs text-slate-900 line-clamp-1">
                           {slot.company.company_name}
                         </div>
                         {slot.company.business_category && (
-                          <div className="text-[10px] text-neutral-400 mt-0.5 line-clamp-1">
+                          <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">
                             {slot.company.business_category}
                           </div>
                         )}
                       </div>
                     ) : (
-                      <div className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                      <div className="text-xs font-semibold text-green-800 flex items-center gap-1">
                         <Sparkles className="w-3 h-3" />
                         Available Space
                       </div>
@@ -252,15 +256,15 @@ export default function PublicFloorPlanPage() {
         </div>
 
         {/* Facilities Bar */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-          <h3 className="text-xs font-semibold uppercase text-neutral-400 tracking-wider mb-3">
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-xs font-medium text-slate-500 mb-3">
             Hall Amenities & Key Facilities
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {facilities.map((fac) => (
-              <div key={fac.id} className="p-3 rounded-xl bg-neutral-950 border border-neutral-800/80 text-xs space-y-1">
-                <div className="font-medium text-white flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-golden-classic shrink-0" />
+              <div key={fac.id} className="p-3 rounded-xl bg-slate-50 border border-neutral-800/80 text-xs space-y-1">
+                <div className="font-medium text-slate-900 flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
                   {fac.name}
                 </div>
                 <div className="text-[11px] text-neutral-500">{fac.floor}</div>
@@ -272,33 +276,33 @@ export default function PublicFloorPlanPage() {
 
       {/* BOOTH DETAIL MODAL */}
       {selectedSlot && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-neutral-900 border border-golden-classic/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-white space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="bg-card border border-input rounded-3xl max-w-lg w-full p-6 sm:p-8 relative text-slate-900 space-y-5">
             {/* Header */}
-            <div className="flex items-start justify-between border-b border-neutral-800 pb-4">
+            <div className="flex items-start justify-between border-b border-border pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xl font-black text-golden-classic">
+                  <span className="font-mono text-xl font-bold text-primary">
                     Booth {selectedSlot.slot_code}
                   </span>
                   <Badge
                     className={
                       selectedSlot.status === "ALLOCATED"
-                        ? "bg-blue-500/20 text-blue-300 border-blue-500/40"
-                        : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                        ? "bg-sky-100 text-sky-800 border-sky-200"
+                        : "bg-green-100 text-green-800 border-green-200"
                     }
                   >
                     {selectedSlot.status}
                   </Badge>
                 </div>
-                <p className="text-xs text-neutral-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {selectedSlot.slot_name} • {selectedSlot.dimensions} ({selectedSlot.area_sqm} m²) • {selectedSlot.slot_type}
                 </p>
               </div>
 
               <button
                 onClick={() => setSelectedSlot(null)}
-                className="text-neutral-400 hover:text-white text-lg font-bold p-1"
+                className="text-slate-500 hover:text-slate-900 text-lg font-bold p-1"
               >
                 ✕
               </button>
@@ -312,25 +316,25 @@ export default function PublicFloorPlanPage() {
                     <img
                       src={selectedSlot.company.logo_url}
                       alt={selectedSlot.company.company_name}
-                      className="w-14 h-14 rounded-2xl object-cover border border-neutral-700 bg-neutral-950 p-1"
+                      className="w-14 h-14 rounded-xl object-cover border border-input bg-slate-50 p-1"
                     />
                   ) : (
-                    <div className="w-14 h-14 rounded-2xl bg-golden-classic/10 border border-golden-classic/30 flex items-center justify-center text-golden-classic font-bold text-lg">
+                    <div className="w-14 h-14 rounded-xl bg-slate-100 border border-input flex items-center justify-center text-primary font-bold text-lg">
                       {selectedSlot.company.company_name.charAt(0)}
                     </div>
                   )}
                   <div>
-                    <h3 className="text-lg font-bold text-white">
+                    <h3 className="text-lg font-bold text-slate-900">
                       {selectedSlot.company.company_name}
                     </h3>
-                    <Badge variant="outline" className="text-xs text-golden-classic border-golden-classic/40 mt-0.5">
+                    <Badge variant="outline" className="text-xs text-primary border-input mt-0.5">
                       {selectedSlot.company.business_category || "Exhibitor"}
                     </Badge>
                   </div>
                 </div>
 
                 {selectedSlot.company.description && (
-                  <p className="text-xs text-neutral-300 line-clamp-3">
+                  <p className="text-xs text-slate-600 line-clamp-3">
                     {selectedSlot.company.description}
                   </p>
                 )}
@@ -338,14 +342,14 @@ export default function PublicFloorPlanPage() {
                 {/* Featured Products */}
                 {selectedSlot.company.featured_products?.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-2">
+                    <h4 className="text-xs font-medium text-slate-500 mb-2">
                       Featured Products & Solutions
                     </h4>
                     <div className="grid grid-cols-2 gap-2">
                       {selectedSlot.company.featured_products.map((prod: any) => (
-                        <div key={prod.id} className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-xs">
-                          <div className="font-semibold text-white">{prod.name}</div>
-                          {prod.tagline && <div className="text-[10px] text-neutral-400 line-clamp-1">{prod.tagline}</div>}
+                        <div key={prod.id} className="p-2.5 rounded-xl bg-slate-50 border border-border text-xs">
+                          <div className="font-semibold text-slate-900">{prod.name}</div>
+                          {prod.tagline && <div className="text-[10px] text-slate-500 line-clamp-1">{prod.tagline}</div>}
                         </div>
                       ))}
                     </div>
@@ -353,10 +357,10 @@ export default function PublicFloorPlanPage() {
                 )}
 
                 {/* Actions */}
-                <div className="flex items-center gap-3 pt-3 border-t border-neutral-800">
+                <div className="flex items-center gap-3 pt-3 border-t border-border">
                   {selectedSlot.company.slug && (
                     <Link href={`/exhibitors/${selectedSlot.company.slug}`} className="flex-1">
-                      <Button className="w-full bg-golden-classic text-black hover:bg-golden-hover font-bold text-xs h-10">
+                      <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xs h-10">
                         View Full Company Profile
                         <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
                       </Button>
@@ -366,8 +370,8 @@ export default function PublicFloorPlanPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-emerald-200 text-xs space-y-1">
-                  <div className="font-bold text-sm text-emerald-300">Prime Exhibition Space Available</div>
+                <div className="p-4 rounded-xl bg-emerald-950/30 border border-green-200 text-green-800 text-xs space-y-1">
+                  <div className="font-bold text-sm text-green-800">Prime Exhibition Space Available</div>
                   <p>
                     This booth slot is currently open for booking. Registered mining companies, equipment suppliers, and technology vendors can reserve this space.
                   </p>
@@ -375,7 +379,7 @@ export default function PublicFloorPlanPage() {
 
                 <div className="flex justify-end gap-3 pt-2">
                   <Link href="/register">
-                    <Button className="bg-golden-classic text-black hover:bg-golden-hover font-bold text-xs h-10">
+                    <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xs h-10">
                       Reserve This Booth
                       <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
                     </Button>

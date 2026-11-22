@@ -5,33 +5,34 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:h-3 [&>svg]:w-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
+  "inline-flex items-center justify-center rounded-sm border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:h-3 [&>svg]:w-3 gap-1 [&>svg]:pointer-events-none focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:border-destructive transition-colors overflow-hidden",
   {
     variants: {
       variant: {
         default:
           "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
+          "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-slate-200",
         destructive:
-          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "border-transparent bg-red-100 text-red-700 [a&]:hover:bg-red-200",
         outline:
-          "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+          "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        /* Status colours — same in every project; always shown with text */
+        success: "border-transparent bg-green-100 text-green-800",
+        info: "border-transparent bg-sky-100 text-sky-800",
+        warning: "border-transparent bg-amber-100 text-amber-900",
+        danger: "border-transparent bg-red-100 text-red-700",
+        returned: "border-transparent bg-violet-100 text-violet-800",
+        neutral: "border-transparent bg-slate-100 text-slate-700",
       },
       status: {
-        active: "border-transparent bg-green-600 text-white",
-        inactive: "border-transparent bg-gray-500 text-white",
+        active: "border-transparent bg-green-100 text-green-800",
+        inactive: "border-transparent bg-slate-100 text-slate-700",
       },
     },
     defaultVariants: {
       variant: "default",
     },
-    compoundVariants: [
-      {
-        status: ["active", "inactive"],
-        className: "text-white",
-      },
-    ],
   }
 )
 

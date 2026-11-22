@@ -63,3 +63,60 @@ export function applyBrandingFromHex(
   root.style.setProperty("--sidebar-ring", accent);
   root.style.setProperty("--golden-classic", accent);
 }
+
+/** WCAG relative luminance of a hex colour. */
+function relativeLuminance(hex: string): number {
+  const { r, g, b } = hexToRgb(hex);
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** WCAG contrast ratio between two hex colours. */
+export function contrastRatio(hexA: string, hexB: string): number {
+  const a = relativeLuminance(hexA);
+  const b = relativeLuminance(hexB);
+  const [hi, lo] = a > b ? [a, b] : [b, a];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Branding colours as CSS custom properties, for a scoped wrapper element.
+ * Used by <BrandedArea> on public / sign-in pages only, so admin-configured
+ * colours never override the design-system navy inside the admin portal.
+ *
+ * Design-system rule: text on the primary colour must reach 4.5:1. A branding
+ * primary that is too light for white text (e.g. gold) does not replace the navy
+ * buttons; it is used as the accent (focus ring / highlights) instead.
+ * Non-text accents need 3:1 against white.
+ */
+export function brandingCssVars(
+  primaryHex: string,
+  accentHex: string
+): Record<string, string> {
+  const vars: Record<string, string> = {};
+  const primaryOk = contrastRatio(primaryHex, "#ffffff") >= 4.5;
+  const accentOk = contrastRatio(accentHex, "#ffffff") >= 3;
+
+  if (primaryOk) {
+    const primary = hexToHslTriplet(primaryHex);
+    vars["--primary"] = primary;
+    vars["--golden-dark"] = primary;
+    vars["--golden-dark-hover"] = bumpLightness(primary, 7);
+  }
+
+  // Accent: the configured accent if visible on white, else a too-light primary.
+  const accentSource = accentOk
+    ? accentHex
+    : !primaryOk && contrastRatio(primaryHex, "#ffffff") >= 3
+      ? primaryHex
+      : null;
+  if (accentSource) {
+    const accent = hexToHslTriplet(accentSource);
+    vars["--ring"] = accent;
+    vars["--golden-classic"] = accent;
+  }
+  return vars;
+}

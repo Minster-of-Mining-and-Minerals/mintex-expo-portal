@@ -78,7 +78,7 @@ export function MobileApkRoleUserManagement({
       cell: ({ row }) => {
         const isActive = row.getValue("is_active") as boolean;
         return (
-          <Badge className="text-white" status={isActive ? "active" : "inactive"}>
+          <Badge status={isActive ? "active" : "inactive"}>
             {formatStatus(isActive ? "Active" : "Inactive")}
           </Badge>
         );
@@ -148,7 +148,7 @@ export function MobileApkRoleUserManagement({
   return (
     <div className="space-y-4 mt-8 pt-8 border-t w-full">
       <div>
-        <h3 className="text-xl font-bold text-golden-dark">Role members</h3>
+        <h3 className="text-xl font-bold text-primary">Role members</h3>
         <p className="text-sm text-muted-foreground mt-1">
           Assign users to this mobile APK role. Reassigning a user from another
           role moves them here automatically.

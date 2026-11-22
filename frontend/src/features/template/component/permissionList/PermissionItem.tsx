@@ -21,9 +21,9 @@ export const PermissionItem: React.FC<PermissionItemProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-between py-2 px-3.5 border border-[rgba(212,175,55,0.2)] bg-[#0D1829] rounded-xl hover:bg-[rgba(212,175,55,0.12)] transition-colors">
+    <div className="flex items-center justify-between py-2 px-3.5 border border-border bg-card rounded-xl hover:bg-slate-50 transition-colors">
       <div className="flex items-center space-x-3 flex-1">
-        <span className="text-sm font-medium text-white capitalize">
+        <span className="text-sm font-medium text-slate-900 capitalize">
           {permission.action.replace("_", " ")}
         </span>
       </div>
@@ -43,7 +43,7 @@ export const PermissionItem: React.FC<PermissionItemProps> = ({
         ) : isActive ? (
           <ToggleRight className="h-10 w-10 text-green-600 hover:text-green-700" />
         ) : (
-          <ToggleLeft className="h-10 w-10 text-gray-400 hover:text-gray-600" />
+          <ToggleLeft className="h-10 w-10 text-slate-400 hover:text-slate-600" />
         )}
       </button>
     </div>

@@ -49,15 +49,15 @@ export default function SpeakersPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-gray-900">
       <PublicHeader />
-      <div className="pt-[72px]" />
+      <div className="public-nav-spacer" aria-hidden="true" />
 
       <main className="max-w-[1240px] mx-auto px-4 py-16 space-y-12">
         {/* Header Title */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <Badge variant="outline" className="border-[#b88f14] text-[#b88f14] uppercase tracking-wider text-xs font-bold">
+          <Badge variant="outline" className="border-golden-deep text-golden-deep text-xs font-medium">
             Distinguished Lineup
           </Badge>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#2F4858] tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight">
             Our Speakers & Dignitaries
           </h1>
           <p className="text-sm text-gray-600 leading-relaxed">
@@ -84,7 +84,7 @@ export default function SpeakersPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                   selectedCategory === cat
-                    ? "bg-[#b88f14] text-black shadow-sm"
+                    ? "bg-golden-deep text-black shadow-sm"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
@@ -117,17 +117,17 @@ export default function SpeakersPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     {spk.is_featured && (
-                      <span className="absolute top-3 right-3 px-2 py-1 rounded-full bg-black/70 backdrop-blur-md text-[#d4af37] text-[10px] font-bold flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-[#d4af37]" /> Featured
+                      <span className="absolute top-3 right-3 px-2 py-1 rounded-full bg-black/70 text-golden-bright text-[11px] font-semibold flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-golden-bright" /> Featured
                       </span>
                     )}
                   </div>
 
                   <div className="p-5 text-center space-y-1.5">
-                    <h3 className="font-bold text-gray-900 group-hover:text-[#b88f14] transition-colors text-lg">
+                    <h3 className="font-bold text-gray-900 group-hover:text-golden-deep transition-colors text-lg">
                       {spk.name}
                     </h3>
-                    <p className="text-xs text-[#b88f14] font-semibold">{spk.job_title}</p>
+                    <p className="text-xs text-golden-deep font-semibold">{spk.job_title}</p>
                     <p className="text-xs text-gray-500">{spk.organization}</p>
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-medium text-slate-700 mt-2">
                       {spk.category}
@@ -135,7 +135,7 @@ export default function SpeakersPage() {
                   </div>
                 </div>
 
-                <div className="p-4 bg-slate-50 border-t text-center text-xs text-[#b88f14] font-semibold flex items-center justify-center gap-1">
+                <div className="p-4 bg-slate-50 border-t text-center text-xs text-golden-deep font-semibold flex items-center justify-center gap-1">
                   <Mic className="w-3.5 h-3.5" />
                   <span>View Sessions & Bio</span>
                 </div>
@@ -151,7 +151,7 @@ export default function SpeakersPage() {
           {selectedSpeaker && (
             <div className="space-y-6 pt-2">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-200 border-2 border-[#b88f14] flex-shrink-0">
+                <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-200 border-2 border-golden-deep flex-shrink-0">
                   <img
                     src={selectedSpeaker.photo_url || "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80"}
                     alt={selectedSpeaker.name}
@@ -159,14 +159,14 @@ export default function SpeakersPage() {
                   />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-black text-gray-900">{selectedSpeaker.name}</h3>
-                  <div className="text-xs text-[#b88f14] font-bold uppercase tracking-wider">{selectedSpeaker.job_title}</div>
+                  <h3 className="text-2xl font-bold text-gray-900">{selectedSpeaker.name}</h3>
+                  <div className="text-xs text-golden-deep font-medium">{selectedSpeaker.job_title}</div>
                   <div className="text-xs text-gray-500">{selectedSpeaker.organization} ({selectedSpeaker.country})</div>
                 </div>
               </div>
 
               <div className="space-y-2 border-t pt-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-gray-400">Biography</div>
+                <div className="text-xs font-medium text-gray-400">Biography</div>
                 <p className="text-xs text-gray-700 leading-relaxed">
                   {selectedSpeaker.biography || "Distinguished speaker at MINTeX Expo."}
                 </p>
@@ -174,7 +174,7 @@ export default function SpeakersPage() {
 
               {selectedSpeaker.expertise_areas && selectedSpeaker.expertise_areas.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-gray-400">Areas of Expertise</div>
+                  <div className="text-xs font-medium text-gray-400">Areas of Expertise</div>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedSpeaker.expertise_areas.map((exp, i) => (
                       <span key={i} className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
@@ -187,8 +187,8 @@ export default function SpeakersPage() {
 
               {/* Scheduled Speaking Sessions */}
               <div className="space-y-3 border-t pt-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#b88f14]" />
+                <div className="text-xs font-medium text-gray-400 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-golden-deep" />
                   Scheduled Presentations & Panels ({selectedSpeaker.programs?.length || 0})
                 </div>
 
@@ -200,7 +200,7 @@ export default function SpeakersPage() {
                       <div key={prog.id} className="p-3 rounded-xl bg-slate-50 border space-y-1">
                         <div className="font-bold text-sm text-gray-900">{prog.title}</div>
                         <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
-                          <span className="font-semibold text-[#b88f14] flex items-center gap-1">
+                          <span className="font-semibold text-golden-deep flex items-center gap-1">
                             <Clock className="w-3 h-3" />
                             {prog.start_time} – {prog.end_time}
                           </span>

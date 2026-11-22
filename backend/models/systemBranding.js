@@ -8,6 +8,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "logo_attachment_id",
         as: "logo",
       });
+      SystemBranding.belongsTo(models.Attachment, {
+        foreignKey: "hero_image_attachment_id",
+        as: "heroImage",
+      });
     }
   }
 
@@ -28,6 +32,11 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: "#000000",
       },
       logo_attachment_id: {
+        type: DataTypes.UUID,
+        allowNull: true,
+      },
+      /** Home page hero background image (public site). Null = plain hero. */
+      hero_image_attachment_id: {
         type: DataTypes.UUID,
         allowNull: true,
       },

@@ -52,7 +52,7 @@ export function UserNameCell({
         ) : null}
         <AvatarFallback
           className={cn(
-            "bg-[rgba(212,175,55,0.2)] text-[#F0D77A] border border-[rgba(212,175,55,0.3)] font-semibold",
+            "bg-slate-100 text-primary font-semibold",
             fallbackText[size]
           )}
         >
@@ -60,7 +60,7 @@ export function UserNameCell({
         </AvatarFallback>
       </Avatar>
       {showName ? (
-        <span className={cn("font-medium text-white truncate", nameClassName)}>
+        <span className={cn("font-medium text-slate-900 truncate", nameClassName)}>
           {fullName}
         </span>
       ) : null}

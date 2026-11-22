@@ -25,30 +25,30 @@ export default function SponsorPage() {
     const s = slug.toLowerCase();
     if (s.includes("platinum") || isFeatured) {
       return {
-        cardBorder: "border-[#b88f14] shadow-xl hover:shadow-2xl scale-[1.02]",
-        bgGradient: "bg-gradient-to-b from-white via-amber-50/20 to-amber-100/10",
-        titleColor: "text-[#2F4858]",
-        priceColor: "text-[#b88f14]",
-        btnStyle: "bg-gradient-to-r from-[#b88f14] to-[#dfb636] text-white hover:brightness-105 shadow-md",
-        badgeBg: "bg-[#b88f14] text-white",
-        iconColor: "text-[#b88f14]",
+        cardBorder: "border-golden-deep shadow-xl hover:shadow-2xl scale-[1.02]",
+        bgGradient: "bg-slate-50",
+        titleColor: "text-slate-900",
+        priceColor: "text-golden-deep",
+        btnStyle: "text-white hover:brightness-105 shadow-md bg-golden-deep",
+        badgeBg: "bg-golden-deep text-white",
+        iconColor: "text-golden-deep",
       };
     }
     if (s.includes("gold")) {
       return {
         cardBorder: "border-amber-300 shadow-lg hover:shadow-xl",
-        bgGradient: "bg-gradient-to-b from-white to-amber-50/30",
-        titleColor: "text-[#b88f14]",
-        priceColor: "text-[#2F4858]",
-        btnStyle: "bg-[#2F4858] text-white hover:bg-[#1e2f3a] shadow-md",
-        badgeBg: "bg-amber-100 text-[#b88f14]",
-        iconColor: "text-[#b88f14]",
+        bgGradient: "bg-slate-50",
+        titleColor: "text-golden-deep",
+        priceColor: "text-slate-900",
+        btnStyle: "bg-primary text-white hover:bg-primary/90 shadow-md",
+        badgeBg: "bg-amber-100 text-golden-deep",
+        iconColor: "text-golden-deep",
       };
     }
     if (s.includes("silver")) {
       return {
         cardBorder: "border-slate-300 shadow-md hover:shadow-lg",
-        bgGradient: "bg-gradient-to-b from-white to-slate-50",
+        bgGradient: "bg-slate-50",
         titleColor: "text-slate-700",
         priceColor: "text-slate-900",
         btnStyle: "border-2 border-slate-700 text-slate-700 hover:bg-slate-700 hover:text-white",
@@ -58,9 +58,9 @@ export default function SponsorPage() {
     }
     return {
       cardBorder: "border-amber-700/30 shadow-md hover:shadow-lg",
-      bgGradient: "bg-gradient-to-b from-white to-orange-50/20",
+      bgGradient: "bg-slate-50",
       titleColor: "text-amber-900",
-      priceColor: "text-[#2F4858]",
+      priceColor: "text-slate-900",
       btnStyle: "border-2 border-amber-800 text-amber-800 hover:bg-amber-800 hover:text-white",
       badgeBg: "bg-amber-50 text-amber-900",
       iconColor: "text-amber-700",
@@ -68,25 +68,25 @@ export default function SponsorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans relative" style={{ fontFamily: "Poppins, sans-serif" }}>
+    <div className="min-h-screen bg-gray-50 font-sans relative">
       <PublicHeader />
-      <div className="pt-[72px]" />
+      <div className="public-nav-spacer" aria-hidden="true" />
 
       {/* Hero */}
       <div className="relative h-[40vh] min-h-[300px] flex items-center justify-center bg-cover bg-center" style={{ backgroundImage: "url('/mintex/constract.png')" }}>
         <div className="absolute inset-0 bg-black/60 z-10" />
         <div className="relative z-20 text-center px-4">
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Sponsorship Opportunities</h1>
-          <p className="text-[#b88f14] text-lg max-w-2xl mx-auto font-medium">Partner with MINTEX Ethiopia 2025 and elevate your brand on a global stage.</p>
+          <p className="text-golden-deep text-lg max-w-2xl mx-auto font-medium">Partner with MINTEX Ethiopia 2025 and elevate your brand on a global stage.</p>
         </div>
       </div>
 
       <main className="max-w-[1240px] mx-auto px-4 py-16">
         <div className="text-center mb-16">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#b88f14] bg-[#b88f14]/10 px-3.5 py-1.5 rounded-full inline-block mb-3">
+          <span className="text-xs font-medium text-golden-deep bg-amber-50 px-3.5 py-1.5 rounded-full inline-block mb-3">
             Strategic Brand Elevation
           </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#2F4858] mb-4">Why Sponsor MINTEX Ethiopia?</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Why Sponsor MINTEX Ethiopia?</h2>
           <p className="text-gray-600 max-w-3xl mx-auto text-justify md:text-center leading-relaxed">
             Sponsoring MINTEX Ethiopia provides unparalleled access to key decision-makers, government officials, and industry leaders.
             It is an exceptional platform to showcase your products, services, and commitment to the development of the mining sector.
@@ -96,8 +96,8 @@ export default function SponsorPage() {
         {/* Dynamic Sponsorship Packages */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center p-16 bg-white rounded-3xl shadow-sm border border-gray-100 mb-20">
-            <Loader2 className="w-10 h-10 text-[#b88f14] animate-spin mb-3" />
-            <div className="text-base font-semibold text-[#2F4858]">Loading Sponsorship Packages...</div>
+            <Loader2 className="w-10 h-10 text-golden-deep animate-spin mb-3" />
+            <div className="text-base font-semibold text-slate-900">Loading Sponsorship Packages...</div>
             <p className="text-xs text-gray-500 mt-1">Fetching live sponsorship levels and pricing</p>
           </div>
         ) : isError ? (
@@ -108,7 +108,7 @@ export default function SponsorPage() {
           </div>
         ) : levels.length === 0 ? (
           <div className="p-12 bg-white rounded-2xl border border-gray-200 text-center mb-20 shadow-sm">
-            <Award className="w-12 h-12 text-[#b88f14] mx-auto mb-3" />
+            <Award className="w-12 h-12 text-golden-deep mx-auto mb-3" />
             <h3 className="text-lg font-bold text-gray-800">Sponsorship packages will open soon</h3>
             <p className="text-sm text-gray-500 mt-1">Custom strategic partnerships are being finalized. Check back shortly.</p>
           </div>
@@ -126,7 +126,7 @@ export default function SponsorPage() {
                   {/* Featured / Badge Tag */}
                   {(lvl.badge_text || lvl.is_featured) && (
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className={`text-[11px] font-extrabold uppercase px-3.5 py-1 rounded-full shadow-md tracking-wider flex items-center gap-1 ${styling.badgeBg}`}>
+                      <span className={`text-[11px] font-bold uppercase px-3.5 py-1 rounded-full shadow-md tracking-wider flex items-center gap-1 ${styling.badgeBg}`}>
                         <Sparkles className="w-3 h-3" />
                         {lvl.badge_text || "Featured"}
                       </span>
@@ -146,13 +146,13 @@ export default function SponsorPage() {
                       </span>
                     </div>
 
-                    <h3 className={`text-xl sm:text-2xl font-black mb-2 tracking-tight ${styling.titleColor}`}>
+                    <h3 className={`text-xl sm:text-2xl font-bold mb-2 tracking-tight ${styling.titleColor}`}>
                       {lvl.name}
                     </h3>
 
                     {/* Price */}
                     <div className="mb-4 pb-4 border-b border-gray-200/80">
-                      <div className="text-2xl sm:text-3xl font-black text-[#2F4858] tracking-tight">
+                      <div className="text-xl sm:text-2xl font-bold text-slate-900">
                         {lvl.currency} {Number(lvl.amount).toLocaleString()}
                       </div>
                       {lvl.description && (
@@ -212,7 +212,7 @@ export default function SponsorPage() {
 
       {/* Participation Packages Section - Local */}
       <div 
-        className="relative bg-[#E9EBEE] overflow-hidden bg-cover bg-center bg-no-repeat" 
+        className="relative bg-slate-100 overflow-hidden bg-cover bg-center bg-no-repeat" 
         style={{ backgroundImage: "url('/mintex/hands.jpg')" }}
       >
         <div className="absolute inset-0 bg-black/30 z-0"></div>
@@ -223,12 +223,12 @@ export default function SponsorPage() {
           </p>
           <div className="flex items-center gap-4 mb-4 bg-white/10 lg:bg-transparent backdrop-blur lg:backdrop-blur-none p-2 rounded-full w-fit">
             <button className="cursor-pointer" onClick={() => scrollCarousel(localCarouselRef, 'left')}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-left w-10 h-10 text-white hover:text-[#b88f14] transition-colors" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-left w-10 h-10 text-white hover:text-golden-deep transition-colors" aria-hidden="true">
                 <path d="m15 18-6-6 6-6"></path>
               </svg>
             </button>
             <button className="cursor-pointer" onClick={() => scrollCarousel(localCarouselRef, 'right')}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-right w-10 h-10 text-white hover:text-[#b88f14] transition-colors" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-right w-10 h-10 text-white hover:text-golden-deep transition-colors" aria-hidden="true">
                 <path d="m9 18 6-6-6-6"></path>
               </svg>
             </button>
@@ -245,7 +245,7 @@ export default function SponsorPage() {
                 <div key={i} className="snap-center shrink-0 w-[340px] md:w-[400px] lg:w-[500px]">
                   <div className="flex items-center rounded-lg shadow-lg overflow-hidden h-52">
                     <img className="w-40 h-52 object-cover" src="/mintex/scroll.png" alt="Scroll" />
-                    <div className="px-6 py-10 flex flex-col justify-center gap-2 w-full h-full bg-[#1E1E1E] text-[#b88f14]">
+                    <div className="px-6 py-10 flex flex-col justify-center gap-2 w-full h-full bg-sidebar text-golden-bright">
                       <p className="text-xl lg:text-2xl font-semibold">{item.title}</p>
                       <span className="text-gray-300 text-sm lg:text-base">{item.detail}</span>
                     </div>
@@ -253,7 +253,7 @@ export default function SponsorPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-4 inline-block bg-[#1E1E1E] px-6 py-3 rounded-full text-[#b88f14] font-semibold text-sm">
+            <div className="mt-4 inline-block bg-sidebar px-6 py-3 rounded-full text-golden-bright font-semibold text-sm">
               Registration fee 250USD applies. Custom packages available upon request.
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function SponsorPage() {
       </div>
 
       {/* Participation Packages Section - Foreign */}
-      <div className="relative bg-[#1E1E1E] overflow-hidden bg-cover bg-center bg-no-repeat">
+      <div className="relative bg-sidebar overflow-hidden bg-cover bg-center bg-no-repeat">
         <div className="relative z-10 pt-20 pb-16 max-w-[1200px] mx-auto px-4 flex flex-col items-start text-left">
           <h2 className="text-3xl md:text-4xl font-bold mb-4 max-w-2xl text-white">Participation Package for foreign companies</h2>
           <p className="text-lg mb-8 max-w-2xl bg-white/10 lg:bg-transparent backdrop-blur lg:backdrop-blur-none p-2 rounded-md text-justify text-gray-300">
@@ -290,7 +290,7 @@ export default function SponsorPage() {
                 <div key={i} className="snap-center shrink-0 w-[340px] md:w-[400px] lg:w-[500px]">
                   <div className="flex items-center rounded-lg shadow-lg overflow-hidden h-52">
                     <img className="w-40 h-52 object-cover" src="/mintex/scroll.png" alt="Scroll" />
-                    <div className="px-6 py-10 flex flex-col justify-center gap-2 w-full h-full bg-white text-[#b88f14]">
+                    <div className="px-6 py-10 flex flex-col justify-center gap-2 w-full h-full bg-white text-golden-deep">
                       <p className="text-xl lg:text-2xl font-semibold">{item.title}</p>
                       <span className="text-gray-600 text-sm lg:text-base">{item.detail}</span>
                     </div>
@@ -298,7 +298,7 @@ export default function SponsorPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-4 inline-block bg-white px-6 py-3 rounded-full text-[#b88f14] font-semibold text-sm">
+            <div className="mt-4 inline-block bg-white px-6 py-3 rounded-full text-golden-deep font-semibold text-sm">
               A registration fee 250USD applies
             </div>
           </div>
@@ -310,8 +310,8 @@ export default function SponsorPage() {
         {/* Payment Instructions Section */}
         <div className="mb-24">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-[#2F4858] mb-4">For payments please use</h2>
-            <div className="w-16 h-1 bg-[#b88f14] mx-auto rounded-full" />
+            <h2 className="text-2xl sm:text-[28px] font-bold text-slate-900 mb-4 tabular-nums">For payments please use</h2>
+            <div className="w-16 h-1 bg-golden-deep mx-auto rounded-full" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -322,7 +322,7 @@ export default function SponsorPage() {
               <div className="space-y-2 w-full text-sm">
                 <div className="flex justify-between border-b border-gray-50 pb-2">
                   <span className="text-gray-500">Account</span>
-                  <span className="font-bold text-[#b88f14]">1000721733665</span>
+                  <span className="font-bold text-golden-deep">1000721733665</span>
                 </div>
                 <div className="flex justify-between border-b border-gray-50 pb-2">
                   <span className="text-gray-500">Swift Code</span>
@@ -342,7 +342,7 @@ export default function SponsorPage() {
               <div className="space-y-2 w-full text-sm">
                 <div className="flex justify-between border-b border-gray-50 pb-2">
                   <span className="text-gray-500">Account</span>
-                  <span className="font-bold text-[#b88f14]">014100985417900</span>
+                  <span className="font-bold text-golden-deep">014100985417900</span>
                 </div>
                 <div className="flex justify-between border-b border-gray-50 pb-2">
                   <span className="text-gray-500">Swift Code</span>
@@ -362,7 +362,7 @@ export default function SponsorPage() {
               <div className="space-y-2 w-full text-sm">
                 <div className="flex justify-between border-b border-gray-50 pb-2">
                   <span className="text-gray-500">Account</span>
-                  <span className="font-bold text-[#b88f14]">239492533</span>
+                  <span className="font-bold text-golden-deep">239492533</span>
                 </div>
                 <div className="flex justify-between border-b border-gray-50 pb-2">
                   <span className="text-gray-500">Swift Code</span>
@@ -380,15 +380,15 @@ export default function SponsorPage() {
 
 
         {/* CTA */}
-        <div className="bg-[#1E1E1E] rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 text-white relative overflow-hidden">
+        <div className="bg-sidebar rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 text-white relative overflow-hidden">
           <div className="absolute inset-0">
             <img src="/mintex/black-hands.png" alt="" className="w-full h-full object-cover opacity-20" />
           </div>
           <div className="relative z-10 max-w-xl">
-            <h2 className="text-3xl font-bold mb-4">Ready to Become a Sponsor?</h2>
+            <h2 className="text-2xl sm:text-[28px] font-bold mb-4 tabular-nums">Ready to Become a Sponsor?</h2>
             <p className="text-gray-300">Contact our sponsorship team to discuss custom packages tailored to your specific marketing objectives and budget.</p>
           </div>
-          <Link href="/help" className="relative z-10 bg-[#b88f14] text-[#2F4858] px-8 py-4 rounded-full font-bold hover:bg-[#b88f14] transition-colors whitespace-nowrap">
+          <Link href="/help" className="relative z-10 bg-golden-deep text-slate-900 px-8 py-4 rounded-full font-bold hover:bg-golden-deep transition-colors whitespace-nowrap">
             Contact Sponsorship Team
           </Link>
         </div>

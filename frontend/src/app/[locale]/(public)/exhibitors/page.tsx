@@ -52,15 +52,15 @@ export default function ExhibitorsPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-gray-900">
       <PublicHeader />
-      <div className="pt-[72px]" />
+      <div className="public-nav-spacer" aria-hidden="true" />
 
       <main className="max-w-[1240px] mx-auto px-4 py-16 space-y-12">
         {/* Header Title */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <Badge variant="outline" className="border-[#b88f14] text-[#b88f14] uppercase tracking-wider text-xs font-bold">
+          <Badge variant="outline" className="border-golden-deep text-golden-deep text-xs font-medium">
             Exhibition Directory
           </Badge>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#2F4858] tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight">
             Exhibiting Companies & Pavilions
           </h1>
           <p className="text-sm text-gray-600 leading-relaxed">
@@ -87,7 +87,7 @@ export default function ExhibitorsPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                   selectedCategory === cat
-                    ? "bg-[#b88f14] text-black shadow-sm"
+                    ? "bg-golden-deep text-black shadow-sm"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
@@ -115,7 +115,7 @@ export default function ExhibitorsPage() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     {ex.booth ? (
-                      <span className="font-mono text-xs font-extrabold px-2.5 py-1 rounded bg-[#b88f14]/15 text-[#b88f14] border border-[#b88f14]/40">
+                      <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-amber-50 text-golden-deep border border-amber-200">
                         {ex.booth.slot_code}
                       </span>
                     ) : (
@@ -133,7 +133,7 @@ export default function ExhibitorsPage() {
                       )}
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900 group-hover:text-[#b88f14] transition-colors leading-snug">
+                      <h3 className="font-bold text-gray-900 group-hover:text-golden-deep transition-colors leading-snug">
                         {ex.company_name}
                       </h3>
                       <span className="text-[10px] font-semibold text-gray-500">
@@ -148,13 +148,13 @@ export default function ExhibitorsPage() {
 
                   {ex.booth && (
                     <div className="text-xs text-gray-500 flex items-center gap-1 font-medium bg-slate-50 p-2 rounded-lg border">
-                      <MapPin className="w-3.5 h-3.5 text-[#b88f14]" />
+                      <MapPin className="w-3.5 h-3.5 text-golden-deep" />
                       <span>{ex.booth.area_name} ({ex.booth.floor})</span>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-5 pt-3 border-t flex items-center justify-between text-xs font-bold text-[#b88f14]">
+                <div className="mt-5 pt-3 border-t flex items-center justify-between text-xs font-bold text-golden-deep">
                   <span>Explore Showcase</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -171,14 +171,14 @@ export default function ExhibitorsPage() {
             <div className="space-y-6 pt-2">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-2xl font-black text-gray-900">{selectedExhibitor.company_name}</h3>
-                  <div className="text-xs text-[#b88f14] font-bold mt-0.5">
+                  <h3 className="text-2xl font-bold text-gray-900">{selectedExhibitor.company_name}</h3>
+                  <div className="text-xs text-golden-deep font-bold mt-0.5">
                     {selectedExhibitor.business_category} · {selectedExhibitor.country}
                   </div>
                 </div>
                 {selectedExhibitor.booth && (
                   <div className="text-right">
-                    <span className="font-mono text-sm font-extrabold px-3 py-1 rounded bg-[#b88f14] text-black">
+                    <span className="font-mono text-sm font-bold px-3 py-1 rounded bg-golden-deep text-black">
                       {selectedExhibitor.booth.slot_code}
                     </span>
                     <div className="text-[10px] text-gray-500 mt-1">{selectedExhibitor.booth.area_name}</div>
@@ -189,7 +189,7 @@ export default function ExhibitorsPage() {
               {selectedExhibitor.booth && (
                 <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-4 text-xs space-y-1">
                   <div className="font-bold text-amber-900 flex items-center gap-1.5">
-                    <Building className="w-4 h-4 text-[#b88f14]" />
+                    <Building className="w-4 h-4 text-golden-deep" />
                     Physical Exhibition Booth: {selectedExhibitor.booth.slot_code}
                   </div>
                   <div className="text-gray-700">
@@ -202,7 +202,7 @@ export default function ExhibitorsPage() {
               )}
 
               <div className="space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-gray-400">About the Exhibitor</div>
+                <div className="text-xs font-medium text-gray-400">About the Exhibitor</div>
                 <p className="text-xs text-gray-700 leading-relaxed">
                   {selectedExhibitor.description}
                 </p>
@@ -213,7 +213,7 @@ export default function ExhibitorsPage() {
                   href={selectedExhibitor.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-bold text-[#b88f14] hover:underline flex items-center gap-1.5"
+                  className="text-xs font-bold text-golden-deep hover:underline flex items-center gap-1.5"
                 >
                   Visit Official Website <ExternalLink className="w-3.5 h-3.5" />
                 </a>

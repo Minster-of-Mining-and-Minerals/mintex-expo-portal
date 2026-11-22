@@ -29,6 +29,13 @@ async function up(queryInterface, Sequelize) {
       onUpdate: "CASCADE",
       onDelete: "SET NULL",
     },
+    hero_image_attachment_id: {
+      type: Sequelize.UUID,
+      allowNull: true,
+      references: { model: "attachments", key: "attachment_id" },
+      onUpdate: "CASCADE",
+      onDelete: "SET NULL",
+    },
     system_name_en: { type: Sequelize.TEXT, allowNull: true },
     system_name_am: { type: Sequelize.TEXT, allowNull: true },
     hero_tagline_en: { type: Sequelize.TEXT, allowNull: true },

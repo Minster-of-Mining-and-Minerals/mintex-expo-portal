@@ -17,7 +17,12 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+	ChevronLeftIcon,
+	ChevronRightIcon,
+	ChevronsLeftIcon,
+	ChevronsRightIcon,
+} from "lucide-react";
 import { useEffect } from "react";
 import {
 	Select,
@@ -26,10 +31,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import {
-	DoubleArrowLeftIcon,
-	DoubleArrowRightIcon,
-} from "@radix-ui/react-icons";
 
 interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[];
@@ -79,18 +80,17 @@ export function DataTable<TData, TValue>({
 	]);
 
 	return (
-		<div className="overflow-x-auto w-full">
-			<Table className="border-separate border-spacing-y-2.5 min-w-full">
+		<div className="w-full">
+			<div className="w-full overflow-hidden rounded-lg border border-border">
+			<Table className="min-w-full">
 				<TableHeader>
 					{table.getHeaderGroups().map((headerGroup) => (
 						<TableRow
 							key={headerGroup.id}
-							className="bg-gradient-to-r from-[#D4AF37]/25 via-[#C5A028]/30 to-[#D4AF37]/25 border border-[rgba(212,175,55,0.35)] rounded-xl overflow-hidden"
 						>
 							{headerGroup.headers.map((header) => (
 								<TableHead
 									key={header.id}
-									className="text-[#F0D77A] font-bold text-xs uppercase tracking-wider first:rounded-l-xl last:rounded-r-xl py-4 px-4"
 								>
 									{header.isPlaceholder
 										? null
@@ -104,23 +104,15 @@ export function DataTable<TData, TValue>({
 					))}
 				</TableHeader>
 
-				<TableBody className="divide-none">
+				<TableBody>
 					{table.getRowModel().rows?.length ? (
-						table.getRowModel().rows.map((row, i) => (
+						table.getRowModel().rows.map((row) => (
 							<TableRow
 								key={row.id}
 								data-state={row.getIsSelected() ? "selected" : undefined}
-								className={`
-									bg-[#0B1527] even:bg-[#101D33] text-white border border-[rgba(212,175,55,0.12)]
-									hover:bg-[rgba(212,175,55,0.15)] hover:border-[rgba(212,175,55,0.4)]
-									data-[state=selected]:bg-[rgba(212,175,55,0.25)]
-									transition-all duration-150 shadow-sm
-									${i === 0 ? "first:rounded-t-xl" : "rounded-lg"}
-									${i === table.getRowModel().rows.length - 1 ? "last:rounded-b-xl" : "rounded-xl"}
-								`}
 							>
 								{row.getVisibleCells().map((cell) => (
-									<TableCell key={cell.id} className="px-4 py-3.5 text-white font-medium text-sm">
+									<TableCell key={cell.id}>
 										{flexRender(cell.column.columnDef.cell, cell.getContext())}
 									</TableCell>
 								))}
@@ -128,16 +120,17 @@ export function DataTable<TData, TValue>({
 						))
 					) : (
 						<TableRow>
-							<TableCell colSpan={columns.length} className="h-24 text-center text-[#9CA3AF]">
+							<TableCell colSpan={columns.length} className="h-24 whitespace-normal text-center text-slate-500">
 								No results found.
 							</TableCell>
 						</TableRow>
 					)}
 				</TableBody>
 			</Table>
+			</div>
 
 			{/* Pagination */}
-			<div className="flex flex-wrap pb-1 justify-end items-center gap-2 mt-4 text-[#D1D5DB]">
+			<div className="mt-3 flex flex-wrap items-center justify-end gap-2 text-sm text-slate-600">
 				<div>
 					<Select
 						value={`${table.getState().pagination.pageSize}`}
@@ -145,54 +138,56 @@ export function DataTable<TData, TValue>({
 							table.setPageSize(Number(value));
 						}}
 					>
-						<SelectTrigger className="h-8 w-[74px] bg-[#07101E] text-white border-[rgba(212,175,55,0.3)] hover:border-[#D4AF37]">
+						<SelectTrigger size="sm" className="w-[80px]" aria-label="Rows per page">
 							<SelectValue placeholder={table.getState().pagination.pageSize} />
 						</SelectTrigger>
-						<SelectContent side="top" className="bg-[#0D1829] border border-[rgba(212,175,55,0.3)] text-white">
+						<SelectContent side="top">
 							{[10, 20, 30, 40, 50, 100, 1000, 2000].map((pageSize) => (
-								<SelectItem key={pageSize} value={`${pageSize}`} className="text-white hover:bg-[rgba(212,175,55,0.2)] hover:text-white">
+								<SelectItem key={pageSize} value={`${pageSize}`}>
 									{pageSize}
 								</SelectItem>
 							))}
 						</SelectContent>
 					</Select>
 				</div>
-				<div className="flex w-[110px] items-center justify-center text-sm font-medium text-[#D1D5DB]">
+				<div className="flex min-w-[110px] items-center justify-center font-medium tabular-nums text-slate-700" aria-live="polite">
 					Page {table.getState().pagination.pageIndex + 1} of{" "}
 					{table.getPageCount()}
 				</div>
-				<div className="flex items-center space-x-2">
+				<div className="flex items-center gap-1.5">
 					<Button
 						variant="outline"
-						className="hidden h-8 w-8 p-0 lg:flex border-[rgba(212,175,55,0.35)] bg-[#07101E] text-white hover:bg-[rgba(212,175,55,0.2)] hover:border-[#D4AF37] hover:text-white"
+						size="icon-sm"
+						className="hidden lg:inline-flex"
 						onClick={() => table.setPageIndex(0)}
 						disabled={!table.getCanPreviousPage()}
 					>
-						<DoubleArrowLeftIcon className="h-4 w-4" />
+						<ChevronsLeftIcon />
 					</Button>
 					<Button
 						variant="outline"
-						className="h-8 w-8 p-0 border-[rgba(212,175,55,0.35)] bg-[#07101E] text-white hover:bg-[rgba(212,175,55,0.2)] hover:border-[#D4AF37] hover:text-white"
+						size="icon-sm"
 						onClick={() => table.previousPage()}
 						disabled={!table.getCanPreviousPage()}
 					>
-						<ChevronLeftIcon className="h-4 w-4" />
+						<ChevronLeftIcon />
 					</Button>
 					<Button
 						variant="outline"
-						className="h-8 w-8 p-0 border-[rgba(212,175,55,0.35)] bg-[#07101E] text-white hover:bg-[rgba(212,175,55,0.2)] hover:border-[#D4AF37] hover:text-white"
+						size="icon-sm"
 						onClick={() => table.nextPage()}
 						disabled={!table.getCanNextPage()}
 					>
-						<ChevronRightIcon className="h-4 w-4" />
+						<ChevronRightIcon />
 					</Button>
 					<Button
 						variant="outline"
-						className="hidden h-8 w-8 p-0 lg:flex border-[rgba(212,175,55,0.35)] bg-[#07101E] text-white hover:bg-[rgba(212,175,55,0.2)] hover:border-[#D4AF37] hover:text-white"
+						size="icon-sm"
+						className="hidden lg:inline-flex"
 						onClick={() => table.setPageIndex(table.getPageCount() - 1)}
 						disabled={!table.getCanNextPage()}
 					>
-						<DoubleArrowRightIcon className="h-4 w-4" />
+						<ChevronsRightIcon />
 					</Button>
 				</div>
 			</div>

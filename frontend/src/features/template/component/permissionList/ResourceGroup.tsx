@@ -31,36 +31,36 @@ export const ResourceGroup: React.FC<ResourceGroupProps> = ({
   const getSelectionStatusClass = () => {
     if (isAllActive) return "bg-green-100 text-green-800 border-green-200";
     if (isSomeActive) return "bg-yellow-100 text-yellow-800 border-yellow-200";
-    return "bg-gray-100 text-gray-600 border-gray-200";
+    return "bg-slate-100 text-slate-600 border-slate-200";
   };
 
   return (
-    <div className="border border-[rgba(212,175,55,0.25)] rounded-2xl bg-[#0D1829] self-start overflow-hidden text-white">
+    <div className="border border-border rounded-xl bg-card self-start overflow-hidden text-slate-900">
       {/* Resource Header */}
       <div
         onClick={() => onToggleExpand(group.resource)}
-        className="flex transition-all hover:bg-[rgba(212,175,55,0.12)] duration-200 cursor-pointer items-center justify-between p-4 bg-[#0B1527] border-b border-[rgba(212,175,55,0.2)]"
+        className="flex transition-all hover:bg-slate-50 duration-200 cursor-pointer items-center justify-between p-4 bg-card border-b border-border"
       >
         <div className="flex items-center space-x-3 flex-1">
           <button
             type="button"
             onClick={() => onToggleExpand(group.resource)}
-            className="p-1 hover:bg-white/10 rounded"
+            className="p-1 hover:bg-slate-100 rounded"
           >
             {group.isExpanded ? (
-              <ChevronDown className="h-5 w-5 text-[#F0D77A] cursor-pointer" />
+              <ChevronDown className="h-5 w-5 text-primary cursor-pointer" />
             ) : (
-              <ChevronRight className="h-5 w-5 text-[#F0D77A] cursor-pointer" />
+              <ChevronRight className="h-5 w-5 text-primary cursor-pointer" />
             )}
           </button>
-          <div className="p-2 text-[#F0D77A] bg-[rgba(212,175,55,0.15)] rounded-xl border border-[rgba(212,175,55,0.3)] shadow-sm">
+          <div className="p-2 text-primary bg-slate-100 rounded-xl border border-border shadow-sm">
             {group.icon}
           </div>
           <div>
-            <h3 className="font-semibold text-white">
+            <h3 className="font-semibold text-slate-900">
               {formatPermissionResourceLabel(group.resource)}
             </h3>
-            <p className="text-sm text-[#9CA3AF]">
+            <p className="text-sm text-slate-500">
               {group.totalCount} permissions • {group.activeCount} active
             </p>
           </div>
@@ -84,7 +84,7 @@ export const ResourceGroup: React.FC<ResourceGroupProps> = ({
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <div className="p-4 bg-[#07101E] rounded-b-2xl border-t border-[rgba(212,175,55,0.2)]">
+            <div className="p-4 bg-card rounded-b-2xl border-t border-border">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {group.permissions.map((permission) => (
                   <PermissionItem

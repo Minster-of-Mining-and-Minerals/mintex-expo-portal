@@ -1,9 +1,21 @@
 import type { Metadata } from "next";
-// Font configuration: font-sans fallback
-const inter = {
-  variable: "font-sans",
-};
+import { Noto_Sans, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
+
+// Design system font: Noto Sans (Latin) + Noto Sans Ethiopic (Amharic) as fallback.
+const fontLatin = Noto_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-latin",
+  display: "swap",
+});
+
+const fontScript = Noto_Sans_Ethiopic({
+  subsets: ["ethiopic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-script",
+  display: "swap",
+});
 import ReduxProvider from "@/providers/ReduxProvider";
 import "react-toastify/dist/ReactToastify.css";
 import { NextIntlClientProvider } from "next-intl";
@@ -53,7 +65,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale}>
       <body
-        className={`${inter.variable} antialiased text-primary`}
+        className={`${fontLatin.variable} ${fontScript.variable} font-sans antialiased`}
       >
         <NextTopLoader showSpinner={false} />
 

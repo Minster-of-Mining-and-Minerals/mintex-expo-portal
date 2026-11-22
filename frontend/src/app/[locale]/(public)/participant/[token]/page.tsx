@@ -103,10 +103,10 @@ export default function ParticipantBadgePage() {
         <Button onClick={handlePrint} variant="outline" className="flex items-center gap-2">
           <Printer className="w-4 h-4" /> Print
         </Button>
-        <Button onClick={downloadAsImage} className="flex items-center gap-2 bg-[#D4AF37] hover:bg-[#B5952F] text-black">
+        <Button onClick={downloadAsImage} className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white">
           <FileImage className="w-4 h-4" /> Download PNG
         </Button>
-        <Button onClick={downloadAsPDF} className="flex items-center gap-2 bg-black hover:bg-gray-800 text-white">
+        <Button onClick={downloadAsPDF} className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white">
           <FileText className="w-4 h-4" /> Download PDF
         </Button>
       </div>
@@ -116,13 +116,13 @@ export default function ParticipantBadgePage() {
         <div 
           ref={badgeRef}
           className="badge-container bg-white rounded-[16px] overflow-hidden border border-gray-200 shadow-2xl relative"
-          style={{ width: "350px", height: "540px", fontFamily: "'Inter', sans-serif" }}
+          style={{ width: "350px", height: "540px", fontFamily: "var(--font-latin), var(--font-script), sans-serif" }}
         >
           {/* Top Section - White */}
           <div className="h-[22%] bg-white px-6 pt-5 pb-3 flex justify-between items-start relative z-10">
             <div className="flex flex-col mt-1">
-              <span className="text-[#D4AF37] font-black text-2xl tracking-tighter leading-none">MINTEX</span>
-              <span className="text-black font-extrabold text-xl tracking-widest leading-tight">EXPO</span>
+              <span className="text-golden-deep font-bold text-2xl tracking-tighter leading-none">MINTEX</span>
+              <span className="text-black font-bold text-xl tracking-widest leading-tight">EXPO</span>
               <span className="text-gray-500 text-[9px] font-bold mt-1 uppercase tracking-wider">Ministry of Mines</span>
             </div>
             <div className="w-14 h-14 relative shrink-0">
@@ -136,7 +136,7 @@ export default function ParticipantBadgePage() {
           </div>
 
           {/* Middle Section - Golden */}
-          <div className="h-[52%] bg-[#D4AF37] relative flex items-center justify-center overflow-hidden">
+          <div className="h-[52%] bg-golden-deep relative flex items-center justify-center overflow-hidden">
             {/* Subtle background pattern or shine could go here */}
             <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
             
@@ -160,7 +160,7 @@ export default function ParticipantBadgePage() {
               <span className="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1 line-clamp-1">
                 {schedule?.title || "Participant"}
               </span>
-              <span className="text-black font-extrabold text-[22px] leading-[1.1] uppercase line-clamp-2">
+              <span className="text-black font-bold text-[22px] leading-[1.1] uppercase line-clamp-2">
                 {full_name}
               </span>
             </div>

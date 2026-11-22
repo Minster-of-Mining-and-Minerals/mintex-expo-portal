@@ -61,16 +61,16 @@ export default function ExternalLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FBFC]  flex items-center justify-center px-4">
-      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-[#DCE7F1] overflow-hidden flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-border overflow-hidden flex flex-col lg:flex-row">
 
         {/* Back Button */}
         <Button
           onClick={() => router.push("/")}
           className="cursor-pointer shadow-none z-50 bg-transparent hover:bg-slate-100 p-2 top-4 left-4 absolute flex items-center gap-1"
         >
-          <ArrowLeftIcon className="w-5 h-5 text-[#0C4A6E]" />
-          <span className="text-sm text-[#0C4A6E] font-medium">Back</span>
+          <ArrowLeftIcon className="w-5 h-5 text-primary" />
+          <span className="text-sm text-primary font-medium">Back</span>
         </Button>
 
         {/* Left Section */}
@@ -99,20 +99,20 @@ export default function ExternalLogin() {
 
               {/* Email */}
               <div>
-                <Label className="text-[#0C4A6E]">Email</Label>
+                <Label className="text-primary">Email</Label>
                 <Input
                   placeholder="example.xx@gov.et"
                   value={formData.email}
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
                   }
-                  className="w-full h-14 mt-1 px-3 py-2   rounded-md text-sm border-golden-300 focus:ring-0 focus:outline-none focus:border-none"
+                  className="w-full h-14 mt-1 px-3 py-2 rounded-md text-sm border-amber-300 focus:ring-0 focus:outline-none focus:border-none"
                 />
               </div>
 
               {/* Password */}
               <div>
-                <Label className="text-[#0C4A6E]">Password</Label>
+                <Label className="text-primary">Password</Label>
                 <div className="relative mt-1">
                   <Input
                     type={showPassword ? "text" : "password"}
@@ -121,7 +121,7 @@ export default function ExternalLogin() {
                     onChange={(e) =>
                       setFormData({ ...formData, password: e.target.value })
                     }
-                    className="w-full h-14 px-3 py-2 pr-10 border rounded-md text-sm border-golden-300 focus:ring-0 focus:outline-none focus:border-none"
+                    className="w-full h-14 px-3 py-2 pr-10 border rounded-md text-sm border-amber-300 focus:ring-0 focus:outline-none focus:border-none"
                   />
 
                   <button
@@ -130,9 +130,9 @@ export default function ExternalLogin() {
                     className="absolute top-1/2 right-3 -translate-y-1/2"
                   >
                     {showPassword ? (
-                      <EyeIcon className="h-5 w-5 text-[#0C4A6E]" />
+                      <EyeIcon className="h-5 w-5 text-primary" />
                     ) : (
-                      <EyeOffIcon className="h-5 w-5 text-[#0C4A6E]" />
+                      <EyeOffIcon className="h-5 w-5 text-primary" />
                     )}
                   </button>
                 </div>
@@ -140,7 +140,7 @@ export default function ExternalLogin() {
 
               {/* Forgot Password */}
               <div className="w-full text-right">
-                <Link href="/forgot-password" className="text-sm text-[#0C4A6E] hover:underline">
+                <Link href="/forgot-password" className="text-sm text-primary hover:underline">
                   Forgot Password?
                 </Link>
               </div>
@@ -148,7 +148,7 @@ export default function ExternalLogin() {
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full bg-[#073954] h-14 hover:bg-[#073954]/90 text-xl text-white py-2 rounded-md shadow-md"
+                className="w-full bg-primary h-14 hover:bg-primary/90 text-xl text-white py-2 rounded-md shadow-md"
               >
                 Log In
               </button>

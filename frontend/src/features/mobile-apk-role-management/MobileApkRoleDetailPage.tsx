@@ -166,7 +166,7 @@ export function MobileApkRoleDetailPage({ roleCode }: MobileApkRoleDetailPagePro
       case "some":
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
       default:
-        return "bg-gray-100 text-gray-600 border-gray-200";
+        return "bg-slate-100 text-slate-600 border-slate-200";
     }
   }, []);
 
@@ -202,28 +202,28 @@ export function MobileApkRoleDetailPage({ roleCode }: MobileApkRoleDetailPagePro
   }
 
   return (
-    <div className="w-full bg-white rounded-lg border shadow-sm">
-      <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-golden-soft/10 to-golden-soft/20">
+    <div className="w-full bg-card rounded-xl border border-border">
+      <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-4">
           <Link
             href="/users/apk-roles"
-            className="text-muted-foreground hover:text-[#094C81]"
+            className="text-muted-foreground hover:text-primary"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <div className="p-2 bg-golden-soft/30 rounded-lg">
-            <Smartphone className="h-6 w-6 text-golden-dark" />
+          <div className="p-2 bg-slate-100 rounded-lg">
+            <Smartphone className="h-6 w-6 text-primary" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-slate-900">
                 {role.display_name}
               </h2>
               <Badge variant="outline" className="font-mono text-xs">
                 {role.code}
               </Badge>
             </div>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-slate-600 mt-1">
               {role.description || "Static mobile APK role"}
             </p>
           </div>
@@ -263,7 +263,7 @@ export function MobileApkRoleDetailPage({ roleCode }: MobileApkRoleDetailPagePro
               type="button"
               onClick={handleSavePermissions}
               disabled={isSaving}
-              className="bg-[#094C81] hover:bg-[#073954]"
+              className="bg-primary hover:bg-primary/90"
             >
               {isSaving ? "Saving…" : "Save permissions"}
             </Button>

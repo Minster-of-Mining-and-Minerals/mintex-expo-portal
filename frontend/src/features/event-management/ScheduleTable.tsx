@@ -71,7 +71,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
       cell: ({ row }) => (
         <Link 
           href={`/events/${eventId}/schedules/${row.original.schedule_id}`}
-          className="font-medium text-golden-600 hover:underline"
+          className="font-medium text-primary hover:underline"
         >
           {scheduleDisplayTitle(row.original)}
         </Link>
@@ -103,7 +103,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-golden-600 hover:underline truncate block max-w-[200px]"
+            className="text-primary hover:underline truncate block max-w-[200px]"
           >
             {link}
           </a>

@@ -84,7 +84,7 @@ function ClosureMediaCard({ item }: { item: SessionClosureMediaItem }) {
         compact
       />
       {item.uploader && (
-        <p className="text-xs text-gray-500">by {item.uploader.full_name}</p>
+        <p className="text-xs text-slate-500">by {item.uploader.full_name}</p>
       )}
     </div>
   );
@@ -299,11 +299,11 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
     <div className="bg-white p-6 rounded-lg border shadow-sm space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Lock className="h-5 w-5 text-[#094C81]" />
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <Lock className="h-5 w-5 text-primary" />
             Session Closure
           </h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             After this schedule is completed, upload closure materials before the
             event creator officially closes this session. The parent event is not
             affected.
@@ -335,7 +335,7 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
 
       {closure.is_ready_for_closure && !isClosed && (
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+          <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">
             Closure checklist
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -351,12 +351,12 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
                 {item.done ? (
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                 ) : (
-                  <Circle className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
+                  <Circle className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
                 )}
-                <span className="font-medium text-gray-700 leading-snug">
+                <span className="font-medium text-slate-700 leading-snug">
                   {item.label}
                   {item.detail && (
-                    <span className="block text-xs font-normal text-gray-500 mt-0.5">
+                    <span className="block text-xs font-normal text-slate-500 mt-0.5">
                       {item.detail}
                     </span>
                   )}
@@ -413,7 +413,7 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
             <FileText className="h-4 w-4" />
             Reference documents (optional)
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Upload slides, PDFs, or other session materials. This does not replace
             the required recording or photos.
           </p>
@@ -496,7 +496,7 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
       )}
 
       {canUploadPhotos && !userStructureRequirement && (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-slate-500">
           Your structure is not required to submit closure photos for this session.
         </p>
       )}
@@ -504,14 +504,14 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
       {canShowFinalizeButton && (
         <div className="border-t pt-4">
           <Button
-            className="bg-[#094C81] hover:bg-[#073a63]"
+            className="bg-primary hover:bg-primary/90"
             onClick={handleFinalize}
             disabled={finalizing || !closure.can_finalize}
           >
             {finalizing ? "Closing session…" : "Officially close session"}
           </Button>
           {!closure.can_finalize && (
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-slate-500 mt-2">
               Complete all uploads above before closing.
             </p>
           )}
@@ -522,7 +522,7 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
         !canShowFinalizeButton &&
         !isClosed &&
         hasPermission("SESSION_CLOSURE:CLOSE") && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Only you, as the event creator, can officially close this session once all
             requirements are met.
           </p>
@@ -530,18 +530,18 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
 
       {canViewSubmissions && hasSubmissions && (
         <div className="border-t pt-4 space-y-6">
-          <h3 className="font-semibold text-gray-800">Closure submissions</h3>
+          <h3 className="font-semibold text-slate-800">Closure submissions</h3>
 
           {(recordings.length > 0 || hasScheduleRecording) && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Video className="h-4 w-4 text-[#094C81]" />
-                <h4 className="font-semibold text-gray-800">Session recording</h4>
+                <Video className="h-4 w-4 text-primary" />
+                <h4 className="font-semibold text-slate-800">Session recording</h4>
                 <Badge variant="outline" className="text-xs">
                   Event creator
                 </Badge>
               </div>
-              <div className="border rounded-lg p-4 bg-gray-50 space-y-3">
+              <div className="border rounded-lg p-4 bg-slate-50 space-y-3">
                 {hasScheduleRecording && closure.schedule.recordingAttachment && (
                   <ClosureMediaPreview
                     fileName={closure.schedule.recordingAttachment.file_name}
@@ -567,8 +567,8 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
           {referenceDocuments.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[#094C81]" />
-                <h4 className="font-semibold text-gray-800">Reference documents</h4>
+                <FileText className="h-4 w-4 text-primary" />
+                <h4 className="font-semibold text-slate-800">Reference documents</h4>
                 <Badge variant="secondary" className="text-xs">
                   {referenceDocuments.length} file
                   {referenceDocuments.length !== 1 ? "s" : ""}
@@ -590,8 +590,8 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
             .map((section) => (
               <div key={section.structure_id} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <ImageIcon className="h-4 w-4 text-[#094C81]" />
-                  <h4 className="font-semibold text-gray-800">{section.name}</h4>
+                  <ImageIcon className="h-4 w-4 text-primary" />
+                  <h4 className="font-semibold text-slate-800">{section.name}</h4>
                   <Badge variant="secondary" className="text-xs">
                     {section.photos.length} photo
                     {section.photos.length !== 1 ? "s" : ""}
@@ -611,7 +611,7 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
       )}
 
       {isClosed && (
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-slate-600">
           This session was closed
           {closure.schedule.closed_at &&
             ` on ${new Date(closure.schedule.closed_at).toLocaleString()}`}

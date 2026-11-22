@@ -1,15 +1,13 @@
+/*
+ * Schedule calendar (react-big-calendar) — design-system styling.
+ * Flat surfaces, role tokens, template status colours:
+ *   upcoming = neutral (slate) · ongoing = in progress (sky) · completed = done (green) · cancelled = problem (red)
+ */
+
 /* ── Calendar shell ─────────────────────────────────────────────── */
 .schedule-calendar-wrapper .schedule-calendar-panel {
-  background: linear-gradient(
-    145deg,
-    hsl(var(--background)) 0%,
-    hsl(214 32% 97%) 45%,
-    hsl(220 40% 96%) 100%
-  );
+  background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 8px 24px rgb(59 130 246 / 0.06);
 }
 
 .schedule-calendar-wrapper .rbc-calendar {
@@ -23,89 +21,69 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  background: linear-gradient(
-    90deg,
-    rgb(239 246 255 / 0.9) 0%,
-    rgb(238 242 255 / 0.7) 50%,
-    rgb(245 243 255 / 0.6) 100%
-  );
-  border: 1px solid rgb(191 219 254 / 0.5);
+  padding: 0;
 }
 
 .schedule-calendar-wrapper .rbc-toolbar-label {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: rgb(30 58 138);
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: 1rem;
+  color: rgb(15 23 42); /* slate-900 */
 }
 
 .schedule-calendar-wrapper .rbc-toolbar button {
-  border-radius: 0.5rem;
-  border: 1px solid rgb(191 219 254 / 0.8);
-  background: rgb(255 255 255 / 0.85);
-  padding: 0.4rem 0.85rem;
+  height: 2rem;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid hsl(var(--input));
+  background: hsl(var(--card));
+  padding: 0 0.75rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: rgb(51 65 85);
+  color: hsl(var(--primary));
   transition:
     background 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.1s ease;
+    border-color 0.15s ease;
 }
 
 .schedule-calendar-wrapper .rbc-toolbar button:hover {
-  background: rgb(239 246 255);
-  border-color: rgb(147 197 253);
-  box-shadow: 0 2px 6px rgb(59 130 246 / 0.12);
+  background: rgb(248 250 252); /* slate-50 */
 }
 
-.schedule-calendar-wrapper .rbc-toolbar button.rbc-active {
-  background: linear-gradient(135deg, rgb(37 99 235) 0%, rgb(79 70 229) 100%);
-  color: white;
-  border-color: transparent;
-  box-shadow: 0 4px 12px rgb(37 99 235 / 0.35);
+.schedule-calendar-wrapper .rbc-toolbar button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.5);
+}
+
+.schedule-calendar-wrapper .rbc-toolbar button.rbc-active,
+.schedule-calendar-wrapper .rbc-toolbar button.rbc-active:hover {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-color: hsl(var(--primary));
+  box-shadow: none;
 }
 
 /* ── Month grid headers ─────────────────────────────────────────── */
 .schedule-calendar-wrapper .rbc-header {
-  padding: 0.65rem 0.25rem;
+  padding: 0.6rem 0.25rem;
   font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: rgb(71 85 105);
-  background: linear-gradient(
-    180deg,
-    rgb(248 250 252) 0%,
-    rgb(241 245 249) 100%
-  );
-  border-bottom: 2px solid rgb(226 232 240);
+  font-weight: 600;
+  color: rgb(71 85 105); /* slate-600 */
+  background: rgb(248 250 252); /* slate-50 */
+  border-bottom: 1px solid hsl(var(--border));
 }
 
 .schedule-calendar-wrapper .rbc-header + .rbc-header {
-  border-left: 1px solid rgb(226 232 240 / 0.8);
+  border-left: 1px solid hsl(var(--border));
 }
 
 /* Weekend column tint */
 .schedule-calendar-wrapper .rbc-day-bg.schedule-weekend {
-  background: linear-gradient(
-    180deg,
-    rgb(250 245 255 / 0.55) 0%,
-    rgb(245 243 255 / 0.35) 100%
-  );
+  background: rgb(248 250 252); /* slate-50 */
 }
 
 /* Today column / cell highlight */
 .schedule-calendar-wrapper .rbc-day-bg.schedule-today {
-  background: linear-gradient(
-    180deg,
-    rgb(239 246 255 / 0.95) 0%,
-    rgb(219 234 254 / 0.45) 100%
-  );
-  box-shadow: inset 0 0 0 2px rgb(59 130 246 / 0.35);
+  background: rgb(240 249 255); /* sky-50 */
+  box-shadow: inset 0 0 0 2px hsl(var(--ring) / 0.6);
 }
 
 .schedule-calendar-wrapper .rbc-today {
@@ -113,7 +91,7 @@
 }
 
 .schedule-calendar-wrapper .rbc-date-cell.schedule-today-cell {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .schedule-calendar-wrapper .rbc-date-cell.schedule-today-cell > a,
@@ -126,36 +104,34 @@
   min-width: 1.75rem;
   min-height: 1.75rem;
   border-radius: 9999px;
-  background: linear-gradient(135deg, rgb(37 99 235) 0%, rgb(79 70 229) 100%);
-  color: white !important;
-  box-shadow: 0 2px 8px rgb(37 99 235 / 0.4);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground)) !important;
 }
 
 /* Off-range (adjacent month) days */
 .schedule-calendar-wrapper .rbc-off-range-bg {
-  background: rgb(248 250 252 / 0.6);
+  background: rgb(248 250 252); /* slate-50 */
 }
 
 .schedule-calendar-wrapper .rbc-off-range .rbc-button-link {
-  color: rgb(148 163 184);
+  color: rgb(148 163 184); /* slate-400 */
 }
 
 /* ── Grid cells & borders ───────────────────────────────────────── */
 .schedule-calendar-wrapper .rbc-month-view,
 .schedule-calendar-wrapper .rbc-time-view {
-  border: 1px solid rgb(226 232 240);
-  border-radius: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
   overflow: hidden;
-  background: rgb(255 255 255 / 0.72);
-  backdrop-filter: blur(4px);
+  background: hsl(var(--card));
 }
 
 .schedule-calendar-wrapper .rbc-month-row + .rbc-month-row {
-  border-top: 1px solid rgb(226 232 240);
+  border-top: 1px solid hsl(var(--border));
 }
 
 .schedule-calendar-wrapper .rbc-day-bg + .rbc-day-bg {
-  border-left: 1px solid rgb(226 232 240 / 0.85);
+  border-left: 1px solid hsl(var(--border));
 }
 
 .schedule-calendar-wrapper .rbc-month-row {
@@ -182,29 +158,27 @@
   padding: 0.35rem 0.5rem 0.15rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: rgb(51 65 85);
+  color: rgb(51 65 85); /* slate-700 */
+  font-variant-numeric: tabular-nums;
 }
 
 /* Hover on empty month cells */
 .schedule-calendar-wrapper .rbc-day-bg {
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: background 0.15s ease;
 }
 
 .schedule-calendar-wrapper .rbc-day-bg:hover {
-  background: rgb(239 246 255 / 0.65);
-  box-shadow: inset 0 0 0 1px rgb(147 197 253 / 0.5);
+  background: rgb(241 245 249); /* slate-100 */
 }
 
 /* ── Time view (week / day) ─────────────────────────────────────── */
 .schedule-calendar-wrapper .rbc-time-header {
-  border-bottom: 2px solid rgb(226 232 240);
+  border-bottom: 1px solid hsl(var(--border));
 }
 
 .schedule-calendar-wrapper .rbc-time-header-content {
-  border-left: 1px solid rgb(226 232 240);
+  border-left: 1px solid hsl(var(--border));
 }
 
 .schedule-calendar-wrapper .rbc-time-content {
@@ -212,61 +186,54 @@
 }
 
 .schedule-calendar-wrapper .rbc-timeslot-group {
-  border-bottom: 1px solid rgb(241 245 249);
+  border-bottom: 1px solid rgb(241 245 249); /* slate-100 */
   min-height: 40px;
 }
 
 .schedule-calendar-wrapper .rbc-time-slot {
   cursor: pointer;
-  transition: background 0.12s ease;
+  transition: background 0.15s ease;
 }
 
 .schedule-calendar-wrapper .rbc-time-slot:hover {
-  background: rgb(239 246 255 / 0.5);
+  background: rgb(241 245 249); /* slate-100 */
 }
 
 .schedule-calendar-wrapper .rbc-time-slot.schedule-slot-today {
-  background: rgb(239 246 255 / 0.35);
+  background: rgb(240 249 255 / 0.6); /* sky-50 */
 }
 
 .schedule-calendar-wrapper .rbc-time-slot.schedule-slot-today:hover {
-  background: linear-gradient(
-    90deg,
-    rgb(219 234 254 / 0.65) 0%,
-    rgb(199 210 254 / 0.45) 100%
-  );
+  background: rgb(224 242 254); /* sky-100 */
 }
 
 .schedule-calendar-wrapper .rbc-current-time-indicator {
-  background-color: rgb(239 68 68);
+  background-color: rgb(185 28 28); /* red-700 */
   height: 2px;
-  box-shadow: 0 0 6px rgb(239 68 68 / 0.5);
 }
 
 .schedule-calendar-wrapper .rbc-label {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: rgb(100 116 139);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(100 116 139); /* slate-500 */
   padding: 0 0.5rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .schedule-calendar-wrapper .rbc-allday-cell {
-  background: rgb(248 250 252);
+  background: rgb(248 250 252); /* slate-50 */
 }
 
 /* ── Events ─────────────────────────────────────────────────────── */
 .schedule-calendar-wrapper .rbc-event {
   border: none;
-  border-radius: 0.5rem;
+  border-radius: calc(var(--radius) - 4px);
   padding: 0;
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.08);
+  background: transparent;
+  box-shadow: none;
   box-sizing: border-box;
   max-width: 100%;
   overflow: hidden;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease,
-    filter 0.12s ease;
 }
 
 /* Month view: keep cards clipped inside day columns */
@@ -274,24 +241,16 @@
   width: 100% !important;
   max-width: 100%;
   margin: 0;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.1);
-}
-
-.schedule-calendar-wrapper .rbc-month-view .rbc-event:hover {
-  transform: none;
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.14);
 }
 
 .schedule-calendar-wrapper .rbc-event:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgb(15 23 42 / 0.14);
-  filter: brightness(1.03);
   z-index: 10 !important;
 }
 
-.schedule-calendar-wrapper .rbc-event:focus {
-  outline: 2px solid rgb(59 130 246 / 0.6);
-  outline-offset: 1px;
+.schedule-calendar-wrapper .rbc-event:focus,
+.schedule-calendar-wrapper .rbc-event:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.5);
 }
 
 .schedule-calendar-wrapper .rbc-event-content {
@@ -310,13 +269,17 @@
   max-width: 100%;
   min-width: 0;
   padding: 0.2rem 0.35rem;
-  border-radius: 0.375rem;
+  border-radius: calc(var(--radius) - 4px);
   border-left: 3px solid transparent;
   font-size: 0.75rem;
-  line-height: 1.2;
+  line-height: 1.3;
   overflow: hidden;
   box-sizing: border-box;
-  backdrop-filter: blur(2px);
+  transition: filter 0.15s ease;
+}
+
+.schedule-event-chip:hover {
+  filter: brightness(0.97);
 }
 
 .schedule-event-chip-title,
@@ -329,53 +292,39 @@
   white-space: nowrap;
 }
 
+.schedule-event-chip-title {
+  font-weight: 600;
+}
+
+/* Status colours (template): badge background + text, solid left bar */
 .schedule-event-upcoming {
-  background: linear-gradient(
-    135deg,
-    rgb(219 234 254 / 0.95) 0%,
-    rgb(191 219 254 / 0.85) 100%
-  );
-  color: rgb(30 64 175);
-  border-left-color: rgb(37 99 235);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  background: rgb(241 245 249); /* slate-100 */
+  color: rgb(51 65 85); /* slate-700 */
+  border-left-color: rgb(148 163 184); /* #94A3B8 */
 }
 
 .schedule-event-ongoing {
-  background: linear-gradient(
-    135deg,
-    rgb(220 252 231 / 0.95) 0%,
-    rgb(167 243 208 / 0.85) 100%
-  );
-  color: rgb(22 101 52);
-  border-left-color: rgb(22 163 74);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  background: rgb(224 242 254); /* sky-100 */
+  color: rgb(7 89 133); /* sky-800 */
+  border-left-color: rgb(2 132 199); /* sky-600 */
 }
 
 .schedule-event-completed {
-  background: linear-gradient(
-    135deg,
-    rgb(241 245 249 / 0.95) 0%,
-    rgb(226 232 240 / 0.9) 100%
-  );
-  color: rgb(51 65 85);
-  border-left-color: rgb(100 116 139);
+  background: rgb(220 252 231); /* green-100 */
+  color: rgb(22 101 52); /* green-800 */
+  border-left-color: #1b7a3e;
 }
 
 .schedule-event-cancelled {
-  background: linear-gradient(
-    135deg,
-    rgb(254 226 226 / 0.95) 0%,
-    rgb(254 202 202 / 0.85) 100%
-  );
-  color: rgb(153 27 27);
-  border-left-color: rgb(220 38 38);
-  opacity: 0.92;
+  background: rgb(254 226 226); /* red-100 */
+  color: rgb(185 28 28); /* red-700 */
+  border-left-color: #b42318;
+  text-decoration: line-through;
 }
 
 .schedule-calendar-wrapper .rbc-month-view .schedule-event-chip {
   font-size: 0.6875rem;
   padding: 0.1rem 0.25rem;
-  border-radius: 0.25rem;
   gap: 0;
 }
 
@@ -393,30 +342,30 @@
 .schedule-calendar-wrapper .rbc-show-more {
   font-size: 0.6875rem;
   font-weight: 600;
-  color: rgb(37 99 235);
-  background: rgb(239 246 255 / 0.8);
+  color: hsl(var(--primary));
+  background: transparent;
   border-radius: 0.25rem;
   padding: 0.1rem 0.35rem;
 }
 
 .schedule-calendar-wrapper .rbc-show-more:hover {
-  color: rgb(29 78 216);
-  background: rgb(219 234 254);
+  text-decoration: underline;
+  background: rgb(241 245 249); /* slate-100 */
 }
 
-/* Overlay popup for overflow events */
+/* Overlay popup for overflow events (floating surface: shadow allowed) */
 .schedule-calendar-wrapper .rbc-overlay {
-  border-radius: 0.75rem;
-  border: 1px solid rgb(226 232 240);
-  box-shadow: 0 12px 32px rgb(15 23 42 / 0.12);
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   padding: 0.35rem;
-  background: rgb(255 255 255 / 0.98);
+  background: hsl(var(--popover));
 }
 
 .schedule-calendar-wrapper .rbc-overlay-header {
-  font-weight: 700;
-  color: rgb(30 58 138);
-  border-bottom: 1px solid rgb(226 232 240);
+  font-weight: 600;
+  color: rgb(15 23 42); /* slate-900 */
+  border-bottom: 1px solid hsl(var(--border));
   margin-bottom: 0.25rem;
   padding-bottom: 0.35rem;
 }
@@ -427,45 +376,36 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.625rem;
-  background: rgb(255 255 255 / 0.7);
-  border: 1px solid rgb(226 232 240 / 0.9);
 }
 
 .schedule-status-legend-item {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  border-radius: calc(var(--radius) - 4px);
   font-size: 0.75rem;
   font-weight: 500;
-  border: 1px solid transparent;
 }
 
 .schedule-status-legend-item--upcoming {
-  background: rgb(239 246 255);
-  color: rgb(29 78 216);
-  border-color: rgb(191 219 254);
+  background: rgb(241 245 249); /* slate-100 */
+  color: rgb(51 65 85); /* slate-700 */
 }
 
 .schedule-status-legend-item--ongoing {
-  background: rgb(236 253 245);
-  color: rgb(21 128 61);
-  border-color: rgb(167 243 208);
+  background: rgb(224 242 254); /* sky-100 */
+  color: rgb(7 89 133); /* sky-800 */
 }
 
 .schedule-status-legend-item--completed {
-  background: rgb(248 250 252);
-  color: rgb(71 85 105);
-  border-color: rgb(226 232 240);
+  background: rgb(220 252 231); /* green-100 */
+  color: rgb(22 101 52); /* green-800 */
 }
 
 .schedule-status-legend-item--cancelled {
-  background: rgb(254 242 242);
-  color: rgb(185 28 28);
-  border-color: rgb(254 202 202);
+  background: rgb(254 226 226); /* red-100 */
+  color: rgb(185 28 28); /* red-700 */
 }
 
 .schedule-status-legend-dot {
@@ -493,5 +433,14 @@
 
   .schedule-calendar-wrapper .rbc-month-row {
     min-height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-calendar-wrapper .rbc-toolbar button,
+  .schedule-calendar-wrapper .rbc-day-bg,
+  .schedule-calendar-wrapper .rbc-time-slot,
+  .schedule-event-chip {
+    transition: none;
   }
 }

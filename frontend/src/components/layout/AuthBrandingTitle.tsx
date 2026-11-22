@@ -18,7 +18,7 @@ export function AuthBrandingTitle({ className }: AuthBrandingTitleProps) {
       <p className="text-sm font-medium text-foreground/80 mb-2">
         {getOrgDisplayName(locale)}
       </p>
-      <h1 className="text-2xl sm:text-3xl font-semibold text-center text-primary leading-snug">
+      <h1 className="text-xl sm:text-2xl font-semibold text-center text-primary leading-snug">
         {getDashboardProductName(locale)}
       </h1>
     </div>

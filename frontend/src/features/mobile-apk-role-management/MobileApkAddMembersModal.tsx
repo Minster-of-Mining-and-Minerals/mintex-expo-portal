@@ -78,13 +78,13 @@ export function MobileApkAddMembersModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="max-w-2xl bg-white max-h-[80vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="text-golden-dark text-xl font-bold">
+          <DialogTitle className="text-primary text-xl font-bold">
             Add users to role
           </DialogTitle>
         </DialogHeader>
 
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             placeholder="Search users…"
             value={userSearch}
@@ -114,7 +114,7 @@ export function MobileApkAddMembersModal({
                       type="button"
                       onClick={() => toggleUser(user.user_id)}
                       className={`w-full flex items-center justify-between px-4 py-3 text-left hover:bg-muted/50 ${
-                        selected ? "bg-golden-soft/20" : ""
+                        selected ? "bg-sky-50" : ""
                       }`}
                     >
                       <UserNameCell

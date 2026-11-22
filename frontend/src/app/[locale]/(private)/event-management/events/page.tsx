@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { KpiTile } from "@/components/common/KpiTile";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
@@ -171,20 +172,20 @@ export default function AdminEventsPage() {
         const item = row.original;
         return (
           <div className="space-y-1">
-            <div className="font-bold text-gray-900 flex items-center gap-2">
+            <div className="font-bold text-slate-900 flex items-center gap-2">
               {item.title}
               {item.edition && (
-                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-[#b88f14]/20 text-[#b88f14]">
+                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-golden-deep">
                   {item.edition}
                 </span>
               )}
             </div>
-            <div className="text-xs text-gray-500 flex items-center gap-3">
+            <div className="text-xs text-slate-500 flex items-center gap-3">
               <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                <MapPin className="w-3.5 h-3.5 text-slate-500" />
                 {item.venue || item.location || "Millennium Hall"}
               </span>
-              {item.slug && <span className="font-mono text-gray-400">/{item.slug}</span>}
+              {item.slug && <span className="font-mono text-slate-500">/{item.slug}</span>}
             </div>
           </div>
         );
@@ -198,11 +199,11 @@ export default function AdminEventsPage() {
         const daysCount = item.days?.length || 0;
         return (
           <div className="text-xs space-y-1">
-            <div className="font-semibold text-gray-800 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#b88f14]" />
+            <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-golden-deep" />
               {item.start_date || "—"} to {item.end_date || "—"}
             </div>
-            <div className="text-gray-500">
+            <div className="text-slate-500">
               {daysCount > 0 ? `${daysCount} Event Days Generated` : "Dates not set"}
             </div>
           </div>
@@ -218,13 +219,13 @@ export default function AdminEventsPage() {
           <div className="flex flex-wrap gap-1">
             <Badge
               variant="outline"
-              className={item.is_company_registration_open ? "border-emerald-300 text-emerald-700 bg-emerald-50 text-[10px]" : "border-gray-200 text-gray-400 text-[10px]"}
+              className={item.is_company_registration_open ? "border-emerald-300 text-emerald-700 bg-emerald-50 text-[10px]" : "border-slate-200 text-slate-500 text-[10px]"}
             >
               Exhibitors: {item.is_company_registration_open ? "OPEN" : "CLOSED"}
             </Badge>
             <Badge
               variant="outline"
-              className={item.is_sponsorship_open ? "border-amber-300 text-amber-700 bg-amber-50 text-[10px]" : "border-gray-200 text-gray-400 text-[10px]"}
+              className={item.is_sponsorship_open ? "border-amber-300 text-amber-700 bg-amber-50 text-[10px]" : "border-slate-200 text-slate-500 text-[10px]"}
             >
               Sponsors: {item.is_sponsorship_open ? "OPEN" : "CLOSED"}
             </Badge>
@@ -240,12 +241,12 @@ export default function AdminEventsPage() {
         const isPublished = item.status === "PUBLISHED";
         return (
           <Badge
-            className={
+            variant={
               isPublished
-                ? "bg-emerald-600 text-white font-semibold"
+                ? "success"
                 : item.status === "DRAFT"
-                ? "bg-gray-200 text-gray-800"
-                : "bg-amber-600 text-white"
+                ? "neutral"
+                : "warning"
             }
           >
             {item.status}
@@ -263,7 +264,7 @@ export default function AdminEventsPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 text-xs font-semibold hover:border-[#b88f14] hover:text-[#b88f14]"
+              className="h-8 text-xs font-semibold hover:border-slate-400 hover:text-primary"
               onClick={() => handleOpenEdit(item)}
             >
               <Edit className="w-3.5 h-3.5 mr-1" />
@@ -291,43 +292,27 @@ export default function AdminEventsPage() {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Total Event Editions</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">{events.length}</div>
-          </div>
-          <Sparkles className="w-8 h-8 text-[#b88f14]" />
-        </div>
-        <div className="bg-[#18181b] border border-emerald-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-emerald-200/70">Published Events</div>
-            <div className="text-3xl font-extrabold text-emerald-400 mt-1">
-              {events.filter((e) => e.status === "PUBLISHED").length}
-            </div>
-          </div>
-          <CheckCircle2 className="w-8 h-8 text-emerald-500" />
-        </div>
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Total Expo Days Configured</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">
-              {events.reduce((acc, e) => acc + (e.days?.length || 0), 0)}
-            </div>
-          </div>
-          <Calendar className="w-8 h-8 text-[#b88f14]" />
-        </div>
-        <div className="bg-[#18181b] border border-blue-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-blue-200/70">Exhibitor Portals Open</div>
-            <div className="text-3xl font-extrabold text-blue-400 mt-1">
-              {events.filter((e) => e.is_company_registration_open).length}
-            </div>
-          </div>
-          <Building2 className="w-8 h-8 text-blue-400" />
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiTile label="Total Event Editions" value={events.length} icon={Sparkles} />
+        <KpiTile
+          label="Published Events"
+          value={events.filter((e) => e.status === "PUBLISHED").length}
+          icon={CheckCircle2}
+          tone="success"
+        />
+        <KpiTile
+          label="Total Expo Days Configured"
+          value={events.reduce((acc, e) => acc + (e.days?.length || 0), 0)}
+          icon={Calendar}
+        />
+        <KpiTile
+          label="Exhibitor Portals Open"
+          value={events.filter((e) => e.is_company_registration_open).length}
+          icon={Building2}
+          tone="info"
+        />
       </div>
 
       {/* Main Table Layout */}
@@ -362,8 +347,8 @@ export default function AdminEventsPage() {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#b88f14]" />
+            <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-golden-deep" />
               {selectedEvent ? "Edit Event Edition" : "Create New Mintex Expo Edition"}
             </DialogTitle>
           </DialogHeader>
@@ -537,11 +522,11 @@ export default function AdminEventsPage() {
 
             {/* TAB 3: REGISTRATION SETTINGS */}
             <TabsContent value="registration" className="space-y-4">
-              <div className="border rounded-lg p-4 space-y-4 bg-gray-50">
+              <div className="border rounded-lg p-4 space-y-4 bg-slate-50">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="font-semibold text-sm text-gray-900">Company / Exhibitor Registration</div>
-                    <div className="text-xs text-gray-500">Allow companies to submit exhibition booth applications</div>
+                    <div className="font-semibold text-sm text-slate-900">Company / Exhibitor Registration</div>
+                    <div className="text-xs text-slate-500">Allow companies to submit exhibition booth applications</div>
                   </div>
                   <Switch
                     checked={formData.is_company_registration_open}
@@ -551,8 +536,8 @@ export default function AdminEventsPage() {
 
                 <div className="flex items-center justify-between pt-3 border-t">
                   <div>
-                    <div className="font-semibold text-sm text-gray-900">Sponsorship Packages Application</div>
-                    <div className="text-xs text-gray-500">Allow companies to apply for dynamic sponsorship packages</div>
+                    <div className="font-semibold text-sm text-slate-900">Sponsorship Packages Application</div>
+                    <div className="text-xs text-slate-500">Allow companies to apply for dynamic sponsorship packages</div>
                   </div>
                   <Switch
                     checked={formData.is_sponsorship_open}
@@ -562,8 +547,8 @@ export default function AdminEventsPage() {
 
                 <div className="flex items-center justify-between pt-3 border-t">
                   <div>
-                    <div className="font-semibold text-sm text-gray-900">Visitor Public Registration</div>
-                    <div className="text-xs text-gray-500">Allow attendees to register for general and VIP visitor badges</div>
+                    <div className="font-semibold text-sm text-slate-900">Visitor Public Registration</div>
+                    <div className="text-xs text-slate-500">Allow attendees to register for general and VIP visitor badges</div>
                   </div>
                   <Switch
                     checked={formData.is_visitor_registration_open}
@@ -579,7 +564,6 @@ export default function AdminEventsPage() {
               Cancel
             </Button>
             <Button
-              className="bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
               onClick={handleSubmit}
               disabled={isCreating || isUpdating}
             >

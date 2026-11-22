@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { useBreadcrumbTitleEffect } from "@/hooks/useBreadcrumbTitleEffect";
 import { toast } from "sonner";
 import { Permission, ResourceGroup, PermissionMatrix } from "../../types/role";
 import { useGetPermissionsQuery } from "@/redux/api/permissionApi";
@@ -42,6 +43,8 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
     isError: roleError,
     refetch: refetchRole,
   } = useGetRoleByIdQuery(id!, { skip: !isEditMode });
+  // Show the role name (not the id) in the header breadcrumb
+  useBreadcrumbTitleEffect(isEditMode ? roleResponse?.name : undefined, isEditMode ? id : undefined);
 
   const [createRole, { isLoading: isCreating }] = useCreateRoleMutation();
   const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();
@@ -207,7 +210,7 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
       case "some":
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
       default:
-        return "bg-gray-100 text-gray-600 border-gray-200";
+        return "bg-slate-100 text-slate-600 border-slate-200";
     }
   }, []);
 

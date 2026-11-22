@@ -38,11 +38,11 @@ const STATUS_CONFIG: Record<
   string,
   { label: string; color: string; badgeVariant: "default" | "secondary" | "outline" | "destructive" }
 > = {
-  SUBMITTED: { label: "Submitted", color: "bg-blue-500/20 text-blue-300 border-blue-500/30", badgeVariant: "secondary" },
-  UNDER_REVIEW: { label: "Under Review", color: "bg-amber-500/20 text-amber-300 border-amber-500/30", badgeVariant: "outline" },
-  APPROVED: { label: "Approved", color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30", badgeVariant: "default" },
-  REJECTED: { label: "Rejected", color: "bg-rose-500/20 text-rose-300 border-rose-500/30", badgeVariant: "destructive" },
-  CANCELLED: { label: "Cancelled", color: "bg-gray-500/20 text-gray-300 border-gray-500/30", badgeVariant: "outline" },
+  SUBMITTED: { label: "Submitted", color: "bg-sky-100 text-sky-800 border-sky-200", badgeVariant: "secondary" },
+  UNDER_REVIEW: { label: "Under Review", color: "bg-amber-100 text-amber-900 border-amber-200", badgeVariant: "outline" },
+  APPROVED: { label: "Approved", color: "bg-green-100 text-green-800 border-green-200", badgeVariant: "default" },
+  REJECTED: { label: "Rejected", color: "bg-red-100 text-red-700 border-red-200", badgeVariant: "destructive" },
+  CANCELLED: { label: "Cancelled", color: "bg-slate-500/20 text-slate-600 border-slate-500/30", badgeVariant: "outline" },
 };
 
 type SubmissionStatus =
@@ -180,18 +180,18 @@ export default function SubmittedRegistrationsPage() {
         cell: ({ row }) => {
           const ref = row.original.reference_number;
           return (
-            <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-white">
-              <span className="bg-[#07101E] px-2 py-1 rounded text-[#F0D77A] font-bold border border-[rgba(212,175,55,0.3)]">
+            <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-900">
+              <span className="bg-card px-2 py-1 rounded text-primary font-bold border border-border">
                 {ref}
               </span>
               <button
                 type="button"
                 onClick={() => handleCopy(ref)}
-                className="text-[#9CA3AF] hover:text-white p-0.5 rounded transition"
+                className="text-slate-500 hover:text-slate-900 p-0.5 rounded transition"
                 title="Copy Reference"
               >
                 {copiedRef === ref ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-green-800" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
@@ -208,9 +208,9 @@ export default function SubmittedRegistrationsPage() {
           const company = row.original.applicant_company;
           return (
             <div className="flex flex-col">
-              <span className="font-semibold text-sm text-white">{name}</span>
+              <span className="font-semibold text-sm text-slate-900">{name}</span>
               {company && (
-                <span className="text-xs text-[#9CA3AF] font-medium">
+                <span className="text-xs text-slate-500 font-medium">
                   {company}
                 </span>
               )}
@@ -225,14 +225,14 @@ export default function SubmittedRegistrationsPage() {
           const email = row.original.applicant_email;
           const phone = row.original.applicant_phone;
           return (
-            <div className="flex flex-col text-xs space-y-0.5 text-[#D1D5DB]">
+            <div className="flex flex-col text-xs space-y-0.5 text-slate-600">
               {email ? (
-                <span className="truncate max-w-[180px] font-medium text-white">{email}</span>
+                <span className="truncate max-w-[180px] font-medium text-slate-900">{email}</span>
               ) : (
-                <span className="text-[#9CA3AF]">No email</span>
+                <span className="text-slate-500">No email</span>
               )}
               {phone && (
-                <span className="text-[#9CA3AF] font-mono text-[11px]">
+                <span className="text-slate-500 font-mono text-[11px]">
                   {phone}
                 </span>
               )}
@@ -246,11 +246,11 @@ export default function SubmittedRegistrationsPage() {
         cell: ({ row }) => {
           const card = row.original.card;
           if (!card) {
-            return <span className="text-xs text-[#9CA3AF]">—</span>;
+            return <span className="text-xs text-slate-500">—</span>;
           }
           return (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[rgba(212,175,55,0.15)] border border-[rgba(212,175,55,0.3)] text-white text-xs font-semibold">
-              <DynamicIcon name={card.icon} className="w-3.5 h-3.5 text-[#F0D77A]" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-border text-slate-900 text-xs font-semibold">
+              <DynamicIcon name={card.icon} className="w-3.5 h-3.5 text-primary" />
               <span>{card.title}</span>
             </div>
           );
@@ -263,11 +263,11 @@ export default function SubmittedRegistrationsPage() {
           const form = row.original.form;
           const version = row.original.version_number;
           return (
-            <div className="flex items-center gap-1.5 text-xs text-white">
-              <span className="truncate max-w-[140px] font-medium text-white">
+            <div className="flex items-center gap-1.5 text-xs text-slate-900">
+              <span className="truncate max-w-[140px] font-medium text-slate-900">
                 {form?.title || "Form"}
               </span>
-              <span className="bg-[rgba(212,175,55,0.15)] text-[#F0D77A] border border-[rgba(212,175,55,0.3)] text-[10px] px-1.5 py-0.5 rounded font-bold font-mono">
+              <span className="bg-slate-100 text-primary border border-border text-[10px] px-1.5 py-0.5 rounded font-bold font-mono">
                 v{version}
               </span>
             </div>
@@ -281,7 +281,7 @@ export default function SubmittedRegistrationsPage() {
           const status = row.original.status;
           const cfg = STATUS_CONFIG[status] || {
             label: status,
-            color: "bg-gray-500/20 text-gray-300 border-gray-500/30",
+            color: "bg-slate-500/20 text-slate-600 border-slate-500/30",
             badgeVariant: "outline",
           };
           return (
@@ -298,15 +298,15 @@ export default function SubmittedRegistrationsPage() {
         header: "Submission Date",
         cell: ({ row }) => {
           const d = row.original.submitted_at;
-          if (!d) return <span className="text-xs text-[#9CA3AF]">—</span>;
+          if (!d) return <span className="text-xs text-slate-500">—</span>;
           try {
             return (
-              <span className="text-xs text-[#D1D5DB] whitespace-nowrap">
+              <span className="text-xs text-slate-600 whitespace-nowrap">
                 {format(new Date(d), "MMM d, yyyy · h:mm a")}
               </span>
             );
           } catch {
-            return <span className="text-xs text-[#D1D5DB]">{String(d)}</span>;
+            return <span className="text-xs text-slate-600">{String(d)}</span>;
           }
         },
       },
@@ -321,7 +321,7 @@ export default function SubmittedRegistrationsPage() {
                 size="icon"
                 onClick={() => handleOpenDetail(row.original)}
                 title="View & Review Submission"
-                className="hover:bg-[rgba(212,175,55,0.2)] hover:text-white text-[#F0D77A]"
+                className="hover:bg-slate-50 hover:text-slate-900 text-primary"
               >
                 <Eye className="h-4 w-4" />
               </Button>
@@ -424,41 +424,41 @@ export default function SubmittedRegistrationsPage() {
 
       {/* Submission Review & Details Modal */}
       {selectedSubmissionId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 animate-in fade-in duration-200">
-          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.35)] rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl p-6 sm:p-8 relative text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-in fade-in duration-200">
+          <div className="bg-card border border-border rounded-xl max-w-4xl w-full max-h-[90vh] overflow-hidden p-6 sm:p-8 relative text-slate-900">
             <button
               type="button"
               onClick={() => setSelectedSubmissionId(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-[#9CA3AF] hover:text-white hover:bg-white/10 transition"
+              className="absolute top-5 right-5 p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
             >
               <X className="w-5 h-5" />
             </button>
 
             {isDetailLoading || !selectedSubmission ? (
               <div className="p-16 flex flex-col items-center justify-center">
-                <Loader2 className="w-8 h-8 text-[#D4AF37] animate-spin mb-3" />
-                <span className="text-sm text-[#D1D5DB] font-medium">
+                <Loader2 className="w-8 h-8 text-primary animate-spin mb-3" />
+                <span className="text-sm text-slate-600 font-medium">
                   Loading submission responses...
                 </span>
               </div>
             ) : (
               <div className="space-y-6 max-h-[80vh] overflow-y-auto pr-2">
                 {/* Header */}
-                <div className="border-b border-[rgba(212,175,55,0.2)] pb-5">
+                <div className="border-b border-border pb-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-sm font-extrabold text-[#F0D77A] bg-[#D4AF37]/15 border border-[#D4AF37]/30 px-3 py-1 rounded-full">
+                    <span className="font-mono text-sm font-bold text-primary bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
                       {selectedSubmission.reference_number}
                     </span>
 
-                    <span className="font-mono text-xs text-blue-300 bg-blue-900/30 px-2.5 py-1 rounded-full border border-blue-500/30 font-bold">
+                    <span className="font-mono text-xs text-sky-800 bg-blue-900/30 px-2.5 py-1 rounded-full border border-sky-200 font-bold">
                       Form Schema v{selectedSubmission.version_number} (Archived Snapshot)
                     </span>
                   </div>
 
-                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                  <h3 className="text-2xl font-bold text-slate-900 tracking-tight">
                     {selectedSubmission.applicant_name || "Applicant Submission"}
                   </h3>
-                  <div className="text-xs text-[#9CA3AF] mt-1 flex flex-wrap gap-4">
+                  <div className="text-xs text-slate-500 mt-1 flex flex-wrap gap-4">
                     <span>Category: {selectedSubmission.card?.title}</span>
                     <span>
                       Submitted:{" "}
@@ -468,16 +468,16 @@ export default function SubmittedRegistrationsPage() {
                 </div>
 
                 {/* Status Review Box */}
-                <div className="bg-[#07101E] border border-[rgba(212,175,55,0.25)] rounded-2xl p-5 space-y-4">
+                <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F0D77A]">
+                    <span className="text-xs font-medium text-primary">
                       Administrative Review & Decision
                     </span>
                     <button
                       type="button"
                       onClick={handleSaveStatus}
                       disabled={isUpdatingStatus}
-                      className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white text-xs font-bold shadow-md transition disabled:opacity-50"
+                      className="px-4 py-1.5 rounded-lg text-white text-xs font-bold transition disabled:opacity-50 bg-primary hover:bg-primary/90"
                     >
                       {isUpdatingStatus ? "Updating..." : "Save Status"}
                     </button>
@@ -485,7 +485,7 @@ export default function SubmittedRegistrationsPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#D1D5DB] uppercase mb-1">
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
                         Application Status
                       </label>
                       <select
@@ -493,7 +493,7 @@ export default function SubmittedRegistrationsPage() {
                         onChange={(e) =>
                           setStatusChange(e.target.value as SubmissionStatus)
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] text-xs sm:text-sm bg-[#0D1829] text-white font-bold outline-none focus:border-[#D4AF37]"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-xs sm:text-sm bg-card text-slate-900 font-bold outline-none focus:border-ring"
                       >
                         <option value="SUBMITTED">SUBMITTED</option>
                         <option value="UNDER_REVIEW">UNDER REVIEW</option>
@@ -504,7 +504,7 @@ export default function SubmittedRegistrationsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-[#D1D5DB] uppercase mb-1">
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
                         Admin Review Notes
                       </label>
                       <input
@@ -512,7 +512,7 @@ export default function SubmittedRegistrationsPage() {
                         placeholder="Internal notes or approval reasons..."
                         value={reviewNotes}
                         onChange={(e) => setReviewNotes(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] text-xs sm:text-sm bg-[#0D1829] text-white placeholder:text-[#9CA3AF] outline-none focus:border-[#D4AF37]"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-xs sm:text-sm bg-card text-slate-900 placeholder:text-slate-500 outline-none focus:border-ring"
                       />
                     </div>
                   </div>
@@ -522,8 +522,8 @@ export default function SubmittedRegistrationsPage() {
                 <div className="space-y-6">
                   {responseDataBySection.map((secGroup, gIdx) => (
                     <div key={gIdx} className="space-y-3">
-                      <h4 className="text-sm font-bold text-white border-b border-[rgba(212,175,55,0.2)] pb-1.5 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#D4AF37]" />
+                      <h4 className="text-sm font-bold text-slate-900 border-b border-border pb-1.5 flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-primary" />
                         {secGroup.title}
                       </h4>
 
@@ -545,12 +545,12 @@ export default function SubmittedRegistrationsPage() {
                             return (
                               <div
                                 key={resp.id || resp.field_key}
-                                className="p-3.5 bg-[#07101E] border border-[rgba(212,175,55,0.2)] rounded-xl shadow-xs"
+                                className="p-3.5 bg-card border border-border rounded-xl"
                               >
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-[#F0D77A]">
+                                <div className="text-[10px] font-bold uppercase text-primary">
                                   {resp.field_label}
                                 </div>
-                                <div className="text-sm font-semibold text-white mt-0.5 break-words">
+                                <div className="text-sm font-semibold text-slate-900 mt-0.5 break-words">
                                   {displayVal}
                                 </div>
                               </div>
@@ -565,9 +565,9 @@ export default function SubmittedRegistrationsPage() {
                 {/* Uploaded Documents & Media */}
                 {selectedSubmission.files &&
                   selectedSubmission.files.length > 0 && (
-                    <div className="space-y-3 pt-4 border-t border-[rgba(212,175,55,0.2)]">
-                      <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                        <Upload className="w-4 h-4 text-[#F0D77A]" />
+                    <div className="space-y-3 pt-4 border-t border-border">
+                      <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <Upload className="w-4 h-4 text-primary" />
                         Uploaded Documents & Attachments (
                         {selectedSubmission.files.length})
                       </h4>
@@ -582,15 +582,15 @@ export default function SubmittedRegistrationsPage() {
                           return (
                             <div
                               key={file.id}
-                              className="flex items-center justify-between p-3.5 bg-[#07101E] rounded-xl border border-[rgba(212,175,55,0.2)]"
+                              className="flex items-center justify-between p-3.5 bg-card rounded-xl border border-border"
                             >
                               <div className="flex items-center gap-2.5 truncate">
-                                <FileText className="w-5 h-5 text-[#F0D77A] shrink-0" />
+                                <FileText className="w-5 h-5 text-primary shrink-0" />
                                 <div className="truncate">
-                                  <div className="text-xs font-bold text-white truncate">
+                                  <div className="text-xs font-bold text-slate-900 truncate">
                                     {file.original_filename}
                                   </div>
-                                  <div className="text-[10px] text-[#9CA3AF]">
+                                  <div className="text-[10px] text-slate-500">
                                     {(file.file_size / 1024).toFixed(0)} KB •{" "}
                                     {file.field_key}
                                   </div>
@@ -601,7 +601,7 @@ export default function SubmittedRegistrationsPage() {
                                 href={downloadUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="p-1.5 rounded-lg bg-[#132238] border border-[rgba(212,175,55,0.35)] text-[#F0D77A] hover:bg-[#D4AF37] hover:text-white transition shadow-xs"
+                                className="p-1.5 rounded-lg bg-card border border-border text-primary hover:bg-primary hover:text-white transition"
                                 title="Download File"
                               >
                                 <Download className="w-4 h-4" />

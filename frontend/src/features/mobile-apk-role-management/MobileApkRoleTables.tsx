@@ -24,7 +24,7 @@ export function MobileApkRoleList({
       accessorKey: "display_name",
       header: "Mobile APK Role",
       cell: ({ row }) => (
-        <span className="font-medium text-[#094C81]">
+        <span className="font-medium text-primary">
           {row.original.display_name}
         </span>
       ),

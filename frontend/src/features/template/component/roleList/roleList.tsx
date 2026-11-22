@@ -52,14 +52,14 @@ export default function RoleList() {
       accessorKey: "name",
       header: "Role Name",
       cell: ({ row }) => (
-        <span className="font-semibold text-golden-classic">{row.getValue("name")}</span>
+        <span className="font-semibold text-primary">{row.getValue("name")}</span>
       ),
     },
     {
       accessorKey: "description",
       header: "Description",
       cell: ({ row }) => (
-        <span className="text-[#D1D5DB]">{row.getValue("description") || "—"}</span>
+        <span className="text-slate-600">{row.getValue("description") || "—"}</span>
       ),
     },
     {
@@ -79,13 +79,20 @@ export default function RoleList() {
         const percentage = row.getValue("permission_percentage") as number;
         return (
           <div className="flex items-center gap-2">
-            <div className="w-full bg-[#132238] border border-[rgba(212,175,55,0.2)] rounded-full h-2 max-w-[100px]">
+            <div
+              className="w-full bg-slate-100 rounded-full h-2 max-w-[100px]"
+              role="progressbar"
+              aria-label="Permission coverage"
+              aria-valuenow={percentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div
-                className="bg-golden-classic h-2 rounded-full transition-all"
+                className="bg-primary h-2 rounded-full transition-all"
                 style={{ width: `${percentage}%` }}
               ></div>
             </div>
-            <span className="text-sm font-medium text-white">{percentage}%</span>
+            <span className="text-sm font-medium tabular-nums text-slate-900">{percentage}%</span>
           </div>
         );
       },
@@ -116,7 +123,7 @@ export default function RoleList() {
               disabled={!allow}
               onClick={() => router.push(`/users/roles/${role.role_id}`)}
               title={allow ? "Edit Role" : "Only structure-scoped roles can be edited here"}
-              className="text-[#F0D77A] hover:text-white hover:bg-[rgba(212,175,55,0.2)]"
+              className="text-primary hover:text-slate-900 hover:bg-slate-50"
             >
               <Edit className="h-4 w-4" />
             </Button>
@@ -137,7 +144,7 @@ export default function RoleList() {
                 }
               }}
               title={allow ? "Delete Role" : "System roles cannot be deleted from this view"}
-              className="text-red-400 hover:text-white hover:bg-red-600"
+              className="text-red-700 hover:bg-red-50 hover:text-red-800"
             >
               <Trash2 className="h-4 w-4" />
             </Button>

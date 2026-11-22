@@ -9,16 +9,16 @@ interface PermissionStatsProps {
 export const PermissionStats: React.FC<PermissionStatsProps> = ({ stats }) => (
   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
     {/* Total Card */}
-    <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl shadow-xl text-white">
+    <div className="bg-card border border-border rounded-xl text-slate-900">
       <div className="p-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-[#9CA3AF]">
+            <p className="text-sm font-medium text-slate-500">
               Total Permissions
             </p>
-            <p className="text-2xl font-bold text-white mt-1">{stats.total}</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{stats.total}</p>
           </div>
-          <div className="p-3 bg-[rgba(212,175,55,0.15)] border border-[rgba(212,175,55,0.3)] text-[#F0D77A] rounded-xl">
+          <div className="p-3 bg-slate-100 border border-border text-primary rounded-xl">
             <Shield className="h-6 w-6" />
           </div>
         </div>
@@ -26,14 +26,14 @@ export const PermissionStats: React.FC<PermissionStatsProps> = ({ stats }) => (
     </div>
 
     {/* Active Card */}
-    <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl shadow-xl text-white">
+    <div className="bg-card border border-border rounded-xl text-slate-900">
       <div className="p-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-[#9CA3AF]">Active</p>
-            <p className="text-2xl font-bold text-emerald-400 mt-1">{stats.active}</p>
+            <p className="text-sm font-medium text-slate-500">Active</p>
+            <p className="text-2xl font-bold tabular-nums text-slate-900 mt-1">{stats.active}</p>
           </div>
-          <div className="p-3 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl">
+          <div className="p-2 bg-green-100 text-green-800 rounded-lg" aria-hidden="true">
             <Activity className="h-6 w-6" />
           </div>
         </div>
@@ -41,14 +41,14 @@ export const PermissionStats: React.FC<PermissionStatsProps> = ({ stats }) => (
     </div>
 
     {/* Inactive Card */}
-    <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl shadow-xl text-white">
+    <div className="bg-card border border-border rounded-xl text-slate-900">
       <div className="p-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-[#9CA3AF]">Inactive</p>
-            <p className="text-2xl font-bold text-rose-400 mt-1">{stats.inactive}</p>
+            <p className="text-sm font-medium text-slate-500">Inactive</p>
+            <p className="text-2xl font-bold tabular-nums text-slate-900 mt-1">{stats.inactive}</p>
           </div>
-          <div className="p-3 bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl">
+          <div className="p-2 bg-slate-100 text-slate-700 rounded-lg" aria-hidden="true">
             <Settings className="h-6 w-6" />
           </div>
         </div>

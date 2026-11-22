@@ -5,6 +5,9 @@ export type PublicBranding = {
   accent_hex: string;
   logo_attachment_id: string | null;
   logo_file_path: string | null;
+  /** Home page hero background image (null = plain hero). */
+  hero_image_attachment_id: string | null;
+  hero_image_file_path: string | null;
   system_name_en: string | null;
   system_name_am: string | null;
   hero_tagline_en: string | null;
@@ -20,6 +23,7 @@ export type UpdateBrandingBody = {
   primary_hex?: string;
   accent_hex?: string;
   logo_attachment_id?: string | null;
+  hero_image_attachment_id?: string | null;
   system_name_en?: string | null;
   system_name_am?: string | null;
   hero_tagline_en?: string | null;

@@ -211,18 +211,18 @@ export default function RegistrationCardsPage() {
   };
 
   return (
-    <div className="space-y-8 p-6 md:p-8 max-w-[1400px] mx-auto text-white">
+    <div className="w-full space-y-4 text-slate-900">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#F0D77A] uppercase tracking-wider bg-[#D4AF37]/15 border border-[#D4AF37]/30 px-3 py-1 rounded-full mb-1">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-primary bg-amber-50 border border-amber-200 px-3 py-1 rounded-full mb-1">
             <ListChecks className="w-3.5 h-3.5" />
             Public Registration Portals
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
             Registration Cards
           </h1>
-          <p className="text-sm text-[#9CA3AF] mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Configure registration categories, assign dynamic forms, and control what is published on the public About page.
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function RegistrationCardsPage() {
         <button
           type="button"
           onClick={handleOpenCreateModal}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white text-sm font-semibold shadow-md transition cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-semibold transition cursor-pointer bg-primary hover:bg-primary/90"
         >
           <Plus className="w-4 h-4" />
           Create Registration Card
@@ -239,63 +239,63 @@ export default function RegistrationCardsPage() {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
+        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Total Cards</div>
-            <div className="text-2xl font-extrabold text-white mt-1">{cards.length}</div>
+            <div className="text-xs font-medium text-slate-500">Total Cards</div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{cards.length}</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-[rgba(212,175,55,0.15)] border border-[rgba(212,175,55,0.3)] text-[#F0D77A] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-slate-100 border border-border text-primary flex items-center justify-center">
             <ListChecks className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
+        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Published Live</div>
-            <div className="text-2xl font-extrabold text-emerald-400 mt-1">
+            <div className="text-xs font-medium text-slate-500">Published Live</div>
+            <div className="text-2xl font-bold text-green-800 mt-1">
               {cards.filter((c) => c.status === "PUBLISHED").length}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-green-100 border border-green-200 text-green-800 flex items-center justify-center">
             <Eye className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
+        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Unpublished / Draft</div>
-            <div className="text-2xl font-extrabold text-amber-400 mt-1">
+            <div className="text-xs font-medium text-slate-500">Unpublished / Draft</div>
+            <div className="text-2xl font-bold text-amber-900 mt-1">
               {cards.filter((c) => c.status !== "PUBLISHED").length}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-amber-100 border border-amber-200 text-amber-900 flex items-center justify-center">
             <EyeOff className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-[#0D1829] p-5 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex items-center justify-between">
+        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#9CA3AF] font-bold">Submissions Logged</div>
-            <div className="text-2xl font-extrabold text-[#F0D77A] mt-1">
+            <div className="text-xs font-medium text-slate-500">Submissions Logged</div>
+            <div className="text-2xl font-bold text-primary mt-1">
               {cards.reduce((acc, c) => acc + (c.submission_count || 0), 0)}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-[rgba(212,175,55,0.15)] border border-[rgba(212,175,55,0.3)] text-[#F0D77A] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-slate-100 border border-border text-primary flex items-center justify-center">
             <Sparkles className="w-6 h-6" />
           </div>
         </div>
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="bg-[#0D1829] p-4 rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl flex flex-col sm:flex-row gap-3 items-center justify-between">
+      <div className="bg-card p-4 rounded-xl border border-border flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search cards..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none transition"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none transition"
           />
         </div>
 
@@ -303,7 +303,7 @@ export default function RegistrationCardsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] text-sm bg-[#07101E] text-white outline-none focus:border-[#D4AF37] cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl border border-border text-sm bg-card text-slate-900 outline-none focus:border-ring cursor-pointer"
           >
             <option value="">All Statuses</option>
             <option value="PUBLISHED">Published</option>
@@ -315,17 +315,17 @@ export default function RegistrationCardsPage() {
       </div>
 
       {/* Cards Table */}
-      <div className="bg-[#0D1829] rounded-2xl border border-[rgba(212,175,55,0.25)] shadow-xl overflow-hidden">
+      <div className="bg-card rounded-xl border border-border overflow-hidden">
         {isLoading ? (
           <div className="p-16 flex flex-col items-center justify-center text-center">
-            <Loader2 className="w-8 h-8 text-[#D4AF37] animate-spin mb-3" />
-            <div className="text-sm text-[#D1D5DB] font-medium">Loading registration cards...</div>
+            <Loader2 className="w-8 h-8 text-primary animate-spin mb-3" />
+            <div className="text-sm text-slate-600 font-medium">Loading registration cards...</div>
           </div>
         ) : cards.length === 0 ? (
           <div className="p-16 text-center">
-            <ListChecks className="w-12 h-12 text-[#9CA3AF] mx-auto mb-3" />
-            <h3 className="text-base font-bold text-white">No registration cards found</h3>
-            <p className="text-xs text-[#9CA3AF] mt-1 max-w-sm mx-auto">
+            <ListChecks className="w-12 h-12 text-slate-500 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-slate-900">No registration cards found</h3>
+            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
               Create and publish a card to make it visible on the public About page.
             </p>
           </div>
@@ -333,7 +333,7 @@ export default function RegistrationCardsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[rgba(212,175,55,0.35)] bg-gradient-to-r from-[#D4AF37]/25 via-[#C5A028]/30 to-[#D4AF37]/25 text-[#F0D77A] text-[11px] uppercase tracking-wider font-bold">
+                <tr className="bg-sidebar text-white text-[13px] font-semibold">
                   <th className="py-4 px-4 w-12 text-center">Order</th>
                   <th className="py-4 px-6">Card Title & Icon</th>
                   <th className="py-4 px-6">Assigned Form</th>
@@ -343,9 +343,9 @@ export default function RegistrationCardsPage() {
                   <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(212,175,55,0.1)] text-sm">
+              <tbody className="divide-y divide-border text-sm">
                 {cards.map((card, idx) => (
-                  <tr key={card.id} className="hover:bg-[rgba(212,175,55,0.12)] transition-colors">
+                  <tr key={card.id} className="bg-card even:bg-slate-50 hover:bg-slate-100 transition-colors">
                     {/* Reorder Buttons */}
                     <td className="py-4 px-4 text-center">
                       <div className="flex flex-col items-center gap-1">
@@ -353,19 +353,19 @@ export default function RegistrationCardsPage() {
                           type="button"
                           onClick={() => handleMoveOrder(idx, "up")}
                           disabled={idx === 0}
-                          className="text-[#9CA3AF] hover:text-white disabled:opacity-20"
+                          className="text-slate-500 hover:text-slate-900 disabled:opacity-20"
                           title="Move Up"
                         >
                           <MoveUp className="w-3.5 h-3.5" />
                         </button>
-                        <span className="font-mono text-xs text-[#F0D77A] font-bold">
+                        <span className="font-mono text-xs text-primary font-bold">
                           {idx + 1}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleMoveOrder(idx, "down")}
                           disabled={idx === cards.length - 1}
-                          className="text-[#9CA3AF] hover:text-white disabled:opacity-20"
+                          className="text-slate-500 hover:text-slate-900 disabled:opacity-20"
                           title="Move Down"
                         >
                           <MoveDown className="w-3.5 h-3.5" />
@@ -376,14 +376,14 @@ export default function RegistrationCardsPage() {
                     {/* Card Title & Icon */}
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[rgba(212,175,55,0.15)] border border-[rgba(212,175,55,0.3)] text-[#F0D77A] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-slate-100 border border-border text-primary flex items-center justify-center shrink-0">
                           <DynamicIcon name={card.icon} className="w-5 h-5" />
                         </div>
                         <div>
-                          <div className="font-bold text-white leading-snug">
+                          <div className="font-bold text-slate-900 leading-snug">
                             {card.title}
                           </div>
-                          <div className="text-xs text-[#9CA3AF] font-mono">
+                          <div className="text-xs text-slate-500 font-mono">
                             /{card.slug}
                           </div>
                         </div>
@@ -394,18 +394,18 @@ export default function RegistrationCardsPage() {
                     <td className="py-4 px-6">
                       {card.form ? (
                         <div>
-                          <div className="font-semibold text-white">
+                          <div className="font-semibold text-slate-900">
                             {card.form.title}
                           </div>
-                          <div className="text-xs text-[#9CA3AF] flex items-center gap-2 mt-0.5">
-                            <span className="font-mono text-[11px] bg-blue-900/40 text-blue-300 border border-blue-500/30 px-1.5 py-0.2 rounded font-bold">
+                          <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                            <span className="font-mono text-[11px] bg-blue-900/40 text-sky-800 border border-sky-200 px-1.5 py-0.2 rounded font-bold">
                               v{card.assignedVersion?.version_number || card.form.currentVersion?.version_number || 1}
                             </span>
                             <span>• {card.form.category}</span>
                           </div>
                         </div>
                       ) : (
-                        <span className="text-xs font-semibold text-amber-300 bg-amber-500/20 border border-amber-500/30 px-2 py-1 rounded">
+                        <span className="text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-200 px-2 py-1 rounded">
                           No Form Assigned
                         </span>
                       )}
@@ -414,11 +414,11 @@ export default function RegistrationCardsPage() {
                     {/* Badge */}
                     <td className="py-4 px-6">
                       {card.badge_text ? (
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[rgba(212,175,55,0.15)] text-[#F0D77A] border border-[rgba(212,175,55,0.3)] uppercase">
+                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-primary border border-border">
                           {card.badge_text}
                         </span>
                       ) : (
-                        <span className="text-[#9CA3AF] text-xs">—</span>
+                        <span className="text-slate-500 text-xs">—</span>
                       )}
                     </td>
 
@@ -427,10 +427,10 @@ export default function RegistrationCardsPage() {
                       <span
                         className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${
                           card.status === "PUBLISHED"
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                            ? "bg-green-100 text-green-800 border border-green-200"
                             : card.status === "UNPUBLISHED"
-                            ? "bg-gray-500/20 text-gray-300 border border-gray-500/30"
-                            : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                            ? "bg-slate-500/20 text-slate-600 border border-slate-500/30"
+                            : "bg-amber-100 text-amber-900 border border-amber-200"
                         }`}
                       >
                         <span
@@ -438,7 +438,7 @@ export default function RegistrationCardsPage() {
                             card.status === "PUBLISHED"
                               ? "bg-emerald-400"
                               : card.status === "UNPUBLISHED"
-                              ? "bg-gray-400"
+                              ? "bg-slate-400"
                               : "bg-amber-400"
                           }`}
                         />
@@ -448,10 +448,10 @@ export default function RegistrationCardsPage() {
 
                     {/* Submission count */}
                     <td className="py-4 px-6">
-                      <span className="font-extrabold text-white">
+                      <span className="font-bold text-slate-900">
                         {card.submission_count || 0}
                       </span>
-                      <span className="text-xs text-[#9CA3AF] ml-1">records</span>
+                      <span className="text-xs text-slate-500 ml-1">records</span>
                     </td>
 
                     {/* Actions */}
@@ -463,7 +463,7 @@ export default function RegistrationCardsPage() {
                           onClick={() => handleTogglePublish(card)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                             card.status === "PUBLISHED"
-                              ? "bg-[#132238] border border-[rgba(212,175,55,0.3)] text-[#D1D5DB] hover:text-white hover:bg-[rgba(212,175,55,0.2)]"
+                              ? "bg-card border border-border text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                               : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
                           }`}
                         >
@@ -474,7 +474,7 @@ export default function RegistrationCardsPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenEditModal(card)}
-                          className="p-1.5 rounded-lg border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-[#F0D77A] hover:bg-[#D4AF37] hover:text-white transition"
+                          className="p-1.5 rounded-lg border border-border bg-card text-primary hover:bg-primary hover:text-white transition"
                           title="Edit Card"
                         >
                           <Edit className="w-4 h-4" />
@@ -485,7 +485,7 @@ export default function RegistrationCardsPage() {
                           href={`/register?card=${card.slug}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-1.5 rounded-lg border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-[#F0D77A] hover:bg-[#D4AF37] hover:text-white transition"
+                          className="p-1.5 rounded-lg border border-border bg-card text-primary hover:bg-primary hover:text-white transition"
                           title="Open Public Registration Page"
                         >
                           <ExternalLink className="w-4 h-4" />
@@ -495,7 +495,7 @@ export default function RegistrationCardsPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(card.id)}
-                          className="p-1.5 rounded-lg border border-red-500/30 bg-[#07101E] text-red-400 hover:bg-red-600 hover:text-white transition"
+                          className="p-1.5 rounded-lg border border-red-200 bg-card text-red-700 hover:bg-red-600 hover:text-white transition"
                           title="Delete Card"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -512,26 +512,26 @@ export default function RegistrationCardsPage() {
 
       {/* Modal: Create / Edit Card */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.35)] rounded-3xl max-w-xl w-full p-6 md:p-8 shadow-2xl relative my-8 text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-card border border-border rounded-xl max-w-xl w-full p-6 md:p-8 relative my-8 text-slate-900">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 text-[#9CA3AF] hover:text-white p-1 rounded-full transition"
+              className="absolute top-5 right-5 text-slate-500 hover:text-slate-900 p-1 rounded-full transition"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-xl font-bold text-white tracking-tight mb-1">
+            <h3 className="text-xl font-bold text-slate-900 tracking-tight mb-1">
               {editingCard ? "Edit Registration Card" : "Create Registration Card"}
             </h3>
-            <p className="text-xs text-[#9CA3AF] mb-6">
+            <p className="text-xs text-slate-500 mb-6">
               Configure how this registration category appears on the public portal and link it to an active form.
             </p>
 
             <form onSubmit={handleSaveCard} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Card Title *
                 </label>
                 <input
@@ -539,14 +539,14 @@ export default function RegistrationCardsPage() {
                   placeholder="e.g. Exhibitor Registration"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Slug (URL Key)
                   </label>
                   <input
@@ -554,12 +554,12 @@ export default function RegistrationCardsPage() {
                     placeholder="e.g. exhibitor"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm font-mono focus:border-[#D4AF37] outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm font-mono focus:border-ring outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Badge Text (Optional)
                   </label>
                   <input
@@ -567,14 +567,14 @@ export default function RegistrationCardsPage() {
                     placeholder="e.g. Prime Spaces, Early Bird"
                     value={badgeText}
                     onChange={(e) => setBadgeText(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                   />
                 </div>
               </div>
 
               {/* Icon Selector */}
               <div>
-                <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-2">
+                <label className="block text-xs font-medium text-slate-600 mb-2">
                   Icon
                 </label>
                 <div className="grid grid-cols-6 gap-2">
@@ -587,8 +587,8 @@ export default function RegistrationCardsPage() {
                         onClick={() => setIcon(icName)}
                         className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition ${
                           isSelected
-                            ? "border-[#D4AF37] bg-[rgba(212,175,55,0.2)] text-[#F0D77A] shadow-sm"
-                            : "border-[rgba(212,175,55,0.2)] bg-[#07101E] hover:bg-[rgba(212,175,55,0.1)] text-[#D1D5DB]"
+                            ? "border-ring bg-slate-100 text-primary shadow-sm"
+                            : "border-border bg-card hover:bg-slate-50 text-slate-600"
                         }`}
                         title={icName}
                       >
@@ -602,29 +602,29 @@ export default function RegistrationCardsPage() {
 
               {/* Form Assignment Selector */}
               <div>
-                <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Assigned Registration Form *
                 </label>
                 <select
                   value={formId}
                   onChange={(e) => setFormId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] text-sm bg-[#07101E] text-white outline-none focus:border-[#D4AF37] cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border text-sm bg-card text-slate-900 outline-none focus:border-ring cursor-pointer"
                   required
                 >
                   <option value="">Select a configured form...</option>
                   {forms.map((f) => (
-                    <option key={f.id} value={f.id} className="bg-[#0D1829] text-white">
+                    <option key={f.id} value={f.id} className="bg-card text-slate-900">
                       {f.title} (v{f.currentVersion?.version_number || 1}) - {f.status} [{f.category}]
                     </option>
                   ))}
                 </select>
-                <span className="text-[10px] text-[#9CA3AF] mt-0.5 block">
+                <span className="text-[10px] text-slate-500 mt-0.5 block">
                   Only forms in ACTIVE status can be published for public submissions.
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Short Description (Shown on cards)
                 </label>
                 <input
@@ -632,39 +632,39 @@ export default function RegistrationCardsPage() {
                   placeholder="e.g. Showcase your minerals and equipment..."
                   value={shortDesc}
                   onChange={(e) => setShortDesc(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white placeholder:text-[#9CA3AF] text-sm focus:border-[#D4AF37] outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Opening Date
                   </label>
                   <input
                     type="date"
                     value={openingDate}
                     onChange={(e) => setOpeningDate(e.target.value)}
-                    className="w-full px-4 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs outline-none"
+                    className="w-full px-4 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Closing Date
                   </label>
                   <input
                     type="date"
                     value={closingDate}
                     onChange={(e) => setClosingDate(e.target.value)}
-                    className="w-full px-4 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs outline-none"
+                    className="w-full px-4 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Capacity Limit (Optional)
                   </label>
                   <input
@@ -672,23 +672,23 @@ export default function RegistrationCardsPage() {
                     placeholder="Unlimited"
                     value={capacity}
                     onChange={(e) => setCapacity(e.target.value)}
-                    className="w-full px-4 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] bg-[#07101E] text-white text-xs outline-none"
+                    className="w-full px-4 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#D1D5DB] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Publication Status
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as "DRAFT" | "PUBLISHED" | "UNPUBLISHED" | "ARCHIVED")}
-                    className="w-full px-4 py-2 rounded-xl border border-[rgba(212,175,55,0.3)] text-xs bg-[#07101E] text-white outline-none cursor-pointer"
+                    className="w-full px-4 py-2 rounded-xl border border-border text-xs bg-card text-slate-900 outline-none cursor-pointer"
                   >
-                    <option value="DRAFT" className="bg-[#0D1829] text-white">DRAFT (Admin only)</option>
-                    <option value="PUBLISHED" className="bg-[#0D1829] text-white">PUBLISHED (Live on About page)</option>
-                    <option value="UNPUBLISHED" className="bg-[#0D1829] text-white">UNPUBLISHED (Hidden)</option>
-                    <option value="ARCHIVED" className="bg-[#0D1829] text-white">ARCHIVED (Historical)</option>
+                    <option value="DRAFT" className="bg-card text-slate-900">DRAFT (Admin only)</option>
+                    <option value="PUBLISHED" className="bg-card text-slate-900">PUBLISHED (Live on About page)</option>
+                    <option value="UNPUBLISHED" className="bg-card text-slate-900">UNPUBLISHED (Hidden)</option>
+                    <option value="ARCHIVED" className="bg-card text-slate-900">ARCHIVED (Historical)</option>
                   </select>
                 </div>
               </div>
@@ -697,14 +697,14 @@ export default function RegistrationCardsPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-[rgba(212,175,55,0.35)] bg-[#07101E] text-[#D1D5DB] hover:text-white hover:bg-white/10 text-sm font-semibold transition"
+                  className="px-5 py-2.5 rounded-xl border border-border bg-card text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-sm font-semibold transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating || isUpdating}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A028] hover:from-[#C5A028] hover:to-[#A88419] text-white text-sm font-semibold shadow-md transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-white text-sm font-semibold transition disabled:opacity-50 bg-primary hover:bg-primary/90"
                 >
                   {isCreating || isUpdating ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

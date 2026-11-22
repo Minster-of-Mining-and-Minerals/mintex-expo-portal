@@ -84,8 +84,8 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FBFC] flex items-center justify-center px-4 py-12">
-      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-[#DCE7F1] overflow-hidden flex flex-col lg:flex-row bg-white">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
+      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-border overflow-hidden flex flex-col lg:flex-row bg-white">
 
         {/* Back/Logout Button */}
         {isFirstLogin ? (
@@ -101,13 +101,13 @@ export default function ChangePasswordPage() {
             onClick={() => router.push("/profile")}
             className="cursor-pointer shadow-none z-50 bg-transparent hover:bg-slate-100 p-2 top-4 left-4 absolute flex items-center gap-1"
           >
-            <ArrowLeftIcon className="w-5 h-5 text-golden-dark" />
-            <span className="text-sm text-golden-dark font-medium">Back</span>
+            <ArrowLeftIcon className="w-5 h-5 text-golden-deep" />
+            <span className="text-sm text-golden-deep font-medium">Back</span>
           </Button>
         )}
 
         {/* Left Section - Logo */}
-        <div className="w-full bg-[#F9FBFC] p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#DCE7F1]">
+        <div className="w-full bg-slate-50 p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-border">
           <div className="text-center">
             <img
               src={authLogo}
@@ -121,14 +121,14 @@ export default function ChangePasswordPage() {
         <div className="w-full px-8 lg:px-16 py-12 flex items-center justify-center">
           <div className="w-full max-w-md">
             <div className="text-center mb-8">
-              <div className="bg-golden-light/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Lock className="h-8 w-8 text-golden-dark" />
+              <div className="bg-amber-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Lock className="h-8 w-8 text-golden-deep" />
               </div>
               <AuthBrandingTitle className="mb-4" />
-              <h2 className="text-xl font-bold text-golden-dark mb-2">
+              <h2 className="text-xl font-bold text-golden-deep mb-2">
                 {isFirstLogin ? "Security Update" : "Change Password"}
               </h2>
-              <p className="text-sm text-golden-dark/70">
+              <p className="text-sm text-golden-deep">
                 {isFirstLogin
                   ? "For security reasons, you must change your temporary password before proceeding."
                   : "Update your password to keep your account secure."}
@@ -151,7 +151,7 @@ export default function ChangePasswordPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-golden-dark">Email Address</FormLabel>
+                      <FormLabel className="text-golden-deep">Email Address</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="example@gov.et"
@@ -170,7 +170,7 @@ export default function ChangePasswordPage() {
                   name="current_password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-golden-dark">Current Password</FormLabel>
+                      <FormLabel className="text-golden-deep">Current Password</FormLabel>
                       <div className="relative">
                         <FormControl>
                           <Input
@@ -185,7 +185,7 @@ export default function ChangePasswordPage() {
                           onClick={() => setShowPasswords(!showPasswords)}
                           className="absolute top-1/2 right-3 -translate-y-1/2"
                         >
-                          {showPasswords ? <EyeIcon className="h-5 w-5 text-golden-dark" /> : <EyeOffIcon className="h-5 w-5 text-golden-dark" />}
+                          {showPasswords ? <EyeIcon className="h-5 w-5 text-golden-deep" /> : <EyeOffIcon className="h-5 w-5 text-golden-deep" />}
                         </button>
                       </div>
                       <FormMessage />
@@ -198,7 +198,7 @@ export default function ChangePasswordPage() {
                   name="new_password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-golden-dark">New Password</FormLabel>
+                      <FormLabel className="text-golden-deep">New Password</FormLabel>
                       <div className="relative">
                         <FormControl>
                           <Input
@@ -219,7 +219,7 @@ export default function ChangePasswordPage() {
                   name="confirm_password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-golden-dark">Confirm New Password</FormLabel>
+                      <FormLabel className="text-golden-deep">Confirm New Password</FormLabel>
                       <div className="relative">
                         <FormControl>
                           <Input
@@ -237,7 +237,7 @@ export default function ChangePasswordPage() {
 
                 <Button
                   type="submit"
-                  className="w-full bg-golden-dark hover:bg-golden-dark/90 h-14 text-xl text-white font-semibold rounded-md shadow-md transition-all duration-200 mt-6"
+                  className="w-full bg-primary hover:bg-primary/90 h-14 text-xl text-white font-semibold rounded-md shadow-md transition-all duration-200 mt-6"
                   disabled={isLoading}
                 >
                   {isLoading ? "Processing..." : isFirstLogin ? "Update & Log Out" : "Update Password"}

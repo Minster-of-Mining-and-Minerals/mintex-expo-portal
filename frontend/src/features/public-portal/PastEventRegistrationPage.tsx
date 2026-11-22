@@ -158,7 +158,7 @@ export default function PastEventRegistrationPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <PublicHeader />
-        <main className="mx-auto max-w-3xl px-4 py-24">
+        <main className="mx-auto max-w-3xl px-4 pt-[calc(var(--public-nav-h)+2rem)] pb-24">
           <Skeleton className="h-10 w-2/3 mb-4" />
           <Skeleton className="h-64 w-full" />
         </main>
@@ -170,7 +170,7 @@ export default function PastEventRegistrationPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <PublicHeader />
-        <main className="mx-auto max-w-3xl px-4 py-24 text-center">
+        <main className="mx-auto max-w-3xl px-4 pt-[calc(var(--public-nav-h)+2rem)] pb-24 text-center">
           <h1 className="text-2xl font-bold text-slate-900">{t("title")}</h1>
           <p className="mt-4 text-slate-600">{t("disabled")}</p>
           <Button asChild variant="outline" className="mt-8">
@@ -188,7 +188,7 @@ export default function PastEventRegistrationPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <PublicHeader />
-        <main className="mx-auto max-w-3xl px-4 py-24 text-center">
+        <main className="mx-auto max-w-3xl px-4 pt-[calc(var(--public-nav-h)+2rem)] pb-24 text-center">
           <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
           <h1 className="mt-4 text-2xl font-bold text-slate-900">
             {t("successTitle")}
@@ -208,9 +208,9 @@ export default function PastEventRegistrationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-slate-50 to-white">
+    <div className="min-h-screen bg-slate-50">
       <PublicHeader />
-      <main className="mx-auto max-w-3xl px-4 py-24">
+      <main className="mx-auto max-w-3xl px-4 pt-[calc(var(--public-nav-h)+2rem)] pb-24">
         <Button asChild variant="ghost" className="mb-6 -ml-2">
           <Link href="/">
             <ChevronLeft className="mr-2 h-4 w-4" />
@@ -219,7 +219,7 @@ export default function PastEventRegistrationPage() {
         </Button>
 
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">{t("title")}</h1>
+          <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tabular-nums">{t("title")}</h1>
           <p className="mt-3 text-slate-600">{t("subtitle")}</p>
         </div>
 

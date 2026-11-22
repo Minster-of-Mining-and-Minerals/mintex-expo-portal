@@ -80,7 +80,7 @@ export const AddGroupMembersModal: React.FC<AddGroupMembersModalProps> = ({
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl bg-white max-h-[80vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="text-golden-dark text-xl font-bold">Add Members to Group</DialogTitle>
+          <DialogTitle className="text-primary text-xl font-bold">Add Members to Group</DialogTitle>
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col min-h-0">
@@ -90,7 +90,7 @@ export const AddGroupMembersModal: React.FC<AddGroupMembersModalProps> = ({
 
           <TabsContent value="users" className="flex-1 flex flex-col min-h-0 py-4">
             <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
                 placeholder="Search users..."
                 className="pl-10"
@@ -107,12 +107,12 @@ export const AddGroupMembersModal: React.FC<AddGroupMembersModalProps> = ({
                 filteredUsers.map((user) => (
                   <div
                     key={user.user_id}
-                    className="flex items-center space-x-3 p-3 rounded-lg border hover:bg-gray-50 cursor-pointer"
+                    className="flex items-center space-x-3 p-3 rounded-lg border hover:bg-slate-50 cursor-pointer"
                     onClick={() => handleToggleUser(user.user_id)}
                   >
                     <input
                       type="checkbox"
-                      className="h-4 w-4 rounded border-gray-300 text-golden-dark focus:ring-golden-dark"
+                      className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-ring"
                       checked={selectedUserIds.includes(user.user_id)}
                       readOnly
                     />
@@ -122,14 +122,14 @@ export const AddGroupMembersModal: React.FC<AddGroupMembersModalProps> = ({
                         profileImage={user.profile_image}
                         size="sm"
                       />
-                      <span className="text-xs text-gray-500 truncate mt-0.5 ml-11">
+                      <span className="text-xs text-slate-500 truncate mt-0.5 ml-11">
                         {user.email}
                       </span>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="text-center py-8 text-gray-500">No users found</div>
+                <div className="text-center py-8 text-slate-500">No users found</div>
               )}
             </div>
           </TabsContent>

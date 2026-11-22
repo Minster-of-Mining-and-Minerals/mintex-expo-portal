@@ -84,13 +84,13 @@ export default function EventCardPage() {
         </div>
 
         <div className="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-gray-100">
-          <div className="bg-gradient-to-br from-indigo-600 to-violet-700 p-8 text-white">
+          <div className="p-8 text-white bg-sidebar">
             <div className="flex justify-between items-start mb-6">
               <div className="p-2 bg-white/20 backdrop-blur-md rounded-lg">
                 <Calendar className="h-6 w-6 text-white" />
               </div>
               <div className="text-right">
-                <p className="text-xs text-indigo-100 font-medium uppercase tracking-widest">Attendance Status</p>
+                <p className="text-xs text-indigo-100 font-medium">Attendance Status</p>
                 <p className="text-sm font-bold">{participant.attendance_status}</p>
               </div>
             </div>
@@ -113,7 +113,7 @@ export default function EventCardPage() {
               <div className="flex items-start">
                 <Clock className="h-5 w-5 text-indigo-500 mr-3 mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Date & Time</p>
+                  <p className="text-xs font-medium text-gray-400">Date & Time</p>
                   <p className="text-sm font-bold text-gray-800">
                     {schedule?.start_date ? format(new Date(schedule.start_date), "PPP") : "N/A"}
                   </p>
@@ -125,7 +125,7 @@ export default function EventCardPage() {
               <div className="flex items-start">
                 <Link2 className="h-5 w-5 text-indigo-500 mr-3 mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Session Link</p>
+                  <p className="text-xs font-medium text-gray-400">Session Link</p>
                   {schedule?.session_link ? (
                     <a
                       href={schedule.session_link}
@@ -157,7 +157,7 @@ export default function EventCardPage() {
                   includeMargin={true}
                 />
               </div>
-              <p className="text-xs font-mono text-gray-400 mb-6 uppercase tracking-widest">
+              <p className="text-xs font-mono text-gray-400 mb-6">
                 ID: {participant.attendance_code}
               </p>
 

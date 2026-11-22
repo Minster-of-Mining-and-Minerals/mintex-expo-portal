@@ -45,27 +45,31 @@ const stripLocale = (pathname: string) => {
   return pathname;
 };
 
+/* Navy sidebar; the active item is gold text with a gold indicator on a lighter navy. */
 const MENU_BUTTON_CLASSES =
-  "text-[#D1D5DB] hover:bg-[rgba(212,175,55,0.15)] hover:text-white px-5 py-5 rounded-lg transition-all " +
+  "h-10 px-3 rounded-md text-white transition-colors duration-150 " +
+  "hover:bg-sidebar-accent hover:text-white " +
+  "focus-visible:ring-2 focus-visible:ring-golden-bright " +
   "group-data-[collapsible=icon]:px-2 " +
   "group-data-[collapsible=icon]:justify-center " +
-  "data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#D4AF37] data-[active=true]:to-[#C5A028] " +
-  "data-[active=true]:text-white data-[active=true]:font-bold data-[active=true]:shadow-lg " +
-  "data-[active=true]:border data-[active=true]:border-[rgba(212,175,55,0.4)]";
+  "data-[active=true]:bg-sidebar-accent data-[active=true]:text-golden-bright data-[active=true]:font-semibold " +
+  "data-[active=true]:shadow-[inset_3px_0_0_hsl(var(--golden-bright))]";
 
 const SUB_BUTTON_CLASSES =
-  "text-[#9CA3AF] hover:bg-[rgba(212,175,55,0.15)] hover:text-white rounded-lg transition-all " +
+  "h-9 rounded-md text-white transition-colors duration-150 " +
+  "hover:bg-sidebar-accent hover:text-white " +
+  "focus-visible:ring-2 focus-visible:ring-golden-bright " +
   "group-data-[collapsible=icon]:justify-center " +
-  "data-[active=true]:bg-[rgba(212,175,55,0.25)] " +
-  "data-[active=true]:text-white data-[active=true]:font-bold " +
-  "data-[active=true]:border data-[active=true]:border-[rgba(212,175,55,0.35)]";
+  "data-[active=true]:bg-sidebar-accent data-[active=true]:text-golden-bright data-[active=true]:font-semibold " +
+  "data-[active=true]:shadow-[inset_3px_0_0_hsl(var(--golden-bright))]";
 
 const COLLAPSIBLE_TRIGGER_CLASSES =
-  "text-[#D1D5DB] hover:bg-[rgba(212,175,55,0.15)] hover:text-white px-5 py-5 rounded-lg transition-all " +
+  "h-10 px-3 rounded-md text-white transition-colors duration-150 " +
+  "hover:bg-sidebar-accent hover:text-white " +
+  "focus-visible:ring-2 focus-visible:ring-golden-bright " +
   "group-data-[collapsible=icon]:px-2 " +
   "group-data-[collapsible=icon]:justify-center " +
-  "data-[active=true]:bg-[rgba(212,175,55,0.2)] " +
-  "data-[active=true]:text-white data-[active=true]:font-semibold";
+  "data-[active=true]:bg-transparent data-[active=true]:text-white data-[active=true]:font-semibold";
 
 export function AppSidebar() {
   const { permissions: userPermissions } = usePermissions();
@@ -97,26 +101,30 @@ export function AppSidebar() {
   }));
 
   return (
-    <Sidebar collapsible="icon" variant="floating">
+    <Sidebar collapsible="icon">
       {/* ---------- HEADER ---------- */}
-      <SidebarHeader className="py-8 border-b border-white/10">
+      <SidebarHeader className="py-5 border-b border-sidebar-border group-data-[collapsible=icon]:py-3">
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href={homeHref} className="flex flex-col items-center gap-2">
-              <div className="h-16 w-16 rounded-2xl bg-golden-classic/10 border border-golden-classic/30 flex items-center justify-center shadow-inner">
+            <Link
+              href={homeHref}
+              className="flex flex-col items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            >
+              {/* Logo on a white circle */}
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white p-1.5 group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:p-1">
                 <img
                   src={sidebarLogo}
                   alt={`${getOrgDisplayName(locale)} logo`}
-                  width={52}
-                  height={52}
-                  className="rounded-lg h-auto max-h-12 w-auto object-contain"
+                  width={44}
+                  height={44}
+                  className="h-auto max-h-full w-auto max-w-full rounded-full object-contain"
                 />
               </div>
-              <div className="grid flex-1 text-center gap-0.5 text-sm leading-tight group-data-[collapsible=icon]:opacity-0">
-                <span className="truncate font-bold text-golden-classic">
+              <div className="grid flex-1 gap-0.5 text-center text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                <span className="truncate font-semibold text-white">
                   {sidebarTitle}
                 </span>
-                <span className="truncate text-xs text-white/50">
+                <span className="truncate text-xs text-white/75">
                   {sidebarSubtitle}
                 </span>
               </div>
@@ -126,10 +134,10 @@ export function AppSidebar() {
       </SidebarHeader>
 
       {/* ---------- CONTENT ---------- */}
-      <SidebarContent>
-        <SidebarGroup className="px-5 group-data-[collapsible=icon]:px-0">
+      <SidebarContent className="hide-scrollbar">
+        <SidebarGroup className="px-3 group-data-[collapsible=icon]:px-0">
           <SidebarGroupContent>
-            <SidebarMenu className="gap-2 group-data-[collapsible=icon]:items-center">
+            <SidebarMenu className="gap-1 group-data-[collapsible=icon]:items-center">
               {visibleNav.map((item) => {
                 const hasConfigChildren =
                   item.children && item.children.length > 0;
@@ -150,10 +158,10 @@ export function AppSidebar() {
                           >
                             <Link
                               href={item.url}
-                              className="flex-1 flex items-center gap-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center"
+                              className="flex-1 flex items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center"
                             >
                               <item.icon className="group-data-[collapsible=icon]:size-5 shrink-0" />
-                              <span className="text-base whitespace-nowrap truncate group-data-[collapsible=icon]:hidden">
+                              <span className="text-sm whitespace-nowrap truncate group-data-[collapsible=icon]:hidden">
                                 {item.title}
                               </span>
                             </Link>
@@ -167,7 +175,7 @@ export function AppSidebar() {
 
                         <CollapsibleContent>
                           {hasConfigChildren ? (
-                            <SidebarMenuSub className="pt-1 border-white/10">
+                            <SidebarMenuSub className="pt-1 border-sidebar-border">
                               {item.children?.map((child) => (
                                 <SidebarMenuSubItem key={child.url}>
                                   <SidebarMenuSubButton
@@ -178,7 +186,7 @@ export function AppSidebar() {
                                     }
                                     className={SUB_BUTTON_CLASSES}
                                   >
-                                    <Link href={child.url} className="flex items-center gap-4">
+                                    <Link href={child.url} className="flex items-center gap-3">
                                       <child.icon className="h-4 w-4 shrink-0" />
                                       <span className="whitespace-nowrap truncate">{child.title}</span>
                                     </Link>
@@ -206,10 +214,10 @@ export function AppSidebar() {
                     >
                       <Link
                         href={item.url}
-                        className="flex items-center gap-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center"
+                        className="flex items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center"
                       >
                         <item.icon className="group-data-[collapsible=icon]:size-5 shrink-0" />
-                        <span className="text-base whitespace-nowrap truncate group-data-[collapsible=icon]:hidden">
+                        <span className="text-sm whitespace-nowrap truncate group-data-[collapsible=icon]:hidden">
                           {item.title}
                         </span>
                       </Link>

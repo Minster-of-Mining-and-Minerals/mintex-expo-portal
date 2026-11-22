@@ -100,21 +100,21 @@ export const SCHEDULE_STATUS_STYLES: Record<
   UPCOMING: {
     label: "Upcoming",
     eventClass: "schedule-event-upcoming",
-    dotClass: "bg-golden-500",
+    dotClass: "bg-slate-400",
   },
   ONGOING: {
     label: "Ongoing",
     eventClass: "schedule-event-ongoing",
-    dotClass: "bg-emerald-500",
+    dotClass: "bg-sky-600",
   },
   COMPLETED: {
     label: "Completed",
     eventClass: "schedule-event-completed",
-    dotClass: "bg-slate-400",
+    dotClass: "bg-green-700",
   },
   CANCELLED: {
     label: "Cancelled",
     eventClass: "schedule-event-cancelled",
-    dotClass: "bg-red-500",
+    dotClass: "bg-red-700",
   },
 };

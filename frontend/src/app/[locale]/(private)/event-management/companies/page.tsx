@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { KpiTile } from "@/components/common/KpiTile";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
@@ -169,7 +170,7 @@ export default function AdminCompanyShowcasePage() {
         const item = row.original;
         return (
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-gray-100 border flex items-center justify-center font-bold text-gray-700 overflow-hidden flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-slate-100 border flex items-center justify-center font-bold text-slate-700 overflow-hidden flex-shrink-0">
               {item.logo_url ? (
                 <img src={item.logo_url} alt={item.company_name} className="w-full h-full object-contain" />
               ) : (
@@ -177,8 +178,8 @@ export default function AdminCompanyShowcasePage() {
               )}
             </div>
             <div>
-              <div className="font-bold text-gray-900 leading-snug">{item.company_name}</div>
-              <div className="text-xs text-gray-500">{item.country || "Ethiopia"} · {item.business_category}</div>
+              <div className="font-bold text-slate-900 leading-snug">{item.company_name}</div>
+              <div className="text-xs text-slate-500">{item.country || "Ethiopia"} · {item.business_category}</div>
             </div>
           </div>
         );
@@ -195,13 +196,13 @@ export default function AdminCompanyShowcasePage() {
         }
         return (
           <div className="text-xs space-y-0.5">
-            <div className="font-bold text-gray-900 font-mono flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded bg-gray-100 border text-[#b88f14] font-extrabold">
+            <div className="font-bold text-slate-900 font-mono flex items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded bg-slate-100 border text-golden-deep font-bold">
                 {slot.slot_code}
               </span>
               <span>{slot.slot_name}</span>
             </div>
-            <div className="text-gray-500">{slot.area?.name || "Main Pavilion"}</div>
+            <div className="text-slate-500">{slot.area?.name || "Main Pavilion"}</div>
           </div>
         );
       },
@@ -214,12 +215,12 @@ export default function AdminCompanyShowcasePage() {
         const activitiesCount = row.original.activities?.length || 0;
         return (
           <div className="text-xs flex items-center gap-3">
-            <span className="flex items-center gap-1 text-gray-700 font-medium">
-              <Package className="w-3.5 h-3.5 text-[#b88f14]" />
+            <span className="flex items-center gap-1 text-slate-700 font-medium">
+              <Package className="w-3.5 h-3.5 text-golden-deep" />
               {productsCount} Products
             </span>
-            <span className="flex items-center gap-1 text-gray-700 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-[#b88f14]" />
+            <span className="flex items-center gap-1 text-slate-700 font-medium">
+              <Calendar className="w-3.5 h-3.5 text-golden-deep" />
               {activitiesCount} Activities
             </span>
           </div>
@@ -232,7 +233,7 @@ export default function AdminCompanyShowcasePage() {
       cell: ({ row }) => {
         const status = row.original.publication_status;
         return (
-          <Badge className={status === "APPROVED" ? "bg-emerald-600 text-white" : "bg-amber-600 text-white"}>
+          <Badge variant={status === "APPROVED" ? "success" : "warning"}>
             {status}
           </Badge>
         );
@@ -247,7 +248,7 @@ export default function AdminCompanyShowcasePage() {
           <Button
             size="sm"
             variant="outline"
-            className="h-8 text-xs font-semibold hover:border-[#b88f14] hover:text-[#b88f14]"
+            className="h-8 text-xs font-semibold hover:border-slate-400 hover:text-primary"
             onClick={() => handleOpenDetail(item)}
           >
             <Eye className="w-3.5 h-3.5 mr-1" />
@@ -259,18 +260,18 @@ export default function AdminCompanyShowcasePage() {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       {/* Top Event Selector */}
-      <div className="bg-[#18181b] border border-amber-900/40 rounded-xl p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl border border-border bg-card p-3 sm:p-4 text-slate-900 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="text-xs uppercase tracking-wider text-amber-200/70 font-bold">Company Showcase Management</div>
-          <div className="text-xl font-extrabold text-[#d4af37] mt-0.5">
+          <div className="text-xs font-medium text-slate-500">Company Showcase Management</div>
+          <div className="text-lg font-semibold text-slate-900 mt-0.5">
             {activeEvent?.title || "Select Event Edition"}
           </div>
         </div>
-        <div className="w-72">
+        <div className="w-full sm:w-72">
           <Select value={selectedEventId} onValueChange={setSelectedEventId}>
-            <SelectTrigger className="bg-black/60 border-amber-500/30 text-white">
+            <SelectTrigger className="w-full" aria-label="Event edition">
               <SelectValue placeholder="Choose Event Edition..." />
             </SelectTrigger>
             <SelectContent>
@@ -285,41 +286,11 @@ export default function AdminCompanyShowcasePage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Participating Exhibitors</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">{profiles.length}</div>
-          </div>
-          <Building2 className="w-8 h-8 text-[#b88f14]" />
-        </div>
-        <div className="bg-[#18181b] border border-emerald-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-emerald-200/70">Promoted Products & Tech</div>
-            <div className="text-3xl font-extrabold text-emerald-400 mt-1">
-              {profiles.reduce((acc, p) => acc + (p.products?.length || 0), 0)}
-            </div>
-          </div>
-          <Package className="w-8 h-8 text-emerald-500" />
-        </div>
-        <div className="bg-[#18181b] border border-blue-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-blue-200/70">Scheduled Presentations</div>
-            <div className="text-3xl font-extrabold text-blue-400 mt-1">
-              {profiles.reduce((acc, p) => acc + (p.activities?.length || 0), 0)}
-            </div>
-          </div>
-          <Clock className="w-8 h-8 text-blue-400" />
-        </div>
-        <div className="bg-[#18181b] border border-amber-900/30 rounded-xl p-5 text-white shadow-sm flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-amber-200/70">Live Digital Showcases</div>
-            <div className="text-3xl font-extrabold text-[#d4af37] mt-1">
-              {profiles.filter((p) => p.publication_status === "APPROVED").length}
-            </div>
-          </div>
-          <Sparkles className="w-8 h-8 text-[#b88f14]" />
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiTile label="Participating Exhibitors" value={profiles.length} icon={Building2} />
+        <KpiTile label="Promoted Products & Tech" value={profiles.reduce((acc, p) => acc + (p.products?.length || 0), 0)} icon={Package} tone="success" />
+        <KpiTile label="Scheduled Presentations" value={profiles.reduce((acc, p) => acc + (p.activities?.length || 0), 0)} icon={Clock} tone="info" />
+        <KpiTile label="Live Digital Showcases" value={profiles.filter((p) => p.publication_status === "APPROVED").length} icon={Sparkles} />
       </div>
 
       <TableLayout
@@ -347,7 +318,7 @@ export default function AdminCompanyShowcasePage() {
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-[#b88f14]" />
+              <Building2 className="w-5 h-5 text-golden-deep" />
               {selectedProfile?.company_name} – Exhibition Showcase
             </DialogTitle>
           </DialogHeader>
@@ -363,10 +334,10 @@ export default function AdminCompanyShowcasePage() {
               {/* TAB 1: PROMOTED PRODUCTS */}
               <TabsContent value="products" className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <div className="text-xs text-gray-500">Products and services exhibited by this company:</div>
+                  <div className="text-xs text-slate-500">Products and services exhibited by this company:</div>
                   <Button
                     size="sm"
-                    className="text-xs bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+                    className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
                     onClick={() => setIsAddProductOpen(true)}
                   >
                     <Plus className="w-3.5 h-3.5 mr-1" />
@@ -375,8 +346,8 @@ export default function AdminCompanyShowcasePage() {
                 </div>
 
                 {isAddProductOpen && (
-                  <div className="p-4 border rounded-xl bg-gray-50 space-y-3">
-                    <div className="font-bold text-sm text-gray-900">Add Product to Showcase</div>
+                  <div className="p-4 border rounded-xl bg-slate-50 space-y-3">
+                    <div className="font-bold text-sm text-slate-900">Add Product to Showcase</div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label>Product Name *</Label>
@@ -410,7 +381,7 @@ export default function AdminCompanyShowcasePage() {
                       </Button>
                       <Button
                         size="sm"
-                        className="bg-[#b88f14] text-black font-bold"
+                        className="bg-primary text-primary-foreground font-bold"
                         onClick={handleAddProductSubmit}
                         disabled={isAddingProduct}
                       >
@@ -422,20 +393,20 @@ export default function AdminCompanyShowcasePage() {
 
                 <div className="space-y-2">
                   {(!selectedProfile.products || selectedProfile.products.length === 0) ? (
-                    <div className="p-6 text-center text-xs text-[#9CA3AF] italic border border-dashed border-[rgba(212,175,55,0.25)] rounded-xl">
+                    <div className="p-6 text-center text-xs text-slate-500 italic border border-dashed border-border rounded-xl">
                       No promoted products added yet. Click &quot;Add Product&quot; above.
                     </div>
                   ) : (
                     selectedProfile.products.map((prod) => (
-                      <div key={prod.id} className="p-3 border border-[rgba(212,175,55,0.25)] rounded-xl bg-[#07101E] text-white flex justify-between items-start">
+                      <div key={prod.id} className="p-3 border border-border rounded-xl bg-card text-slate-900 flex justify-between items-start">
                         <div>
-                          <div className="font-bold text-sm text-white">{prod.name}</div>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[rgba(212,175,55,0.15)] text-[#F0D77A] border border-[rgba(212,175,55,0.3)]">
+                          <div className="font-bold text-sm text-slate-900">{prod.name}</div>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-primary border border-border">
                             {prod.category}
                           </span>
-                          <p className="text-xs text-[#9CA3AF] mt-1">{prod.description}</p>
+                          <p className="text-xs text-slate-500 mt-1">{prod.description}</p>
                         </div>
-                        <Badge variant="outline" className="text-emerald-300 border-emerald-500/30 bg-emerald-500/10 text-[10px]">
+                        <Badge variant="outline" className="text-green-800 border-green-200 bg-green-100 text-[10px]">
                           Approved
                         </Badge>
                       </div>
@@ -447,10 +418,10 @@ export default function AdminCompanyShowcasePage() {
               {/* TAB 2: SCHEDULED ACTIVITIES */}
               <TabsContent value="activities" className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <div className="text-xs text-gray-500">Live presentations, demos, and B2B meetings:</div>
+                  <div className="text-xs text-slate-500">Live presentations, demos, and B2B meetings:</div>
                   <Button
                     size="sm"
-                    className="text-xs bg-[#b88f14] hover:bg-[#9a7610] text-black font-bold"
+                    className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
                     onClick={() => {
                       setNewActivity({
                         title: "",
@@ -470,8 +441,8 @@ export default function AdminCompanyShowcasePage() {
                 </div>
 
                 {isAddActivityOpen && (
-                  <div className="p-4 border rounded-xl bg-gray-50 space-y-3">
-                    <div className="font-bold text-sm text-gray-900">Schedule Company Presentation / Demo</div>
+                  <div className="p-4 border rounded-xl bg-slate-50 space-y-3">
+                    <div className="font-bold text-sm text-slate-900">Schedule Company Presentation / Demo</div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label>Activity Title *</Label>
@@ -530,7 +501,7 @@ export default function AdminCompanyShowcasePage() {
                       </Button>
                       <Button
                         size="sm"
-                        className="bg-[#b88f14] text-black font-bold"
+                        className="bg-primary text-primary-foreground font-bold"
                         onClick={handleAddActivitySubmit}
                         disabled={isAddingActivity}
                       >
@@ -542,16 +513,16 @@ export default function AdminCompanyShowcasePage() {
 
                 <div className="space-y-2">
                   {(!selectedProfile.activities || selectedProfile.activities.length === 0) ? (
-                    <div className="p-6 text-center text-xs text-[#9CA3AF] italic border border-dashed border-[rgba(212,175,55,0.25)] rounded-xl">
+                    <div className="p-6 text-center text-xs text-slate-500 italic border border-dashed border-border rounded-xl">
                       No scheduled presentations yet. Click &quot;Schedule Activity&quot; above.
                     </div>
                   ) : (
                     selectedProfile.activities.map((act) => (
-                      <div key={act.id} className="p-3 border border-[rgba(212,175,55,0.25)] rounded-xl bg-[#07101E] text-white flex justify-between items-center">
+                      <div key={act.id} className="p-3 border border-border rounded-xl bg-card text-slate-900 flex justify-between items-center">
                         <div className="space-y-1">
-                          <div className="font-bold text-sm text-white">{act.title}</div>
-                          <div className="text-xs text-[#9CA3AF] flex items-center gap-2">
-                            <span className="flex items-center gap-1 font-semibold text-[#F0D77A]">
+                          <div className="font-bold text-sm text-slate-900">{act.title}</div>
+                          <div className="text-xs text-slate-500 flex items-center gap-2">
+                            <span className="flex items-center gap-1 font-semibold text-primary">
                               <Clock className="w-3 h-3" />
                               {act.start_time} – {act.end_time}
                             </span>
@@ -561,7 +532,7 @@ export default function AdminCompanyShowcasePage() {
                             <span>{act.day?.title || "Event Day"}</span>
                           </div>
                         </div>
-                        <Badge variant="outline" className="border-blue-500/30 text-blue-300 bg-blue-500/10 text-[10px]">
+                        <Badge variant="outline" className="border-sky-200 text-sky-800 bg-sky-100 text-[10px]">
                           Scheduled
                         </Badge>
                       </div>
@@ -572,39 +543,39 @@ export default function AdminCompanyShowcasePage() {
 
               {/* TAB 3: OVERVIEW & BOOTH INFO */}
               <TabsContent value="overview" className="space-y-4">
-                <div className="bg-gray-50 p-4 rounded-xl border space-y-3">
+                <div className="bg-slate-50 p-4 rounded-xl border space-y-3">
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div>
-                      <span className="text-gray-500 block">Company Name:</span>
-                      <span className="font-bold text-gray-900">{selectedProfile.company_name}</span>
+                      <span className="text-slate-500 block">Company Name:</span>
+                      <span className="font-bold text-slate-900">{selectedProfile.company_name}</span>
                     </div>
                     <div>
-                      <span className="text-gray-500 block">Assigned Booth Slot:</span>
-                      <span className="font-bold font-mono text-[#b88f14]">
+                      <span className="text-slate-500 block">Assigned Booth Slot:</span>
+                      <span className="font-bold font-mono text-golden-deep">
                         {selectedProfile.registration?.exhibitionAllocation?.slot?.slot_code || "Not allocated"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-500 block">Business Category:</span>
-                      <span className="font-semibold text-gray-800">{selectedProfile.business_category}</span>
+                      <span className="text-slate-500 block">Business Category:</span>
+                      <span className="font-semibold text-slate-800">{selectedProfile.business_category}</span>
                     </div>
                     <div>
-                      <span className="text-gray-500 block">Country:</span>
-                      <span className="font-semibold text-gray-800">{selectedProfile.country}</span>
+                      <span className="text-slate-500 block">Country:</span>
+                      <span className="font-semibold text-slate-800">{selectedProfile.country}</span>
                     </div>
                     <div>
-                      <span className="text-gray-500 block">Contact Email:</span>
-                      <span className="font-semibold text-gray-800">{selectedProfile.email || "—"}</span>
+                      <span className="text-slate-500 block">Contact Email:</span>
+                      <span className="font-semibold text-slate-800">{selectedProfile.email || "—"}</span>
                     </div>
                     <div>
-                      <span className="text-gray-500 block">Exhibitor QR Token:</span>
-                      <span className="font-mono font-bold text-gray-900">{selectedProfile.qr_code_token || "—"}</span>
+                      <span className="text-slate-500 block">Exhibitor QR Token:</span>
+                      <span className="font-mono font-bold text-slate-900">{selectedProfile.qr_code_token || "—"}</span>
                     </div>
                   </div>
 
                   <div className="pt-2 border-t text-xs">
-                    <span className="text-gray-500 block mb-1">Company Description:</span>
-                    <p className="text-gray-700">{selectedProfile.description || "No description provided."}</p>
+                    <span className="text-slate-500 block mb-1">Company Description:</span>
+                    <p className="text-slate-700">{selectedProfile.description || "No description provided."}</p>
                   </div>
                 </div>
               </TabsContent>

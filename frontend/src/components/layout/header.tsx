@@ -5,6 +5,7 @@ import { NavUser } from "./nav-user";
 import { useAuth } from "@/hooks/use-auth";
 import { getFileUrl } from "@/utils/fileUrl";
 import { NotificationBell } from "./NotificationBell";
+import { HeaderBreadcrumb } from "./HeaderBreadcrumb";
 
 interface HeaderProps {
   /** When false, sidebar is hidden (e.g. profile-only users with no permissions). */
@@ -19,6 +20,10 @@ function buildUserContextLine(user: ReturnType<typeof useAuth>["user"]): string 
   return user?.email?.trim() || "";
 }
 
+/**
+ * Sticky navy header (same colour as the sidebar) with a 3px gold bottom line:
+ * menu button and breadcrumb on the left, bell + user menu on the right.
+ */
 export function Header({ showSidebarTrigger = true }: HeaderProps) {
   const { user, roles } = useAuth();
 
@@ -31,33 +36,19 @@ export function Header({ showSidebarTrigger = true }: HeaderProps) {
     name: displayName,
     email: user?.email || "",
     avatar: user?.profile_image ? getFileUrl(user.profile_image) : undefined,
+    detail: [contextLine, roleLine].filter(Boolean).join(" · ") || undefined,
   };
 
   return (
-    <header className="flex z-30 sticky top-2 h-16 shrink-0 items-center gap-3 px-4 mx-2 mb-0 rounded-xl bg-[#0D1F3C] border border-white/10 shadow-lg shadow-black/30 relative">
-      {/* subtle shimmer */}
-      <div
-        className="pointer-events-none absolute inset-0 rounded-xl opacity-30"
-        style={{
-          backgroundImage:
-            "radial-gradient(ellipse at 10% 0%, hsl(45,100%,50%,0.15) 0, transparent 60%)",
-        }}
-      />
-
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b-[3px] border-golden-bright bg-sidebar px-3 text-white sm:h-16 sm:px-4">
       {showSidebarTrigger && (
-        <SidebarTrigger className="-ml-1 shrink-0 relative text-white/70 hover:text-golden-classic hover:bg-white/10" />
+        <SidebarTrigger
+          aria-label="Toggle menu"
+          className="-ml-1 shrink-0 text-white hover:bg-white/10 hover:text-white"
+        />
       )}
-      <div className="min-w-0 flex-1 relative">
-        <h1 className="text-sm sm:text-base font-semibold text-white/90 truncate tracking-wide">
-          {displayName}
-        </h1>
-        {(contextLine || roleLine) && (
-          <p className="text-xs text-white/50 truncate">
-            {[contextLine, roleLine].filter(Boolean).join(" · ")}
-          </p>
-        )}
-      </div>
-      <div className="ml-auto flex shrink-0 items-center gap-2 relative">
+      <HeaderBreadcrumb />
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <NotificationBell />
         <NavUser user={userData} />
       </div>

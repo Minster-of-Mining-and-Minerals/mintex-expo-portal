@@ -72,7 +72,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
 
           <div className="grid gap-3 rounded-lg border bg-muted/30 p-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Start
               </p>
               <p className="font-medium">
@@ -80,7 +80,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 End
               </p>
               <p className="font-medium">
@@ -88,7 +88,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Session link
               </p>
               {schedule.session_link ? (
@@ -96,7 +96,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
                   href={schedule.session_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-golden-600 hover:underline break-all"
+                  className="inline-flex items-center gap-1 text-primary hover:underline break-all"
                 >
                   {schedule.session_link}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />

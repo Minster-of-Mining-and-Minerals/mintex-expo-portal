@@ -153,7 +153,7 @@ export default function NotificationSettingsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
         <p className="text-muted-foreground mt-1 text-sm">
@@ -296,8 +296,8 @@ export default function NotificationSettingsPage() {
               </Button>
 
               {smsTestResult ? (
-                <div className="rounded-md border border-green-200 bg-green-50 p-3 text-sm dark:border-green-900 dark:bg-green-950/30">
-                  <p className="font-medium text-green-800 dark:text-green-200">
+                <div className="rounded-md border border-green-200 bg-green-50 p-3 text-sm">
+                  <p className="font-medium text-green-800">
                     Request status: sent
                   </p>
                   {smsTestResult.provider ? (
@@ -342,43 +342,43 @@ export default function NotificationSettingsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b text-left">
-                      <th className="py-2 pr-4">Time</th>
-                      <th className="py-2 pr-4">Channel</th>
-                      <th className="py-2 pr-4">Recipient</th>
-                      <th className="py-2 pr-4">Provider ID</th>
-                      <th className="py-2 pr-4">Retries</th>
-                      <th className="py-2 pr-4">Status</th>
-                      <th className="py-2 pr-4">Error</th>
+                    <tr className="bg-sidebar text-left text-white text-[13px] font-semibold">
+                      <th className="px-3 py-2.5">Time</th>
+                      <th className="px-3 py-2.5">Channel</th>
+                      <th className="px-3 py-2.5">Recipient</th>
+                      <th className="px-3 py-2.5">Provider ID</th>
+                      <th className="px-3 py-2.5">Retries</th>
+                      <th className="px-3 py-2.5">Status</th>
+                      <th className="px-3 py-2.5">Error</th>
                     </tr>
                   </thead>
                   <tbody>
                     {logsData.data.map((log) => (
-                      <tr key={log.log_id} className="border-b">
-                        <td className="py-2 pr-4 whitespace-nowrap">
+                      <tr key={log.log_id} className="border-b border-border bg-card even:bg-slate-50 hover:bg-slate-100 transition-colors">
+                        <td className="px-3 py-2 whitespace-nowrap">
                           {new Date(log.created_at).toLocaleString()}
                         </td>
-                        <td className="py-2 pr-4">{log.channel}</td>
-                        <td className="py-2 pr-4 max-w-[180px] truncate">
+                        <td className="px-3 py-2">{log.channel}</td>
+                        <td className="px-3 py-2 max-w-[180px] truncate">
                           {log.recipient}
                         </td>
-                        <td className="py-2 pr-4 max-w-[120px] truncate font-mono text-xs">
+                        <td className="px-3 py-2 max-w-[120px] truncate font-mono text-xs">
                           {log.provider_message_id || "—"}
                         </td>
-                        <td className="py-2 pr-4 text-center">
+                        <td className="px-3 py-2 text-center">
                           {log.retry_count ?? 0}
                         </td>
-                        <td className="py-2 pr-4">
+                        <td className="px-3 py-2">
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                            ["SENT", "SUBMITTED"].includes(log.status) ? "text-green-600 bg-green-100 dark:bg-green-900/30" :
-                            ["FAILED", "REJECTED"].includes(log.status) ? "text-red-600 bg-red-100 dark:bg-red-900/30" :
-                            ["SUBMITTING", "PENDING", "RETRYING"].includes(log.status) ? "text-yellow-600 bg-yellow-100 dark:bg-yellow-900/30" :
-                            "text-gray-600 bg-gray-100 dark:bg-gray-800"
+                            ["SENT", "SUBMITTED"].includes(log.status) ? "text-green-600 bg-green-100" :
+                            ["FAILED", "REJECTED"].includes(log.status) ? "text-red-600 bg-red-100" :
+                            ["SUBMITTING", "PENDING", "RETRYING"].includes(log.status) ? "text-yellow-600 bg-yellow-100" :
+                            "text-slate-600 bg-slate-100"
                           }`}>
                             {log.status}
                           </span>
                         </td>
-                        <td className="py-2 pr-4 max-w-[200px] truncate text-destructive">
+                        <td className="px-3 py-2 max-w-[200px] truncate text-destructive">
                           {log.error || "—"}
                         </td>
                       </tr>

@@ -22,24 +22,24 @@ const DetailHeader = ({
     <div className={className}>
       {/* Breadcrumb Section */}
       {breadcrumbs.length > 0 && (
-        <nav className="flex items-center gap-2 text-sm text-[#9CA3AF] mb-2">
+        <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
           {breadcrumbs.map((crumb, idx) => (
-            <div key={idx} className="flex items-center gap-2">
+            <div key={idx} className="flex min-w-0 items-center gap-1.5">
               {crumb.link ? (
                 <Link
                   href={crumb.link}
-                  className="text-[#D1D5DB] hover:text-[#F0D77A] transition-colors"
+                  className="truncate transition-colors hover:text-primary hover:underline"
                 >
                   {crumb.title}
                 </Link>
               ) : (
-                <span className="font-semibold text-white">
+                <span className="truncate font-medium text-slate-900" aria-current="page">
                   {crumb.title}
                 </span>
               )}
 
               {idx < breadcrumbs.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-[#9CA3AF]" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
               )}
             </div>
           ))}

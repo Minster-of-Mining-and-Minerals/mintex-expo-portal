@@ -131,15 +131,15 @@ export default function AttendancePage() {
   const getCategoryColor = (cat: string) => {
     switch (cat) {
       case "VIP":
-        return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        return "bg-amber-100 text-amber-900 border-amber-200";
       case "SPONSOR":
-        return "bg-purple-500/20 text-purple-300 border-purple-500/40";
+        return "bg-violet-100 text-violet-800 border-violet-200";
       case "EXHIBITOR":
-        return "bg-blue-500/20 text-blue-300 border-blue-500/40";
+        return "bg-sky-100 text-sky-800 border-sky-200";
       case "SPEAKER":
-        return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+        return "bg-green-100 text-green-800 border-green-200";
       default:
-        return "bg-gray-500/20 text-gray-300 border-gray-500/40";
+        return "bg-slate-500/20 text-slate-600 border-slate-500/40";
     }
   };
 
@@ -148,7 +148,7 @@ export default function AttendancePage() {
       header: "Badge Reference",
       accessorKey: "badge_reference",
       cell: ({ row }: any) => (
-        <span className="font-mono text-golden-classic font-semibold text-xs">
+        <span className="font-mono text-primary font-semibold text-xs">
           {row.original.badge_reference}
         </span>
       ),
@@ -158,15 +158,15 @@ export default function AttendancePage() {
       accessorKey: "registration.applicant_name",
       cell: ({ row }: any) => (
         <div>
-          <div className="font-medium text-gray-900 dark:text-white">
+          <div className="font-medium text-slate-900">
             {row.original.registration?.applicant_name || "Guest Attendee"}
           </div>
           {row.original.registration?.applicant_company && (
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-slate-500">
               {row.original.registration?.applicant_company}
             </div>
           )}
-          <div className="text-xs text-gray-400">
+          <div className="text-xs text-slate-500">
             {row.original.registration?.applicant_email}
           </div>
         </div>
@@ -197,8 +197,8 @@ export default function AttendancePage() {
         <Badge
           className={
             row.original.status === "ACTIVE"
-              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
-              : "bg-red-500/20 text-red-400 border border-red-500/40"
+              ? "bg-green-100 text-green-800 border border-green-200"
+              : "bg-red-100 text-red-700 border border-red-200"
           }
         >
           {row.original.status}
@@ -212,7 +212,7 @@ export default function AttendancePage() {
         <Button
           size="sm"
           variant="outline"
-          className="border-golden-classic/40 text-golden-classic hover:bg-golden-classic/10 h-7 text-xs"
+          className="border-input text-primary hover:bg-slate-50 h-7 text-xs"
           onClick={() => setSelectedPass(row.original)}
         >
           <QrCode className="w-3.5 h-3.5 mr-1" />
@@ -227,7 +227,7 @@ export default function AttendancePage() {
       header: "Timestamp",
       accessorKey: "check_in_time",
       cell: ({ row }: any) => (
-        <span className="text-xs font-mono text-gray-600 dark:text-gray-300">
+        <span className="text-xs font-mono text-slate-600">
           {new Date(row.original.check_in_time).toLocaleString()}
         </span>
       ),
@@ -236,8 +236,8 @@ export default function AttendancePage() {
       header: "Entrance / Gate",
       accessorKey: "entrance_name",
       cell: ({ row }: any) => (
-        <div className="flex items-center gap-1.5 font-medium text-xs text-gray-900 dark:text-white">
-          <MapPin className="w-3.5 h-3.5 text-golden-classic" />
+        <div className="flex items-center gap-1.5 font-medium text-xs text-slate-900">
+          <MapPin className="w-3.5 h-3.5 text-primary" />
           {row.original.entrance_name}
         </div>
       ),
@@ -249,8 +249,8 @@ export default function AttendancePage() {
         <span
           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${
             row.original.check_in_type === "CHECK_IN"
-              ? "bg-emerald-500/20 text-emerald-300"
-              : "bg-amber-500/20 text-amber-300"
+              ? "bg-green-100 text-green-800"
+              : "bg-amber-100 text-amber-900"
           }`}
         >
           {row.original.check_in_type === "CHECK_IN" ? <LogIn className="w-3 h-3" /> : <LogOut className="w-3 h-3" />}
@@ -271,7 +271,7 @@ export default function AttendancePage() {
       header: "Attendee",
       id: "attendee",
       cell: ({ row }: any) => (
-        <span className="text-xs font-medium text-gray-900 dark:text-white">
+        <span className="text-xs font-medium text-slate-900">
           {row.original.pass?.registration?.applicant_name ||
             row.original.pass?.badge_reference ||
             "Authorized Attendee"}
@@ -283,33 +283,33 @@ export default function AttendancePage() {
   return (
     <div className="w-full min-h-screen pb-12 space-y-6">
       {/* Top Banner */}
-      <div className="bg-neutral-900 border-b border-golden-classic/20 px-6 py-6 shadow-md">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-card border-b border-border px-6 py-6 shadow-md">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-golden-classic/10 border border-golden-classic/30 rounded-xl text-golden-classic">
+            <div className="p-3 bg-slate-100 border border-input rounded-xl text-primary">
               <QrCode className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
                 Attendee Check-In & Gate Management
-                <Badge className="bg-golden-classic/20 text-golden-classic border border-golden-classic/40">
+                <Badge className="bg-slate-100 text-primary border border-input">
                   {activeEvent?.edition || "2026"}
                 </Badge>
               </h1>
-              <p className="text-xs text-neutral-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Scan attendee QR tokens, issue digital event badges, and audit gate entrance traffic in real time.
               </p>
             </div>
           </div>
 
           {/* Tab Selector */}
-          <div className="flex items-center bg-neutral-800 p-1 rounded-lg border border-neutral-700">
+          <div className="flex items-center bg-card p-1 rounded-lg border border-input">
             <button
               onClick={() => setActiveTab("scan")}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                 activeTab === "scan"
-                  ? "bg-golden-classic text-black font-semibold shadow"
-                  : "text-neutral-300 hover:text-white"
+                  ? "bg-primary text-primary-foreground font-semibold shadow"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <QrCode className="w-3.5 h-3.5 inline mr-1" />
@@ -319,8 +319,8 @@ export default function AttendancePage() {
               onClick={() => setActiveTab("passes")}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                 activeTab === "passes"
-                  ? "bg-golden-classic text-black font-semibold shadow"
-                  : "text-neutral-300 hover:text-white"
+                  ? "bg-primary text-primary-foreground font-semibold shadow"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <UsersRound className="w-3.5 h-3.5 inline mr-1" />
@@ -330,8 +330,8 @@ export default function AttendancePage() {
               onClick={() => setActiveTab("analytics")}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                 activeTab === "analytics"
-                  ? "bg-golden-classic text-black font-semibold shadow"
-                  : "text-neutral-300 hover:text-white"
+                  ? "bg-primary text-primary-foreground font-semibold shadow"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <TrendingUp className="w-3.5 h-3.5 inline mr-1" />
@@ -341,8 +341,8 @@ export default function AttendancePage() {
               onClick={() => setActiveTab("logs")}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                 activeTab === "logs"
-                  ? "bg-golden-classic text-black font-semibold shadow"
-                  : "text-neutral-300 hover:text-white"
+                  ? "bg-primary text-primary-foreground font-semibold shadow"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <Calendar className="w-3.5 h-3.5 inline mr-1" />
@@ -352,24 +352,24 @@ export default function AttendancePage() {
         </div>
       </div>
 
-      <div className="px-6 space-y-6">
+      <div className="space-y-4">
         {/* TAB 1: LIVE SCANNER */}
         {activeTab === "scan" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Scanning Terminal */}
-            <div className="lg:col-span-7 bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-6">
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
+            <div className="lg:col-span-7 bg-card border border-border rounded-xl p-3 sm:p-4 space-y-6">
+              <div className="flex items-center justify-between border-b border-border pb-4">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span className="text-sm font-semibold text-white">Live Gate Scanning Terminal</span>
+                  <span className="text-sm font-semibold text-slate-900">Live Gate Scanning Terminal</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-neutral-400">Mode:</span>
-                  <div className="inline-flex rounded-lg border border-neutral-700 bg-neutral-800 p-0.5">
+                  <span className="text-xs text-slate-500">Mode:</span>
+                  <div className="inline-flex rounded-lg border border-input bg-card p-0.5">
                     <button
                       onClick={() => setCheckInType("CHECK_IN")}
                       className={`px-2.5 py-1 rounded text-xs font-medium transition ${
-                        checkInType === "CHECK_IN" ? "bg-emerald-500 text-white font-bold" : "text-neutral-400"
+                        checkInType === "CHECK_IN" ? "bg-emerald-500 text-slate-900 font-bold" : "text-slate-500"
                       }`}
                     >
                       Check-In
@@ -377,7 +377,7 @@ export default function AttendancePage() {
                     <button
                       onClick={() => setCheckInType("CHECK_OUT")}
                       className={`px-2.5 py-1 rounded text-xs font-medium transition ${
-                        checkInType === "CHECK_OUT" ? "bg-amber-500 text-white font-bold" : "text-neutral-400"
+                        checkInType === "CHECK_OUT" ? "bg-amber-500 text-slate-900 font-bold" : "text-slate-500"
                       }`}
                     >
                       Check-Out
@@ -388,13 +388,13 @@ export default function AttendancePage() {
 
               {/* Entrance Gate Selector */}
               <div>
-                <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
                   Assigned Gate / Entrance Station
                 </label>
                 <select
                   value={entranceName}
                   onChange={(e) => setEntranceName(e.target.value)}
-                  className="w-full bg-neutral-800 border border-neutral-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-golden-classic"
+                  className="w-full bg-card border border-input text-slate-900 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ring"
                 >
                   <option value="Main Concourse Gate">Gate 1 - Main Concourse Gate</option>
                   <option value="VIP & Protocol Entrance">Gate 2 - VIP & Protocol Entrance</option>
@@ -407,7 +407,7 @@ export default function AttendancePage() {
               {/* Scan / Reference Lookup Input */}
               <form onSubmit={handleScanSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
                     Scan Attendee QR Token or Enter Reference Number
                   </label>
                   <div className="relative">
@@ -416,13 +416,13 @@ export default function AttendancePage() {
                       value={scanInput}
                       onChange={(e) => setScanInput(e.target.value)}
                       placeholder="e.g. MNTX-9FA7E... or PASS-2026-104928 or REG reference..."
-                      className="bg-neutral-950 border-golden-classic/40 text-golden-classic placeholder:text-neutral-600 font-mono text-sm pl-10 pr-24 h-12"
+                      className="bg-slate-50 border-input text-primary placeholder:text-neutral-600 font-mono text-sm pl-10 pr-24 h-12"
                     />
-                    <QrCode className="w-5 h-5 text-golden-classic/60 absolute left-3 top-3.5" />
+                    <QrCode className="w-5 h-5 text-slate-500 absolute left-3 top-3.5" />
                     <Button
                       type="submit"
                       disabled={isScanning || !scanInput.trim()}
-                      className="absolute right-1.5 top-1.5 h-9 bg-golden-classic text-black hover:bg-golden-hover font-semibold text-xs px-4"
+                      className="absolute right-1.5 top-1.5 h-9 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-xs px-4"
                     >
                       {isScanning ? "Processing..." : "Process Scan"}
                     </Button>
@@ -438,37 +438,37 @@ export default function AttendancePage() {
                 <div
                   className={`p-4 rounded-xl border transition-all ${
                     scanResult.status === "success"
-                      ? "bg-emerald-950/40 border-emerald-500/50 text-emerald-200"
+                      ? "bg-green-50 border-green-200 text-green-800"
                       : scanResult.status === "duplicate"
-                      ? "bg-amber-950/40 border-amber-500/50 text-amber-200"
-                      : "bg-red-950/40 border-red-500/50 text-red-200"
+                      ? "bg-amber-50 border-amber-200 text-amber-900"
+                      : "bg-red-950/40 border-red-200 text-red-200"
                   }`}
                 >
                   <div className="flex items-start gap-3">
                     {scanResult.status === "success" && (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-green-800 mt-0.5 shrink-0" />
                     )}
                     {scanResult.status === "duplicate" && (
-                      <AlertTriangle className="w-5 h-5 text-amber-400 mt-0.5 shrink-0" />
+                      <AlertTriangle className="w-5 h-5 text-amber-900 mt-0.5 shrink-0" />
                     )}
                     {scanResult.status === "error" && (
-                      <ShieldAlert className="w-5 h-5 text-red-400 mt-0.5 shrink-0" />
+                      <ShieldAlert className="w-5 h-5 text-red-700 mt-0.5 shrink-0" />
                     )}
                     <div className="flex-1">
                       <div className="font-semibold text-sm">{scanResult.message}</div>
                       {scanResult.data && (
-                        <div className="mt-2 text-xs text-neutral-300 space-y-1">
+                        <div className="mt-2 text-xs text-slate-600 space-y-1">
                           <div>
-                            <strong className="text-white">Attendee:</strong>{" "}
+                            <strong className="text-slate-900">Attendee:</strong>{" "}
                             {scanResult.data.registration?.applicant_name || "Guest"}
                           </div>
                           <div>
-                            <strong className="text-white">Badge Ref:</strong>{" "}
+                            <strong className="text-slate-900">Badge Ref:</strong>{" "}
                             {scanResult.data.badge_reference}
                           </div>
                           <div>
-                            <strong className="text-white">Category:</strong>{" "}
-                            <span className="font-semibold text-golden-classic">
+                            <strong className="text-slate-900">Category:</strong>{" "}
+                            <span className="font-semibold text-primary">
                               {scanResult.data.participant_category}
                             </span>
                           </div>
@@ -482,53 +482,53 @@ export default function AttendancePage() {
 
             {/* Right Mini KPIs */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-golden-classic" />
+              <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-4">
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-primary" />
                   Real-Time Attendance Overview
                 </h3>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800">
-                    <span className="text-[11px] text-neutral-400 uppercase font-medium">Checked In</span>
-                    <div className="text-2xl font-bold text-emerald-400 mt-1">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-border">
+                    <span className="text-[11px] text-slate-500 uppercase font-medium">Checked In</span>
+                    <div className="text-2xl font-bold text-green-800 mt-1">
                       {stats?.uniqueAttendeesCheckedIn || 0}
                     </div>
                     <span className="text-[10px] text-neutral-500">Unique attendees</span>
                   </div>
 
-                  <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800">
-                    <span className="text-[11px] text-neutral-400 uppercase font-medium">Check-In Rate</span>
-                    <div className="text-2xl font-bold text-golden-classic mt-1">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-border">
+                    <span className="text-[11px] text-slate-500 uppercase font-medium">Check-In Rate</span>
+                    <div className="text-2xl font-bold text-primary mt-1">
                       {stats?.checkInRate || 0}%
                     </div>
                     <span className="text-[10px] text-neutral-500">Of approved passes</span>
                   </div>
 
-                  <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800">
-                    <span className="text-[11px] text-neutral-400 uppercase font-medium">Passes Issued</span>
-                    <div className="text-2xl font-bold text-white mt-1">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-border">
+                    <span className="text-[11px] text-slate-500 uppercase font-medium">Passes Issued</span>
+                    <div className="text-2xl font-bold text-slate-900 mt-1">
                       {stats?.totalPassesIssued || 0}
                     </div>
                     <span className="text-[10px] text-neutral-500">Digital badges</span>
                   </div>
 
-                  <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800">
-                    <span className="text-[11px] text-neutral-400 uppercase font-medium">Total Scans</span>
-                    <div className="text-2xl font-bold text-purple-400 mt-1">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-border">
+                    <span className="text-[11px] text-slate-500 uppercase font-medium">Total Scans</span>
+                    <div className="text-2xl font-bold text-violet-800 mt-1">
                       {stats?.totalCheckInScans || 0}
                     </div>
                     <span className="text-[10px] text-neutral-500">Across all gates</span>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-neutral-800">
-                  <span className="text-xs font-semibold text-neutral-300 block mb-2">Gate Traffic Distribution</span>
+                <div className="pt-2 border-t border-border">
+                  <span className="text-xs font-semibold text-slate-600 block mb-2">Gate Traffic Distribution</span>
                   <div className="space-y-1.5">
                     {(stats?.byEntrance || []).map((ent: any) => (
-                      <div key={ent.entrance} className="flex items-center justify-between text-xs py-1 px-2.5 rounded bg-neutral-950 border border-neutral-800">
-                        <span className="text-neutral-300">{ent.entrance}</span>
-                        <span className="font-mono text-golden-classic font-bold">{ent.count} scans</span>
+                      <div key={ent.entrance} className="flex items-center justify-between text-xs py-1 px-2.5 rounded bg-slate-50 border border-border">
+                        <span className="text-slate-600">{ent.entrance}</span>
+                        <span className="font-mono text-primary font-bold">{ent.count} scans</span>
                       </div>
                     ))}
                   </div>
@@ -540,13 +540,13 @@ export default function AttendancePage() {
 
         {/* TAB 2: DIGITAL PASSES DIRECTORY */}
         {activeTab === "passes" && (
-          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl p-6 shadow-xl space-y-4 text-white">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-4 text-slate-900">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-slate-900">
                   Issued Digital Event Passes
                 </h3>
-                <p className="text-xs text-[#9CA3AF]">
+                <p className="text-xs text-slate-500">
                   Manage digital badges with unique encrypted QR codes for all approved visitors, exhibitors, and sponsors.
                 </p>
               </div>
@@ -559,12 +559,12 @@ export default function AttendancePage() {
                     onChange={(e) => setSearchPassQuery(e.target.value)}
                     className="text-xs h-9 pl-8"
                   />
-                  <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
                 </div>
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-md px-3 py-1.5 text-xs text-gray-900 dark:text-white"
+                  className="bg-neutral-100 border border-neutral-300 rounded-md px-3 py-1.5 text-xs text-slate-900"
                 >
                   <option value="">All Categories</option>
                   <option value="VISITOR">Visitor</option>
@@ -590,36 +590,36 @@ export default function AttendancePage() {
         {/* TAB 3: ATTENDANCE ANALYTICS */}
         {activeTab === "analytics" && (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="bg-neutral-900 border border-neutral-800 p-5 rounded-xl">
-                <span className="text-xs text-neutral-400 uppercase font-semibold">Total Approved Attendees</span>
-                <div className="text-3xl font-bold text-white mt-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
+                <span className="text-xs text-slate-500 font-medium">Total Approved Attendees</span>
+                <div className="text-2xl sm:text-[28px] font-bold text-slate-900 mt-2 tabular-nums">
                   {stats?.totalApprovedRegistrations || 0}
                 </div>
               </div>
-              <div className="bg-neutral-900 border border-neutral-800 p-5 rounded-xl">
-                <span className="text-xs text-neutral-400 uppercase font-semibold">Unique Checked In</span>
-                <div className="text-3xl font-bold text-emerald-400 mt-2">
+              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
+                <span className="text-xs text-slate-500 font-medium">Unique Checked In</span>
+                <div className="text-2xl sm:text-[28px] font-bold text-green-800 mt-2 tabular-nums">
                   {stats?.uniqueAttendeesCheckedIn || 0}
                 </div>
               </div>
-              <div className="bg-neutral-900 border border-neutral-800 p-5 rounded-xl">
-                <span className="text-xs text-neutral-400 uppercase font-semibold">Remaining Expected</span>
-                <div className="text-3xl font-bold text-amber-400 mt-2">
+              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
+                <span className="text-xs text-slate-500 font-medium">Remaining Expected</span>
+                <div className="text-2xl sm:text-[28px] font-bold text-amber-900 mt-2 tabular-nums">
                   {stats?.remainingAttendees || 0}
                 </div>
               </div>
-              <div className="bg-neutral-900 border border-neutral-800 p-5 rounded-xl">
-                <span className="text-xs text-neutral-400 uppercase font-semibold">Overall Gate Turnover Rate</span>
-                <div className="text-3xl font-bold text-golden-classic mt-2">
+              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
+                <span className="text-xs text-slate-500 font-medium">Overall Gate Turnover Rate</span>
+                <div className="text-2xl sm:text-[28px] font-bold text-primary mt-2 tabular-nums">
                   {stats?.checkInRate || 0}%
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-md space-y-4">
-                <h4 className="text-sm font-semibold text-white">Attendance Breakdown by Participant Category</h4>
+              <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-4">
+                <h4 className="text-sm font-semibold text-slate-900">Attendance Breakdown by Participant Category</h4>
                 <div className="space-y-3">
                   {(stats?.byCategory || []).map((cat: any) => {
                     const total = stats?.totalPassesIssued || 1;
@@ -627,12 +627,12 @@ export default function AttendancePage() {
                     return (
                       <div key={cat.category} className="space-y-1">
                         <div className="flex justify-between text-xs">
-                          <span className="font-medium text-neutral-300">{cat.category}</span>
-                          <span className="font-mono text-golden-classic font-bold">{cat.count} ({pct}%)</span>
+                          <span className="font-medium text-slate-600">{cat.category}</span>
+                          <span className="font-mono text-primary font-bold">{cat.count} ({pct}%)</span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-neutral-800 overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-card overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-golden-classic to-amber-500 rounded-full"
+                            className="h-full rounded-full bg-primary"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -642,16 +642,16 @@ export default function AttendancePage() {
                 </div>
               </div>
 
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-md space-y-4">
-                <h4 className="text-sm font-semibold text-white">Gate Traffic Volume by Entrance</h4>
+              <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-4">
+                <h4 className="text-sm font-semibold text-slate-900">Gate Traffic Volume by Entrance</h4>
                 <div className="space-y-3">
                   {(stats?.byEntrance || []).map((ent: any) => (
-                    <div key={ent.entrance} className="flex items-center justify-between p-3 rounded-xl bg-neutral-950 border border-neutral-800">
+                    <div key={ent.entrance} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-border">
                       <div className="flex items-center gap-2.5">
-                        <MapPin className="w-4 h-4 text-golden-classic" />
-                        <span className="text-sm font-medium text-white">{ent.entrance}</span>
+                        <MapPin className="w-4 h-4 text-primary" />
+                        <span className="text-sm font-medium text-slate-900">{ent.entrance}</span>
                       </div>
-                      <Badge className="bg-golden-classic/20 text-golden-classic font-mono">
+                      <Badge className="bg-slate-100 text-primary font-mono">
                         {ent.count} scans
                       </Badge>
                     </div>
@@ -664,12 +664,12 @@ export default function AttendancePage() {
 
         {/* TAB 4: AUDIT LOGS */}
         {activeTab === "logs" && (
-          <div className="bg-[#0D1829] border border-[rgba(212,175,55,0.25)] rounded-2xl p-6 shadow-xl space-y-4 text-white">
+          <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-4 text-slate-900">
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-slate-900">
                 Live Gate Check-in & Check-out Audit Logs
               </h3>
-              <p className="text-xs text-[#9CA3AF]">
+              <p className="text-xs text-slate-500">
                 Detailed chronological log of gate scans, verification timestamps, and gate entrance positions.
               </p>
             </div>
@@ -688,24 +688,24 @@ export default function AttendancePage() {
 
       {/* DIGITAL PASS PREVIEW MODAL */}
       {selectedPass && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-neutral-900 border border-golden-classic/40 rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl relative text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="bg-card border border-input rounded-xl max-w-sm w-full overflow-hidden relative text-slate-900">
             {/* Top Badge Header */}
-            <div className="bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950 p-6 text-center border-b border-golden-classic/20 relative">
+            <div className="p-6 text-center border-b border-border relative bg-slate-50">
               <span className={`inline-block px-3 py-0.5 rounded-full text-xs font-bold border mb-2 ${getCategoryColor(selectedPass.participant_category)}`}>
                 {selectedPass.participant_category} PASS
               </span>
-              <h3 className="text-lg font-black tracking-tight text-golden-classic">
+              <h3 className="text-lg font-bold tracking-tight text-primary tabular-nums">
                 {selectedPass.event?.title || "MINTEX EXPO 2026"}
               </h3>
-              <p className="text-[11px] text-neutral-400 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 {selectedPass.event?.venue || "Millennium Hall, Addis Ababa"}
               </p>
             </div>
 
             {/* QR Code Centerpiece */}
             <div className="p-6 flex flex-col items-center text-center space-y-4">
-              <div className="p-4 bg-white rounded-2xl shadow-inner inline-block">
+              <div className="p-4 bg-white rounded-xl shadow-inner inline-block">
                 <QRCodeSVG
                   value={selectedPass.qr_token}
                   size={180}
@@ -715,27 +715,27 @@ export default function AttendancePage() {
               </div>
 
               <div>
-                <h4 className="text-xl font-bold text-white">
+                <h4 className="text-xl font-bold text-slate-900">
                   {selectedPass.registration?.applicant_name || "Authorized Attendee"}
                 </h4>
                 {selectedPass.registration?.applicant_company && (
-                  <p className="text-xs font-semibold text-golden-classic mt-0.5">
+                  <p className="text-xs font-semibold text-primary mt-0.5">
                     {selectedPass.registration.applicant_company}
                   </p>
                 )}
-                <p className="text-xs text-neutral-400 font-mono mt-2">
+                <p className="text-xs text-slate-500 font-mono mt-2">
                   {selectedPass.badge_reference}
                 </p>
               </div>
 
-              <div className="w-full bg-neutral-950 p-3 rounded-xl border border-neutral-800 text-left text-xs space-y-1">
+              <div className="w-full bg-slate-50 p-3 rounded-xl border border-border text-left text-xs space-y-1">
                 <div className="flex justify-between">
                   <span className="text-neutral-500">Access:</span>
-                  <span className="font-semibold text-white">{selectedPass.access_level}</span>
+                  <span className="font-semibold text-slate-900">{selectedPass.access_level}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-500">Dates:</span>
-                  <span className="text-neutral-300">
+                  <span className="text-slate-600">
                     {selectedPass.event?.start_date} – {selectedPass.event?.end_date}
                   </span>
                 </div>
@@ -743,18 +743,18 @@ export default function AttendancePage() {
             </div>
 
             {/* Actions Footer */}
-            <div className="p-4 bg-neutral-950 border-t border-neutral-800 flex items-center justify-between">
+            <div className="p-4 bg-slate-50 border-t border-border flex items-center justify-between">
               <Button
                 variant="outline"
                 size="sm"
-                className="text-xs border-neutral-700"
+                className="text-xs border-input"
                 onClick={() => setSelectedPass(null)}
               >
                 Close
               </Button>
               <Button
                 size="sm"
-                className="bg-golden-classic text-black hover:bg-golden-hover text-xs font-semibold"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
                 onClick={() => window.print()}
               >
                 <Printer className="w-3.5 h-3.5 mr-1" />

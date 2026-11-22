@@ -8,7 +8,7 @@ export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
 
   return (
-    <div className="mx-auto py-6">
+    <div className="w-full">
       <EventDetail id={id} />
     </div>
   );
