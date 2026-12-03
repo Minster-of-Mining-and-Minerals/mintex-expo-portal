@@ -14,6 +14,7 @@ Shared helpers: `utils/seedHelpers.js` (used by archived demo seeders only).
 | 09 | `seed-default-issue-reporting-guidelines` | Default raise-complaint checklist |
 | 11 | `seed-system-branding-defaults` | Landing page branding copy |
 | 13 | `seed-mobile-apk-roles` | Static mobile APK roles: `admin`, `event_manager`, `agent` |
+| 20261203000001 | `seed-home-hero-slides` | Default home page hero slideshow (5 slides, 3 shown). Media in `seeders/assets/home-hero/`, copied to `uploads/attachments/`. Runs only while `home_hero_slides` is empty |
 
 Demo / sample data seeders (events, dashboard analytics, structure staff, department users, demo issues) are **archived** under `seeders/_archive/` and are not run by `npm run seed`.
 

@@ -1,6 +1,7 @@
 "use strict";
 
-const { safeCreateTable, tableExists } = require("../../../../utils/migrationHelpers");
+const { safeCreateTable, safeAddIndex, tableExists } = require("../../../../utils/migrationHelpers");
+const { homeHeroSlidesColumns } = require("../../tables/homeHeroSlides");
 const { DEFAULT_BRANDING_COPY } = require("../../../../utils/organizationBranding");
 
 const BRANDING_ROW_ID = "a0000000-0000-4000-8000-000000000001";
@@ -36,6 +37,11 @@ async function up(queryInterface, Sequelize) {
       onUpdate: "CASCADE",
       onDelete: "SET NULL",
     },
+    hero_slide_interval_seconds: {
+      type: Sequelize.INTEGER,
+      allowNull: false,
+      defaultValue: 6,
+    },
     system_name_en: { type: Sequelize.TEXT, allowNull: true },
     system_name_am: { type: Sequelize.TEXT, allowNull: true },
     hero_tagline_en: { type: Sequelize.TEXT, allowNull: true },
@@ -70,6 +76,12 @@ async function up(queryInterface, Sequelize) {
       ]);
     }
   }
+
+  // Home page hero slideshow (image/video slides managed in Settings › Branding)
+  await safeCreateTable(queryInterface, "home_hero_slides", homeHeroSlidesColumns(Sequelize));
+  await safeAddIndex(queryInterface, "home_hero_slides", ["is_active", "sort_order"], {
+    name: "home_hero_slides_active_order_idx",
+  });
 }
 
 module.exports = { up };

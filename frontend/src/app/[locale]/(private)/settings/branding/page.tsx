@@ -8,6 +8,7 @@ import {
 } from "@/redux/api/brandingApi";
 import { FileUploadComponent } from "@/components/common/FileUploadField";
 import { getFileUrl } from "@/utils/fileUrl";
+import { Link } from "@/i18n/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -23,7 +24,7 @@ import {
 } from "@/components/ui/card";
 import { usePermissions } from "@/hooks/usePermissions";
 import Loading01 from "@/features/template/component/Loading/Loading01";
-import { HERO_TAGLINE_EN, ORG_NAME_AM, ORG_NAME_EN } from "@/lib/organizationBranding";
+import { HERO_TAGLINE_EN, ORG_NAME_EN } from "@/lib/organizationBranding";
 
 export default function BrandingSettingsPage() {
   const { can, isLoading: permLoading } = usePermissions();
@@ -109,8 +110,8 @@ export default function BrandingSettingsPage() {
         <CardHeader className="gap-2 px-4 sm:px-6">
           <CardTitle className="text-xl sm:text-2xl">Branding</CardTitle>
           <CardDescription className="text-pretty max-w-prose">
-            Colors and logo apply across the app. Landing page text can be set
-            per language; leave a field empty to use the default translation.
+            Colors and logo apply across the app. Landing page text is used when
+            no hero slide is switched on; leave a field empty to use the default text.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -164,13 +165,12 @@ export default function BrandingSettingsPage() {
                 System name (navbar & landing)
               </CardTitle>
               <CardDescription className="text-pretty">
-                Navbar shows Amharic line first, English second. Landing headline
-                uses the name for the active language.
+                Shown in the navbar and as the landing page headline.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-2 lg:gap-6">
               <div className="space-y-2 min-w-0">
-                <Label htmlFor="system-name-en">System name (English)</Label>
+                <Label htmlFor="system-name-en">System name</Label>
                 <Input
                   id="system-name-en"
                   value={systemNameEn}
@@ -180,36 +180,32 @@ export default function BrandingSettingsPage() {
                   className="w-full min-w-0"
                 />
               </div>
-              <div className="space-y-2 min-w-0">
-                <Label htmlFor="system-name-am">System name (Amharic)</Label>
-                <Input
-                  id="system-name-am"
-                  value={systemNameAm}
-                  onChange={(e) => setSystemNameAm(e.target.value)}
-                  disabled={disabledFields}
-                  placeholder={ORG_NAME_AM}
-                  className="w-full min-w-0"
-                />
-              </div>
             </CardContent>
           </Card>
 
           <Card className="gap-0 overflow-hidden py-0">
             <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
-              <CardTitle className="text-base sm:text-lg">
-                Home page background image
-              </CardTitle>
-              <CardDescription className="text-pretty">
-                Shown behind the hero at the top of the home page, with a navy
-                shade on the left so the text stays readable. With no image
-                uploaded, the default photo below is shown.
-              </CardDescription>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 space-y-1.5">
+                  <CardTitle className="text-base sm:text-lg">
+                    Home page hero
+                  </CardTitle>
+                  <CardDescription className="text-pretty">
+                    The hero is a slideshow of images and videos, each with its own
+                    text and buttons. The image below is the fallback, shown only
+                    when no slides are active.
+                  </CardDescription>
+                </div>
+                <Button asChild>
+                  <Link href="/settings/branding/hero">Manage hero slides</Link>
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-2 lg:gap-6">
               <div className="min-w-0 space-y-2">
                 <FileUploadComponent
                   id="hero-background-image"
-                  label="Upload image"
+                  label="Fallback image"
                   value={heroImageIds}
                   onChange={setHeroImageIds}
                   multiple={false}
@@ -253,16 +249,15 @@ export default function BrandingSettingsPage() {
           <Card className="gap-0 overflow-hidden py-0 shadow-sm">
             <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
               <CardTitle className="text-base sm:text-lg">
-                Landing page (per language)
+                Landing page
               </CardTitle>
               <CardDescription>
                 Badge, headline line, and body copy for the public home page.
               </CardDescription>
             </CardHeader>
             <CardContent className="px-4 py-4 sm:px-6 sm:py-6">
-              <div className="grid gap-4 min-w-0 sm:gap-6 lg:grid-cols-2">
-                <div className="space-y-4 rounded-lg border border-border bg-card/50 p-3 min-w-0 sm:p-4">
-                  <p className="text-sm font-medium text-foreground">English</p>
+              <div className="grid max-w-3xl gap-4 min-w-0 sm:gap-6">
+                <div className="space-y-4 min-w-0">
                   <div className="space-y-2 min-w-0">
                     <Label htmlFor="badge-en">Badge</Label>
                     <Input
@@ -290,40 +285,6 @@ export default function BrandingSettingsPage() {
                       id="desc-en"
                       value={heroDescriptionEn}
                       onChange={(e) => setHeroDescriptionEn(e.target.value)}
-                      disabled={disabledFields}
-                      rows={5}
-                      className="min-h-[120px] w-full min-w-0 resize-y sm:min-h-[140px]"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-4 rounded-lg border border-border bg-card/50 p-3 min-w-0 sm:p-4">
-                  <p className="text-sm font-medium text-foreground">Amharic</p>
-                  <div className="space-y-2 min-w-0">
-                    <Label htmlFor="badge-am">Badge</Label>
-                    <Input
-                      id="badge-am"
-                      value={heroBadgeAm}
-                      onChange={(e) => setHeroBadgeAm(e.target.value)}
-                      disabled={disabledFields}
-                      className="w-full min-w-0"
-                    />
-                  </div>
-                  <div className="space-y-2 min-w-0">
-                    <Label htmlFor="tagline-am">Headline second line</Label>
-                    <Input
-                      id="tagline-am"
-                      value={heroTaglineAm}
-                      onChange={(e) => setHeroTaglineAm(e.target.value)}
-                      disabled={disabledFields}
-                      className="w-full min-w-0"
-                    />
-                  </div>
-                  <div className="space-y-2 min-w-0">
-                    <Label htmlFor="desc-am">Description</Label>
-                    <Textarea
-                      id="desc-am"
-                      value={heroDescriptionAm}
-                      onChange={(e) => setHeroDescriptionAm(e.target.value)}
                       disabled={disabledFields}
                       rows={5}
                       className="min-h-[120px] w-full min-w-0 resize-y sm:min-h-[140px]"

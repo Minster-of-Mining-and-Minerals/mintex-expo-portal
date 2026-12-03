@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
-import { NAVIGATION, type NavItem } from "@/navigation.config";
+import { NAV_SECTIONS, type NavItem } from "@/navigation.config";
 import { useBreadcrumbTitle } from "@/providers/BreadcrumbProvider";
 
 type Crumb = { title: string; href?: string };
@@ -16,14 +16,20 @@ const humanize = (segment: string) =>
   segment.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Longest sidebar entry whose url is the current path or a parent of it. */
-function findNavMatch(pathname: string): { group?: NavItem; item: NavItem } | null {
-  const candidates: { group?: NavItem; item: NavItem }[] = [];
-  for (const top of NAVIGATION) {
-    candidates.push({ item: top });
-    for (const child of top.children ?? []) candidates.push({ group: top, item: child });
+type NavMatch = { section: string; group?: NavItem; item: NavItem };
+
+function findNavMatch(pathname: string): NavMatch | null {
+  const candidates: NavMatch[] = [];
+  for (const section of NAV_SECTIONS) {
+    for (const top of section.items) {
+      if (!top.children?.length) candidates.push({ section: section.label, item: top });
+      for (const child of top.children ?? []) {
+        candidates.push({ section: section.label, group: top, item: child });
+      }
+    }
   }
 
-  let best: { group?: NavItem; item: NavItem } | null = null;
+  let best: NavMatch | null = null;
   for (const candidate of candidates) {
     const { url } = candidate.item;
     const matches = pathname === url || pathname.startsWith(`${url}/`);
@@ -50,7 +56,8 @@ export function HeaderBreadcrumb() {
   const baseUrl = match?.item.url ?? "";
 
   if (match) {
-    // The group is shown as text: its url usually equals its first child's.
+    // Section and group are shown as text (they are labels, not pages).
+    crumbs.push({ title: match.section });
     if (match.group) crumbs.push({ title: match.group.title });
     crumbs.push({ title: match.item.title, href: match.item.url });
   }

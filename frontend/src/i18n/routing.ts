@@ -5,5 +5,9 @@ export const routing = defineRouting({
   locales: ['en', 'am'],
  
   // Used when no locale matches
-  defaultLocale: 'en'
+  defaultLocale: 'en',
+
+  // English only for visitors: no language switcher, so don't redirect by browser
+  // language or a remembered choice. /am addresses still work if opened directly.
+  localeDetection: false
 });

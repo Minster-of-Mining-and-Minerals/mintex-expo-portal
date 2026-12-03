@@ -1,70 +1,97 @@
 import { PermissionKey } from "@/lib/permissions";
 import {
-  LayoutDashboard,
-  User2,
-  Shield,
-  Key,
-  Building2,
-  ListTree,
+  BarChart3,
   Bell,
-  Palette,
+  Building2,
+  CalendarClock,
+  CalendarDays,
+  ClipboardCheck,
   ClipboardList,
-  AlertCircle,
-  SlidersHorizontal,
-  List,
-  GitBranch,
-  UserCircle,
   FileText,
-  ListChecks,
-  UsersRound,
-  Smartphone,
   Globe,
-  Calendar,
-  Award,
+  Handshake,
+  IdCard,
+  Images,
+  Inbox,
+  Key,
+  Layers,
+  LayoutDashboard,
   MessageSquare,
+  Mic,
+  PackageCheck,
+  Palette,
+  QrCode,
+  Radio,
+  Shield,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  Store,
+  User2,
+  Users,
+  type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = {
   title: string;
   url: string;
-  icon: any;
+  icon: LucideIcon;
   anyPermissions?: PermissionKey[];
   allPermissions?: PermissionKey[];
   onlyPermissions?: PermissionKey[];
+  /** A collapsible group: shown when at least one child is visible. */
   children?: NavItem[];
 };
 
-export const NAVIGATION: NavItem[] = [
+/** A labelled block of the sidebar, ordered by the event lifecycle. */
+export type NavSection = {
+  label: string;
+  items: NavItem[];
+};
+
+/*
+ * Sidebar structure. Page URLs and each item's permission rule are unchanged;
+ * only grouping, order, titles and icons are organised here.
+ * A section (or a collapsible group) is hidden when none of its items are visible.
+ */
+export const NAV_SECTIONS: NavSection[] = [
   {
-    title: "Overview",
-    url: "/dashboard",
-    icon: LayoutDashboard,
-    anyPermissions: ["DASHBOARD:VIEW"],
+    label: "Overview",
+    items: [
+      {
+        title: "Dashboard",
+        url: "/dashboard",
+        icon: LayoutDashboard,
+        anyPermissions: ["DASHBOARD:VIEW"],
+      },
+    ],
   },
   {
-    title: "Event Management",
-    url: "/event-management/events",
-    icon: Calendar,
-    anyPermissions: ["EVENTS:READ", "EVENTS:VIEW"],
-    children: [
+    label: "Event Planning",
+    items: [
       {
         title: "Events",
         url: "/event-management/events",
-        icon: ListTree,
+        icon: CalendarDays,
         anyPermissions: ["EVENTS:READ", "EVENTS:VIEW"],
       },
       {
         title: "Daily Programs",
         url: "/event-management/programs",
-        icon: Calendar,
+        icon: CalendarClock,
         anyPermissions: ["EVENTS:READ", "EVENT_PROGRAMS:VIEW"],
       },
       {
         title: "Speakers & Participants",
         url: "/event-management/speakers",
-        icon: UsersRound,
+        icon: Mic,
         anyPermissions: ["EVENTS:READ", "SPEAKERS:VIEW"],
       },
+    ],
+  },
+  {
+    label: "Exhibition & Business",
+    items: [
       {
         title: "Exhibition Spaces",
         url: "/event-management/exhibition",
@@ -74,38 +101,88 @@ export const NAVIGATION: NavItem[] = [
       {
         title: "Company Showcases",
         url: "/event-management/companies",
-        icon: ClipboardList,
+        icon: Store,
         anyPermissions: ["EVENTS:READ", "COMPANY_SHOWCASE:VIEW"],
       },
       {
         title: "B2B Matchmaking",
         url: "/event-management/b2b",
-        icon: UsersRound,
+        icon: Handshake,
         anyPermissions: ["EVENTS:READ", "B2B_MEETINGS:READ"],
+      },
+    ],
+  },
+  {
+    label: "Registration",
+    items: [
+      {
+        title: "Forms",
+        url: "/registrations/forms",
+        icon: FileText,
+        anyPermissions: ["REGISTRATION_FORMS:VIEW"],
+      },
+      {
+        title: "Cards",
+        url: "/registrations/cards",
+        icon: IdCard,
+        anyPermissions: ["REGISTRATION_CARDS:VIEW"],
+      },
+      {
+        title: "Submissions",
+        url: "/registrations/submissions",
+        icon: Inbox,
+        anyPermissions: ["REGISTRATIONS:VIEW"],
+      },
+    ],
+  },
+  {
+    label: "Sponsorship",
+    items: [
+      {
+        title: "Levels",
+        url: "/sponsorship/levels",
+        icon: Layers,
+        anyPermissions: ["SPONSORSHIP_LEVELS:VIEW"],
+      },
+      {
+        title: "Applications",
+        url: "/sponsorship/applications",
+        icon: ClipboardList,
+        anyPermissions: ["SPONSORSHIP_APPLICATIONS:VIEW"],
+      },
+      {
+        title: "Fulfillment",
+        url: "/event-management/sponsorship-fulfillment",
+        icon: PackageCheck,
+        anyPermissions: ["EVENTS:READ", "SPONSORSHIP:VIEW"],
+      },
+    ],
+  },
+  {
+    label: "Event Day",
+    items: [
+      {
+        title: "Operations Center",
+        url: "/event-management/operations",
+        icon: Radio,
+        anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"],
       },
       {
         title: "Attendance & Check-In",
         url: "/attendance",
-        icon: ListChecks,
+        icon: QrCode,
         anyPermissions: ["EVENTS:READ", "ATTENDANCE:SCAN", "ATTENDANCE:CHECK_IN", "EVENT_PARTICIPANTS:READ"],
       },
+    ],
+  },
+  {
+    label: "After the Event",
+    items: [
       {
-        title: "Event Analytics",
+        title: "Analytics",
         url: "/event-management/analytics",
-        icon: Award,
+        icon: BarChart3,
         anyPermissions: ["EVENTS:READ", "EVENT_ANALYTICS:VIEW"],
-      },
-      {
-        title: "Operations Center",
-        url: "/event-management/operations",
-        icon: LayoutDashboard,
-        anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"],
-      },
-      {
-        title: "Sponsor Fulfillment",
-        url: "/event-management/sponsorship-fulfillment",
-        icon: Award,
-        anyPermissions: ["EVENTS:READ", "SPONSORSHIP:VIEW"],
       },
       {
         title: "Feedback & Evaluations",
@@ -116,120 +193,97 @@ export const NAVIGATION: NavItem[] = [
       {
         title: "Post-Event Reports",
         url: "/event-management/post-event-reports",
-        icon: FileText,
+        icon: ClipboardCheck,
         anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"],
       },
     ],
   },
   {
-    title: "Registration Management",
-    url: "/registrations/forms",
-    icon: ClipboardList,
-    anyPermissions: [
-      "REGISTRATION_FORMS:VIEW",
-      "REGISTRATION_CARDS:VIEW",
-      "REGISTRATIONS:VIEW",
-    ],
-    children: [
+    label: "Administration",
+    items: [
       {
-        title: "Registration Forms",
-        url: "/registrations/forms",
-        icon: FileText,
-        anyPermissions: ["REGISTRATION_FORMS:VIEW"],
-      },
-      {
-        title: "Registration Cards",
-        url: "/registrations/cards",
-        icon: ListChecks,
-        anyPermissions: ["REGISTRATION_CARDS:VIEW"],
-      },
-      {
-        title: "Submitted Registrations",
-        url: "/registrations/submissions",
-        icon: ClipboardList,
-        anyPermissions: ["REGISTRATIONS:VIEW"],
-      },
-    ],
-  },
-  {
-    title: "Sponsorship Management",
-    url: "/sponsorship/levels",
-    icon: Award,
-    anyPermissions: [
-      "SPONSORSHIP_LEVELS:VIEW",
-      "SPONSORSHIP_APPLICATIONS:VIEW",
-    ],
-    children: [
-      {
-        title: "Sponsorship Levels",
-        url: "/sponsorship/levels",
-        icon: Award,
-        anyPermissions: ["SPONSORSHIP_LEVELS:VIEW"],
-      },
-      {
-        title: "Sponsorship Applications",
-        url: "/sponsorship/applications",
-        icon: ClipboardList,
-        anyPermissions: ["SPONSORSHIP_APPLICATIONS:VIEW"],
-      },
-    ],
-  },
-
-  {
-    title: "Branding",
-    url: "/settings/branding",
-    icon: Palette,
-    anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"],
-  },
-  {
-    title: "Notifications",
-    url: "/settings/notifications",
-    icon: Bell,
-    anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"],
-  },
-  {
-    title: "Portal",
-    url: "/settings/portal",
-    icon: Globe,
-    anyPermissions: ["PORTAL_SETTINGS:READ", "PORTAL_SETTINGS:UPDATE"],
-  },
-  {
-    title: "Users",
-    url: "/users/list",
-    icon: User2,
-    anyPermissions: ["USERS:READ", "ROLES:READ", "PERMISSIONS:READ"],
-    children: [
-      {
-        title: "Users List",
+        title: "Users & Access",
         url: "/users/list",
-        icon: User2,
-        allPermissions: ["USERS:READ"],
+        icon: Users,
+        anyPermissions: ["USERS:READ", "ROLES:READ", "PERMISSIONS:READ", "PERMISSION_GROUPS:READ", "MOBILE_APK_ROLES:READ"],
+        children: [
+          {
+            title: "Users",
+            url: "/users/list",
+            icon: User2,
+            allPermissions: ["USERS:READ"],
+          },
+          {
+            title: "Roles",
+            url: "/users/roles",
+            icon: Shield,
+            allPermissions: ["ROLES:READ"],
+          },
+          {
+            title: "Permission Groups",
+            url: "/users/permission-groups",
+            icon: ShieldCheck,
+            allPermissions: ["PERMISSION_GROUPS:READ"],
+          },
+          {
+            title: "Permissions",
+            url: "/users/permissions",
+            icon: Key,
+            allPermissions: ["PERMISSIONS:READ"],
+          },
+          {
+            title: "Mobile App Roles",
+            url: "/users/apk-roles",
+            icon: Smartphone,
+            allPermissions: ["MOBILE_APK_ROLES:READ"],
+          },
+        ],
       },
       {
-        title: "Role Management",
-        url: "/users/roles",
-        icon: Shield,
-        allPermissions: ["ROLES:READ"],
+        title: "Website",
+        url: "/settings/branding",
+        icon: Globe,
+        anyPermissions: [
+          "SYSTEM_BRANDING:READ",
+          "SYSTEM_BRANDING:UPDATE",
+          "PORTAL_SETTINGS:READ",
+          "PORTAL_SETTINGS:UPDATE",
+        ],
+        children: [
+          {
+            title: "Branding",
+            url: "/settings/branding",
+            icon: Palette,
+            anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"],
+          },
+          {
+            title: "Home Page Hero",
+            url: "/settings/branding/hero",
+            icon: Images,
+            anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"],
+          },
+          {
+            title: "Portal",
+            url: "/settings/portal",
+            icon: SlidersHorizontal,
+            anyPermissions: ["PORTAL_SETTINGS:READ", "PORTAL_SETTINGS:UPDATE"],
+          },
+        ],
       },
       {
-        title: "Permission Group Management",
-        url: "/users/permission-groups",
-        icon: Shield,
-        allPermissions: ["PERMISSION_GROUPS:READ"],
-      },
-      {
-        title: "Mobile APK Role Management",
-        url: "/users/apk-roles",
-        icon: Smartphone,
-        allPermissions: ["MOBILE_APK_ROLES:READ"],
-      },
-      {
-        title: "Permission Management",
-        url: "/users/permissions",
-        icon: Key,
-        allPermissions: ["PERMISSIONS:READ"],
+        title: "Notifications",
+        url: "/settings/notifications",
+        icon: Bell,
+        anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"],
       },
     ],
   },
-
 ];
+
+/** All top-level items in order (sections flattened). Used for breadcrumbs. */
+export const NAVIGATION: NavItem[] = NAV_SECTIONS.flatMap((section) => section.items);
+
+/** The section a top-level item belongs to (by its url). */
+export function sectionOf(item: NavItem): NavSection | undefined {
+  return NAV_SECTIONS.find((s) => s.items.includes(item));
+}

@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import LocaleSwitcher from "../LanguageSwitcher/LocaleSwitcher";
 import { useBranding } from "@/providers/BrandingProvider";
 import { ORG_NAME_AM, ORG_NAME_EN } from "@/lib/organizationBranding";
 import { ChevronDown } from "lucide-react";
@@ -129,10 +128,6 @@ const PublicHeader = () => {
             );
           })}
         </div>
-
-        <div className="ml-3 flex items-center border-l border-gray-200 pl-3">
-          <LocaleSwitcher />
-        </div>
       </div>
 
       {/* ================= MOBILE ================= */}
@@ -210,11 +205,6 @@ const PublicHeader = () => {
                 </div>
               );
             })}
-          </div>
-
-          <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-sm font-semibold text-gray-500">Language</span>
-            <LocaleSwitcher />
           </div>
         </div>
       </div>

@@ -40,6 +40,12 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.UUID,
         allowNull: true,
       },
+      /** Seconds between hero slides on the home page (videos play to the end). */
+      hero_slide_interval_seconds: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 6,
+      },
       system_name_en: {
         type: DataTypes.TEXT,
         allowNull: true,

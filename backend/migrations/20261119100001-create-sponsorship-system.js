@@ -16,6 +16,20 @@ const SPONSORSHIP_PERMISSIONS = [
 
 const SUPER_ADMIN_ROLE_ID = "00000000-0000-4000-8000-000000000002";
 
+/**
+ * On a fresh database the roles are created by the seeders, which run after all
+ * migrations (and give the Super Admin role every permission). So only link a
+ * permission to Super Admin here when that role already exists.
+ */
+async function superAdminRoleExists(queryInterface) {
+  const id = await queryInterface.rawSelect(
+    "roles",
+    { where: { role_id: SUPER_ADMIN_ROLE_ID } },
+    ["role_id"]
+  );
+  return Boolean(id);
+}
+
 module.exports = {
   up: async (queryInterface, Sequelize) => {
     const now = new Date();
@@ -356,7 +370,7 @@ module.exports = {
         ["role_permission_id"]
       );
 
-      if (!rolePermExisting) {
+      if (!rolePermExisting && (await superAdminRoleExists(queryInterface))) {
         await queryInterface.bulkInsert("role_permissions", [
           {
             role_permission_id: uuidv4(),
