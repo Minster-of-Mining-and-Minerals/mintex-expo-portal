@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import PublicHeader from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -388,6 +389,7 @@ export default function PastEventRegistrationPage() {
           </Button>
         </form>
       </main>
+      <SiteFooter />
     </div>
   );
 }

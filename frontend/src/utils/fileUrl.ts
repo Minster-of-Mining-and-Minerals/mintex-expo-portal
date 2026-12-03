@@ -30,3 +30,9 @@ export const getFileType = (fileName: string): string => {
   }
   return "other";
 };
+
+/** For fields that hold either a full URL or an uploaded file path (uploads/attachments/...). */
+export const toFileSrc = (value?: string | null): string | undefined => {
+  if (!value) return undefined;
+  return /^(https?:|data:|blob:)/i.test(value) ? value : getFileUrl(value);
+};

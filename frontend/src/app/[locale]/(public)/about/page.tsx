@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import PublicHeader from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Link } from "@/i18n/navigation";
 import { useGetPublicRegistrationCardsQuery } from "@/redux/api/registrationApi";
 import { DynamicIcon } from "@/components/registration/DynamicIcon";
@@ -215,41 +216,6 @@ function AboutSection() {
   );
 }
 
-// ─── Footer ───────────────────────────────────────────────────────────────────
-function Footer() {
-  return (
-    <footer className="w-full bg-white py-8 px-4 border-t border-gray-200 flex flex-col items-center">
-      <div className="w-full max-w-[1200px] flex flex-col lg:flex-row md:justify-between items-center mb-6 gap-8 md:gap-0">
-        <img src="/mintex/logo.png" alt="MINTEX Ethiopia" className="w-20 h-20 object-contain mb-4 md:mb-0" />
-        <div className="flex-1 flex flex-col items-center w-full">
-          <div className="font-semibold text-black text-center mb-4 text-lg">
-            Don't miss our future updates! Subscribe<br />to our newsletter.
-          </div>
-          <div className="flex w-full max-w-md mx-auto shadow-sm">
-            <input
-              type="email"
-              placeholder="Enter email address"
-              className="border border-gray-300 rounded-l-full px-4 py-2 w-full focus:outline-none focus:ring-1 focus:ring-ring/50"
-            />
-            <button
-              type="button"
-              className="bg-primary text-white rounded-r-full px-6 py-2 font-medium hover:bg-primary/90 transition text-sm"
-            >
-              Subscribe
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="flex justify-center items-center space-x-3 mt-6">
-        <p className="font-medium text-slate-900 text-sm">Powered By WAFA</p>
-      </div>
-      <div className="text-xs text-gray-400 mt-4 text-center">
-        © {new Date().getFullYear()} MINTEX Ethiopia. Ministry of Mines and Minerals. All rights reserved.
-      </div>
-    </footer>
-  );
-}
-
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-gray-50 font-sans relative">
@@ -257,7 +223,7 @@ export default function AboutPage() {
       <div className="public-nav-spacer" aria-hidden="true" />
       <CountdownSection />
       <AboutSection />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

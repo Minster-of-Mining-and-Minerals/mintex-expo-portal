@@ -8,7 +8,15 @@ const {
   RegistrationResponse,
   RegistrationFile,
   User,
+  ExhibitionSlot,
+  ExhibitionArea,
+  sequelize,
 } = require("../../models");
+const {
+  allocateToRegistration,
+  releaseHold,
+  BoothSelectionError,
+} = require("../../services/boothSelectionService");
 const { Op } = require("sequelize");
 const fs = require("fs");
 const path = require("path");
@@ -153,6 +161,12 @@ exports.getSubmissionById = async (req, res) => {
           as: "reviewer",
           attributes: ["user_id", "full_name", "email"],
         },
+        {
+          model: ExhibitionSlot,
+          as: "requestedSlot",
+          attributes: ["id", "slot_code", "slot_name", "dimensions", "slot_type", "status"],
+          include: [{ model: ExhibitionArea, as: "area", attributes: ["id", "name"] }],
+        },
       ],
     });
 
@@ -210,12 +224,43 @@ exports.updateSubmissionStatus = async (req, res) => {
       updates.notes = notes;
     }
 
-    await submission.update(updates);
+    // Booth the exhibitor selected (if any): allocate it on approval, free it on rejection/cancellation.
+    // A booth problem never blocks the status change; the admin is told and can allocate by hand.
+    let boothMessage = null;
+    const transaction = await sequelize.transaction();
+    try {
+      await submission.update(updates, { transaction });
+
+      if (submission.requested_slot_id && status === "APPROVED") {
+        try {
+          const { slot } = await allocateToRegistration({
+            slotId: submission.requested_slot_id,
+            registration: submission,
+            allocatedBy: req.user?.user_id || null,
+            notes: "Booth selected by the exhibitor on the registration form",
+            transaction,
+          });
+          boothMessage = `Booth ${slot.slot_code} allocated.`;
+        } catch (err) {
+          if (!(err instanceof BoothSelectionError)) throw err;
+          boothMessage = `The selected booth could not be allocated: ${err.message} Allocate a booth from Exhibition.`;
+        }
+      } else if (submission.requested_slot_id && (status === "REJECTED" || status === "CANCELLED")) {
+        const freed = await releaseHold({ registration: submission, transaction });
+        if (freed) boothMessage = `Booth ${freed.slot_code} is available again.`;
+      }
+
+      await transaction.commit();
+    } catch (err) {
+      if (!transaction.finished) await transaction.rollback();
+      throw err;
+    }
 
     return res.status(200).json({
       success: true,
-      message: `Registration status updated to ${status}`,
+      message: [`Registration status updated to ${status}.`, boothMessage].filter(Boolean).join(" "),
       data: submission,
+      booth_message: boothMessage,
     });
   } catch (error) {
     console.error("updateSubmissionStatus error:", error);

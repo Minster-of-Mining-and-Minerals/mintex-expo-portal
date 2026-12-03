@@ -72,7 +72,7 @@ const SITE_PAGES = [
   { url: "/register", label: "Register" },
   { url: "/event", label: "Event overview" },
   { url: "/browse-events", label: "Browse events & sessions" },
-  { url: "/floor-plan", label: "Floor plan" },
+  { url: "/floor-plan", label: "Booths" },
   { url: "/exhibitors", label: "Exhibitors" },
   { url: "/speakers", label: "Speakers" },
   { url: "/sponsor", label: "Sponsorship packages" },

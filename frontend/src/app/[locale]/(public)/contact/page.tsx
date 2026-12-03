@@ -1,6 +1,7 @@
 "use client";
 
 import PublicHeader from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export default function ContactPage() {
   return (
@@ -60,6 +61,7 @@ export default function ContactPage() {
           </div>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

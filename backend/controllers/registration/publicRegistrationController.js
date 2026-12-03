@@ -13,6 +13,7 @@ const {
 const { Op } = require("sequelize");
 const { validateRegistrationSubmission } = require("../../utils/formValidator");
 const { generateReferenceNumber } = require("../../utils/registrationReference");
+const { holdBooth, BoothSelectionError } = require("../../services/boothSelectionService");
 const path = require("path");
 
 function calculateCardAvailability(card, submissionCount = 0) {
@@ -480,6 +481,27 @@ exports.submitRegistration = async (req, res) => {
       fieldsMap[f.key] = f;
     }
 
+    // 7.1. Booth selection: hold the chosen booth (RESERVED) until the registration is reviewed.
+    // One booth per registration; the stored answer becomes a readable "A-07 · Hall" label.
+    let heldBooth = null;
+    const boothField = validationResult.fields.find((f) => f.type === "booth" && cleanVals[f.key]);
+    if (boothField) {
+      try {
+        heldBooth = await holdBooth({ value: cleanVals[boothField.key], registration, transaction });
+        cleanVals[boothField.key] = heldBooth.label;
+      } catch (err) {
+        if (err instanceof BoothSelectionError) {
+          await transaction.rollback();
+          return res.status(err.status).json({
+            success: false,
+            message: err.message,
+            errors: { [boothField.key]: err.message },
+          });
+        }
+        throw err;
+      }
+    }
+
     const responseRecords = [];
     for (const [key, val] of Object.entries(cleanVals)) {
       const fieldDef = fieldsMap[key];
@@ -541,6 +563,7 @@ exports.submitRegistration = async (req, res) => {
           : null,
         currency: resolvedSponsorshipLevel ? resolvedSponsorshipLevel.currency : null,
         payment_status: registration.payment_status,
+        booth: heldBooth ? { id: heldBooth.slot.id, code: heldBooth.slot.slot_code, label: heldBooth.label, status: "RESERVED" } : null,
       },
     });
   } catch (error) {

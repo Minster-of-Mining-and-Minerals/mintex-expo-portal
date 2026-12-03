@@ -17,6 +17,7 @@ const {
   Registration,
 } = require("../../models");
 const { Op } = require("sequelize");
+const { findBoothBookingCard } = require("../../services/boothSelectionService");
 
 // Get active published event overview with countdown data & statistics
 const getPublicEventOverview = async (req, res) => {
@@ -517,42 +518,28 @@ const getPublicFloorPlan = async (req, res) => {
     }
 
     const areas = await ExhibitionArea.findAll({
-      where: { event_id: event.event_id, is_active: true },
-      order: [["name", "ASC"]],
+      where: { event_id: event.event_id, status: "ACTIVE" },
+      order: [
+        ["display_order", "ASC"],
+        ["name", "ASC"],
+      ],
       include: [
         {
           model: ExhibitionSlot,
           as: "slots",
-          where: { is_active: true },
+          where: { status: { [Op.notIn]: ["UNAVAILABLE"] } },
           required: false,
           include: [
             {
               model: CompanyExhibitionAllocation,
               as: "allocation",
-              where: { status: "ACTIVE" },
+              where: { allocation_status: { [Op.in]: ["ALLOCATED", "CONFIRMED"] } },
               required: false,
               include: [
                 {
                   model: Registration,
                   as: "registration",
                   attributes: ["id", "applicant_company", "applicant_name"],
-                  include: [
-                    {
-                      model: CompanyExhibitionProfile,
-                      as: "exhibitionProfile",
-                      attributes: ["id", "company_name", "slug", "logo_url", "business_category", "description"],
-                      include: [
-                        {
-                          model: CompanyPromotedProduct,
-                          as: "products",
-                          where: { is_active: true },
-                          required: false,
-                          attributes: ["id", "name", "tagline", "image_url"],
-                          limit: 3,
-                        },
-                      ],
-                    },
-                  ],
                 },
               ],
             },
@@ -561,11 +548,34 @@ const getPublicFloorPlan = async (req, res) => {
       ],
     });
 
+    // Company profiles are loaded separately: nesting them four levels deep produces column
+    // aliases longer than Postgres' 63-character limit, which silently drops fields.
+    const registrationIds = areas
+      .flatMap((area) => area.slots || [])
+      .map((slot) => slot.allocation?.registration_id)
+      .filter(Boolean);
+    const profiles = registrationIds.length
+      ? await CompanyExhibitionProfile.findAll({
+          where: { registration_id: registrationIds, publication_status: "APPROVED" },
+          attributes: ["id", "registration_id", "company_name", "slug", "logo_url", "business_category", "description", "country"],
+          include: [
+            {
+              model: CompanyPromotedProduct,
+              as: "products",
+              where: { status: "APPROVED" },
+              required: false,
+              attributes: ["id", "name", "description", "images"],
+            },
+          ],
+        })
+      : [];
+    const profileByRegistration = new Map(profiles.map((p) => [p.registration_id, p]));
+
     const floorPlanData = areas.map((area) => {
       const slots = (area.slots || []).map((slot) => {
         const alloc = slot.allocation;
         const reg = alloc?.registration;
-        const profile = reg?.exhibitionProfile;
+        const profile = alloc ? profileByRegistration.get(alloc.registration_id) : undefined;
 
         return {
           id: slot.id,
@@ -575,16 +585,21 @@ const getPublicFloorPlan = async (req, res) => {
           area_sqm: slot.area_sqm,
           status: slot.status, // AVAILABLE, ALLOCATED, RESERVED, OCCUPIED
           slot_type: slot.slot_type,
-          price_amount: slot.status === "AVAILABLE" ? slot.price_amount : null,
+          grid_x: slot.grid_x,
+          grid_y: slot.grid_y,
+          width: slot.width,
+          height: slot.height,
+          price_amount: slot.status === "AVAILABLE" ? slot.price : null,
           currency: slot.currency,
-          company: slot.status === "ALLOCATED" && (profile || reg)
+          company: ["ALLOCATED", "OCCUPIED"].includes(slot.status) && (profile || reg)
             ? {
                 company_name: profile?.company_name || reg?.applicant_company,
                 slug: profile?.slug,
                 logo_url: profile?.logo_url,
                 business_category: profile?.business_category,
                 description: profile?.description,
-                featured_products: profile?.products || [],
+                country: profile?.country,
+                featured_products: (profile?.products || []).slice(0, 3),
               }
             : null,
         };
@@ -622,6 +637,8 @@ const getPublicFloorPlan = async (req, res) => {
         },
         areas: floorPlanData,
         facilities,
+        // Registration card with a "Booth" field; null when booth selection is not open
+        booking_card: await findBoothBookingCard(),
       },
     });
   } catch (error) {

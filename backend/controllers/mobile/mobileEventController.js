@@ -1,5 +1,12 @@
 "use strict";
 
+/** Uploaded files are stored as paths (uploads/attachments/...); the app needs a full URL. */
+const absoluteFileUrl = (req, value) => {
+  if (!value || /^(https?:|data:)/i.test(value)) return value || null;
+  const filePath = String(value).replace(/\\/g, "/").replace(/^\/+/, "");
+  return `${req.protocol}://${req.get("host")}/${filePath}`;
+};
+
 const {
   Event,
   EventDay,
@@ -140,7 +147,7 @@ const getSessions = async (req, res) => {
         name: s.name || s.full_name,
         title: s.job_title || s.title,
         organization: s.organization,
-        photoUrl: s.photo_url,
+        photoUrl: absoluteFileUrl(req, s.photo_url),
       })),
     }));
 
@@ -180,7 +187,7 @@ const getSpeakers = async (req, res) => {
         title: s.job_title,
         organization: s.organization,
         category: s.category,
-        photoUrl: s.photo_url,
+        photoUrl: absoluteFileUrl(req, s.photo_url),
         bio: s.biography,
         expertiseAreas: s.expertise_areas || [],
       }))

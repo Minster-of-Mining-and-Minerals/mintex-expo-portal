@@ -13,6 +13,7 @@ const {
 const { v4: uuidv4 } = require("uuid");
 const { Op } = require("sequelize");
 const { parsePagination, buildMeta } = require("../../utils/pagination");
+const { allocateToRegistration, BoothSelectionError, holdersForSlots } = require("../../services/boothSelectionService");
 
 // ----------------------------------------------------
 // EXHIBITION AREAS
@@ -152,10 +153,26 @@ const getExhibitionSlots = async (req, res) => {
       distinct: true,
     });
 
+    // Booths an exhibitor selected on their registration form are RESERVED; show who holds them
+    const holders = await holdersForSlots(slots.filter((sl) => sl.status === "RESERVED").map((sl) => sl.id));
+    const data = slots.map((sl) => {
+      const json = sl.toJSON();
+      const holder = holders.get(sl.id);
+      json.held_by = holder
+        ? {
+            registration_id: holder.id,
+            reference_number: holder.reference_number,
+            company_name: holder.applicant_company || holder.applicant_name,
+            status: holder.status,
+          }
+        : null;
+      return json;
+    });
+
     return res.status(200).json({
       success: true,
       message: "Exhibition slots fetched successfully",
-      data: slots,
+      data,
       meta: buildMeta(count, page, limit),
     });
   } catch (error) {
@@ -249,107 +266,31 @@ const allocateSlot = async (req, res) => {
       });
     }
 
-    // 1. Lock slot row with row lock to prevent race condition double-allocation
-    const slot = await ExhibitionSlot.findByPk(slot_id, {
-      transaction: t,
-      lock: t.LOCK.UPDATE,
-    });
-
-    if (!slot) {
-      await t.rollback();
-      return res.status(404).json({ success: false, message: "Exhibition slot not found" });
-    }
-
-    if (slot.status !== "AVAILABLE") {
-      await t.rollback();
-      return res.status(409).json({
-        success: false,
-        message: `Slot ${slot.slot_code} is not available (current status: ${slot.status})`,
-      });
-    }
-
-    // 2. Fetch registration
+    // 1. Fetch registration
     const registration = await Registration.findByPk(registration_id, { transaction: t });
     if (!registration) {
       await t.rollback();
       return res.status(404).json({ success: false, message: "Registration not found" });
     }
 
-    const companyName = registration.applicant_company || registration.applicant_name || "Exhibitor Company";
-
-    // 3. Check if company already has an active allocation for this event
-    const existingAllocation = await CompanyExhibitionAllocation.findOne({
-      where: {
-        event_id: slot.event_id,
-        registration_id,
-        allocation_status: { [Op.in]: ["ALLOCATED", "CONFIRMED"] },
-      },
-      transaction: t,
-    });
-
-    if (existingAllocation) {
-      await t.rollback();
-      return res.status(409).json({
-        success: false,
-        message: `Company "${companyName}" is already allocated to another slot in this event.`,
-      });
-    }
-
-    // 4. Create allocation record
-    const allocationId = uuidv4();
-    const allocation = await CompanyExhibitionAllocation.create(
-      {
-        id: allocationId,
-        event_id: slot.event_id,
-        registration_id,
-        exhibition_slot_id: slot_id,
-        company_name: companyName,
-        allocation_status: "ALLOCATED",
-        allocated_at: new Date(),
-        allocated_by: allocated_by || null,
+    // 2. Lock the slot, create the allocation and the exhibitor profile (shared with registration approval)
+    let result;
+    try {
+      result = await allocateToRegistration({
+        slotId: slot_id,
+        registration,
+        allocatedBy: allocated_by || null,
         notes: notes || null,
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      { transaction: t }
-    );
-
-    // 5. Update slot status to ALLOCATED
-    await slot.update({ status: "ALLOCATED", updated_at: new Date() }, { transaction: t });
-
-    // 6. Ensure CompanyExhibitionProfile exists or is updated
-    let profile = await CompanyExhibitionProfile.findOne({
-      where: { event_id: slot.event_id, registration_id },
-      transaction: t,
-    });
-
-    const companySlug = companyName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-
-    if (!profile) {
-      profile = await CompanyExhibitionProfile.create(
-        {
-          id: uuidv4(),
-          event_id: slot.event_id,
-          registration_id,
-          company_name: companyName,
-          slug: `${companySlug}-${slot.slot_code.toLowerCase()}`,
-          description: `Official exhibitor profile for ${companyName} at MINTeX Expo.`,
-          business_category: "Mining & Resources",
-          country: "Ethiopia",
-          email: registration.applicant_email || null,
-          phone: registration.applicant_phone || null,
-          publication_status: "APPROVED",
-          is_featured: false,
-          qr_code_token: uuidv4().substring(0, 8).toUpperCase(),
-          created_at: new Date(),
-          updated_at: new Date(),
-        },
-        { transaction: t }
-      );
+        transaction: t,
+      });
+    } catch (err) {
+      if (err instanceof BoothSelectionError) {
+        await t.rollback();
+        return res.status(err.status).json({ success: false, message: err.message });
+      }
+      throw err;
     }
+    const { allocationId, slot, companyName } = result;
 
     await t.commit();
 

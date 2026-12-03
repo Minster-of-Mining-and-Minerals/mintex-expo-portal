@@ -114,12 +114,17 @@ export default function SubmittedRegistrationsPage() {
   const handleSaveStatus = async () => {
     if (!selectedSubmissionId) return;
     try {
-      await updateStatus({
+      const res = (await updateStatus({
         id: selectedSubmissionId,
         status: statusChange,
         notes: reviewNotes.trim() || undefined,
-      }).unwrap();
+      }).unwrap()) as { booth_message?: string | null };
       toast.success("Submission status updated successfully");
+      // Booth selected on the form: allocated on approval, freed on rejection
+      if (res?.booth_message) {
+        if (res.booth_message.startsWith("The selected booth could not")) toast.warning(res.booth_message);
+        else toast.info(res.booth_message);
+      }
       refetch();
     } catch (err: unknown) {
       const errorMsg =
@@ -466,6 +471,32 @@ export default function SubmittedRegistrationsPage() {
                     </span>
                   </div>
                 </div>
+
+                {/* Booth the exhibitor selected on the form */}
+                {selectedSubmission.requestedSlot && (
+                  <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-4">
+                    <span className="font-mono text-lg font-bold text-slate-900">
+                      {selectedSubmission.requestedSlot.slot_code}
+                    </span>
+                    <div className="min-w-0 flex-1 text-xs text-slate-700">
+                      <div className="font-semibold text-slate-900">
+                        Selected booth · {selectedSubmission.requestedSlot.area?.name || "Exhibition"}
+                      </div>
+                      <div>
+                        {[selectedSubmission.requestedSlot.dimensions, selectedSubmission.requestedSlot.slot_type]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </div>
+                    </div>
+                    <span className="rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900">
+                      {selectedSubmission.requestedSlot.status === "RESERVED"
+                        ? "Held – approve to allocate, reject to free"
+                        : selectedSubmission.requestedSlot.status === "ALLOCATED"
+                        ? "Allocated"
+                        : selectedSubmission.requestedSlot.status}
+                    </span>
+                  </div>
+                )}
 
                 {/* Status Review Box */}
                 <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-4">

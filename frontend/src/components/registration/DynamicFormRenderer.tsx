@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "react-toastify";
+import { BoothPickerField } from "./BoothPickerField";
 
 export interface SubmissionSuccessData {
   id: string;
@@ -46,6 +47,7 @@ export interface SubmissionSuccessData {
   required_amount?: number | null;
   currency?: string | null;
   payment_status?: string;
+  booth?: { id: string; code: string; label: string; status: string } | null;
 }
 
 interface DynamicFormRendererProps {
@@ -54,6 +56,8 @@ interface DynamicFormRendererProps {
   cardTitle?: string;
   previewMode?: boolean;
   sponsorshipLevelId?: string;
+  /** Booth code chosen on the Booths page (?booth=A-07); fills the form's booth field */
+  boothPreset?: string;
   onSuccess?: (data: SubmissionSuccessData) => void;
 }
 
@@ -124,13 +128,16 @@ export function DynamicFormRenderer({
   cardTitle,
   previewMode = false,
   sponsorshipLevelId,
+  boothPreset,
   onSuccess,
 }: DynamicFormRendererProps) {
   // Initialize default form values
   const initialValues = useMemo(() => {
     const vals: Record<string, FormFieldValue> = {};
     const processField = (f: FormField) => {
-      if (f.default_value !== undefined) {
+      if (f.type === "booth" && boothPreset) {
+        vals[f.key] = boothPreset;
+      } else if (f.default_value !== undefined) {
         vals[f.key] = f.default_value;
       } else if (f.type === "checkboxes" || f.type === "multi_select") {
         vals[f.key] = [];
@@ -148,7 +155,7 @@ export function DynamicFormRenderer({
       schema.fields.forEach(processField);
     }
     return vals;
-  }, [schema]);
+  }, [schema, boothPreset]);
 
   const [formValues, setFormValues] = useState<Record<string, FormFieldValue>>(initialValues);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -367,6 +374,17 @@ export function DynamicFormRenderer({
           </button>
         </div>
 
+        {/* Booth held for this registration */}
+        {submissionSuccess.booth && (
+          <div className="mb-8 rounded-xl border-2 border-emerald-600 bg-emerald-50 p-4 text-left sm:p-5">
+            <div className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Your booth is held</div>
+            <div className="mt-1 text-lg font-bold text-slate-800">Booth {submissionSuccess.booth.label}</div>
+            <p className="mt-1 text-sm text-slate-700">
+              We keep it for you while we review your registration. It is confirmed when your registration is approved.
+            </p>
+          </div>
+        )}
+
         {/* Sponsorship Package & Payment Requirement Banner */}
         {submissionSuccess.sponsorship_level && (
           <div className="text-slate-900 rounded-xl p-4 sm:p-6 mb-8 text-left border border-border relative overflow-hidden bg-slate-50">
@@ -513,6 +531,17 @@ export function DynamicFormRenderer({
                   className={`w-full px-4 py-3 rounded-xl border ${
                     error ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-ring focus:ring-ring/30"
                   } focus:ring-2 outline-none transition bg-slate-50 focus:bg-white text-sm`}
+                />
+              );
+
+            case "booth":
+              return (
+                <BoothPickerField
+                  fieldKey={field.key}
+                  value={String(value ?? "")}
+                  onChange={(code) => handleValueChange(field.key, code)}
+                  error={error}
+                  disabled={field.disabled || previewMode}
                 />
               );
 

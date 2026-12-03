@@ -45,6 +45,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { SpeakerPhotoUpload } from "@/features/event-management/SpeakerPhotoUpload";
+import { toFileSrc } from "@/utils/fileUrl";
 
 export default function AdminSpeakersPage() {
   const [page, setPage] = useState(1);
@@ -168,7 +170,7 @@ export default function AdminSpeakersPage() {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden flex-shrink-0 border">
               {item.photo_url ? (
-                <img src={item.photo_url} alt={item.name} className="w-full h-full object-cover" />
+                <img src={toFileSrc(item.photo_url)} alt={item.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center font-bold text-slate-500">
                   {item.name.charAt(0)}
@@ -382,14 +384,10 @@ export default function AdminSpeakersPage() {
               </div>
             </div>
 
-            <div className="space-y-1">
-              <Label>Photo URL</Label>
-              <Input
-                value={formData.photo_url || ""}
-                onChange={(e) => setFormData({ ...formData, photo_url: e.target.value })}
-                placeholder="https://..."
-              />
-            </div>
+            <SpeakerPhotoUpload
+              value={formData.photo_url}
+              onChange={(photo_url) => setFormData({ ...formData, photo_url })}
+            />
 
             <div className="space-y-1">
               <Label>Areas of Expertise (comma-separated)</Label>

@@ -35,7 +35,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // ==========================================
     getPublicEventOverview: builder.query<{ success: boolean; data: PublicEventOverview }, { slug?: string } | void>({
       query: (params) => ({
-        url: "/api/public/event-portal/overview",
+        url: "/public/event-portal/overview",
         params: params || {},
       }),
       providesTags: ["EventEditions"],
@@ -43,7 +43,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getPublicEventDays: builder.query<{ success: boolean; data: EventDayItem[] }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/public/event-portal/days",
+        url: "/public/event-portal/days",
         params: params || {},
       }),
       providesTags: ["EventEditions"],
@@ -54,7 +54,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; event_day_id?: string; category_slug?: string; search?: string }
     >({
       query: (params) => ({
-        url: "/api/public/event-portal/schedules",
+        url: "/public/event-portal/schedules",
         params,
       }),
       providesTags: ["EventPrograms"],
@@ -65,14 +65,14 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { category?: string; search?: string; featured_only?: boolean } | void
     >({
       query: (params) => ({
-        url: "/api/public/event-portal/speakers",
+        url: "/public/event-portal/speakers",
         params: params || {},
       }),
       providesTags: ["Speakers"],
     }),
 
     getPublicSpeakerBySlug: builder.query<{ success: boolean; data: SpeakerItem }, string>({
-      query: (slug) => `/api/public/event-portal/speakers/${slug}`,
+      query: (slug) => `/public/event-portal/speakers/${slug}`,
       providesTags: ["Speakers"],
     }),
 
@@ -81,14 +81,14 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; category?: string; search?: string } | void
     >({
       query: (params) => ({
-        url: "/api/public/event-portal/exhibitors",
+        url: "/public/event-portal/exhibitors",
         params: params || {},
       }),
       providesTags: ["CompanyShowcases", "ExhibitionSlots"],
     }),
 
     getPublicExhibitorBySlug: builder.query<{ success: boolean; data: CompanyExhibitionProfileItem }, string>({
-      query: (slug) => `/api/public/event-portal/exhibitors/${slug}`,
+      query: (slug) => `/public/event-portal/exhibitors/${slug}`,
       providesTags: ["CompanyShowcases"],
     }),
 
@@ -100,20 +100,20 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { status?: string; search?: string; page?: number; limit?: number } | void
     >({
       query: (params) => ({
-        url: "/api/admin/event-editions",
+        url: "/admin/event-editions",
         params: params || {},
       }),
       providesTags: ["EventEditions"],
     }),
 
     getAdminEventById: builder.query<{ success: boolean; data: EventEditionItem }, string>({
-      query: (id) => `/api/admin/event-editions/${id}`,
+      query: (id) => `/admin/event-editions/${id}`,
       providesTags: ["EventEditions"],
     }),
 
     createAdminEvent: builder.mutation<{ success: boolean; data: EventEditionItem }, Partial<EventEditionItem>>({
       query: (body) => ({
-        url: "/api/admin/event-editions",
+        url: "/admin/event-editions",
         method: "POST",
         body,
       }),
@@ -125,7 +125,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { id: string; data: Partial<EventEditionItem> & { regenerate_days?: boolean } }
     >({
       query: ({ id, data }) => ({
-        url: `/api/admin/event-editions/${id}`,
+        url: `/admin/event-editions/${id}`,
         method: "PUT",
         body: data,
       }),
@@ -137,7 +137,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { id: string; status: string }
     >({
       query: ({ id, status }) => ({
-        url: `/api/admin/event-editions/${id}/status`,
+        url: `/admin/event-editions/${id}/status`,
         method: "PATCH",
         body: { status },
       }),
@@ -149,7 +149,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { id: string; data: Partial<EventDayItem> }
     >({
       query: ({ id, data }) => ({
-        url: `/api/admin/event-editions/days/${id}`,
+        url: `/admin/event-editions/days/${id}`,
         method: "PUT",
         body: data,
       }),
@@ -164,7 +164,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; event_day_id?: string; category_id?: string; venue_id?: string; search?: string; page?: number; limit?: number }
     >({
       query: (params) => ({
-        url: "/api/admin/event-programs",
+        url: "/admin/event-programs",
         params,
       }),
       providesTags: ["EventPrograms"],
@@ -183,7 +183,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       }
     >({
       query: (body) => ({
-        url: "/api/admin/event-programs/check-conflicts",
+        url: "/admin/event-programs/check-conflicts",
         method: "POST",
         body,
       }),
@@ -194,7 +194,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       any
     >({
       query: (body) => ({
-        url: "/api/admin/event-programs",
+        url: "/admin/event-programs",
         method: "POST",
         body,
       }),
@@ -206,7 +206,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { id: string; data: any }
     >({
       query: ({ id, data }) => ({
-        url: `/api/admin/event-programs/${id}`,
+        url: `/admin/event-programs/${id}`,
         method: "PUT",
         body: data,
       }),
@@ -215,20 +215,20 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     deleteAdminProgram: builder.mutation<{ success: boolean; message: string }, string>({
       query: (id) => ({
-        url: `/api/admin/event-programs/${id}`,
+        url: `/admin/event-programs/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["EventPrograms", "EventEditions"],
     }),
 
     getProgramCategories: builder.query<{ success: boolean; data: ProgramCategoryItem[] }, void>({
-      query: () => "/api/admin/event-programs/categories",
+      query: () => "/admin/event-programs/categories",
       providesTags: ["ProgramCategories"],
     }),
 
     createProgramCategory: builder.mutation<{ success: boolean; data: ProgramCategoryItem }, Partial<ProgramCategoryItem>>({
       query: (body) => ({
-        url: "/api/admin/event-programs/categories",
+        url: "/admin/event-programs/categories",
         method: "POST",
         body,
       }),
@@ -237,7 +237,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getEventVenues: builder.query<{ success: boolean; data: EventVenueItem[] }, { event_id?: string }>({
       query: (params) => ({
-        url: "/api/admin/event-programs/venues",
+        url: "/admin/event-programs/venues",
         params,
       }),
       providesTags: ["EventPrograms"],
@@ -245,7 +245,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     createEventVenue: builder.mutation<{ success: boolean; data: EventVenueItem }, Partial<EventVenueItem>>({
       query: (body) => ({
-        url: "/api/admin/event-programs/venues",
+        url: "/admin/event-programs/venues",
         method: "POST",
         body,
       }),
@@ -260,20 +260,20 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { category?: string; status?: string; search?: string; page?: number; limit?: number } | void
     >({
       query: (params) => ({
-        url: "/api/admin/speakers",
+        url: "/admin/speakers",
         params: params || {},
       }),
       providesTags: ["Speakers"],
     }),
 
     getAdminSpeakerById: builder.query<{ success: boolean; data: SpeakerItem }, string>({
-      query: (id) => `/api/admin/speakers/${id}`,
+      query: (id) => `/admin/speakers/${id}`,
       providesTags: ["Speakers"],
     }),
 
     createAdminSpeaker: builder.mutation<{ success: boolean; data: SpeakerItem }, Partial<SpeakerItem>>({
       query: (body) => ({
-        url: "/api/admin/speakers",
+        url: "/admin/speakers",
         method: "POST",
         body,
       }),
@@ -282,7 +282,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     updateAdminSpeaker: builder.mutation<{ success: boolean; data: SpeakerItem }, { id: string; data: Partial<SpeakerItem> }>({
       query: ({ id, data }) => ({
-        url: `/api/admin/speakers/${id}`,
+        url: `/admin/speakers/${id}`,
         method: "PUT",
         body: data,
       }),
@@ -291,7 +291,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     deleteAdminSpeaker: builder.mutation<{ success: boolean; message: string }, string>({
       query: (id) => ({
-        url: `/api/admin/speakers/${id}`,
+        url: `/admin/speakers/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["Speakers"],
@@ -302,7 +302,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // ==========================================
     getExhibitionAreas: builder.query<{ success: boolean; data: ExhibitionAreaItem[] }, { event_id?: string }>({
       query: (params) => ({
-        url: "/api/admin/exhibition/areas",
+        url: "/admin/exhibition/areas",
         params,
       }),
       providesTags: ["ExhibitionAreas"],
@@ -310,7 +310,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     createExhibitionArea: builder.mutation<{ success: boolean; data: ExhibitionAreaItem }, Partial<ExhibitionAreaItem>>({
       query: (body) => ({
-        url: "/api/admin/exhibition/areas",
+        url: "/admin/exhibition/areas",
         method: "POST",
         body,
       }),
@@ -322,7 +322,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; exhibition_area_id?: string; status?: string; search?: string; page?: number; limit?: number }
     >({
       query: (params) => ({
-        url: "/api/admin/exhibition/slots",
+        url: "/admin/exhibition/slots",
         params,
       }),
       providesTags: ["ExhibitionSlots"],
@@ -330,7 +330,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     createExhibitionSlot: builder.mutation<{ success: boolean; data: ExhibitionSlotItem }, Partial<ExhibitionSlotItem>>({
       query: (body) => ({
-        url: "/api/admin/exhibition/slots",
+        url: "/admin/exhibition/slots",
         method: "POST",
         body,
       }),
@@ -339,7 +339,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getEligibleCompanies: builder.query<{ success: boolean; data: any[] }, { event_id?: string }>({
       query: (params) => ({
-        url: "/api/admin/exhibition/eligible-companies",
+        url: "/admin/exhibition/eligible-companies",
         params,
       }),
       providesTags: ["ExhibitionSlots"],
@@ -350,7 +350,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { slot_id: string; registration_id: string; notes?: string }
     >({
       query: (body) => ({
-        url: "/api/admin/exhibition/allocate",
+        url: "/admin/exhibition/allocate",
         method: "POST",
         body,
       }),
@@ -362,7 +362,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { slot_id: string; release_reason?: string }
     >({
       query: (body) => ({
-        url: "/api/admin/exhibition/release",
+        url: "/admin/exhibition/release",
         method: "POST",
         body,
       }),
@@ -377,14 +377,14 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; publication_status?: string; search?: string; page?: number; limit?: number }
     >({
       query: (params) => ({
-        url: "/api/admin/company-showcase/profiles",
+        url: "/admin/company-showcase/profiles",
         params,
       }),
       providesTags: ["CompanyShowcases"],
     }),
 
     getCompanyProfileById: builder.query<{ success: boolean; data: CompanyExhibitionProfileItem }, string>({
-      query: (id) => `/api/admin/company-showcase/profiles/${id}`,
+      query: (id) => `/admin/company-showcase/profiles/${id}`,
       providesTags: ["CompanyShowcases"],
     }),
 
@@ -393,7 +393,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { id: string; data: Partial<CompanyExhibitionProfileItem> }
     >({
       query: ({ id, data }) => ({
-        url: `/api/admin/company-showcase/profiles/${id}`,
+        url: `/admin/company-showcase/profiles/${id}`,
         method: "PUT",
         body: data,
       }),
@@ -405,7 +405,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       Partial<CompanyPromotedProductItem>
     >({
       query: (body) => ({
-        url: "/api/admin/company-showcase/products",
+        url: "/admin/company-showcase/products",
         method: "POST",
         body,
       }),
@@ -417,7 +417,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       Partial<CompanyActivityItem>
     >({
       query: (body) => ({
-        url: "/api/admin/company-showcase/activities",
+        url: "/admin/company-showcase/activities",
         method: "POST",
         body,
       }),
@@ -429,7 +429,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // ==========================================
     getPublicFloorPlan: builder.query<{ success: boolean; data: PublicFloorPlanData }, { event_id?: string; slug?: string } | void>({
       query: (params) => ({
-        url: "/api/public/event-portal/floor-plan",
+        url: "/public/event-portal/floor-plan",
         params: params || {},
       }),
       providesTags: ["ExhibitionAreas", "CompanyShowcases"],
@@ -437,13 +437,13 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getDigitalPass: builder.query<{ success: boolean; data: RegistrationEventPassItem }, string>({
       query: (tokenOrRef) => ({
-        url: `/api/event-attendance/pass/${tokenOrRef}`,
+        url: `/event-attendance/pass/${tokenOrRef}`,
       }),
     }),
 
     getAttendanceStats: builder.query<{ success: boolean; data: AttendanceStatsData }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/event-attendance/stats",
+        url: "/event-attendance/stats",
         params: params || {},
       }),
       providesTags: ["EventAttendance"],
@@ -454,7 +454,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; category?: string; search?: string; status?: string; page?: number; limit?: number }
     >({
       query: (params) => ({
-        url: "/api/event-attendance/passes",
+        url: "/event-attendance/passes",
         params,
       }),
       providesTags: ["EventAttendance"],
@@ -465,7 +465,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; entrance_name?: string; check_in_type?: string; page?: number; limit?: number }
     >({
       query: (params) => ({
-        url: "/api/event-attendance/logs",
+        url: "/event-attendance/logs",
         params,
       }),
       providesTags: ["EventAttendance"],
@@ -476,7 +476,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { qr_token?: string; badge_reference?: string; registration_reference?: string; entrance_name: string; scan_method?: string; check_in_type?: string; notes?: string }
     >({
       query: (body) => ({
-        url: "/api/event-attendance/scan-check-in",
+        url: "/event-attendance/scan-check-in",
         method: "POST",
         body,
       }),
@@ -488,7 +488,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { registration_id: string; event_id: string }
     >({
       query: (body) => ({
-        url: "/api/event-attendance/issue-pass",
+        url: "/event-attendance/issue-pass",
         method: "POST",
         body,
       }),
@@ -498,7 +498,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // B2B Matchmaking
     getB2BCompanies: builder.query<{ success: boolean; data: any[] }, { event_id?: string; search?: string; category?: string } | void>({
       query: (params) => ({
-        url: "/api/b2b-meetings/companies",
+        url: "/b2b-meetings/companies",
         params: params || {},
       }),
     }),
@@ -508,7 +508,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; status?: string; registration_id?: string; search?: string; page?: number; limit?: number }
     >({
       query: (params) => ({
-        url: "/api/b2b-meetings/meetings",
+        url: "/b2b-meetings/meetings",
         params,
       }),
       providesTags: ["B2BMeetings"],
@@ -516,7 +516,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     requestB2BMeeting: builder.mutation<{ success: boolean; message: string; data: B2BMeetingItem }, Partial<B2BMeetingItem>>({
       query: (body) => ({
-        url: "/api/b2b-meetings/request",
+        url: "/b2b-meetings/request",
         method: "POST",
         body,
       }),
@@ -528,7 +528,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { id: string; status: string; response_notes?: string; meeting_date?: string; start_time?: string; end_time?: string; venue_id?: string; slot_id?: string }
     >({
       query: ({ id, ...body }) => ({
-        url: `/api/b2b-meetings/${id}/status`,
+        url: `/b2b-meetings/${id}/status`,
         method: "PATCH",
         body,
       }),
@@ -537,7 +537,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getB2BAnalytics: builder.query<{ success: boolean; data: B2BAnalyticsData }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/b2b-meetings/analytics",
+        url: "/b2b-meetings/analytics",
         params: params || {},
       }),
       providesTags: ["B2BMeetings"],
@@ -546,7 +546,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // In-App Notifications
     getNotifications: builder.query<{ success: boolean; data: EventNotificationItem[]; meta: any }, { is_read?: boolean; page?: number; limit?: number; email?: string } | void>({
       query: (params) => ({
-        url: "/api/event-notifications",
+        url: "/event-notifications",
         params: params || {},
       }),
       providesTags: ["Notifications"],
@@ -554,7 +554,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getUnreadNotificationCount: builder.query<{ success: boolean; count: number }, { email?: string } | void>({
       query: (params) => ({
-        url: "/api/event-notifications/unread-count",
+        url: "/event-notifications/unread-count",
         params: params || {},
       }),
       providesTags: ["Notifications"],
@@ -562,7 +562,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     markNotificationRead: builder.mutation<{ success: boolean; message: string }, string>({
       query: (id) => ({
-        url: `/api/event-notifications/${id}/read`,
+        url: `/event-notifications/${id}/read`,
         method: "PATCH",
       }),
       invalidatesTags: ["Notifications"],
@@ -571,14 +571,14 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // Personal Agenda
     getPersonalAgenda: builder.query<{ success: boolean; data: any }, { event_id: string; client_token?: string }>({
       query: (params) => ({
-        url: "/api/public/event-portal/my-agenda",
+        url: "/public/event-portal/my-agenda",
         params,
       }),
     }),
 
     syncPersonalAgenda: builder.mutation<{ success: boolean; message: string }, { event_id: string; client_token?: string; items: any[] }>({
       query: (body) => ({
-        url: "/api/public/event-portal/my-agenda/sync",
+        url: "/public/event-portal/my-agenda/sync",
         method: "POST",
         body,
       }),
@@ -587,7 +587,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // Unified Analytics
     getUnifiedAnalytics: builder.query<{ success: boolean; data: UnifiedEventAnalyticsData }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/event-analytics/unified",
+        url: "/event-analytics/unified",
         params: params || {},
       }),
       providesTags: ["EventEditions", "EventAttendance", "ExhibitionAreas", "B2BMeetings"],
@@ -596,7 +596,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // Live Operations Command Center
     getOperationsOverview: builder.query<{ success: boolean; data: OperationsOverviewData }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/event-operations/overview",
+        url: "/event-operations/overview",
         params: params || {},
       }),
       providesTags: ["EventEditions", "EventAttendance", "ExhibitionAreas", "B2BMeetings"],
@@ -605,7 +605,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
     // Revoke Pass
     revokePass: builder.mutation<{ success: boolean; message: string; data: any }, { pass_id: string; reason?: string }>({
       query: (body) => ({
-        url: "/api/event-attendance/revoke-pass",
+        url: "/event-attendance/revoke-pass",
         method: "POST",
         body,
       }),
@@ -618,7 +618,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; status?: string; category?: string; search?: string; page?: number; limit?: number } | void
     >({
       query: (params) => ({
-        url: "/api/sponsor-fulfillment",
+        url: "/sponsor-fulfillment",
         params: params || {},
       }),
       providesTags: ["SponsorshipLevels"],
@@ -626,7 +626,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getFulfillmentStats: builder.query<{ success: boolean; data: SponsorFulfillmentStatsData }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/sponsor-fulfillment/stats",
+        url: "/sponsor-fulfillment/stats",
         params: params || {},
       }),
       providesTags: ["SponsorshipLevels"],
@@ -634,7 +634,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     createFulfillment: builder.mutation<{ success: boolean; message: string; data: SponsorBenefitFulfillmentItem }, Partial<SponsorBenefitFulfillmentItem>>({
       query: (body) => ({
-        url: "/api/sponsor-fulfillment",
+        url: "/sponsor-fulfillment",
         method: "POST",
         body,
       }),
@@ -646,7 +646,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { id: string; status?: string; evidence_url?: string; evidence_notes?: string; notes?: string }
     >({
       query: ({ id, ...body }) => ({
-        url: `/api/sponsor-fulfillment/${id}`,
+        url: `/sponsor-fulfillment/${id}`,
         method: "PATCH",
         body,
       }),
@@ -659,7 +659,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
       { event_id?: string; feedback_type?: string; session_id?: string; page?: number; limit?: number } | void
     >({
       query: (params) => ({
-        url: "/api/event-feedback",
+        url: "/event-feedback",
         params: params || {},
       }),
       providesTags: ["EventEditions"],
@@ -667,7 +667,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getFeedbackStats: builder.query<{ success: boolean; data: EventFeedbackStatsData }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/event-feedback/stats",
+        url: "/event-feedback/stats",
         params: params || {},
       }),
       providesTags: ["EventEditions"],
@@ -675,7 +675,7 @@ export const eventManagementApi = baseApi.injectEndpoints({
 
     getExecutiveReport: builder.query<{ success: boolean; data: ExecutivePostEventReportData }, { event_id?: string } | void>({
       query: (params) => ({
-        url: "/api/event-feedback/post-event-reports/executive",
+        url: "/event-feedback/post-event-reports/executive",
         params: params || {},
       }),
       providesTags: ["EventEditions", "EventAttendance", "ExhibitionAreas", "B2BMeetings"],

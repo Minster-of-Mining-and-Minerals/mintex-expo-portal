@@ -37,7 +37,9 @@ export type FieldType =
   | "section_heading"
   | "description"
   | "divider"
-  | "consent";
+  | "consent"
+  // Event
+  | "booth";
 
 export type ConditionOperator =
   | "equals"
@@ -222,4 +224,15 @@ export interface RegistrationSubmission {
   submitted_at: string;
   created_at: string;
   updated_at: string;
+  /** Booth the exhibitor selected on the form */
+  requested_slot_id?: string | null;
+  requestedSlot?: {
+    id: string;
+    slot_code: string;
+    slot_name: string;
+    dimensions?: string;
+    slot_type?: string;
+    status: string;
+    area?: { id: string; name: string };
+  } | null;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import PublicHeader from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Link } from "@/i18n/navigation";
 import { galleryEvents } from "./data";
 
@@ -93,11 +94,7 @@ export default function GalleryPage() {
         })}
       </main>
       
-      <footer className="w-full bg-white py-8 px-4 border-t border-gray-200 flex flex-col items-center">
-        <div className="text-xs text-gray-400 text-center">
-          © {new Date().getFullYear()} MINTEX Ethiopia. Ministry of Mines and Minerals. All rights reserved.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

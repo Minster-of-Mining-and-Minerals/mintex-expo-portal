@@ -24,7 +24,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/event", label: "Event Overview" },
       { href: "/speakers", label: "Speakers" },
       { href: "/exhibitors", label: "Exhibitors" },
-      { href: "/floor-plan", label: "Floor Plan" },
+      { href: "/floor-plan", label: "Booths" },
     ],
   },
   {

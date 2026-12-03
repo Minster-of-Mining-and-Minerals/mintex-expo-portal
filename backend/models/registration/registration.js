@@ -44,6 +44,11 @@ module.exports = (sequelize, DataTypes) => {
         as: "files",
       });
 
+      Registration.belongsTo(models.ExhibitionSlot, {
+        foreignKey: "requested_slot_id",
+        as: "requestedSlot",
+      });
+
       Registration.hasOne(models.CompanyExhibitionAllocation, {
         foreignKey: "registration_id",
         as: "exhibitionAllocation",
@@ -162,6 +167,11 @@ module.exports = (sequelize, DataTypes) => {
       },
       payment_reference: {
         type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      // Booth the exhibitor selected on the registration form (held as RESERVED until review)
+      requested_slot_id: {
+        type: DataTypes.UUID,
         allowNull: true,
       },
       submitted_at: {

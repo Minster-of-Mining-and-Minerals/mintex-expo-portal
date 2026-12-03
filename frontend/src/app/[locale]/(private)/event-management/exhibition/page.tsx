@@ -153,10 +153,10 @@ export default function AdminExhibitionPage() {
         registration_id: selectedRegistrationId,
         notes: allocationNotes,
       }).unwrap();
-      toast.success(`Slot ${selectedSlotForAction.slot_code} successfully allocated!`);
+      toast.success(`Booth ${selectedSlotForAction.slot_code} allocated`);
       setIsAllocateModalOpen(false);
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to allocate slot");
+      toast.error(err?.data?.message || "Failed to allocate booth");
     }
   };
 
@@ -165,18 +165,18 @@ export default function AdminExhibitionPage() {
       try {
         await releaseSlot({
           slot_id: slot.id,
-          release_reason: "Released via Admin Exhibition Space Manager",
+          release_reason: "Released via admin Booths page",
         }).unwrap();
-        toast.success(`Slot ${slot.slot_code} released successfully`);
+        toast.success(`Booth ${slot.slot_code} is available again`);
       } catch (err: any) {
-        toast.error(err?.data?.message || "Failed to release slot");
+        toast.error(err?.data?.message || "Failed to release booth");
       }
     }
   };
 
   const handleCreateSlotSubmit = async () => {
     if (!newSlotData.slot_code || !newSlotData.exhibition_area_id) {
-      toast.error("Please fill in Slot Code and Exhibition Area");
+      toast.error("Please fill in the booth code and the hall");
       return;
     }
     try {
@@ -184,10 +184,10 @@ export default function AdminExhibitionPage() {
         ...newSlotData,
         event_id: selectedEventId,
       }).unwrap();
-      toast.success("Exhibition slot created");
+      toast.success("Booth added");
       setIsAddSlotModalOpen(false);
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to create slot");
+      toast.error(err?.data?.message || "Failed to add booth");
     }
   };
 
@@ -211,7 +211,7 @@ export default function AdminExhibitionPage() {
   const columns: ColumnDef<ExhibitionSlotItem, any>[] = [
     {
       accessorKey: "slot_code",
-      header: "Booth Slot Code",
+      header: "Booth Code",
       cell: ({ row }) => {
         const item = row.original;
         return (
@@ -249,6 +249,17 @@ export default function AdminExhibitionPage() {
       header: "Assigned Exhibitor Company",
       cell: ({ row }) => {
         const alloc = row.original.allocation;
+        const held = row.original.held_by;
+        if (!alloc && held) {
+          return (
+            <div className="text-xs space-y-0.5">
+              <div className="font-bold text-amber-900">Held for {held.company_name}</div>
+              <div className="text-slate-500">
+                Ref <span className="font-mono">{held.reference_number}</span> · approve the registration to confirm, reject to free it
+              </div>
+            </div>
+          );
+        }
         if (!alloc) {
           return <span className="text-xs text-green-700 font-medium italic">Available for allocation</span>;
         }
@@ -298,7 +309,7 @@ export default function AdminExhibitionPage() {
               onClick={() => handleOpenAllocate(item)}
             >
               <Lock className="w-3 h-3 mr-1" />
-              Allocate Slot
+              Allocate Booth
             </Button>
           );
         }
@@ -325,7 +336,7 @@ export default function AdminExhibitionPage() {
       {/* Event Selector & Top Stats Bar */}
       <div className="rounded-xl border border-border bg-card p-3 sm:p-4 text-slate-900 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="text-xs font-medium text-slate-500">Exhibition Management</div>
+          <div className="text-xs font-medium text-slate-500">Booths</div>
           <div className="text-lg font-semibold text-slate-900 mt-0.5">
             {activeEvent?.title || "Select Event Edition"}
           </div>
@@ -348,7 +359,7 @@ export default function AdminExhibitionPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiTile label="Total Booth Slots" value={slots.length} icon={Building2} />
+        <KpiTile label="Total Booths" value={slots.length} icon={Building2} />
         <KpiTile label="Allocated / Occupied" value={slots.filter((s) => s.status === "ALLOCATED" || s.status === "OCCUPIED").length} icon={Lock} tone="info" />
         <KpiTile label="Available Booths" value={slots.filter((s) => s.status === "AVAILABLE").length} icon={CheckCircle} tone="success" />
         <KpiTile label="Exhibition Zones" value={areas.length} icon={MapPin} />
@@ -360,11 +371,11 @@ export default function AdminExhibitionPage() {
           <TabsList>
             <TabsTrigger value="grid" className="flex items-center gap-1.5">
               <LayoutGrid className="w-4 h-4" />
-              Interactive Floor Grid
+              Booth Grid
             </TabsTrigger>
             <TabsTrigger value="table" className="flex items-center gap-1.5">
               <List className="w-4 h-4" />
-              Booth Directory
+              Booth List
             </TabsTrigger>
           </TabsList>
 
@@ -399,7 +410,7 @@ export default function AdminExhibitionPage() {
               }}
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
-              Create Booth Slot
+              Add Booth
             </Button>
           </div>
         </div>
@@ -409,9 +420,9 @@ export default function AdminExhibitionPage() {
           <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-6 text-slate-900">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-slate-900 text-lg">Interactive Exhibition Floor Map</h3>
+                <h3 className="font-bold text-slate-900 text-lg">Booths</h3>
                 <p className="text-xs text-slate-500">
-                  Click on an available booth (green) to immediately allocate it to an approved exhibitor company.
+                  Click an available (green) booth to allocate it to a registered exhibitor.
                 </p>
               </div>
               <div className="flex items-center gap-4 text-xs font-semibold text-slate-600">
@@ -433,6 +444,7 @@ export default function AdminExhibitionPage() {
                 const isAllocated = slot.status === "ALLOCATED";
                 const isAvailable = slot.status === "AVAILABLE";
                 const allocCompany = slot.allocation?.company_name;
+                const heldFor = slot.status === "RESERVED" ? slot.held_by?.company_name : undefined;
 
                 return (
                   <div
@@ -445,6 +457,8 @@ export default function AdminExhibitionPage() {
                         ? "bg-emerald-50/60 border-emerald-300 hover:border-emerald-500 hover:shadow cursor-pointer"
                         : isAllocated
                         ? "bg-blue-50 border-blue-300 text-blue-900"
+                        : slot.status === "RESERVED"
+                        ? "bg-amber-50 border-amber-300 text-amber-900"
                         : "bg-slate-50 border-slate-200 text-slate-500"
                     }`}
                   >
@@ -460,6 +474,12 @@ export default function AdminExhibitionPage() {
                         <span className="text-[11px] font-bold text-blue-700 block truncate" title={allocCompany}>
                           {allocCompany}
                         </span>
+                      ) : slot.status === "RESERVED" ? (
+                        <span className="text-[11px] font-bold text-amber-800 block truncate" title={heldFor ? `Held for ${heldFor}` : "Reserved"}>
+                          {heldFor ? `Held: ${heldFor}` : "Reserved"}
+                        </span>
+                      ) : !isAvailable ? (
+                        <span className="text-[10px] font-bold text-slate-500 uppercase">{slot.status}</span>
                       ) : (
                         <span className="text-[10px] font-bold text-emerald-700 uppercase">
                           Available
@@ -476,8 +496,8 @@ export default function AdminExhibitionPage() {
         {/* TAB 2: DATA TABLE VIEW */}
         <TabsContent value="table">
           <TableLayout
-            title="Exhibition Booth Slots"
-            description="Manage booth slot codes, dimensions, rental pricing, and company allocations."
+            title="Booths"
+            description="Manage booth codes, sizes, prices and which company has each booth."
           >
             <div className="w-full">
               <DataTable
@@ -563,11 +583,11 @@ export default function AdminExhibitionPage() {
       <Dialog open={isAddSlotModalOpen} onOpenChange={setIsAddSlotModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold">Create Exhibition Slot</DialogTitle>
+            <DialogTitle className="text-lg font-bold">Add Booth</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 mt-2">
             <div className="space-y-1">
-              <Label>Slot Code * (e.g. A-016, TECH-09)</Label>
+              <Label>Booth Code * (e.g. A-07, T-03)</Label>
               <Input
                 value={newSlotData.slot_code}
                 onChange={(e) => setNewSlotData({ ...newSlotData, slot_code: e.target.value })}
@@ -620,7 +640,7 @@ export default function AdminExhibitionPage() {
               onClick={handleCreateSlotSubmit}
               disabled={isCreatingSlot}
             >
-              {isCreatingSlot ? "Creating..." : "Create Slot"}
+              {isCreatingSlot ? "Adding..." : "Add Booth"}
             </Button>
           </DialogFooter>
         </DialogContent>

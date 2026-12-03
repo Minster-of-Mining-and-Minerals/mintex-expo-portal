@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import PublicHeader from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Link } from "@/i18n/navigation";
 import { useGetPublicEventsCatalogQuery } from "@/redux/api/publicEventPortalApi";
 import type {
@@ -377,6 +378,7 @@ export default function PublicEventsPage() {
           </div>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

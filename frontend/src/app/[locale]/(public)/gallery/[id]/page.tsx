@@ -1,6 +1,7 @@
 "use client";
 
 import PublicHeader from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Link } from "@/i18n/navigation";
 import { galleryEvents } from "../data";
 import { notFound } from "next/navigation";
@@ -88,11 +89,7 @@ export default async function GalleryDetailPage({ params }: { params: Promise<{ 
         </div>
       </main>
       
-      <footer className="w-full bg-white py-8 px-4 border-t border-gray-200 flex flex-col items-center mt-12">
-        <div className="text-xs text-gray-500 text-center">
-          © {new Date().getFullYear()} MINTEX Ethiopia. Ministry of Mines and Minerals. All rights reserved.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

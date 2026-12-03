@@ -172,7 +172,7 @@ export default function PostEventExecutiveReportsPage() {
             {/* Exhibition Pillar */}
             <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-3">
               <div className="flex items-center justify-between border-b border-border pb-3">
-                <span className="text-xs font-medium text-slate-500">Exhibition Spaces</span>
+                <span className="text-xs font-medium text-slate-500">Booths</span>
                 <Building2 className="w-5 h-5 text-primary" />
               </div>
               <div className="space-y-2 text-sm">

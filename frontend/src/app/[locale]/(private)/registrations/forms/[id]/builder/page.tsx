@@ -23,6 +23,7 @@ import {
   Trash2,
   MoveUp,
   MoveDown,
+  LayoutGrid,
   GripVertical,
   CheckCircle2,
   Sliders,
@@ -71,6 +72,7 @@ const PALETTE_GROUPS: Array<{
       { type: "multi_select", label: "Multi-select", icon: ListFilter },
       { type: "boolean", label: "Yes / No Toggle", icon: CheckCircle2 },
       { type: "country", label: "Country Selector", icon: MapPin },
+      { type: "booth", label: "Booth Picker (exhibitors)", icon: LayoutGrid },
     ],
   },
   {

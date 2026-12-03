@@ -17,6 +17,8 @@
     "db:fresh": "sequelize-cli db:drop && sequelize-cli db:create && sequelize-cli db:migrate && sequelize-cli db:seed:all",
     "seed": "sequelize-cli db:seed:all",
     "seed:admin": "node scripts/reseedAdminUser.js",
+    "seed:event-sample": "node scripts/seedEventSampleData.js",
+    "seed:event-sample:undo": "node scripts/seedEventSampleData.js --undo",
     "seed:attendance-users": "node scripts/seedUsersFromAttendanceCsv.js --dataset=central --dry-run",
     "seed:attendance-users:verbose": "node scripts/seedUsersFromAttendanceCsv.js --dataset=central --dry-run --verbose",
     "seed:attendance-users:central": "node scripts/seedUsersFromAttendanceCsv.js --dataset=central --dry-run",

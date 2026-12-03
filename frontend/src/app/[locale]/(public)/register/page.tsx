@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import PublicHeader from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { DynamicFormRenderer } from "@/components/registration/DynamicFormRenderer";
 import { DynamicIcon } from "@/components/registration/DynamicIcon";
 import {
@@ -333,11 +334,13 @@ export default function RegisterPage() {
                 cardId={activeCardData.id}
                 cardTitle={activeCardData.title}
                 sponsorshipLevelId={selectedLevelData?.id}
+                boothPreset={searchParams.get("booth") || undefined}
               />
             )}
           </div>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

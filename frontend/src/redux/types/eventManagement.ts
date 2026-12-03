@@ -180,6 +180,13 @@ export interface ExhibitionSlotItem {
       applicant_email: string;
     };
   };
+  /** Registration holding this booth (exhibitor selected it on the form, awaiting review) */
+  held_by?: {
+    registration_id: string;
+    reference_number: string;
+    company_name: string;
+    status: string;
+  } | null;
 }
 
 export interface CompanyPromotedProductItem {
@@ -418,15 +425,20 @@ export interface PublicFloorPlanArea {
     area_sqm: number;
     status: "AVAILABLE" | "ALLOCATED" | "RESERVED" | "OCCUPIED";
     slot_type: string;
-    price_amount?: number | null;
+    grid_x?: number;
+    grid_y?: number;
+    width?: number;
+    height?: number;
+    price_amount?: number | string | null;
     currency?: string;
     company?: {
       company_name: string;
-      slug: string;
+      slug?: string;
       logo_url?: string;
       business_category?: string;
       description?: string;
-      featured_products?: { id: string; name: string; tagline?: string; image_url?: string }[];
+      country?: string;
+      featured_products?: { id: string; name: string; description?: string; images?: string[] }[];
     } | null;
   }[];
 }
@@ -439,6 +451,8 @@ export interface PublicFloorPlanData {
     venue: string;
   };
   areas: PublicFloorPlanArea[];
+  /** Registration card whose form has a "Booth" field; null while booth selection is closed */
+  booking_card?: { slug: string; title: string } | null;
   facilities: {
     id: string;
     name: string;

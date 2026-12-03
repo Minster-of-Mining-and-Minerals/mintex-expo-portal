@@ -93,7 +93,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Exhibition & Business",
     items: [
       {
-        title: "Exhibition Spaces",
+        title: "Booths",
         url: "/event-management/exhibition",
         icon: Building2,
         anyPermissions: ["EVENTS:READ", "EXHIBITION:VIEW"],
