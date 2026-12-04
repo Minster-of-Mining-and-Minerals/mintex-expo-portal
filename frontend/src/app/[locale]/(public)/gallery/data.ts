@@ -1,4 +1,5 @@
-export const galleryEvents = [
+/** Editions with their real photo URLs on mintexethiopia2025.et. */
+const editions = [
   {
     id: "2025",
     name: "Mintex Ethiopia 2025",
@@ -55,3 +56,20 @@ export const galleryEvents = [
     ]
   }
 ];
+
+/**
+ * Sample photos (public/gallery/sample) shown while the real ones on
+ * mintexethiopia2025.et are unreachable. Set to false to use the real URLs above.
+ */
+const USE_SAMPLE_PHOTOS = true;
+
+const SAMPLE_PHOTOS: Record<string, string[]> = {
+  "2025": ["/gallery/sample/pit-a.webp", "/gallery/sample/hands-c.webp", "/gallery/sample/gems-b.webp", "/gallery/sample/black-a.webp", "/gallery/sample/stones-a.webp", "/gallery/sample/ore-c.webp", "/gallery/sample/trucks-c.webp", "/gallery/sample/stones-c.webp"],
+  "2024": ["/gallery/sample/site-b.webp", "/gallery/sample/black-c.webp", "/gallery/sample/gems-c.webp", "/gallery/sample/ore-a.webp", "/gallery/sample/stones-b.webp", "/gallery/sample/hands-a.webp", "/gallery/sample/pit-c.webp"],
+  "2023": ["/gallery/sample/hands-a.webp", "/gallery/sample/pit-c.webp", "/gallery/sample/stones-a.webp", "/gallery/sample/black-b.webp", "/gallery/sample/gems-b.webp", "/gallery/sample/ore-c.webp"],
+  "2022": ["/gallery/sample/trucks-c.webp", "/gallery/sample/ore-a.webp", "/gallery/sample/black-a.webp", "/gallery/sample/gems-c.webp", "/gallery/sample/stones-b.webp", "/gallery/sample/hands-c.webp"],
+};
+
+export const galleryEvents = editions.map((e) =>
+  USE_SAMPLE_PHOTOS && SAMPLE_PHOTOS[e.id] ? { ...e, images: SAMPLE_PHOTOS[e.id] } : e
+);

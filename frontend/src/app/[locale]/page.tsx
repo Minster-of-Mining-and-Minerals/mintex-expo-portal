@@ -22,8 +22,10 @@ import {
  */
 export default function Home() {
   return (
-    <BrandedArea>
-      <div className="relative min-h-screen overflow-hidden bg-white">
+    // The real container comes first: Next.js scrolls a page's first element into view on
+    // navigation, and BrandedArea is `display: contents` (no box), which made it jump to the footer.
+    <div className="relative min-h-screen overflow-hidden bg-white">
+      <BrandedArea>
         <PublicHeader />
         <main>
           <HeroSlideshow />
@@ -37,7 +39,7 @@ export default function Home() {
           <ClosingBand />
         </main>
         <SiteFooter />
-      </div>
-    </BrandedArea>
+      </BrandedArea>
+    </div>
   );
 }

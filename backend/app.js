@@ -145,9 +145,12 @@ const allowedOrigins = [
 ].filter(Boolean);
 
 const uniqueOrigins = [...new Set(allowedOrigins)];
+// Temporary escape hatch: CORS_ALLOW_ALL=true (or "*" in CORS_ALLOWED_ORIGINS) allows every origin.
+const CORS_ALLOW_ALL = process.env.CORS_ALLOW_ALL === "true" || uniqueOrigins.includes("*");
+if (CORS_ALLOW_ALL) console.warn("[CORS] CORS_ALLOW_ALL is on: every origin is allowed.");
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || uniqueOrigins.includes(origin)) {
+    if (!origin || CORS_ALLOW_ALL || uniqueOrigins.includes(origin)) {
       callback(null, true);
       return;
     }

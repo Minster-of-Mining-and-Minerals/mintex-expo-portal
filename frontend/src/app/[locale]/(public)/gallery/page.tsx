@@ -1,100 +1,202 @@
 "use client";
 
+import { useState } from "react";
+import { ArrowRight, Camera, Images } from "lucide-react";
 import PublicHeader from "@/components/layout/public-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Link } from "@/i18n/navigation";
-import { galleryEvents } from "./data";
+import { cn } from "@/lib/utils";
+import { GalleryPhoto } from "./GalleryPhoto";
+import { Lightbox } from "./Lightbox";
+import { editionLabel, editionsNewestFirst, totalPhotos, type GalleryEvent } from "./editions";
 
-export default function GalleryPage() {
+const MOSAIC_SIZE = 5;
+
+function EditionSection({ event, onOpen, flip }: { event: GalleryEvent; onOpen: (i: number) => void; flip: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const shown = event.images.slice(0, MOSAIC_SIZE);
+  const more = event.images.length - shown.length;
+
   return (
-    <div className="min-h-screen bg-gray-50 font-sans relative">
-      <PublicHeader />
-      <div className="public-nav-spacer" aria-hidden="true" />
-      
-      {/* Hero */}
-      <div className="relative h-[40vh] min-h-[300px] flex items-center justify-center bg-cover bg-center" style={{ backgroundImage: "url('/mintex/constract.png')" }}>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/40 z-10" />
-        <div className="relative z-20 text-center px-4 w-full max-w-[1200px] flex flex-col items-start md:items-center">
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">Our Gallery</h1>
-          <p className="text-golden-deep text-lg md:text-xl max-w-2xl font-medium text-left md:text-center">
-            Relive the highlights and key moments from previous MINTEX exhibitions.
-          </p>
+    <section
+      id={`edition-${event.id}`}
+      aria-labelledby={`edition-${event.id}-title`}
+      className="scroll-mt-32 overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_10px_28px_rgba(3,30,45,0.08)]"
+    >
+      <div className={cn("grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]", flip && "lg:[&>*:first-child]:order-2")}>
+        {/* Text */}
+        <div className="flex flex-col p-6 sm:p-8 lg:p-10">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-5xl font-extrabold leading-none tracking-tight text-[#073A55] tabular-nums">{event.id}</span>
+            <span className="rounded-full bg-[#FBF3DC] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.08em] text-[#8B6A0E]">
+              {editionLabel(event.id)}
+            </span>
+          </div>
+          <h2 id={`edition-${event.id}-title`} className="mt-4 text-2xl font-extrabold text-[#052B40] sm:text-[28px]">
+            {event.name}
+          </h2>
+          <p className={cn("mt-3 text-base leading-relaxed text-slate-600", !expanded && "line-clamp-5")}>{event.description}</p>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="mt-2 self-start rounded text-sm font-bold text-[#073A55] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+          >
+            {expanded ? "Show less" : "Read more"}
+          </button>
+
+          <div className="mt-auto flex flex-wrap items-center gap-4 pt-8">
+            <Link
+              href={`/gallery/${event.id}`}
+              className="group inline-flex min-h-[54px] items-center gap-2 rounded-full bg-[#E8C468] px-7 font-extrabold text-[#052B40] transition hover:bg-[#F0D27F] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+            >
+              View all {event.images.length} photos
+              <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500">
+              <Camera className="size-4" aria-hidden="true" />
+              {event.images.length} photos
+            </span>
+          </div>
+        </div>
+
+        {/* Mosaic */}
+        <div className="grid grid-cols-2 gap-2 bg-slate-100 p-2 sm:grid-cols-4 sm:grid-rows-2 lg:min-h-[460px]">
+          {shown.map((src, i) => {
+            const isLead = i === 0;
+            const isLast = i === shown.length - 1 && more > 0;
+            return (
+              <button
+                key={src + i}
+                type="button"
+                onClick={() => onOpen(i)}
+                aria-label={`Open ${event.name} photo ${i + 1}`}
+                className={cn(
+                  "group relative overflow-hidden rounded-[14px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/60",
+                  isLead ? "col-span-2 aspect-[4/3] sm:row-span-2 sm:aspect-auto" : "aspect-[4/3] sm:aspect-auto"
+                )}
+              >
+                <GalleryPhoto
+                  src={src}
+                  alt={`${event.name}, photo ${i + 1}`}
+                  className="absolute inset-0"
+                  imgClassName="transition-transform duration-500 group-hover:scale-105"
+                />
+                {isLast && (
+                  <span className="absolute inset-0 flex flex-col items-center justify-center bg-[#052B40]/90 text-white">
+                    <span className="text-2xl font-extrabold">+{more}</span>
+                    <span className="text-xs font-semibold">more photos</span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
+    </section>
+  );
+}
 
-      <main className="max-w-[1200px] mx-auto px-6 py-20 flex flex-col gap-32">
-        {galleryEvents.map((event, eventIdx) => {
-          const isEven = eventIdx % 2 === 0;
-          return (
-            <section key={eventIdx} className={`flex flex-col gap-10 lg:gap-16 items-center ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
-              
-              {/* Text Column */}
-              <div className="w-full lg:w-5/12 flex flex-col gap-6 text-center lg:text-left">
-                <div className={`w-16 h-1 bg-golden-deep rounded-full mb-2 mx-auto ${isEven ? 'lg:mx-0' : 'lg:ml-auto'}`}></div>
-                <h2 className="text-4xl font-bold text-slate-900 leading-tight">
-                  {event.name}
-                </h2>
-                <p className="text-gray-600 leading-relaxed text-lg text-justify lg:text-left">
-                  {event.description}
-                </p>
-                <div className={`mt-4 flex justify-center ${isEven ? 'lg:justify-start' : 'lg:justify-end'}`}>
-                  <Link 
-                    href={`/gallery/${event.id}`} 
-                    className="inline-flex items-center gap-3 bg-white border border-golden-deep text-golden-deep px-8 py-3 rounded-full font-bold hover:bg-golden-deep hover:text-white transition-all shadow-sm hover:shadow-lg hover:-translate-y-1 group whitespace-nowrap"
-                  >
-                    View All Photos
-                    <svg className="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </Link>
-                </div>
+export default function GalleryPage() {
+  const [viewer, setViewer] = useState<{ event: GalleryEvent; index: number } | null>(null);
+  const years = editionsNewestFirst.map((e) => e.id);
+  const span = years.length ? `${years[years.length - 1]}–${years[0]}` : "";
+
+  return (
+    <div className="min-h-screen bg-[#F5F7F9] font-sans text-slate-800">
+      <PublicHeader />
+      <div className="public-nav-spacer" aria-hidden="true" />
+
+      {/* Hero */}
+      <header className="bg-[radial-gradient(circle_at_80%_15%,rgba(232,196,104,0.22),transparent_42%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] pb-28 pt-14 text-white sm:pt-20">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <p className="text-sm font-extrabold uppercase tracking-[0.08em] text-[#E8C468]">Gallery</p>
+          <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
+            MINTEX in pictures, edition by edition
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-white/80">
+            Relive the exhibitions, ministerial visits, symposiums and deals from every MINTEX Ethiopia so far.
+          </p>
+
+          <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4">
+            {[
+              { k: "Editions", v: String(years.length) },
+              { k: "Photos", v: String(totalPhotos) },
+              { k: "Years", v: span },
+            ].map((s) => (
+              <div key={s.k} className="border-l-2 border-[#E8C468] pl-4">
+                <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-white/60">{s.k}</dt>
+                <dd className="mt-1 text-2xl font-extrabold tabular-nums">{s.v}</dd>
               </div>
-              
-              {/* Creative Images Column */}
-              <div className="w-full lg:w-7/12 grid grid-cols-2 grid-rows-2 gap-4 h-[350px] sm:h-[450px]">
-                {/* Large Main Image */}
-                {event.images[0] && (
-                  <div className="col-span-1 row-span-2 group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 hover:z-10 cursor-pointer">
-                    <img 
-                      src={event.images[0]} 
-                      alt={`${event.name} main`} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                      onError={(e) => { e.currentTarget.src = "https://placehold.co/600x800/e9ebee/2F4858?text=Image+Not+Found" }}
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-amber-100 transition-colors duration-500" />
-                  </div>
-                )}
-                {/* Top Right Image */}
-                {event.images[1] && (
-                  <div className="col-span-1 row-span-1 group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 hover:z-10 cursor-pointer">
-                    <img 
-                      src={event.images[1]} 
-                      alt={`${event.name} 2`} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                      onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400/e9ebee/2F4858?text=Image+Not+Found" }}
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-amber-100 transition-colors duration-500" />
-                  </div>
-                )}
-                {/* Bottom Right Image */}
-                {event.images[2] && (
-                  <div className="col-span-1 row-span-1 group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 hover:z-10 cursor-pointer">
-                    <img 
-                      src={event.images[2]} 
-                      alt={`${event.name} 3`} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                      onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400/e9ebee/2F4858?text=Image+Not+Found" }}
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-amber-100 transition-colors duration-500" />
-                  </div>
-                )}
-              </div>
-            </section>
-          );
-        })}
+            ))}
+          </dl>
+        </div>
+      </header>
+
+      <main className="relative mx-auto -mt-16 max-w-[1248px] px-4 pb-20 sm:px-6">
+        {/* Jump to edition */}
+        <nav
+          aria-label="Jump to an edition"
+          className="sticky top-[calc(var(--public-nav-h,72px)+12px)] z-20 mb-8 flex items-center gap-2 overflow-x-auto rounded-full border border-slate-200 bg-white/95 p-2 shadow-[0_10px_28px_rgba(3,30,45,0.08)] backdrop-blur"
+        >
+          <span className="hidden shrink-0 items-center gap-2 pl-3 pr-1 text-sm font-bold text-slate-500 sm:inline-flex">
+            <Images className="size-4" aria-hidden="true" />
+            Jump to
+          </span>
+          {editionsNewestFirst.map((e) => (
+            <a
+              key={e.id}
+              href={`#edition-${e.id}`}
+              className="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold text-[#073A55] transition hover:bg-[#FBF3DC] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+            >
+              {e.id}
+              <span className="ml-1.5 font-semibold text-slate-400">· {e.images.length}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex flex-col gap-8">
+          {editionsNewestFirst.map((event, i) => (
+            <EditionSection key={event.id} event={event} flip={i % 2 === 1} onOpen={(index) => setViewer({ event, index })} />
+          ))}
+        </div>
+
+        {/* CTA */}
+        <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-[24px] bg-[radial-gradient(circle_at_85%_20%,rgba(232,196,104,0.25),transparent_45%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] p-8 text-white sm:p-10 md:flex-row md:items-center">
+          <div>
+            <p className="text-sm font-extrabold uppercase tracking-[0.08em] text-[#E8C468]">Next edition</p>
+            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Be in the next set of photos</h2>
+            <p className="mt-2 max-w-xl text-white/75">Register as a visitor, book a booth or become a sponsor.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/register"
+              className="inline-flex min-h-[54px] items-center gap-2 rounded-full bg-[#E8C468] px-7 font-extrabold text-[#052B40] transition hover:bg-[#F0D27F] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+            >
+              Register now
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex min-h-[54px] items-center rounded-full border border-white/30 px-7 font-bold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+            >
+              About MINTEX
+            </Link>
+          </div>
+        </section>
       </main>
-      
+
       <SiteFooter />
+
+      {viewer && (
+        <Lightbox
+          images={viewer.event.images}
+          title={viewer.event.name}
+          index={viewer.index}
+          onClose={() => setViewer(null)}
+          onIndexChange={(index) => setViewer((v) => (v ? { ...v, index } : v))}
+        />
+      )}
     </div>
   );
 }
