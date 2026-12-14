@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
@@ -104,9 +105,14 @@ export default function UserTable({ sideActions }: UserTableProps) {
 
       const action = activate ? "reactivate" : "deactivate";
       if (
-        !window.confirm(
-          `${activate ? "Reactivate" : "Deactivate"} ${fullName}?`,
-        )
+        !(await confirmDialog({
+          title: `${activate ? "Reactivate" : "Deactivate"} ${fullName}?`,
+          description: activate
+            ? "They will be able to sign in again."
+            : "They will not be able to sign in until you reactivate the account.",
+          confirmLabel: activate ? "Reactivate" : "Deactivate",
+          destructive: !activate,
+        }))
       ) {
         return;
       }

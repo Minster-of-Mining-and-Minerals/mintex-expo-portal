@@ -1,5 +1,12 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { AdminDialog } from "@/components/common/AdminDialog";
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useState, use } from "react";
 import { Link } from "@/i18n/navigation";
 import {
@@ -45,7 +52,7 @@ import {
   Loader2,
   X,
 } from "lucide-react";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 // Field palette categories
 const PALETTE_GROUPS: Array<{
@@ -149,9 +156,12 @@ export default function FormDesignerPage({
 
   if (isLoading || !form) {
     return (
-      <div className="h-[80vh] flex flex-col items-center justify-center text-center">
-        <Loader2 className="w-10 h-10 text-golden-deep animate-spin mb-3" />
-        <p className="text-sm font-semibold text-slate-600">Loading Form Designer Canvas...</p>
+      <div role="status" aria-label="Loading form designer" className="space-y-4">
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <div className="flex gap-4">
+          <Skeleton className="hidden h-[60vh] w-72 rounded-xl lg:block" />
+          <Skeleton className="h-[60vh] flex-1 rounded-xl" />
+        </div>
       </div>
     );
   }
@@ -222,12 +232,12 @@ function FormDesignerCanvas({
     setActiveSectionId(newId);
   };
 
-  const handleDeleteSection = (secId: string) => {
+  const handleDeleteSection = async (secId: string) => {
     if (sections.length <= 1) {
       toast.error("Form must have at least one section.");
       return;
     }
-    if (!confirm("Are you sure you want to delete this section and its fields?")) return;
+    if (!(await confirmDialog({ title: "Delete this section and its fields?", description: "All fields in the section are removed from the form.", confirmLabel: "Delete section", destructive: true }))) return;
     setSections((prev) => prev.filter((s) => s.id !== secId));
     if (activeSectionId === secId) {
       const remaining = sections.filter((s) => s.id !== secId);
@@ -387,7 +397,7 @@ function FormDesignerCanvas({
                 v{currentVersionNum}
               </span>
               <span
-                className={`text-[11px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase ${
                   isFormActive
                     ? "bg-green-100 text-green-800 border border-green-200"
                     : "bg-amber-100 text-amber-900 border border-amber-200"
@@ -430,15 +440,14 @@ function FormDesignerCanvas({
             Live Preview
           </button>
 
-          <button
+          <Button
             type="button"
             onClick={() => handleSaveSchema(false)}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-white font-semibold text-xs transition border border-border disabled:opacity-50 cursor-pointer bg-primary hover:bg-primary/90"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save />}
             Save Form
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -452,7 +461,7 @@ function FormDesignerCanvas({
             <div className="text-xs font-medium text-primary">
               Field Palette
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Click any element to append to current section
             </p>
           </div>
@@ -460,7 +469,7 @@ function FormDesignerCanvas({
           <div className="p-3 space-y-6">
             {PALETTE_GROUPS.map((grp, gIdx) => (
               <div key={gIdx} className="space-y-1.5">
-                <div className="text-[10px] uppercase font-bold text-slate-500 px-2">
+                <div className="text-xs uppercase font-bold text-slate-500 px-2">
                   {grp.category}
                 </div>
                 <div className="grid grid-cols-1 gap-1">
@@ -509,11 +518,11 @@ function FormDesignerCanvas({
                   <div className="flex items-start justify-between gap-4 pb-4 border-b border-border mb-6">
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary bg-slate-100 px-2.5 py-0.5 rounded-full border border-border">
+                        <span className="text-xs font-bold uppercase tracking-widest text-primary bg-slate-100 px-2.5 py-0.5 rounded-full border border-border">
                           Section {sIdx + 1}
                         </span>
                         {section.conditions && (
-                          <span className="text-[10px] font-semibold text-violet-800 bg-violet-100 px-2 py-0.5 rounded-full border border-violet-200">
+                          <span className="text-xs font-semibold text-violet-800 bg-violet-100 px-2 py-0.5 rounded-full border border-violet-200">
                             Conditional Section
                           </span>
                         )}
@@ -592,7 +601,7 @@ function FormDesignerCanvas({
                       <div className="border-2 border-dashed border-border rounded-xl p-8 text-center bg-card">
                         <Type className="w-8 h-8 text-slate-500 mx-auto mb-2" />
                         <div className="text-xs font-semibold text-slate-900">This section has no fields yet</div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-slate-500 mt-0.5">
                           Click any field type from the Left Palette to add fields here.
                         </p>
                       </div>
@@ -629,14 +638,14 @@ function FormDesignerCanvas({
                                       *
                                     </span>
                                   )}
-                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-primary border border-border font-mono">
+                                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-primary border border-border font-mono">
                                     {field.type}
                                   </span>
-                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-card text-slate-500">
+                                  <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-card text-slate-500">
                                     {field.width || "1/2"}
                                   </span>
                                 </div>
-                                <div className="text-[11px] text-slate-500 font-mono truncate">
+                                <div className="text-xs text-slate-500 font-mono truncate">
                                   key: {field.key}
                                 </div>
                               </div>
@@ -644,7 +653,7 @@ function FormDesignerCanvas({
 
                             <div className="flex items-center gap-2 shrink-0">
                               {hasConditions && (
-                                <span className="text-[10px] font-bold text-violet-800 bg-violet-100 px-2 py-0.5 rounded-full border border-violet-200">
+                                <span className="text-xs font-bold text-violet-800 bg-violet-100 px-2 py-0.5 rounded-full border border-violet-200">
                                   Conditional
                                 </span>
                               )}
@@ -714,7 +723,7 @@ function FormDesignerCanvas({
             <div className="h-full flex flex-col items-center justify-center p-6 text-center text-slate-500">
               <Sliders className="w-10 h-10 text-slate-500 mb-2" />
               <div className="text-xs font-medium text-slate-900">No Field Selected</div>
-              <p className="text-[11px] text-slate-500 mt-1 max-w-[200px]">
+              <p className="text-xs text-slate-500 mt-1 max-w-[200px]">
                 Click on any field on the canvas to configure properties, options, validation, or conditional visibility.
               </p>
             </div>
@@ -798,20 +807,19 @@ function FormDesignerCanvas({
                 {inspectorTab === "general" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block font-bold text-primary mb-1">Field Label *</label>
-                      <input
+                      <label htmlFor="f-field-label" className="mb-1 block font-medium text-slate-700">Field Label *</label>
+                      <Input id="f-field-label"
                         type="text"
                         value={selectedFieldData.field.label}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { label: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-primary mb-1">Field Key (Internal ID) *</label>
-                      <input
+                      <label htmlFor="f-field-key" className="mb-1 block font-medium text-slate-700">Field Key (Internal ID) *</label>
+                      <Input id="f-field-key"
                         type="text"
                         value={selectedFieldData.field.key}
                         onChange={(e) =>
@@ -819,53 +827,51 @@ function FormDesignerCanvas({
                             key: generateFieldKey(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs font-mono focus:border-ring outline-none"
+        className="font-mono"
                       />
-                      <span className="text-[10px] text-slate-500 mt-0.5 block">
+                      <span className="text-xs text-slate-500 mt-0.5 block">
                         Unique key used to store submitted response values.
                       </span>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-primary mb-1">Placeholder Text</label>
-                      <input
+                      <label htmlFor="f-placeholder-text" className="mb-1 block font-medium text-slate-700">Placeholder Text</label>
+                      <Input id="f-placeholder-text"
                         type="text"
                         value={selectedFieldData.field.placeholder || ""}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { placeholder: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-primary mb-1">Help / Subtext</label>
-                      <input
+                      <label htmlFor="f-help-subtext" className="mb-1 block font-medium text-slate-700">Help / Subtext</label>
+                      <Input id="f-help-subtext"
                         type="text"
                         value={selectedFieldData.field.help_text || ""}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { help_text: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-primary mb-1">Field Width / Column Span</label>
-                      <select
+                      <label htmlFor="f-field-width-column-span" className="mb-1 block font-medium text-slate-700">Field Width / Column Span</label>
+                      <NativeSelect id="f-field-width-column-span"
                         value={selectedFieldData.field.width || "1/2"}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, {
                             width: e.target.value as "full" | "1/2" | "1/3" | "2/3",
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-border text-xs bg-card text-slate-900 outline-none cursor-pointer"
+        className="w-full"
                       >
                         <option value="1/2">Half Width (50% / 2 Columns)</option>
                         <option value="full">Full Width (100% / 1 Column)</option>
                         <option value="1/3">One Third (33% / 3 Columns)</option>
                         <option value="2/3">Two Thirds (66%)</option>
-                      </select>
+                      </NativeSelect>
                     </div>
 
                     <div className="pt-2 border-t border-border space-y-2">
@@ -913,7 +919,7 @@ function FormDesignerCanvas({
                             ],
                           });
                         }}
-                        className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
+                        className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Option
@@ -923,7 +929,7 @@ function FormDesignerCanvas({
                     <div className="space-y-2">
                       {selectedFieldData.field.options?.map((opt, oIdx) => (
                         <div key={oIdx} className="flex items-center gap-1.5 p-2 bg-card rounded-xl border border-border">
-                          <input
+                          <Input
                             type="text"
                             placeholder="Label"
                             value={opt.label}
@@ -932,9 +938,9 @@ function FormDesignerCanvas({
                               opts[oIdx] = { ...opts[oIdx], label: e.target.value };
                               handleUpdateFieldProperty(selectedFieldData.field.key, { options: opts });
                             }}
-                            className="w-1/2 px-2 py-1 text-xs bg-background text-slate-900 rounded border border-border outline-none"
+        className="w-1/2"
                           />
-                          <input
+                          <Input
                             type="text"
                             placeholder="Value"
                             value={opt.value}
@@ -943,7 +949,7 @@ function FormDesignerCanvas({
                               opts[oIdx] = { ...opts[oIdx], value: e.target.value };
                               handleUpdateFieldProperty(selectedFieldData.field.key, { options: opts });
                             }}
-                            className="w-1/2 px-2 py-1 text-xs bg-background text-slate-900 rounded border border-border outline-none font-mono"
+        className="w-1/2 font-mono"
                           />
                           <button
                             type="button"
@@ -966,8 +972,8 @@ function FormDesignerCanvas({
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Min Length</label>
-                        <input
+                        <label htmlFor="f-min-length" className="mb-1 block font-medium text-slate-700">Min Length</label>
+                        <Input id="f-min-length"
                           type="number"
                           value={selectedFieldData.field.min_length ?? ""}
                           onChange={(e) =>
@@ -975,12 +981,11 @@ function FormDesignerCanvas({
                               min_length: e.target.value ? parseInt(e.target.value, 10) : undefined,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Max Length</label>
-                        <input
+                        <label htmlFor="f-max-length" className="mb-1 block font-medium text-slate-700">Max Length</label>
+                        <Input id="f-max-length"
                           type="number"
                           value={selectedFieldData.field.max_length ?? ""}
                           onChange={(e) =>
@@ -988,27 +993,26 @@ function FormDesignerCanvas({
                               max_length: e.target.value ? parseInt(e.target.value, 10) : undefined,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Regex Pattern</label>
-                      <input
+                      <label htmlFor="f-regex-pattern" className="mb-1 block font-medium text-slate-700">Regex Pattern</label>
+                      <Input id="f-regex-pattern"
                         type="text"
                         placeholder="e.g. ^[0-9]{10}$"
                         value={selectedFieldData.field.pattern || ""}
                         onChange={(e) =>
                           handleUpdateFieldProperty(selectedFieldData.field.key, { pattern: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono outline-none"
+        className="font-mono"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Custom Error Message</label>
-                      <input
+                      <label htmlFor="f-custom-error-message" className="mb-1 block font-medium text-slate-700">Custom Error Message</label>
+                      <Input id="f-custom-error-message"
                         type="text"
                         placeholder="e.g. Please enter a valid registration ID"
                         value={selectedFieldData.field.custom_error_message || ""}
@@ -1017,7 +1021,6 @@ function FormDesignerCanvas({
                             custom_error_message: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none"
                       />
                     </div>
                   </div>
@@ -1051,7 +1054,7 @@ function FormDesignerCanvas({
                             },
                           });
                         }}
-                        className="text-[11px] font-bold text-golden-deep hover:underline flex items-center gap-1"
+                        className="text-xs font-bold text-golden-deep hover:underline flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Rule
@@ -1061,10 +1064,10 @@ function FormDesignerCanvas({
                     {selectedFieldData.field.conditions && (
                       <div className="grid grid-cols-2 gap-2 pb-2">
                         <div>
-                          <label className="block text-[10px] uppercase font-bold text-primary mb-0.5">
+                          <label htmlFor="f-action" className="mb-1 block font-medium text-slate-700">
                             Action
                           </label>
-                          <select
+                          <NativeSelect id="f-action"
                             value={selectedFieldData.field.conditions.action || "SHOW"}
                             onChange={(e) =>
                               handleUpdateFieldProperty(selectedFieldData.field.key, {
@@ -1074,18 +1077,18 @@ function FormDesignerCanvas({
                                 },
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-card text-slate-900"
+        className="w-full"
                           >
                             <option value="SHOW">SHOW field when...</option>
                             <option value="HIDE">HIDE field when...</option>
-                          </select>
+                          </NativeSelect>
                         </div>
 
                         <div>
-                          <label className="block text-[10px] uppercase font-bold text-primary mb-0.5">
+                          <label htmlFor="f-logic" className="mb-1 block font-medium text-slate-700">
                             Logic
                           </label>
-                          <select
+                          <NativeSelect id="f-logic"
                             value={selectedFieldData.field.conditions.logic || "AND"}
                             onChange={(e) =>
                               handleUpdateFieldProperty(selectedFieldData.field.key, {
@@ -1095,11 +1098,11 @@ function FormDesignerCanvas({
                                 },
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-card text-slate-900"
+        className="w-full"
                           >
                             <option value="AND">Match ALL (AND)</option>
                             <option value="OR">Match ANY (OR)</option>
-                          </select>
+                          </NativeSelect>
                         </div>
                       </div>
                     )}
@@ -1109,7 +1112,7 @@ function FormDesignerCanvas({
                       {selectedFieldData.field.conditions?.rules?.map((rule, rIdx) => (
                         <div key={rIdx} className="p-3 bg-card rounded-xl border border-border space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-[10px] text-primary uppercase">
+                            <span className="font-bold text-xs text-primary uppercase">
                               Rule {rIdx + 1}
                             </span>
                             <button
@@ -1131,7 +1134,7 @@ function FormDesignerCanvas({
                             </button>
                           </div>
 
-                          <select
+                          <NativeSelect
                             value={rule.field}
                             onChange={(e) => {
                               const rules = [...(selectedFieldData.field.conditions?.rules || [])];
@@ -1140,7 +1143,7 @@ function FormDesignerCanvas({
                                 conditions: { ...selectedFieldData.field.conditions!, rules },
                               });
                             }}
-                            className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-background text-slate-900"
+        className="w-full"
                           >
                             <option value="">Select dependent field...</option>
                             {allFlattenedFields
@@ -1150,10 +1153,10 @@ function FormDesignerCanvas({
                                   {f.label} ({f.key})
                                 </option>
                               ))}
-                          </select>
+                          </NativeSelect>
 
                           <div className="grid grid-cols-2 gap-2">
-                            <select
+                            <NativeSelect
                               value={rule.operator}
                               onChange={(e) => {
                                 const rules = [...(selectedFieldData.field.conditions?.rules || [])];
@@ -1162,16 +1165,16 @@ function FormDesignerCanvas({
                                   conditions: { ...selectedFieldData.field.conditions!, rules },
                                 });
                               }}
-                              className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-background text-slate-900"
+        className="w-full"
                             >
                               <option value="equals">Equals</option>
                               <option value="not_equals">Not Equals</option>
                               <option value="contains">Contains</option>
                               <option value="is_empty">Is Empty</option>
                               <option value="is_not_empty">Is Not Empty</option>
-                            </select>
+                            </NativeSelect>
 
-                            <input
+                            <Input
                               type="text"
                               placeholder="Value"
                               value={
@@ -1186,7 +1189,6 @@ function FormDesignerCanvas({
                                   conditions: { ...selectedFieldData.field.conditions!, rules },
                                 });
                               }}
-                              className="w-full px-2 py-1.5 rounded-lg border border-border text-xs bg-background text-slate-900"
                             />
                           </div>
                         </div>
@@ -1202,34 +1204,18 @@ function FormDesignerCanvas({
 
       {/* Live Preview Modal */}
       {isPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-card rounded-xl max-w-4xl w-full p-6 md:p-10 border border-border text-slate-900 relative my-8">
-            <button
-              type="button"
-              onClick={() => setIsPreviewOpen(false)}
-              className="absolute top-6 right-6 text-slate-500 hover:text-slate-900 p-1.5 rounded-full border border-border hover:bg-slate-100"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="mb-6 pb-4 border-b border-border flex items-center justify-between">
-              <div>
-                <span className="bg-slate-100 text-primary font-medium text-xs px-3 py-1 rounded-full border border-border">
-                  Interactive Live Preview
-                </span>
-                <h3 className="text-xl font-bold text-slate-900 mt-2">{form?.title}</h3>
-              </div>
-            </div>
-
-            <div className="max-h-[75vh] overflow-y-auto pr-2">
+        <AdminDialog
+          size="xl"
+          title={form?.title}
+          status={<Badge variant="outline">Interactive Live Preview</Badge>}
+          onClose={() => setIsPreviewOpen(false)}
+        >
               <DynamicFormRenderer
                 schema={{ sections }}
                 cardTitle={form?.title}
                 previewMode={true}
               />
-            </div>
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </div>
   );

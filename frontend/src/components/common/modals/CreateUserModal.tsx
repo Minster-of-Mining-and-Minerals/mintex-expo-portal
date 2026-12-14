@@ -1,4 +1,5 @@
 "use client";
+import { AdminDialog, DialogActions } from "@/components/common/AdminDialog";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
@@ -77,63 +78,44 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
     onClose();
   };
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) handleClose();
-  };
-
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
-      onClick={handleBackdropClick}
-    >
-      <div className="bg-card border border-border p-6 rounded-xl w-full max-w-[750px] max-h-[90vh] overflow-y-auto text-slate-900">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Create User</h2>
-          <button
-            onClick={handleClose}
-            className="text-slate-500 hover:text-slate-900 transition"
-          >
-            <XIcon className="w-6 h-6 cursor-pointer" />
-          </button>
-        </div>
-
+    <AdminDialog size="lg" title="Create User" onClose={handleClose}>
         {/* Content */}
         <div className="w-full flex flex-col space-y-4">
-          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 pr-2">
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
+              <Label className="mb-1.5">
                 Full Name <span className="text-red-500">*</span>
               </Label>
               <Input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="John Doe"
-                className="w-full h-12"
+                className="w-full"
               />
             </div>
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
+              <Label className="mb-1.5">
                 Phone Number
               </Label>
               <Input
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder="+251 9xxxxxxx"
-                className="w-full h-12"
+                className="w-full"
               />
             </div>
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
+              <Label className="mb-1.5">
                 Gender <span className="text-red-500">*</span>
               </Label>
               <Select
                 value={gender}
                 onValueChange={(val) => setGender(val as UserGender)}
               >
-                <SelectTrigger className="w-full h-12">
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select gender" />
                 </SelectTrigger>
                 <SelectContent className="bg-card border border-border text-slate-900">
@@ -143,7 +125,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase text-primary mb-1">
+              <Label className="mb-1.5">
                 Email <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -151,19 +133,19 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="john@example.com"
-                className="w-full h-12"
+                className="w-full"
               />
             </div>
 
             <div className="w-full space-y-2">
-              <Label className="text-xs font-semibold uppercase text-primary mb-1">
+              <Label className="mb-1.5">
                 Role <span className="text-red-500">*</span>
               </Label>
-              <Popover>
+              <Popover modal>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="w-full max-h-28 min-h-12 h-fit border border-border p-2 rounded-md text-slate-900 bg-card hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-ring transition-all duration-200"
+                    className="w-full max-h-28 min-h-9 h-fit border border-border p-2 rounded-md text-slate-900 bg-card hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-ring transition-all duration-200"
                   >
                     <div className="flex flex-wrap items-center gap-2 w-full">
                       {selectedRoles.length === 0 && (
@@ -242,20 +224,14 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-border">
+        <DialogActions className="mt-6">
           <Button variant="outline" onClick={handleClose}>
             Cancel
           </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={isLoading}
-            className="min-w-24"
-          >
+          <Button onClick={handleSubmit} loading={isLoading} className="min-w-24">
             {isLoading ? "Creating..." : "Create"}
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogActions>
+    </AdminDialog>
   );
 };

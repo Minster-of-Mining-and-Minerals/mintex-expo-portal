@@ -401,12 +401,12 @@ export default function AdminCompanyShowcasePage() {
                       <div key={prod.id} className="p-3 border border-border rounded-xl bg-card text-slate-900 flex justify-between items-start">
                         <div>
                           <div className="font-bold text-sm text-slate-900">{prod.name}</div>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-primary border border-border">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-primary border border-border">
                             {prod.category}
                           </span>
                           <p className="text-xs text-slate-500 mt-1">{prod.description}</p>
                         </div>
-                        <Badge variant="outline" className="text-green-800 border-green-200 bg-green-100 text-[10px]">
+                        <Badge variant="outline" className="text-green-800 border-green-200 bg-green-100 text-xs">
                           Approved
                         </Badge>
                       </div>
@@ -532,7 +532,7 @@ export default function AdminCompanyShowcasePage() {
                             <span>{act.day?.title || "Event Day"}</span>
                           </div>
                         </div>
-                        <Badge variant="outline" className="border-sky-200 text-sky-800 bg-sky-100 text-[10px]">
+                        <Badge variant="outline" className="border-sky-200 text-sky-800 bg-sky-100 text-xs">
                           Scheduled
                         </Badge>
                       </div>

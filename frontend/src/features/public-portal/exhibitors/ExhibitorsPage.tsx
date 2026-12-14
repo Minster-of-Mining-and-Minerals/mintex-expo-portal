@@ -448,7 +448,7 @@ export default function ExhibitorsPage() {
           <nav aria-label="Breadcrumb" className="text-sm text-white/75">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
-                <Link href="/event" className="text-white/85 underline-offset-4 hover:underline">
+                <Link href="/event" className="-mx-2 inline-flex min-h-10 items-center rounded px-2 text-white/85 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#E8C468]">
                   Event
                 </Link>
               </li>

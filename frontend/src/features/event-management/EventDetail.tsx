@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useCallback, useState } from "react";
 import { useGetEventByIdQuery } from "@/redux/api/eventApi";
 import {
@@ -91,7 +92,7 @@ export default function EventDetail({ id }: EventDetailProps) {
   };
 
   const handleDeleteSchedule = async (scheduleId: string) => {
-    if (window.confirm("Are you sure you want to delete this schedule?")) {
+    if (await confirmDialog({ title: "Delete this schedule?", description: "This cannot be undone.", confirmLabel: "Delete schedule", destructive: true })) {
       try {
         await deleteSchedule(scheduleId).unwrap();
         toast.success("Schedule deleted successfully");

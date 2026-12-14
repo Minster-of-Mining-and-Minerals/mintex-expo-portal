@@ -14,13 +14,12 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { toast } from "react-toastify";
-import { AuthBrandingTitle } from "@/components/layout/AuthBrandingTitle";
+import { toast } from "sonner";
+import { AuthShell, PasswordToggle, authInputClass } from "@/components/layout/AuthShell";
 import { useRouter } from "@/i18n/navigation";
 import { useSession } from "next-auth/react";
-import { Lock, ArrowLeftIcon, EyeIcon, EyeOffIcon, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { performLogout } from "@/utils/logout";
-import { useBranding } from "@/providers/BrandingProvider";
 import { useChangePasswordMutation } from "@/redux/api/authApi";
 
 const passwordSchema = z.object({
@@ -38,8 +37,6 @@ type PasswordFormValues = z.infer<typeof passwordSchema>;
 export default function ChangePasswordPage() {
   const router = useRouter();
   const { data: session } = useSession();
-  const { logoSrc } = useBranding();
-  const authLogo = logoSrc || "/logo-mom.png";
   const [changePassword, { isLoading }] = useChangePasswordMutation();
   const [showPasswords, setShowPasswords] = useState(false);
 
@@ -84,169 +81,102 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-border overflow-hidden flex flex-col lg:flex-row bg-white">
-
-        {/* Back/Logout Button */}
-        {isFirstLogin ? (
-          <Button
-            onClick={() => performLogout()}
-            className="cursor-pointer shadow-none z-50 bg-transparent hover:bg-red-50 p-2 top-4 left-4 absolute flex items-center gap-1 text-red-600 hover:text-red-700"
-          >
-            <ArrowLeftIcon className="w-5 h-5" />
-            <span className="text-sm font-medium">Logout</span>
-          </Button>
-        ) : (
-          <Button
-            onClick={() => router.push("/profile")}
-            className="cursor-pointer shadow-none z-50 bg-transparent hover:bg-slate-100 p-2 top-4 left-4 absolute flex items-center gap-1"
-          >
-            <ArrowLeftIcon className="w-5 h-5 text-golden-deep" />
-            <span className="text-sm text-golden-deep font-medium">Back</span>
-          </Button>
-        )}
-
-        {/* Left Section - Logo */}
-        <div className="w-full bg-slate-50 p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-border">
-          <div className="text-center">
-            <img
-              src={authLogo}
-              alt="Organization Logo"
-              className="h-64 lg:h-96 mx-auto mb-6 p-2"
-            />
-          </div>
+    <AuthShell
+      title={isFirstLogin ? "Set a new password" : "Change password"}
+      description={
+        isFirstLogin
+          ? "For security reasons, you must change your temporary password before proceeding."
+          : "Update your password to keep your account secure."
+      }
+      backLabel={isFirstLogin ? "Log out" : "Back"}
+      backTone={isFirstLogin ? "danger" : "default"}
+      onBack={() => {
+        if (isFirstLogin) performLogout();
+        else router.push("/profile");
+      }}
+    >
+      {isFirstLogin && (
+        <div className="mb-6 flex gap-3 rounded-lg bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            Once you update your password, you will be logged out and must re-enter your new credentials to access the
+            system.
+          </p>
         </div>
+      )}
 
-        {/* Right Section - Form */}
-        <div className="w-full px-8 lg:px-16 py-12 flex items-center justify-center">
-          <div className="w-full max-w-md">
-            <div className="text-center mb-8">
-              <div className="bg-amber-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Lock className="h-8 w-8 text-golden-deep" />
-              </div>
-              <AuthBrandingTitle className="mb-4" />
-              <h2 className="text-xl font-bold text-golden-deep mb-2">
-                {isFirstLogin ? "Security Update" : "Change Password"}
-              </h2>
-              <p className="text-sm text-golden-deep">
-                {isFirstLogin
-                  ? "For security reasons, you must change your temporary password before proceeding."
-                  : "Update your password to keep your account secure."}
-              </p>
-            </div>
-
-            {isFirstLogin && (
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 flex gap-3">
-                <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
-                <p className="text-xs text-amber-800 leading-relaxed font-medium">
-                  Important: Once you update your password, you will be logged out and must re-enter your new credentials to access the system.
-                </p>
-              </div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email address</FormLabel>
+                <FormControl>
+                  <Input
+                    autoComplete="username"
+                    placeholder="name@example.gov.et"
+                    readOnly={Boolean(sessionEmail)}
+                    {...field}
+                    className={`${authInputClass} read-only:bg-slate-50`}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
             )}
-
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-golden-deep">Email Address</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="example@gov.et"
-                          readOnly={Boolean(sessionEmail)}
-                          {...field}
-                          className="h-14 border-golden-dark focus:ring-0"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="current_password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-golden-deep">Current Password</FormLabel>
-                      <div className="relative">
-                        <FormControl>
-                          <Input
-                            type={showPasswords ? "text" : "password"}
-                            placeholder="••••••••"
-                            {...field}
-                            className="w-full h-14 mt-1 px-3 py-2 border-golden-dark focus:ring-0 focus:outline-none focus:border-none pr-10"
-                          />
-                        </FormControl>
-                        <button
-                          type="button"
-                          onClick={() => setShowPasswords(!showPasswords)}
-                          className="absolute top-1/2 right-3 -translate-y-1/2"
-                        >
-                          {showPasswords ? <EyeIcon className="h-5 w-5 text-golden-deep" /> : <EyeOffIcon className="h-5 w-5 text-golden-deep" />}
-                        </button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="new_password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-golden-deep">New Password</FormLabel>
-                      <div className="relative">
-                        <FormControl>
-                          <Input
-                            type={showPasswords ? "text" : "password"}
-                            placeholder="••••••••"
-                            {...field}
-                            className="w-full h-14 mt-1 px-3 py-2 border-golden-dark focus:ring-0 focus:outline-none focus:border-none pr-10"
-                          />
-                        </FormControl>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="confirm_password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-golden-deep">Confirm New Password</FormLabel>
-                      <div className="relative">
-                        <FormControl>
-                          <Input
-                            type={showPasswords ? "text" : "password"}
-                            placeholder="••••••••"
-                            {...field}
-                            className="w-full h-14 mt-1 px-3 py-2 border-golden-dark focus:ring-0 focus:outline-none focus:border-none pr-10"
-                          />
-                        </FormControl>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button
-                  type="submit"
-                  className="w-full bg-primary hover:bg-primary/90 h-14 text-xl text-white font-semibold rounded-md shadow-md transition-all duration-200 mt-6"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Processing..." : isFirstLogin ? "Update & Log Out" : "Update Password"}
-                </Button>
-              </form>
-            </Form>
-          </div>
-        </div>
-      </div>
-    </div>
+          />
+          <FormField
+            control={form.control}
+            name="current_password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Current password</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input type={showPasswords ? "text" : "password"} autoComplete="current-password" {...field} className={`${authInputClass} pr-12`} />
+                  </FormControl>
+                  <PasswordToggle shown={showPasswords} onToggle={() => setShowPasswords(!showPasswords)} />
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="new_password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>New password</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input type={showPasswords ? "text" : "password"} autoComplete="new-password" {...field} className={`${authInputClass} pr-12`} />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="confirm_password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Confirm new password</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input type={showPasswords ? "text" : "password"} autoComplete="new-password" {...field} className={`${authInputClass} pr-12`} />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" loading={isLoading} className="h-12 w-full text-base font-semibold">
+            {isLoading ? "Updating…" : isFirstLogin ? "Update and log out" : "Update password"}
+          </Button>
+        </form>
+      </Form>
+    </AuthShell>
   );
 }

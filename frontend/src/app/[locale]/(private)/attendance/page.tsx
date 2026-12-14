@@ -1,5 +1,9 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { KpiTile } from "@/components/common/KpiTile";
+import { PageHeader } from "@/components/common/PageHeader";
+import { AdminDialog } from "@/components/common/AdminDialog";
 import React, { useState } from "react";
 import {
   useListEventPassesQuery,
@@ -281,75 +285,66 @@ export default function AttendancePage() {
   ];
 
   return (
-    <div className="w-full min-h-screen pb-12 space-y-6">
-      {/* Top Banner */}
-      <div className="bg-card border-b border-border px-6 py-6 shadow-md">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-slate-100 border border-input rounded-xl text-primary">
-              <QrCode className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                Attendee Check-In & Gate Management
-                <Badge className="bg-slate-100 text-primary border border-input">
-                  {activeEvent?.edition || "2026"}
-                </Badge>
-              </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                Scan attendee QR tokens, issue digital event badges, and audit gate entrance traffic in real time.
-              </p>
-            </div>
-          </div>
+    <div className="w-full space-y-6">
+      <PageHeader
+        title="Attendee Check-In & Gate Management"
+        status={<Badge variant="outline">{activeEvent?.edition || "2026"}</Badge>}
+        description="Scan attendee QR tokens, issue digital event badges, and audit gate entrance traffic in real time."
+      />
 
-          {/* Tab Selector */}
-          <div className="flex items-center bg-card p-1 rounded-lg border border-input">
-            <button
-              onClick={() => setActiveTab("scan")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                activeTab === "scan"
-                  ? "bg-primary text-primary-foreground font-semibold shadow"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <QrCode className="w-3.5 h-3.5 inline mr-1" />
-              Live Gate Scanner
-            </button>
-            <button
-              onClick={() => setActiveTab("passes")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                activeTab === "passes"
-                  ? "bg-primary text-primary-foreground font-semibold shadow"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <UsersRound className="w-3.5 h-3.5 inline mr-1" />
-              Digital Badges ({passes.length})
-            </button>
-            <button
-              onClick={() => setActiveTab("analytics")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                activeTab === "analytics"
-                  ? "bg-primary text-primary-foreground font-semibold shadow"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <TrendingUp className="w-3.5 h-3.5 inline mr-1" />
-              Gate Traffic & Stats
-            </button>
-            <button
-              onClick={() => setActiveTab("logs")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                activeTab === "logs"
-                  ? "bg-primary text-primary-foreground font-semibold shadow"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5 inline mr-1" />
-              Audit Logs ({logs.length})
-            </button>
-          </div>
-        </div>
+      <div className="flex max-w-full items-center gap-1 overflow-x-auto bg-card p-1 rounded-lg border border-input">
+        <button
+          type="button"
+          aria-pressed={activeTab === "scan"}
+          onClick={() => setActiveTab("scan")}
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+            activeTab === "scan"
+              ? "bg-primary text-primary-foreground font-semibold shadow"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          <QrCode className="w-3.5 h-3.5 inline mr-1" />
+          Live Gate Scanner
+        </button>
+        <button
+          type="button"
+          aria-pressed={activeTab === "passes"}
+          onClick={() => setActiveTab("passes")}
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+            activeTab === "passes"
+              ? "bg-primary text-primary-foreground font-semibold shadow"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          <UsersRound className="w-3.5 h-3.5 inline mr-1" />
+          Digital Badges ({passes.length})
+        </button>
+        <button
+          type="button"
+          aria-pressed={activeTab === "analytics"}
+          onClick={() => setActiveTab("analytics")}
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+            activeTab === "analytics"
+              ? "bg-primary text-primary-foreground font-semibold shadow"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          <TrendingUp className="w-3.5 h-3.5 inline mr-1" />
+          Gate Traffic & Stats
+        </button>
+        <button
+          type="button"
+          aria-pressed={activeTab === "logs"}
+          onClick={() => setActiveTab("logs")}
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+            activeTab === "logs"
+              ? "bg-primary text-primary-foreground font-semibold shadow"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          <Calendar className="w-3.5 h-3.5 inline mr-1" />
+          Audit Logs ({logs.length})
+        </button>
       </div>
 
       <div className="space-y-4">
@@ -388,20 +383,20 @@ export default function AttendancePage() {
 
               {/* Entrance Gate Selector */}
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                <label htmlFor="f-assigned-gate-entrance-station" className="mb-1.5 block text-sm font-medium text-slate-700">
                   Assigned Gate / Entrance Station
                 </label>
-                <select
+                <NativeSelect id="f-assigned-gate-entrance-station"
                   value={entranceName}
                   onChange={(e) => setEntranceName(e.target.value)}
-                  className="w-full bg-card border border-input text-slate-900 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ring"
+        className="w-full"
                 >
                   <option value="Main Concourse Gate">Gate 1 - Main Concourse Gate</option>
                   <option value="VIP & Protocol Entrance">Gate 2 - VIP & Protocol Entrance</option>
                   <option value="Hall A Exhibition Gate">Gate 3 - Hall A Exhibition Gate</option>
                   <option value="B2B Pavilion Entrance">Gate 4 - B2B Pavilion Entrance</option>
                   <option value="Speaker Stage Concourse">Gate 5 - Speaker Stage Concourse</option>
-                </select>
+                </NativeSelect>
               </div>
 
               {/* Scan / Reference Lookup Input */}
@@ -413,6 +408,7 @@ export default function AttendancePage() {
                   <div className="relative">
                     <Input
                       autoFocus
+                      aria-label="Scan attendee QR token or enter reference number"
                       value={scanInput}
                       onChange={(e) => setScanInput(e.target.value)}
                       placeholder="e.g. MNTX-9FA7E... or PASS-2026-104928 or REG reference..."
@@ -427,7 +423,7 @@ export default function AttendancePage() {
                       {isScanning ? "Processing..." : "Process Scan"}
                     </Button>
                   </div>
-                  <p className="text-[11px] text-neutral-500 mt-1.5">
+                  <p className="text-xs text-neutral-500 mt-1.5">
                     Laser barcode/QR scanners emulate keyboard input. Focus this field and scan attendee pass directly.
                   </p>
                 </div>
@@ -441,7 +437,7 @@ export default function AttendancePage() {
                       ? "bg-green-50 border-green-200 text-green-800"
                       : scanResult.status === "duplicate"
                       ? "bg-amber-50 border-amber-200 text-amber-900"
-                      : "bg-red-950/40 border-red-200 text-red-200"
+                      : "bg-red-50 border-red-200 text-red-700"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -490,35 +486,35 @@ export default function AttendancePage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-slate-50 p-4 rounded-xl border border-border">
-                    <span className="text-[11px] text-slate-500 uppercase font-medium">Checked In</span>
+                    <span className="text-xs text-slate-500 uppercase font-medium">Checked In</span>
                     <div className="text-2xl font-bold text-green-800 mt-1">
                       {stats?.uniqueAttendeesCheckedIn || 0}
                     </div>
-                    <span className="text-[10px] text-neutral-500">Unique attendees</span>
+                    <span className="text-xs text-neutral-500">Unique attendees</span>
                   </div>
 
                   <div className="bg-slate-50 p-4 rounded-xl border border-border">
-                    <span className="text-[11px] text-slate-500 uppercase font-medium">Check-In Rate</span>
+                    <span className="text-xs text-slate-500 uppercase font-medium">Check-In Rate</span>
                     <div className="text-2xl font-bold text-primary mt-1">
                       {stats?.checkInRate || 0}%
                     </div>
-                    <span className="text-[10px] text-neutral-500">Of approved passes</span>
+                    <span className="text-xs text-neutral-500">Of approved passes</span>
                   </div>
 
                   <div className="bg-slate-50 p-4 rounded-xl border border-border">
-                    <span className="text-[11px] text-slate-500 uppercase font-medium">Passes Issued</span>
+                    <span className="text-xs text-slate-500 uppercase font-medium">Passes Issued</span>
                     <div className="text-2xl font-bold text-slate-900 mt-1">
                       {stats?.totalPassesIssued || 0}
                     </div>
-                    <span className="text-[10px] text-neutral-500">Digital badges</span>
+                    <span className="text-xs text-neutral-500">Digital badges</span>
                   </div>
 
                   <div className="bg-slate-50 p-4 rounded-xl border border-border">
-                    <span className="text-[11px] text-slate-500 uppercase font-medium">Total Scans</span>
-                    <div className="text-2xl font-bold text-violet-800 mt-1">
+                    <span className="text-xs text-slate-500 uppercase font-medium">Total Scans</span>
+                    <div className="text-2xl font-bold text-slate-900 mt-1">
                       {stats?.totalCheckInScans || 0}
                     </div>
-                    <span className="text-[10px] text-neutral-500">Across all gates</span>
+                    <span className="text-xs text-neutral-500">Across all gates</span>
                   </div>
                 </div>
 
@@ -561,10 +557,9 @@ export default function AttendancePage() {
                   />
                   <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
                 </div>
-                <select
+                <NativeSelect aria-label="Filter by category"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="bg-neutral-100 border border-neutral-300 rounded-md px-3 py-1.5 text-xs text-slate-900"
                 >
                   <option value="">All Categories</option>
                   <option value="VISITOR">Visitor</option>
@@ -572,7 +567,7 @@ export default function AttendancePage() {
                   <option value="SPEAKER">Speaker</option>
                   <option value="SPONSOR">Sponsor</option>
                   <option value="VIP">VIP</option>
-                </select>
+                </NativeSelect>
               </div>
             </div>
 
@@ -591,30 +586,10 @@ export default function AttendancePage() {
         {activeTab === "analytics" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-                <span className="text-xs text-slate-500 font-medium">Total Approved Attendees</span>
-                <div className="text-2xl sm:text-[28px] font-bold text-slate-900 mt-2 tabular-nums">
-                  {stats?.totalApprovedRegistrations || 0}
-                </div>
-              </div>
-              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-                <span className="text-xs text-slate-500 font-medium">Unique Checked In</span>
-                <div className="text-2xl sm:text-[28px] font-bold text-green-800 mt-2 tabular-nums">
-                  {stats?.uniqueAttendeesCheckedIn || 0}
-                </div>
-              </div>
-              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-                <span className="text-xs text-slate-500 font-medium">Remaining Expected</span>
-                <div className="text-2xl sm:text-[28px] font-bold text-amber-900 mt-2 tabular-nums">
-                  {stats?.remainingAttendees || 0}
-                </div>
-              </div>
-              <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-                <span className="text-xs text-slate-500 font-medium">Overall Gate Turnover Rate</span>
-                <div className="text-2xl sm:text-[28px] font-bold text-primary mt-2 tabular-nums">
-                  {stats?.checkInRate || 0}%
-                </div>
-              </div>
+              <KpiTile label="Total Approved Attendees" value={stats?.totalApprovedRegistrations || 0} />
+              <KpiTile label="Unique Checked In" value={stats?.uniqueAttendeesCheckedIn || 0} tone="success" />
+              <KpiTile label="Remaining Expected" value={stats?.remainingAttendees || 0} tone="warning" />
+              <KpiTile label="Overall Gate Turnover Rate" value={<>{stats?.checkInRate || 0}%</>} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -688,8 +663,13 @@ export default function AttendancePage() {
 
       {/* DIGITAL PASS PREVIEW MODAL */}
       {selectedPass && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="bg-card border border-input rounded-xl max-w-sm w-full overflow-hidden relative text-slate-900">
+        <AdminDialog
+          size="sm"
+          title="Digital badge"
+          description={selectedPass.badge_reference}
+          onClose={() => setSelectedPass(null)}
+          bodyClassName="p-0 sm:p-0"
+        >
             {/* Top Badge Header */}
             <div className="p-6 text-center border-b border-border relative bg-slate-50">
               <span className={`inline-block px-3 py-0.5 rounded-full text-xs font-bold border mb-2 ${getCategoryColor(selectedPass.participant_category)}`}>
@@ -698,7 +678,7 @@ export default function AttendancePage() {
               <h3 className="text-lg font-bold tracking-tight text-primary tabular-nums">
                 {selectedPass.event?.title || "MINTEX EXPO 2026"}
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 {selectedPass.event?.venue || "Millennium Hall, Addis Ababa"}
               </p>
             </div>
@@ -743,26 +723,16 @@ export default function AttendancePage() {
             </div>
 
             {/* Actions Footer */}
-            <div className="p-4 bg-slate-50 border-t border-border flex items-center justify-between">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs border-input"
-                onClick={() => setSelectedPass(null)}
-              >
+            <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-border bg-card px-4 py-3 sm:flex-row sm:justify-end sm:px-6">
+              <Button variant="outline" onClick={() => setSelectedPass(null)}>
                 Close
               </Button>
-              <Button
-                size="sm"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
-                onClick={() => window.print()}
-              >
-                <Printer className="w-3.5 h-3.5 mr-1" />
+              <Button onClick={() => window.print()}>
+                <Printer />
                 Print Badge
               </Button>
             </div>
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </div>
   );

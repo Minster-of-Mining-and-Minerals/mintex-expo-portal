@@ -1,6 +1,8 @@
-"use strict";
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { EmptyState } from "@/components/common/StateViews";
+import { PageHeader } from "@/components/common/PageHeader";
 import React, { useState } from "react";
 import {
   useGetAdminEventsQuery,
@@ -44,50 +46,36 @@ export default function EventOperationsPage() {
   const ops = opsData?.data;
 
   return (
-    <div className="space-y-4 text-slate-900 pb-12 w-full">
-      {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200">
-              <Radio className="w-3.5 h-3.5 animate-pulse text-red-700" />
-              Live Operations Command Center
-            </span>
-            <span className="text-xs text-slate-500">Auto-refresh: 15s</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold mt-1 text-slate-900">
-            {ops?.event?.title || "Event Day Operations"}
-          </h1>
-          <p className="text-xs text-slate-600 mt-1">
-            Real-time monitoring of gate scans, exhibition occupancy, live sessions, B2B matchmaking, and operational alerts.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <select
+    <div className="space-y-4 text-slate-900 w-full">
+      <PageHeader
+        title={ops?.event?.title || "Event Day Operations"}
+        status={
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+            <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+            Live, refreshes every 15s
+          </span>
+        }
+        description="Real-time monitoring of gate scans, exhibition occupancy, live sessions, B2B matchmaking, and operational alerts."
+        actions={
+          <>
+            <NativeSelect
+            aria-label="Event edition"
             value={effectiveEventId || ""}
             onChange={(e) => setSelectedEventId(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl border border-border bg-card text-slate-900 text-xs font-semibold outline-none cursor-pointer focus:border-ring"
           >
             {events.map((ev) => (
               <option key={ev.event_id} value={ev.event_id}>
                 {ev.title} ({ev.edition})
               </option>
             ))}
-          </select>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="border-border text-slate-900 hover:bg-slate-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
-        </div>
-      </div>
+          </NativeSelect>
+            <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw className={isFetching ? "animate-spin" : ""} />
+              Refresh
+            </Button>
+          </>
+        }
+      />
 
       {/* Operational Alerts Banner */}
       {ops?.alerts && ops.alerts.length > 0 && (
@@ -228,7 +216,7 @@ export default function EventOperationsPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-2 border-b border-border">
               {ops.attendance.entranceBreakdown.map((ent, idx) => (
                 <div key={idx} className="bg-card p-2.5 rounded-xl border border-border text-center">
-                  <div className="text-[10px] text-slate-500 uppercase truncate">{ent.entrance}</div>
+                  <div className="text-xs text-slate-500 uppercase truncate">{ent.entrance}</div>
                   <div className="text-base font-bold text-slate-900 mt-0.5">{ent.count} scans</div>
                 </div>
               ))}
@@ -238,9 +226,7 @@ export default function EventOperationsPage() {
           {/* Scans List */}
           <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
             {(!ops?.attendance?.recentScans || ops.attendance.recentScans.length === 0) ? (
-              <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-border rounded-xl">
-                No check-in scan activity recorded yet.
-              </div>
+              <EmptyState title="No check-in scan activity recorded yet." className="py-8" />
             ) : (
               ops.attendance.recentScans.map((scan) => (
                 <div
@@ -258,7 +244,7 @@ export default function EventOperationsPage() {
                         {scan.attendeeName}
                         {scan.company && <span className="font-normal text-slate-500 ml-1">({scan.company})</span>}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         {scan.entrance} • <span className="text-primary font-semibold">{scan.category}</span>
                       </div>
                     </div>
@@ -267,7 +253,7 @@ export default function EventOperationsPage() {
                   <div className="text-right">
                     <Badge
                       variant="outline"
-                      className={`text-[10px] ${
+                      className={`text-xs ${
                         scan.type === "CHECK_IN"
                           ? "border-green-200 text-green-800 bg-green-100"
                           : "border-sky-200 text-sky-800 bg-sky-100"
@@ -275,7 +261,7 @@ export default function EventOperationsPage() {
                     >
                       {scan.type}
                     </Badge>
-                    <div className="text-[10px] text-slate-500 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       {new Date(scan.time).toLocaleTimeString()}
                     </div>
                   </div>
@@ -296,19 +282,17 @@ export default function EventOperationsPage() {
 
             <div className="space-y-2">
               {(!ops?.programs?.liveSessions || ops.programs.liveSessions.length === 0) ? (
-                <div className="p-6 text-center text-xs text-slate-500 border border-dashed border-border rounded-xl">
-                  No sessions currently running at this hour.
-                </div>
+                <EmptyState title="No sessions currently running at this hour." className="py-8" />
               ) : (
                 ops.programs.liveSessions.map((s) => (
                   <div key={s.id} className="p-3 bg-card rounded-xl border border-border space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-900 text-xs">{s.title}</span>
-                      <span className="text-[10px] font-semibold text-primary bg-slate-100 px-2 py-0.5 rounded border border-border">
+                      <span className="text-xs font-semibold text-primary bg-slate-100 px-2 py-0.5 rounded border border-border">
                         {s.time}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 flex items-center gap-2">
+                    <div className="text-xs text-slate-500 flex items-center gap-2">
                       <span>Room: {s.room || "Main Stage"}</span>
                       {s.speakers && <span>• Speakers: {s.speakers}</span>}
                     </div>
@@ -327,15 +311,13 @@ export default function EventOperationsPage() {
 
             <div className="space-y-2">
               {(!ops?.exhibition?.recentAllocations || ops.exhibition.recentAllocations.length === 0) ? (
-                <div className="p-6 text-center text-xs text-slate-500 border border-dashed border-border rounded-xl">
-                  No recent booth allocations.
-                </div>
+                <EmptyState title="No recent booth allocations." className="py-8" />
               ) : (
                 ops.exhibition.recentAllocations.map((a) => (
                   <div key={a.id} className="p-3 bg-card rounded-xl border border-border flex items-center justify-between text-xs">
                     <div>
                       <div className="font-bold text-slate-900">{a.companyName || "Exhibitor Company"}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         Allocated: {new Date(a.allocatedAt).toLocaleDateString()}
                       </div>
                     </div>

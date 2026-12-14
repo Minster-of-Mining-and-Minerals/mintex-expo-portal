@@ -133,10 +133,10 @@ export function SpeakerCard({ speaker, onOpen }: { speaker: SpeakerItem; onOpen:
           {/* Smaller labels on phones, where cards sit two to a row */}
           <CategoryTag
             category={speaker.category}
-            className="absolute left-2 top-2 h-6 max-w-[calc(100%-1rem)] truncate px-2 text-[11px] sm:left-3 sm:top-3 sm:h-[26px] sm:px-2.5 sm:text-xs"
+            className="absolute left-2 top-2 h-6 max-w-[calc(100%-1rem)] truncate px-2 text-xs sm:left-3 sm:top-3 sm:h-[26px] sm:px-2.5 sm:text-xs"
           />
           {speaker.country && (
-            <span className="absolute bottom-2 right-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-full bg-[#052B40]/85 px-2 py-0.5 text-[11px] font-semibold text-white sm:bottom-3 sm:right-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs">
+            <span className="absolute bottom-2 right-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-full bg-[#052B40]/85 px-2 py-0.5 text-xs font-semibold text-white sm:bottom-3 sm:right-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs">
               <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{speaker.country}</span>
             </span>

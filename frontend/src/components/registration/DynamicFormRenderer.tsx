@@ -28,7 +28,7 @@ import {
   Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { BoothPickerField } from "./BoothPickerField";
 
 export interface SubmissionSuccessData {

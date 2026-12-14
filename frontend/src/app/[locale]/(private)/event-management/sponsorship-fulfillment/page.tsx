@@ -1,5 +1,15 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EmptyState, RowsSkeleton } from "@/components/common/StateViews";
+import { KpiTile } from "@/components/common/KpiTile";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/components/ui/button";
+import { AdminDialog, DialogActions } from "@/components/common/AdminDialog";
+import { toast } from "sonner";
 import React, { useState } from "react";
 import {
   useGetAdminEventsQuery,
@@ -21,8 +31,6 @@ import {
   ExternalLink,
   ChevronRight,
   ShieldAlert,
-  Loader2,
-  FileCheck2,
   TrendingUp,
 } from "lucide-react";
 
@@ -131,7 +139,7 @@ export default function SponsorshipFulfillmentPage() {
       });
       refetchFulfillments();
     } catch (err: any) {
-      alert(err?.data?.message || "Failed to create sponsorship deliverable");
+      toast.error(err?.data?.message || "Failed to create sponsorship deliverable");
     }
   };
 
@@ -149,7 +157,7 @@ export default function SponsorshipFulfillmentPage() {
       setSelectedItem(null);
       refetchFulfillments();
     } catch (err: any) {
-      alert(err?.data?.message || "Failed to update fulfillment status");
+      toast.error(err?.data?.message || "Failed to update fulfillment status");
     }
   };
 
@@ -170,28 +178,16 @@ export default function SponsorshipFulfillmentPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-card text-slate-900 p-4 md:p-6 lg:p-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-primary font-medium mb-1">
-            <Award className="w-4 h-4" />
-            <span>Sponsorship Management</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-            Sponsor Benefits & Fulfillment Tracking
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Monitor, deliver, and verify promised sponsorship deliverables across event editions.
-          </p>
-        </div>
-
-        {/* Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-          <select
+    <div className="w-full space-y-6 text-slate-900">
+      <PageHeader
+        title="Sponsor Benefits & Fulfillment Tracking"
+        description="Monitor, deliver, and verify promised sponsorship deliverables across event editions."
+        actions={
+          <>
+            <NativeSelect
+            aria-label="Event edition"
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
-            className="bg-card border border-input hover:border-slate-400 text-slate-900 text-sm rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-ring/50 transition"
           >
             {eventsLoading ? (
               <option>Loading events...</option>
@@ -202,78 +198,44 @@ export default function SponsorshipFulfillmentPage() {
                 </option>
               ))
             )}
-          </select>
-
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm px-4 py-2 rounded-lg shadow-lg transition"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Deliverable</span>
-          </button>
-        </div>
-      </div>
+          </NativeSelect>
+            <Button onClick={() => setIsCreateModalOpen(true)}>
+              <Plus />
+              Add Deliverable
+            </Button>
+          </>
+        }
+      />
 
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card border border-border rounded-xl p-3 sm:p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Total Benefits</span>
-            <Award className="w-5 h-5 text-primary" />
-          </div>
-          <div className="text-2xl sm:text-[28px] font-bold text-slate-900 mt-3 tabular-nums">{stats?.total || 0}</div>
-          <div className="text-xs text-slate-500 mt-1">Configured for active sponsors</div>
-        </div>
+        <KpiTile label="Total Benefits" value={stats?.total || 0} note="Configured for active sponsors" icon={Award} />
 
-        <div className="bg-card border border-border rounded-xl p-3 sm:p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-green-800">Completed</span>
-            <CheckCircle2 className="w-5 h-5 text-green-800" />
-          </div>
-          <div className="text-2xl sm:text-[28px] font-bold text-green-800 mt-3 tabular-nums">{stats?.completed || 0}</div>
-          <div className="text-xs text-slate-500 mt-1">
-            {stats?.completionRate !== undefined ? `${stats.completionRate}% delivery rate` : "0% delivery rate"}
-          </div>
-        </div>
+        <KpiTile label="Completed" value={stats?.completed || 0} note={<>{stats?.completionRate !== undefined ? `${stats.completionRate}% delivery rate` : "0% delivery rate"}</>} icon={CheckCircle2} tone="success" />
 
-        <div className="bg-card border border-border rounded-xl p-3 sm:p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-sky-700">In Progress</span>
-            <Clock className="w-5 h-5 text-sky-700" />
-          </div>
-          <div className="text-2xl sm:text-[28px] font-bold text-sky-700 mt-3 tabular-nums">{stats?.inProgress || 0}</div>
-          <div className="text-xs text-slate-500 mt-1">Under active fulfillment</div>
-        </div>
+        <KpiTile label="In Progress" value={stats?.inProgress || 0} note="Under active fulfillment" icon={Clock} tone="info" />
 
-        <div className="bg-card border border-border rounded-xl p-3 sm:p-4 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-amber-900">Pending Action</span>
-            <AlertCircle className="w-5 h-5 text-amber-900" />
-          </div>
-          <div className="text-2xl sm:text-[28px] font-bold text-amber-900 mt-3 tabular-nums">{stats?.pending || 0}</div>
-          <div className="text-xs text-slate-500 mt-1">Awaiting organizer assignment</div>
-        </div>
+        <KpiTile label="Pending Action" value={stats?.pending || 0} note="Awaiting organizer assignment" icon={AlertCircle} tone="warning" />
       </div>
 
       {/* Filter and Search Bar */}
       <div className="bg-card border border-border rounded-xl p-4 flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input
+          <Input aria-label="Search by sponsor or benefit"
             type="text"
             placeholder="Search by sponsor or benefit..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-card border border-input text-sm text-slate-900 rounded-lg pl-9 pr-4 py-2 outline-none focus:ring-1 focus:ring-ring/50"
+        className="pl-9"
           />
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
           <Filter className="w-4 h-4 text-slate-500" />
-          <select
+          <NativeSelect aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-card border border-input text-sm text-slate-900 rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-ring/50"
           >
             <option value="">All Statuses</option>
             <option value="PENDING">PENDING</option>
@@ -281,117 +243,106 @@ export default function SponsorshipFulfillmentPage() {
             <option value="SUBMITTED_FOR_REVIEW">SUBMITTED_FOR_REVIEW</option>
             <option value="VERIFIED">VERIFIED</option>
             <option value="COMPLETED">COMPLETED</option>
-          </select>
+          </NativeSelect>
         </div>
       </div>
 
       {/* Deliverables Table */}
       <div className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-sidebar text-white text-[13px] font-semibold">
-                <th className="py-3 px-4">Benefit / Deliverable</th>
-                <th className="py-3 px-4">Sponsor</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Deadline</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border text-sm">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Benefit / Deliverable</TableHead>
+                <TableHead>Sponsor</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Deadline</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {fulfillmentsLoading ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-500">
-                    <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
-                    Loading sponsorship deliverables...
-                  </td>
-                </tr>
+                <TableRow>
+                  <TableCell colSpan={6} className="p-0">
+                    <RowsSkeleton />
+                  </TableCell>
+                </TableRow>
               ) : filteredFulfillments.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-500">
-                    No deliverables found for this event or filter.
-                  </td>
-                </tr>
+                <TableRow>
+                  <TableCell colSpan={6} className="whitespace-normal">
+                    <EmptyState icon={Award} title="No deliverables found for this event or filter." />
+                  </TableCell>
+                </TableRow>
               ) : (
                 filteredFulfillments.map((item: SponsorBenefitFulfillmentItem) => (
-                  <tr key={item.id} className="bg-card even:bg-slate-50 hover:bg-slate-100 transition-colors">
-                    <td className="py-3 px-4">
+                  <TableRow key={item.id}>
+                    <TableCell>
                       <div className="font-medium text-slate-900">{item.benefit_name}</div>
                       {item.notes && <div className="text-xs text-slate-500 truncate max-w-xs">{item.notes}</div>}
-                    </td>
-                    <td className="py-3 px-4">
+                    </TableCell>
+                    <TableCell>
                       <div className="font-semibold text-slate-700">{item.sponsor_name || "Sponsor Company"}</div>
-                    </td>
-                    <td className="py-3 px-4">
+                    </TableCell>
+                    <TableCell>
                       <span className="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-600">
                         {item.benefit_category}
                       </span>
-                    </td>
-                    <td className="py-3 px-4 text-xs text-slate-600">
+                    </TableCell>
+                    <TableCell className="text-xs text-slate-600">
                       {item.deadline_date ? new Date(item.deadline_date).toLocaleDateString() : "—"}
-                    </td>
-                    <td className="py-3 px-4">
+                    </TableCell>
+                    <TableCell>
                       <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusBadge(item.status)}`}>
                         {item.status.replace(/_/g, " ")}
                       </span>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={() => handleOpenUpdate(item)}
-                        className="px-3 py-1 bg-slate-100 hover:bg-primary hover:text-primary-foreground text-slate-700 text-xs font-medium rounded transition"
-                      >
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" onClick={() => handleOpenUpdate(item)}>
                         Update
-                      </button>
-                    </td>
-                  </tr>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 
       {/* Create Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-card border border-input rounded-xl max-w-lg w-full p-3 sm:p-4 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-primary" />
-              Add Sponsor Deliverable
-            </h2>
+        <AdminDialog title="Add Sponsor Deliverable" onClose={() => setIsCreateModalOpen(false)}>
             <form onSubmit={handleCreateSubmit} className="space-y-4 text-sm">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Sponsor Company Name *</label>
-                <input
+                <label htmlFor="f-sponsor-company-name" className="mb-1.5 block text-sm font-medium text-slate-700">Sponsor Company Name *</label>
+                <Input id="f-sponsor-company-name"
                   type="text"
                   required
                   value={createForm.sponsor_name}
                   onChange={(e) => setCreateForm({ ...createForm, sponsor_name: e.target.value })}
                   placeholder="e.g. Midroc Mining Corp"
-                  className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Benefit / Deliverable Name *</label>
-                <input
+                <label htmlFor="f-benefit-deliverable-name" className="mb-1.5 block text-sm font-medium text-slate-700">Benefit / Deliverable Name *</label>
+                <Input id="f-benefit-deliverable-name"
                   type="text"
                   required
                   value={createForm.benefit_name}
                   onChange={(e) => setCreateForm({ ...createForm, benefit_name: e.target.value })}
                   placeholder="e.g. Keynote Opening Video 60s"
-                  className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-                  <select
+                  <label htmlFor="f-category" className="mb-1.5 block text-sm font-medium text-slate-700">Category</label>
+                  <NativeSelect id="f-category"
                     value={createForm.benefit_category}
                     onChange={(e: any) => setCreateForm({ ...createForm, benefit_category: e.target.value })}
-                    className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
+        className="w-full"
                   >
                     <option value="BRANDING">BRANDING</option>
                     <option value="BOOTH">BOOTH</option>
@@ -399,61 +350,52 @@ export default function SponsorshipFulfillmentPage() {
                     <option value="PROMOTION">PROMOTION</option>
                     <option value="PASSES">PASSES</option>
                     <option value="OTHER">OTHER</option>
-                  </select>
+                  </NativeSelect>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Deadline Date</label>
-                  <input
+                  <label htmlFor="f-deadline-date" className="mb-1.5 block text-sm font-medium text-slate-700">Deadline Date</label>
+                  <Input id="f-deadline-date"
                     type="date"
                     value={createForm.deadline_date}
                     onChange={(e) => setCreateForm({ ...createForm, deadline_date: e.target.value })}
-                    className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Fulfillment Notes</label>
-                <textarea
+                <label htmlFor="f-fulfillment-notes" className="mb-1.5 block text-sm font-medium text-slate-700">Fulfillment Notes</label>
+                <Textarea id="f-fulfillment-notes"
                   rows={2}
                   value={createForm.notes}
                   onChange={(e) => setCreateForm({ ...createForm, notes: e.target.value })}
                   placeholder="Specifications, links, or delivery criteria..."
-                  className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-lg text-sm transition"
-                >
+              <DialogActions>
+                <Button type="button" variant="outline" onClick={() => setIsCreateModalOpen(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isCreating}
-                  className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg text-sm transition disabled:opacity-50"
-                >
+                </Button>
+                <Button type="submit" loading={isCreating}>
                   {isCreating ? "Saving..." : "Create Deliverable"}
-                </button>
-              </div>
+                </Button>
+              </DialogActions>
             </form>
-          </div>
-        </div>
+        </AdminDialog>
       )}
 
       {/* Update Modal */}
       {isUpdateModalOpen && selectedItem && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-card border border-input rounded-xl max-w-lg w-full p-3 sm:p-4 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <FileCheck2 className="w-5 h-5 text-primary" />
-              Update Deliverable Status
-            </h2>
-            <div className="bg-card p-3 rounded-lg border border-border text-xs text-slate-600 space-y-1">
+        <AdminDialog
+          title="Update Deliverable Status"
+          bodyClassName="space-y-4"
+          onClose={() => {
+            setIsUpdateModalOpen(false);
+            setSelectedItem(null);
+          }}
+        >
+            <div className="bg-slate-50 p-3 rounded-lg border border-border text-sm text-slate-600 space-y-1">
               <div>
                 <span className="text-slate-500">Deliverable:</span>{" "}
                 <span className="font-semibold text-slate-900">{selectedItem.benefit_name}</span>
@@ -466,64 +408,57 @@ export default function SponsorshipFulfillmentPage() {
 
             <form onSubmit={handleUpdateSubmit} className="space-y-4 text-sm">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Status *</label>
-                <select
+                <label htmlFor="f-status" className="mb-1.5 block text-sm font-medium text-slate-700">Status *</label>
+                <NativeSelect id="f-status"
                   value={updateForm.status}
                   onChange={(e: any) => setUpdateForm({ ...updateForm, status: e.target.value })}
-                  className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
+        className="w-full"
                 >
                   <option value="PENDING">PENDING</option>
                   <option value="IN_PROGRESS">IN_PROGRESS</option>
                   <option value="SUBMITTED_FOR_REVIEW">SUBMITTED_FOR_REVIEW</option>
                   <option value="VERIFIED">VERIFIED</option>
                   <option value="COMPLETED">COMPLETED</option>
-                </select>
+                </NativeSelect>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Evidence / Proof URL</label>
-                <input
+                <label htmlFor="f-evidence-proof-url" className="mb-1.5 block text-sm font-medium text-slate-700">Evidence / Proof URL</label>
+                <Input id="f-evidence-proof-url"
                   type="url"
                   value={updateForm.evidence_url}
                   onChange={(e) => setUpdateForm({ ...updateForm, evidence_url: e.target.value })}
                   placeholder="https://storage... or photo proof link"
-                  className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Update Notes</label>
-                <textarea
+                <label htmlFor="f-update-notes" className="mb-1.5 block text-sm font-medium text-slate-700">Update Notes</label>
+                <Textarea id="f-update-notes"
                   rows={3}
                   value={updateForm.notes}
                   onChange={(e) => setUpdateForm({ ...updateForm, notes: e.target.value })}
                   placeholder="Verification notes or fulfillment details..."
-                  className="w-full bg-card border border-input rounded-lg px-3 py-2 text-slate-900 outline-none focus:ring-1 focus:ring-ring/50"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3">
-                <button
+              <DialogActions>
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setIsUpdateModalOpen(false);
                     setSelectedItem(null);
                   }}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-lg text-sm transition"
                 >
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isUpdating}
-                  className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg text-sm transition disabled:opacity-50"
-                >
+                </Button>
+                <Button type="submit" loading={isUpdating}>
                   {isUpdating ? "Updating..." : "Save Changes"}
-                </button>
-              </div>
+                </Button>
+              </DialogActions>
             </form>
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </div>
   );

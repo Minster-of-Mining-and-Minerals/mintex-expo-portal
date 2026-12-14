@@ -249,10 +249,9 @@ export default function RegisterPage() {
   return (
     <div className="relative min-h-screen bg-[#F4F6F8] font-sans">
       <PublicHeader />
-      <div className="public-nav-spacer" aria-hidden="true" />
 
       {/* Hero */}
-      <header className="bg-[radial-gradient(circle_at_85%_20%,rgba(232,196,104,0.18),transparent_45%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] px-4 pb-28 pt-12 text-white sm:px-6 sm:pt-16">
+      <header className="bg-[radial-gradient(circle_at_85%_20%,rgba(232,196,104,0.18),transparent_45%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] px-4 pb-28 pt-[calc(var(--public-nav-h)+3rem)] text-white sm:px-6">
         <div className="mx-auto grid max-w-[1200px] items-end gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#E8C468] sm:text-sm">

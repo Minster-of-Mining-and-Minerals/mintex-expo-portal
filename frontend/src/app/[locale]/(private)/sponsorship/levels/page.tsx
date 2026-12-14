@@ -1,6 +1,14 @@
 "use strict";
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { KpiTile } from "@/components/common/KpiTile";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/components/ui/button";
+import { AdminDialog, DialogActions, DialogTabs } from "@/components/common/AdminDialog";
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useState, useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import {
@@ -13,12 +21,10 @@ import {
   useReorderSponsorshipLevelsMutation,
 } from "@/redux/api/sponsorshipApi";
 import { SponsorshipLevel, SponsorshipBenefit } from "@/redux/types/sponsorship";
-import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { DynamicIcon } from "@/components/registration/DynamicIcon";
 import {
   Award,
-  Crown,
   Plus,
   Edit,
   Trash2,
@@ -29,15 +35,13 @@ import {
   MoveDown,
   Sparkles,
   Check,
-  X,
-  Loader2,
   ExternalLink,
   DollarSign,
   Users,
   ShieldCheck,
   Calendar,
 } from "lucide-react";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 
 const AVAILABLE_ICONS = [
@@ -254,7 +258,7 @@ export default function SponsorshipLevelsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete or archive this sponsorship level?")) return;
+    if (!(await confirmDialog({ title: "Delete or archive this sponsorship level?", description: "A level that already has applications is archived instead of deleted.", confirmLabel: "Delete or archive", destructive: true }))) return;
     try {
       const res = await deleteLevel(id).unwrap();
       toast.success(res.message || "Sponsorship level deleted");
@@ -333,13 +337,13 @@ export default function SponsorshipLevelsPage() {
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-slate-900">{lvl.name}</span>
                   {lvl.is_featured && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
                       <Sparkles className="w-2.5 h-2.5" />
                       Featured
                     </span>
                   )}
                   {lvl.badge_text && (
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                       {lvl.badge_text}
                     </span>
                   )}
@@ -361,7 +365,7 @@ export default function SponsorshipLevelsPage() {
                 {lvl.currency} {Number(lvl.amount).toLocaleString()}
               </div>
               {lvl.payment_terms && (
-                <div className="text-[11px] text-slate-500 truncate max-w-xs" title={lvl.payment_terms}>
+                <div className="text-xs text-slate-500 truncate max-w-xs" title={lvl.payment_terms}>
                   {lvl.payment_terms}
                 </div>
               )}
@@ -397,7 +401,7 @@ export default function SponsorshipLevelsPage() {
                 {cap ? <span className="text-slate-500 font-normal">/ max {cap}</span> : <span className="text-slate-500 font-normal">(Unlimited)</span>}
               </div>
               {cap && apps >= cap && (
-                <span className="text-[10px] font-bold text-red-600 uppercase">
+                <span className="text-xs font-bold text-red-600 uppercase">
                   Capacity Reached
                 </span>
               )}
@@ -418,7 +422,7 @@ export default function SponsorshipLevelsPage() {
           };
           return (
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold uppercase border ${
+              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold uppercase border ${
                 colorMap[s] || "bg-slate-100 text-slate-700"
               }`}
             >
@@ -483,95 +487,47 @@ export default function SponsorshipLevelsPage() {
 
   return (
     <div className="w-full space-y-4">
-      {/* Top Header & Overview KPI Cards */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-golden-deep bg-amber-50 px-3 py-1 rounded-full mb-1">
-            <Crown className="w-3.5 h-3.5" />
-            Sponsorship Management
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-700">
-            Sponsorship Levels
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Configure dynamic sponsorship packages, authoritative pricing, privileges, and publication availability.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/sponsor"
-            target="_blank"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-background text-slate-900 hover:bg-slate-50 hover:border-slate-400 text-sm font-semibold shadow-sm transition"
-          >
-            <ExternalLink className="w-4 h-4 text-primary" />
-            View Public Page
-          </Link>
-
-          <button
-            type="button"
-            onClick={handleOpenCreateModal}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold border border-border transition cursor-pointer bg-primary hover:bg-primary/90"
-          >
-            <Plus className="w-4 h-4 text-slate-900" />
-            Create Sponsorship Level
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Sponsorship Levels"
+        description="Configure dynamic sponsorship packages, authoritative pricing, privileges, and publication availability."
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/sponsor" target="_blank">
+                <ExternalLink />
+                View Public Page
+              </Link>
+            </Button>
+            <Button onClick={handleOpenCreateModal}>
+              <Plus />
+              Create Sponsorship Level
+            </Button>
+          </>
+        }
+      />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-slate-500">Total Packages</div>
-            <div className="text-2xl font-bold text-slate-900 mt-1">{totalLevels}</div>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-100 border border-border text-primary flex items-center justify-center">
-            <Award className="w-6 h-6" />
-          </div>
-        </div>
+        <KpiTile label="Total Packages" value={totalLevels} icon={Award} />
 
-        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-slate-500">Published Packages</div>
-            <div className="text-2xl font-bold text-green-800 mt-1">{publishedCount}</div>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-green-100 border border-green-200 text-green-800 flex items-center justify-center">
-            <Eye className="w-6 h-6" />
-          </div>
-        </div>
+        <KpiTile label="Published Packages" value={publishedCount} icon={Eye} tone="success" />
 
-        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-slate-500">Enrolled Sponsors</div>
-            <div className="text-2xl font-bold text-sky-700 mt-1">{totalActiveApps}</div>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center">
-            <Users className="w-6 h-6" />
-          </div>
-        </div>
+        <KpiTile label="Enrolled Sponsors" value={totalActiveApps} icon={Users} tone="info" />
 
-        <div className="bg-card p-3 sm:p-4 rounded-xl border border-border flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-slate-500">Committed Value</div>
-            <div className="text-xl sm:text-2xl font-bold text-primary mt-1">
-              ETB {Number(totalCommittedValue).toLocaleString()}
-            </div>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-100 border border-border text-primary flex items-center justify-center">
-            <DollarSign className="w-6 h-6" />
-          </div>
-        </div>
+        <KpiTile label="Committed Value" value={<>ETB {Number(totalCommittedValue).toLocaleString()}</>} icon={DollarSign} />
       </div>
 
       {/* Main Table Layout */}
-      <TableLayout
-        title="Configured Sponsorship Levels"
-        description="Public visitors select these packages before completing sponsorship registration."
-      >
-        <div className="p-4 bg-card border-b border-border flex flex-wrap gap-3 items-center justify-between">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-3 sm:p-4">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">Configured Sponsorship Levels</h2>
+          <p className="mt-0.5 text-sm text-slate-600">
+            Public visitors select these packages before completing sponsorship registration.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3 items-center justify-between">
           <div className="w-full sm:w-72">
-            <input
+            <Input aria-label="Search packages by name, slug"
               type="text"
               placeholder="Search packages by name, slug..."
               value={search}
@@ -579,25 +535,23 @@ export default function SponsorshipLevelsPage() {
                 setSearch(e.target.value);
                 setPageIndex(0);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <NativeSelect aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setPageIndex(0);
               }}
-              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold bg-card text-slate-900 outline-none cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="PUBLISHED">Published</option>
               <option value="UNPUBLISHED">Unpublished</option>
               <option value="DRAFT">Draft</option>
               <option value="ARCHIVED">Archived</option>
-            </select>
+            </NativeSelect>
           </div>
         </div>
 
@@ -610,142 +564,112 @@ export default function SponsorshipLevelsPage() {
           tablePageSize={pageSize}
           currentIndex={pageIndex}
         />
-      </TableLayout>
+      </section>
 
       {/* Create / Edit Sponsorship Level Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-card rounded-xl border border-border w-full max-w-4xl overflow-hidden my-8 text-slate-900 animate-in fade-in zoom-in-95">
-            {/* Modal Header */}
-            <div className="px-6 py-5 border-b border-border text-slate-900 flex items-center justify-between bg-slate-50">
-              <div>
-                <span className="text-xs text-primary font-medium">
-                  {editingLevel ? "Edit Configuration" : "New Sponsorship Package"}
-                </span>
-                <h3 className="text-xl font-bold text-slate-900">
-                  {editingLevel ? editingLevel.name : "Create Sponsorship Level"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-100 text-slate-900 flex items-center justify-center transition cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Navigation Tabs */}
-            <div className="flex border-b border-border bg-card px-6 pt-3 gap-2 overflow-x-auto">
-              {[
+        <AdminDialog
+          size="xl"
+          title={editingLevel ? `Edit ${editingLevel.name}` : "Create Sponsorship Level"}
+          onClose={() => setIsModalOpen(false)}
+          toolbar={
+            <DialogTabs
+              label="Sponsorship level sections"
+              value={activeTab}
+              onChange={setActiveTab}
+              tabs={[
                 { id: "general", label: "General & Identity" },
                 { id: "pricing", label: "Payment & Pricing" },
                 { id: "benefits", label: `Benefits (${benefitsList.length})` },
                 { id: "availability", label: "Availability & Settings" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-4 py-2.5 rounded-t-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                    activeTab === tab.id
-                      ? "text-white bg-primary hover:bg-primary/90"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Form Body */}
-            <form onSubmit={handleSave} className="p-6 md:p-8 space-y-6 max-h-[70vh] overflow-y-auto">
+              ]}
+            />
+          }
+        >
+            <form onSubmit={handleSave} className="space-y-6">
               {/* TAB 1: GENERAL INFORMATION */}
               {activeTab === "general" && (
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-package-name" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Package Name *
                       </label>
-                      <input
+                      <Input id="f-package-name"
                         type="text"
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Platinum Sponsor, Diamond Summit Partner"
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-custom-slug" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Custom Slug (optional)
                       </label>
-                      <input
+                      <Input id="f-custom-slug"
                         type="text"
                         value={slug}
                         onChange={(e) => setSlug(e.target.value)}
                         placeholder="e.g. platinum-sponsor"
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none font-mono text-xs"
+        className="font-mono"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-primary mb-1.5">
+                    <label htmlFor="f-short-description" className="mb-1.5 block text-sm font-medium text-slate-700">
                       Short Description (Card Teaser)
                     </label>
-                    <input
+                    <Input id="f-short-description"
                       type="text"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="e.g. Maximum brand dominance with main-stage keynote slot and VIP access."
-                      className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-primary mb-1.5">
+                    <label htmlFor="f-detailed-description-overview" className="mb-1.5 block text-sm font-medium text-slate-700">
                       Detailed Description & Overview
                     </label>
-                    <textarea
+                    <Textarea id="f-detailed-description-overview"
                       rows={3}
                       value={detailedDesc}
                       onChange={(e) => setDetailedDesc(e.target.value)}
                       placeholder="Comprehensive overview of package positioning, executive benefits, and branding deliverables..."
-                      className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none resize-none"
+        className="resize-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-icon-symbol" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Icon Symbol
                       </label>
-                      <select
+                      <NativeSelect id="f-icon-symbol"
                         value={icon}
                         onChange={(e) => setIcon(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border text-sm bg-card text-slate-900 outline-none cursor-pointer"
+        className="w-full"
                       >
                         {AVAILABLE_ICONS.map((ic) => (
                           <option key={ic} value={ic}>
                             {ic}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-badge-text" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Badge Text (e.g. Top Tier)
                       </label>
-                      <input
+                      <Input id="f-badge-text"
                         type="text"
                         value={badgeText}
                         onChange={(e) => setBadgeText(e.target.value)}
                         placeholder="Most Popular, Exclusive..."
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                       />
                     </div>
 
@@ -771,10 +695,10 @@ export default function SponsorshipLevelsPage() {
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-required-sponsorship-amount" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Required Sponsorship Amount *
                       </label>
-                      <input
+                      <Input id="f-required-sponsorship-amount"
                         type="number"
                         required
                         min="0"
@@ -782,53 +706,52 @@ export default function SponsorshipLevelsPage() {
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         placeholder="5000000"
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm font-bold focus:border-ring outline-none"
+        className="font-bold"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-currency" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Currency *
                       </label>
-                      <select
+                      <NativeSelect id="f-currency"
                         value={currency}
                         onChange={(e) => setCurrency(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border text-sm bg-card text-slate-900 font-bold outline-none cursor-pointer"
+        className="w-full font-bold"
                       >
                         {CURRENCIES.map((cur) => (
                           <option key={cur} value={cur}>
                             {cur}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-primary mb-1.5">
+                    <label htmlFor="f-deposit-amount" className="mb-1.5 block text-sm font-medium text-slate-700">
                       Deposit Amount (Optional)
                     </label>
-                    <input
+                    <Input id="f-deposit-amount"
                       type="number"
                       min="0"
                       step="any"
                       value={depositAmount}
                       onChange={(e) => setDepositAmount(e.target.value)}
                       placeholder="2500000"
-                      className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-primary mb-1.5">
+                    <label htmlFor="f-payment-terms-instructions" className="mb-1.5 block text-sm font-medium text-slate-700">
                       Payment Terms & Instructions
                     </label>
-                    <textarea
+                    <Textarea id="f-payment-terms-instructions"
                       rows={3}
                       value={paymentTerms}
                       onChange={(e) => setPaymentTerms(e.target.value)}
                       placeholder="e.g. 50% deposit payable upon contract signing; remaining 50% due 30 days prior to expo opening."
-                      className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none resize-none"
+        className="resize-none"
                     />
                   </div>
                 </div>
@@ -842,29 +765,26 @@ export default function SponsorshipLevelsPage() {
                       Add New Privilege / Inclusions
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
+                      <Input
                         type="text"
                         placeholder="Privilege title (e.g. Keynote speaking slot)"
                         value={newBenefitTitle}
                         onChange={(e) => setNewBenefitTitle(e.target.value)}
-                        className="px-3.5 py-2 rounded-xl border border-border bg-background text-slate-900 placeholder:text-slate-500 text-xs focus:border-ring outline-none"
                       />
-                      <input
+                      <Input
                         type="text"
                         placeholder="Brief detail or deliverable specification..."
                         value={newBenefitDesc}
                         onChange={(e) => setNewBenefitDesc(e.target.value)}
-                        className="px-3.5 py-2 rounded-xl border border-border bg-background text-slate-900 placeholder:text-slate-500 text-xs focus:border-ring outline-none"
                       />
                     </div>
-                    <button
+                    <Button size="sm"
                       type="button"
                       onClick={handleAddBenefit}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-white text-xs font-bold transition cursor-pointer bg-primary hover:bg-primary/90"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus />
                       Add to Package
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="space-y-2">
@@ -885,7 +805,7 @@ export default function SponsorshipLevelsPage() {
                             </span>
                             <div>
                               <div className="text-xs font-bold text-slate-900">{b.title}</div>
-                              {b.description && <div className="text-[11px] text-slate-500">{b.description}</div>}
+                              {b.description && <div className="text-xs text-slate-500">{b.description}</div>}
                             </div>
                           </div>
                           <button
@@ -907,71 +827,67 @@ export default function SponsorshipLevelsPage() {
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-publication-status" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Publication Status *
                       </label>
-                      <select
+                      <NativeSelect id="f-publication-status"
                         value={status}
                         onChange={(e) => setStatus(e.target.value as any)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border text-sm font-semibold bg-card text-slate-900 outline-none cursor-pointer"
+        className="w-full"
                       >
                         <option value="PUBLISHED">PUBLISHED (Visible to Public)</option>
                         <option value="DRAFT">DRAFT (Internal only)</option>
                         <option value="UNPUBLISHED">UNPUBLISHED (Temporarily hidden)</option>
                         <option value="ARCHIVED">ARCHIVED (Closed)</option>
-                      </select>
+                      </NativeSelect>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-display-order" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Display Order
                       </label>
-                      <input
+                      <Input id="f-display-order"
                         type="number"
                         min="1"
                         value={displayOrder}
                         onChange={(e) => setDisplayOrder(parseInt(e.target.value) || 1)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-sm focus:border-ring outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-opening-date" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Opening Date
                       </label>
-                      <input
+                      <Input id="f-opening-date"
                         type="date"
                         value={openingDate}
                         onChange={(e) => setOpeningDate(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-closing-date" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Closing Date
                       </label>
-                      <input
+                      <Input id="f-closing-date"
                         type="date"
                         value={closingDate}
                         onChange={(e) => setClosingDate(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 text-xs focus:border-ring outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-primary mb-1.5">
+                      <label htmlFor="f-max-capacity" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Max Capacity (Limit)
                       </label>
-                      <input
+                      <Input id="f-max-capacity"
                         type="number"
                         min="1"
                         value={capacity}
                         onChange={(e) => setCapacity(e.target.value)}
                         placeholder="e.g. 5 sponsors max"
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-slate-900 placeholder:text-slate-500 text-xs focus:border-ring outline-none"
                       />
                     </div>
                   </div>
@@ -979,29 +895,16 @@ export default function SponsorshipLevelsPage() {
               )}
 
               {/* Modal Footer Actions */}
-              <div className="pt-4 border-t border-border flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-border bg-card text-slate-600 font-semibold text-xs hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
-                >
+              <DialogActions>
+                <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
                   Cancel
-                </button>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="submit"
-                    disabled={isCreating || isUpdating}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-white font-semibold text-xs border border-border transition disabled:opacity-50 cursor-pointer bg-primary hover:bg-primary/90"
-                  >
-                    {(isCreating || isUpdating) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    {editingLevel ? "Update Sponsorship Level" : "Create Sponsorship Level"}
-                  </button>
-                </div>
-              </div>
+                </Button>
+                <Button type="submit" loading={isCreating || isUpdating}>
+                  {editingLevel ? "Update Sponsorship Level" : "Create Sponsorship Level"}
+                </Button>
+              </DialogActions>
             </form>
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </div>
   );

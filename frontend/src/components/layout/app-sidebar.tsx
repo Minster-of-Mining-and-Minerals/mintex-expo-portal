@@ -76,7 +76,7 @@ const COLLAPSIBLE_TRIGGER_CLASSES =
 
 /** Section label: the one place the design system allows small capitals. */
 const SECTION_LABEL_CLASSES =
-  "h-8 px-3 text-[11px] font-semibold uppercase tracking-wide text-white/60";
+  "h-8 px-3 text-xs font-semibold uppercase tracking-wide text-white/60";
 
 /** Clickable section label (toggles the section open / closed). */
 const SECTION_TRIGGER_CLASSES =

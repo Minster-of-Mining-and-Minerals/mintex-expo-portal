@@ -1,5 +1,9 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { RowsSkeleton } from "@/components/common/StateViews";
+import { AdminDialog } from "@/components/common/AdminDialog";
 import React, { useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -28,11 +32,9 @@ import {
   Eye,
   FileText,
   FileCheck,
-  Loader2,
-  X,
   Upload,
 } from "lucide-react";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 const STATUS_CONFIG: Record<
   string,
@@ -237,7 +239,7 @@ export default function SubmittedRegistrationsPage() {
                 <span className="text-slate-500">No email</span>
               )}
               {phone && (
-                <span className="text-slate-500 font-mono text-[11px]">
+                <span className="text-slate-500 font-mono text-xs">
                   {phone}
                 </span>
               )}
@@ -272,7 +274,7 @@ export default function SubmittedRegistrationsPage() {
               <span className="truncate max-w-[140px] font-medium text-slate-900">
                 {form?.title || "Form"}
               </span>
-              <span className="bg-slate-100 text-primary border border-border text-[10px] px-1.5 py-0.5 rounded font-bold font-mono">
+              <span className="bg-slate-100 text-primary border border-border text-xs px-1.5 py-0.5 rounded font-bold font-mono">
                 v{version}
               </span>
             </div>
@@ -429,49 +431,41 @@ export default function SubmittedRegistrationsPage() {
 
       {/* Submission Review & Details Modal */}
       {selectedSubmissionId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-in fade-in duration-200">
-          <div className="bg-card border border-border rounded-xl max-w-4xl w-full max-h-[90vh] overflow-hidden p-6 sm:p-8 relative text-slate-900">
-            <button
-              type="button"
-              onClick={() => setSelectedSubmissionId(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
+        <AdminDialog
+          size="xl"
+          title={
+            isDetailLoading || !selectedSubmission
+              ? "Submission details"
+              : selectedSubmission.applicant_name || "Applicant Submission"
+          }
+          status={
+            !isDetailLoading && selectedSubmission ? (
+              <>
+                <Badge variant="outline" className="font-mono">
+                  {selectedSubmission.reference_number}
+                </Badge>
+                <Badge variant="outline" className="text-slate-600">
+                  Form Schema v{selectedSubmission.version_number} (Archived Snapshot)
+                </Badge>
+              </>
+            ) : undefined
+          }
+          description={
+            !isDetailLoading && selectedSubmission
+              ? [
+                  selectedSubmission.card?.title && `Category: ${selectedSubmission.card.title}`,
+                  `Submitted: ${new Date(selectedSubmission.submitted_at).toLocaleString()}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : undefined
+          }
+          onClose={() => setSelectedSubmissionId(null)}
+        >
             {isDetailLoading || !selectedSubmission ? (
-              <div className="p-16 flex flex-col items-center justify-center">
-                <Loader2 className="w-8 h-8 text-primary animate-spin mb-3" />
-                <span className="text-sm text-slate-600 font-medium">
-                  Loading submission responses...
-                </span>
-              </div>
+              <RowsSkeleton rows={5} />
             ) : (
-              <div className="space-y-6 max-h-[80vh] overflow-y-auto pr-2">
-                {/* Header */}
-                <div className="border-b border-border pb-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-sm font-bold text-primary bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-                      {selectedSubmission.reference_number}
-                    </span>
-
-                    <span className="font-mono text-xs text-sky-800 bg-blue-900/30 px-2.5 py-1 rounded-full border border-sky-200 font-bold">
-                      Form Schema v{selectedSubmission.version_number} (Archived Snapshot)
-                    </span>
-                  </div>
-
-                  <h3 className="text-2xl font-bold text-slate-900 tracking-tight">
-                    {selectedSubmission.applicant_name || "Applicant Submission"}
-                  </h3>
-                  <div className="text-xs text-slate-500 mt-1 flex flex-wrap gap-4">
-                    <span>Category: {selectedSubmission.card?.title}</span>
-                    <span>
-                      Submitted:{" "}
-                      {new Date(selectedSubmission.submitted_at).toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-
+              <div className="space-y-6">
                 {/* Booth the exhibitor selected on the form */}
                 {selectedSubmission.requestedSlot && (
                   <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-4">
@@ -488,7 +482,7 @@ export default function SubmittedRegistrationsPage() {
                           .join(" · ")}
                       </div>
                     </div>
-                    <span className="rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900">
+                    <span className="rounded-full border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-amber-900">
                       {selectedSubmission.requestedSlot.status === "RESERVED"
                         ? "Held – approve to allocate, reject to free"
                         : selectedSubmission.requestedSlot.status === "ALLOCATED"
@@ -504,46 +498,44 @@ export default function SubmittedRegistrationsPage() {
                     <span className="text-xs font-medium text-primary">
                       Administrative Review & Decision
                     </span>
-                    <button
+                    <Button size="sm"
                       type="button"
                       onClick={handleSaveStatus}
                       disabled={isUpdatingStatus}
-                      className="px-4 py-1.5 rounded-lg text-white text-xs font-bold transition disabled:opacity-50 bg-primary hover:bg-primary/90"
                     >
                       {isUpdatingStatus ? "Updating..." : "Save Status"}
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                      <label htmlFor="f-application-status" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Application Status
                       </label>
-                      <select
+                      <NativeSelect id="f-application-status"
                         value={statusChange}
                         onChange={(e) =>
                           setStatusChange(e.target.value as SubmissionStatus)
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-border text-xs sm:text-sm bg-card text-slate-900 font-bold outline-none focus:border-ring"
+        className="w-full font-bold"
                       >
                         <option value="SUBMITTED">SUBMITTED</option>
                         <option value="UNDER_REVIEW">UNDER REVIEW</option>
                         <option value="APPROVED">APPROVED</option>
                         <option value="REJECTED">REJECTED</option>
                         <option value="CANCELLED">CANCELLED</option>
-                      </select>
+                      </NativeSelect>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                      <label htmlFor="f-admin-review-notes" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Admin Review Notes
                       </label>
-                      <input
+                      <Input id="f-admin-review-notes"
                         type="text"
                         placeholder="Internal notes or approval reasons..."
                         value={reviewNotes}
                         onChange={(e) => setReviewNotes(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-border text-xs sm:text-sm bg-card text-slate-900 placeholder:text-slate-500 outline-none focus:border-ring"
                       />
                     </div>
                   </div>
@@ -578,7 +570,7 @@ export default function SubmittedRegistrationsPage() {
                                 key={resp.id || resp.field_key}
                                 className="p-3.5 bg-card border border-border rounded-xl"
                               >
-                                <div className="text-[10px] font-bold uppercase text-primary">
+                                <div className="text-xs font-bold uppercase text-primary">
                                   {resp.field_label}
                                 </div>
                                 <div className="text-sm font-semibold text-slate-900 mt-0.5 break-words">
@@ -621,7 +613,7 @@ export default function SubmittedRegistrationsPage() {
                                   <div className="text-xs font-bold text-slate-900 truncate">
                                     {file.original_filename}
                                   </div>
-                                  <div className="text-[10px] text-slate-500">
+                                  <div className="text-xs text-slate-500">
                                     {(file.file_size / 1024).toFixed(0)} KB •{" "}
                                     {file.field_key}
                                   </div>
@@ -645,8 +637,7 @@ export default function SubmittedRegistrationsPage() {
                   )}
               </div>
             )}
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </>
   );

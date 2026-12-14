@@ -1,6 +1,7 @@
 "use strict";
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useState } from "react";
 import { KpiTile } from "@/components/common/KpiTile";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
@@ -150,7 +151,7 @@ export default function AdminSpeakersPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to remove this speaker?")) {
+    if (await confirmDialog({ title: "Remove this speaker?", description: "Their speaker profile is deleted. This cannot be undone.", confirmLabel: "Remove speaker", destructive: true })) {
       try {
         await deleteSpeaker(id).unwrap();
         toast.success("Speaker removed");

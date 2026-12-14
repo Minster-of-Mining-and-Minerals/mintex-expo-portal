@@ -1,6 +1,7 @@
 "use strict";
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useState, useEffect } from "react";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
@@ -252,7 +253,7 @@ export default function AdminDailyProgramsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this program session?")) {
+    if (await confirmDialog({ title: "Delete this program session?", description: "This cannot be undone.", confirmLabel: "Delete session", destructive: true })) {
       try {
         await deleteProgram(id).unwrap();
         toast.success("Program session deleted");
@@ -302,7 +303,7 @@ export default function AdminDailyProgramsPage() {
                 </span>
               )}
               {item.conflict_override_notes && (
-                <Badge variant="outline" className="border-amber-400 text-amber-700 bg-amber-50 text-[10px]">
+                <Badge variant="outline" className="border-amber-400 text-amber-700 bg-amber-50 text-xs">
                   Conflict Overridden
                 </Badge>
               )}
@@ -337,7 +338,7 @@ export default function AdminDailyProgramsPage() {
             {speakers.map((spk) => (
               <span
                 key={spk.id}
-                className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-medium border flex items-center gap-1"
+                className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-xs font-medium border flex items-center gap-1"
               >
                 <Mic className="w-3 h-3 text-golden-deep" />
                 {spk.name}

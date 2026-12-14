@@ -132,7 +132,6 @@ export default function AboutPage() {
   return (
     <div className="relative min-h-screen bg-[#F4F6F8] font-sans">
       <PublicHeader />
-      <div className="public-nav-spacer" aria-hidden="true" />
 
       {/* Hero */}
       <header className="relative overflow-hidden bg-[#052B40] text-white">
@@ -148,7 +147,7 @@ export default function AboutPage() {
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,43,64,0.96)_0%,rgba(5,43,64,0.86)_45%,rgba(5,43,64,0.4)_100%)]"
         />
-        <div className="relative mx-auto max-w-[1200px] px-4 pb-28 pt-16 sm:px-6 sm:pb-32 sm:pt-24">
+        <div className="relative mx-auto max-w-[1200px] px-4 pb-28 pt-[calc(var(--public-nav-h)+3rem)] sm:px-6 sm:pb-32 sm:pt-[calc(var(--public-nav-h)+4.5rem)]">
           <Eyebrow light>About MINTEX Ethiopia</Eyebrow>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[58px]">
             Where Ethiopia&apos;s mining sector meets the world
@@ -420,7 +419,7 @@ export default function AboutPage() {
                 </h2>
                 <p className="mt-2 text-base text-white/80">Choose how you take part.</p>
               </div>
-              <Link href="/event" className="font-bold text-[#E8C468] hover:underline">
+              <Link href="/event" className="inline-flex min-h-11 items-center font-bold text-[#E8C468] hover:underline">
                 See the full programme →
               </Link>
             </div>

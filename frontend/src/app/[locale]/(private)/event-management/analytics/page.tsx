@@ -1,5 +1,7 @@
 "use client";
 
+import { KpiTile } from "@/components/common/KpiTile";
+import { PageHeader } from "@/components/common/PageHeader";
 import React from "react";
 import {
   useGetUnifiedAnalyticsQuery,
@@ -8,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Award,
   Download,
   UsersRound,
   QrCode,
@@ -47,80 +48,37 @@ export default function EventAnalyticsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen pb-12 space-y-6">
-      {/* Top Banner */}
-      <div className="bg-card border-b border-border px-6 py-6 shadow-md">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-slate-100 border border-input rounded-xl text-primary">
-              <Award className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                Unified Event Ecosystem Analytics
-                <Badge className="bg-slate-100 text-primary border border-input">
-                  {activeEvent?.edition || "2026"}
-                </Badge>
-              </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                Executive intelligence dashboard covering Registrations, Gate Attendance, Exhibition Space Utilization, Programs, and B2B Matchmaking.
-              </p>
-            </div>
-          </div>
-
-          <Button
-            onClick={handleExportCsv}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-xs flex items-center gap-2 shadow-lg"
-          >
-            <Download className="w-4 h-4" />
+    <div className="w-full space-y-6">
+      <PageHeader
+        title="Unified Event Ecosystem Analytics"
+        status={<Badge variant="outline">{activeEvent?.edition || "2026"}</Badge>}
+        description="Executive intelligence dashboard covering Registrations, Gate Attendance, Exhibition Space Utilization, Programs, and B2B Matchmaking."
+        actions={
+          <Button onClick={handleExportCsv}>
+            <Download />
             Export Comprehensive CSV Report
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="px-6 space-y-8">
+      <div className="space-y-8">
         {/* 1. REGISTRATIONS & VISITOR FUNNEL */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
             <UsersRound className="w-5 h-5 text-primary" />
-            <h3>1. Registration Performance & Approval Funnel</h3>
+            <h2>1. Registration Performance & Approval Funnel</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Total Registrations</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-slate-900 mt-1 tabular-nums">
-                {analytics?.registrations?.total || 0}
-              </div>
-            </div>
+            <KpiTile label="Total Registrations" value={analytics?.registrations?.total || 0} />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Approved</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-green-800 mt-1 tabular-nums">
-                {analytics?.registrations?.approved || 0}
-              </div>
-            </div>
+            <KpiTile label="Approved" value={analytics?.registrations?.approved || 0} tone="success" />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Under Review</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-amber-900 mt-1 tabular-nums">
-                {analytics?.registrations?.underReview || 0}
-              </div>
-            </div>
+            <KpiTile label="Under Review" value={analytics?.registrations?.underReview || 0} tone="warning" />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Rejected</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-red-700 mt-1 tabular-nums">
-                {analytics?.registrations?.rejected || 0}
-              </div>
-            </div>
+            <KpiTile label="Rejected" value={analytics?.registrations?.rejected || 0} tone="danger" />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Approval Rate</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-primary mt-1 tabular-nums">
-                {analytics?.registrations?.approvalRate || 0}%
-              </div>
-            </div>
+            <KpiTile label="Approval Rate" value={<>{analytics?.registrations?.approvalRate || 0}%</>} />
           </div>
         </div>
 
@@ -128,37 +86,17 @@ export default function EventAnalyticsPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
             <QrCode className="w-5 h-5 text-primary" />
-            <h3>2. Gate Attendance & Entrance Traffic</h3>
+            <h2>2. Gate Attendance & Entrance Traffic</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Digital Passes Issued</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-slate-900 mt-1 tabular-nums">
-                {analytics?.attendance?.passesIssued || 0}
-              </div>
-            </div>
+            <KpiTile label="Digital Passes Issued" value={analytics?.attendance?.passesIssued || 0} />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Unique Checked In</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-green-800 mt-1 tabular-nums">
-                {analytics?.attendance?.uniqueCheckedIn || 0}
-              </div>
-            </div>
+            <KpiTile label="Unique Checked In" value={analytics?.attendance?.uniqueCheckedIn || 0} tone="success" />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Total Gate Scans</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-violet-800 mt-1 tabular-nums">
-                {analytics?.attendance?.totalScans || 0}
-              </div>
-            </div>
+            <KpiTile label="Total Gate Scans" value={analytics?.attendance?.totalScans || 0} />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Check-In Rate</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-primary mt-1 tabular-nums">
-                {analytics?.attendance?.checkInRate || 0}%
-              </div>
-            </div>
+            <KpiTile label="Check-In Rate" value={<>{analytics?.attendance?.checkInRate || 0}%</>} />
           </div>
         </div>
 
@@ -166,44 +104,19 @@ export default function EventAnalyticsPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
             <Building2 className="w-5 h-5 text-primary" />
-            <h3>3. Exhibition Floor & Booth Space Utilization</h3>
+            <h2>3. Exhibition Floor & Booth Space Utilization</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Total Booth Slots</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-slate-900 mt-1 tabular-nums">
-                {analytics?.exhibition?.totalSlots || 0}
-              </div>
-            </div>
+            <KpiTile label="Total Booth Slots" value={analytics?.exhibition?.totalSlots || 0} />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Allocated</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-sky-700 mt-1 tabular-nums">
-                {analytics?.exhibition?.allocatedSlots || 0}
-              </div>
-            </div>
+            <KpiTile label="Allocated" value={analytics?.exhibition?.allocatedSlots || 0} tone="info" />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Available</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-green-800 mt-1 tabular-nums">
-                {analytics?.exhibition?.availableSlots || 0}
-              </div>
-            </div>
+            <KpiTile label="Available" value={analytics?.exhibition?.availableSlots || 0} tone="success" />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Reserved</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-amber-900 mt-1 tabular-nums">
-                {analytics?.exhibition?.reservedSlots || 0}
-              </div>
-            </div>
+            <KpiTile label="Reserved" value={analytics?.exhibition?.reservedSlots || 0} tone="warning" />
 
-            <div className="bg-card border border-border p-3 sm:p-4 rounded-xl">
-              <span className="text-xs text-slate-500 font-medium">Floor Occupancy Rate</span>
-              <div className="text-2xl sm:text-[28px] font-bold text-primary mt-1 tabular-nums">
-                {analytics?.exhibition?.occupancyRate || 0}%
-              </div>
-            </div>
+            <KpiTile label="Floor Occupancy Rate" value={<>{analytics?.exhibition?.occupancyRate || 0}%</>} />
           </div>
         </div>
 
@@ -214,7 +127,7 @@ export default function EventAnalyticsPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
                 <Calendar className="w-5 h-5 text-primary" />
-                <h3>Daily Programs & Tracks</h3>
+                <h2>Daily Programs & Tracks</h2>
               </div>
               <Badge className="bg-slate-100 text-primary">
                 {analytics?.programs?.totalPrograms || 0} Sessions Total
@@ -241,7 +154,7 @@ export default function EventAnalyticsPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
                 <Briefcase className="w-5 h-5 text-primary" />
-                <h3>B2B Matchmaking Pipeline</h3>
+                <h2>B2B Matchmaking Pipeline</h2>
               </div>
               <Badge className="bg-slate-100 text-primary">
                 {analytics?.b2b?.totalRequests || 0} Requests Total

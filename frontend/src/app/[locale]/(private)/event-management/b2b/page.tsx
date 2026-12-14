@@ -1,5 +1,11 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect } from "@/components/ui/native-select";
+import { KpiTile } from "@/components/common/KpiTile";
+import { PageHeader } from "@/components/common/PageHeader";
+import { AdminDialog, DialogActions } from "@/components/common/AdminDialog";
+import { toast } from "sonner";
 import React, { useState } from "react";
 import {
   useListB2BMeetingsQuery,
@@ -12,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  Briefcase,
   Calendar,
   Clock,
   MapPin,
@@ -88,7 +93,7 @@ export default function B2BMatchmakingPage() {
       setSelectedMeeting(null);
       refetch();
     } catch (err: any) {
-      alert(err.data?.message || "Failed to update meeting status.");
+      toast.error(err.data?.message || "Failed to update meeting status.");
     }
   };
 
@@ -134,7 +139,7 @@ export default function B2BMatchmakingPage() {
           <div className="font-medium text-xs text-primary">
             {row.original.requester_company_name}
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-xs text-slate-500">
             {row.original.requester_contact_name}
           </div>
         </div>
@@ -148,7 +153,7 @@ export default function B2BMatchmakingPage() {
           <div className="font-medium text-xs text-slate-900">
             {row.original.target_company_name}
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-xs text-slate-500">
             {row.original.target_contact_name}
           </div>
         </div>
@@ -167,7 +172,7 @@ export default function B2BMatchmakingPage() {
             <Clock className="w-3 h-3 text-primary" />
             {row.original.start_time ? `${row.original.start_time} - ${row.original.end_time || ""}` : "Time TBA"}
           </div>
-          <div className="flex items-center gap-1 text-neutral-500 text-[11px]">
+          <div className="flex items-center gap-1 text-neutral-500 text-xs">
             <MapPin className="w-3 h-3" />
             {row.original.location_details || row.original.location_type}
           </div>
@@ -196,62 +201,21 @@ export default function B2BMatchmakingPage() {
   ];
 
   return (
-    <div className="w-full min-h-screen pb-12 space-y-6">
-      {/* Top Banner */}
-      <div className="bg-card border-b border-border px-6 py-6 shadow-md">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-slate-100 border border-input rounded-xl text-primary">
-              <Briefcase className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                B2B Matchmaking & Meeting Oversight
-                <Badge className="bg-slate-100 text-primary border border-input">
-                  {activeEvent?.edition || "2026"}
-                </Badge>
-              </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                Oversee business-to-business meeting requests, assign dedicated meeting halls or booth tables, and moderate matchmaking status.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="w-full space-y-6">
+      <PageHeader
+        title="B2B Matchmaking & Meeting Oversight"
+        status={<Badge variant="outline">{activeEvent?.edition || "2026"}</Badge>}
+        description="Oversee business-to-business meeting requests, assign dedicated meeting halls or booth tables, and moderate matchmaking status."
+      />
 
       <div className="space-y-4">
         {/* KPI Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="bg-card border border-border p-4 rounded-xl">
-            <span className="text-xs text-slate-500 font-medium">Total Requests</span>
-            <div className="text-2xl font-bold text-slate-900 mt-1">
-              {analytics?.totalRequests || 0}
-            </div>
-          </div>
-          <div className="bg-card border border-border p-4 rounded-xl">
-            <span className="text-xs text-slate-500 font-medium">Confirmed</span>
-            <div className="text-2xl font-bold text-green-800 mt-1">
-              {analytics?.confirmedMeetings || 0}
-            </div>
-          </div>
-          <div className="bg-card border border-border p-4 rounded-xl">
-            <span className="text-xs text-slate-500 font-medium">Completed</span>
-            <div className="text-2xl font-bold text-sky-700 mt-1">
-              {analytics?.completedMeetings || 0}
-            </div>
-          </div>
-          <div className="bg-card border border-border p-4 rounded-xl">
-            <span className="text-xs text-slate-500 font-medium">Pending Review</span>
-            <div className="text-2xl font-bold text-amber-900 mt-1">
-              {analytics?.pendingMeetings || 0}
-            </div>
-          </div>
-          <div className="bg-card border border-border p-4 rounded-xl">
-            <span className="text-xs text-slate-500 font-medium">Acceptance Rate</span>
-            <div className="text-2xl font-bold text-primary mt-1">
-              {analytics?.acceptanceRate || 0}%
-            </div>
-          </div>
+          <KpiTile label="Total Requests" value={analytics?.totalRequests || 0} />
+          <KpiTile label="Confirmed" value={analytics?.confirmedMeetings || 0} tone="success" />
+          <KpiTile label="Completed" value={analytics?.completedMeetings || 0} tone="info" />
+          <KpiTile label="Pending Review" value={analytics?.pendingMeetings || 0} tone="warning" />
+          <KpiTile label="Acceptance Rate" value={<>{analytics?.acceptanceRate || 0}%</>} />
         </div>
 
         {/* Filters and DataTable */}
@@ -269,6 +233,7 @@ export default function B2BMatchmakingPage() {
             <div className="flex items-center gap-3">
               <div className="relative w-64">
                 <Input
+                  aria-label="Search meeting, company"
                   placeholder="Search meeting, company..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -276,10 +241,9 @@ export default function B2BMatchmakingPage() {
                 />
                 <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
               </div>
-              <select
+              <NativeSelect aria-label="Filter by status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-neutral-100 border border-neutral-300 rounded-md px-3 py-1.5 text-xs text-slate-900"
               >
                 <option value="">All Statuses</option>
                 <option value="PENDING">Pending</option>
@@ -287,7 +251,7 @@ export default function B2BMatchmakingPage() {
                 <option value="REJECTED">Rejected</option>
                 <option value="COMPLETED">Completed</option>
                 <option value="CANCELLED">Cancelled</option>
-              </select>
+              </NativeSelect>
             </div>
           </div>
 
@@ -304,14 +268,8 @@ export default function B2BMatchmakingPage() {
 
       {/* MANAGE STATUS MODAL */}
       {selectedMeeting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="bg-card border border-input rounded-xl max-w-md w-full p-3 sm:p-4 relative text-slate-900 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-primary" />
-              Manage B2B Meeting
-            </h3>
-
-            <div className="p-3 rounded-lg bg-slate-50 border border-border text-xs space-y-1">
+        <AdminDialog size="sm" title="Manage B2B Meeting" onClose={() => setSelectedMeeting(null)} bodyClassName="space-y-4">
+            <div className="p-3 rounded-lg bg-slate-50 border border-border text-sm space-y-1">
               <div><strong className="text-slate-500">Meeting:</strong> {selectedMeeting.title}</div>
               <div><strong className="text-slate-500">Requester:</strong> {selectedMeeting.requester_company_name}</div>
               <div><strong className="text-slate-500">Target:</strong> {selectedMeeting.target_company_name}</div>
@@ -319,24 +277,24 @@ export default function B2BMatchmakingPage() {
 
             <form onSubmit={handleSaveStatus} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Status</label>
-                <select
+                <label htmlFor="f-status" className="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
+                <NativeSelect id="f-status"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
-                  className="w-full bg-card border border-input text-slate-900 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ring"
+        className="w-full"
                 >
                   <option value="PENDING">PENDING</option>
                   <option value="ACCEPTED">ACCEPTED (Confirmed)</option>
                   <option value="REJECTED">REJECTED</option>
                   <option value="COMPLETED">COMPLETED</option>
                   <option value="CANCELLED">CANCELLED</option>
-                </select>
+                </NativeSelect>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Date</label>
-                  <Input
+                  <label htmlFor="f-date" className="mb-1.5 block text-sm font-medium text-slate-700">Date</label>
+                  <Input id="f-date"
                     type="date"
                     value={meetingDate}
                     onChange={(e) => setMeetingDate(e.target.value)}
@@ -344,8 +302,8 @@ export default function B2BMatchmakingPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Start Time</label>
-                  <Input
+                  <label htmlFor="f-start-time" className="mb-1.5 block text-sm font-medium text-slate-700">Start Time</label>
+                  <Input id="f-start-time"
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
@@ -355,38 +313,25 @@ export default function B2BMatchmakingPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Administrative / Response Notes</label>
-                <textarea
+                <label htmlFor="f-administrative-response-notes" className="mb-1.5 block text-sm font-medium text-slate-700">Administrative / Response Notes</label>
+                <Textarea id="f-administrative-response-notes"
                   rows={3}
                   value={responseNotes}
                   onChange={(e) => setResponseNotes(e.target.value)}
                   placeholder="e.g. Assigned to Business Matchmaking Hall Table 4..."
-                  className="w-full bg-card border border-input text-slate-900 rounded-lg p-2.5 text-xs focus:outline-none focus:border-ring"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSelectedMeeting(null)}
-                  className="text-xs border-input"
-                >
+              <DialogActions>
+                <Button type="button" variant="outline" onClick={() => setSelectedMeeting(null)}>
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isUpdating}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-xs"
-                >
+                <Button type="submit" loading={isUpdating}>
                   {isUpdating ? "Saving..." : "Save Changes"}
                 </Button>
-              </div>
+              </DialogActions>
             </form>
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </div>
   );

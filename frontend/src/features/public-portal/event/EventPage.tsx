@@ -187,7 +187,7 @@ function CountdownBlock({ cd, totalDays }: { cd: Countdown; totalDays: number })
             className="flex min-w-[70px] flex-col items-center rounded-xl border border-[#E8C468]/40 bg-white/[0.08] px-2 py-3"
           >
             <span className="text-[30px] font-extrabold leading-tight text-[#E8C468]">{String(v).padStart(2, "0")}</span>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/75">{label}</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-white/75">{label}</span>
           </span>
         ))}
       </div>
@@ -302,6 +302,7 @@ export default function EventPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <PublicHeader />
+      <main>
 
       {/* ===== HERO ===== */}
       <header className="relative overflow-hidden bg-[#052B40] text-white">
@@ -405,7 +406,7 @@ export default function EventPage() {
           eyebrow={`${event?.edition || "2026"} themes`}
           title="Four conversations shaping Ethiopia's mining future"
           action={
-            <a href="#programme" className="font-semibold text-[#073A55] hover:text-[#052B40] hover:underline">
+            <a href="#programme" className="inline-flex min-h-11 items-center font-semibold text-[#073A55] hover:text-[#052B40] hover:underline">
               See the programme →
             </a>
           }
@@ -521,7 +522,7 @@ export default function EventPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               {prog.category && (
                                 <span
-                                  className="rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white"
+                                  className="rounded px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white"
                                   style={{ backgroundColor: prog.category.color_code || "#475569" }}
                                 >
                                   {prog.category.name}
@@ -854,6 +855,7 @@ export default function EventPage() {
         </DialogContent>
       </Dialog>
 
+      </main>
       <SiteFooter />
     </div>
   );

@@ -327,7 +327,7 @@ export function IntroBand() {
           </p>
           <Link
             href="/about"
-            className="inline-flex items-center gap-2 self-start border-b-2 border-golden-deep pb-1 font-bold text-primary hover:text-primary/80"
+            className="inline-flex min-h-11 items-center gap-2 self-start border-b-2 border-golden-deep font-bold text-primary hover:text-primary/80"
           >
             Discover MINTEX <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -426,7 +426,7 @@ export function PillarsSection() {
           </div>
           <Link
             href="/about"
-            className="border-b-2 border-golden-deep pb-1 font-bold text-primary hover:text-primary/80"
+            className="inline-flex min-h-11 items-center border-b-2 border-golden-deep font-bold text-primary hover:text-primary/80"
           >
             Why attend MINTEX →
           </Link>
@@ -549,7 +549,7 @@ export function PartnersGrid() {
       <div className="mx-auto flex max-w-[1280px] flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-2xl font-bold text-[#052B40] sm:text-3xl">Partners &amp; sponsors</h2>
-          <Link href="/sponsor" className="font-bold text-primary hover:text-primary/80">
+          <Link href="/sponsor" className="inline-flex min-h-11 items-center font-bold text-primary hover:text-primary/80">
             Become a sponsor →
           </Link>
         </div>
@@ -560,7 +560,7 @@ export function PartnersGrid() {
               className="flex h-24 flex-col items-center justify-center gap-1 rounded-lg border border-border bg-white p-3"
             >
               <img src={p.logo} alt={`${p.tier} partner logo`} loading="lazy" className="h-12 w-full object-contain" />
-              <span className="text-[11px] font-medium text-slate-500">{p.tier}</span>
+              <span className="text-xs font-medium text-slate-500">{p.tier}</span>
             </li>
           ))}
         </ul>

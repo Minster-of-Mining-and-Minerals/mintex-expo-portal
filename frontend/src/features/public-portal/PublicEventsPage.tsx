@@ -70,7 +70,7 @@ function SessionStatusBadge({
 }) {
   const meta = STATUS_META[status];
   return (
-    <Badge variant="outline" className={cn("font-semibold uppercase text-[10px]", meta.className)}>
+    <Badge variant="outline" className={cn("font-semibold uppercase text-xs", meta.className)}>
       {t(meta.labelKey)}
     </Badge>
   );

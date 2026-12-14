@@ -38,10 +38,10 @@ export function SiteFooter() {
             <span className="font-semibold text-white">Ministry of Mines · የማዕድን ሚኒስቴር</span>
           </div>
           {FOOTER_COLUMNS.map((col) => (
-            <nav key={col.title} aria-label={col.title} className="flex flex-col gap-2.5">
-              <span className="font-semibold text-golden-bright">{col.title}</span>
+            <nav key={col.title} aria-label={col.title} className="flex flex-col items-start gap-0.5">
+              <span className="mb-1.5 font-semibold text-golden-bright">{col.title}</span>
               {col.links.map((l) => (
-                <Link key={l.href} href={l.href} className="text-white/85 hover:text-white hover:underline">
+                <Link key={l.href} href={l.href} className="inline-flex min-h-10 items-center rounded text-white/85 underline-offset-4 outline-none hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-golden-bright">
                   {l.label}
                 </Link>
               ))}

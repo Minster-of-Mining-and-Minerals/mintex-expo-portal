@@ -1,6 +1,7 @@
 "use client";
+import { AdminDialog } from "@/components/common/AdminDialog";
 import React, { useState, useEffect } from "react";
-import { Trash2, Upload, Loader2, Eye, X } from "lucide-react";
+import { Trash2, Upload, Loader2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import {
   useUploadAttachmentsMutation,
@@ -222,19 +223,7 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
 
       {/* Modal */}
       {previewFile && showPreview && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-xl border border-border shadow-lg max-w-3xl w-full max-h-[90vh] p-4 relative overflow-auto">
-            <button
-              type="button"
-              aria-label="Close preview"
-              className="absolute top-2 right-2 p-2 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-              onClick={() => setPreviewFile(null)}
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <h3 className="text-base font-semibold text-slate-900 mb-4 pr-10">{previewFile.file_name}</h3>
-
+        <AdminDialog size="lg" title={previewFile.file_name} onClose={() => setPreviewFile(null)}>
             {getFileType(previewFile.file_name) === "image" &&
               previewFile.previewUrl && (
                 <img
@@ -274,8 +263,7 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
             {!previewFile.previewUrl && (
               <p className="text-sm text-slate-600">Cannot preview this file type.</p>
             )}
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </div>
   );

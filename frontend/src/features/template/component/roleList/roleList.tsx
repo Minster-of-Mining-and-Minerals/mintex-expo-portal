@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import { useState } from "react";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { DataTable } from "@/features/template/component/DataTable";
@@ -133,7 +134,7 @@ export default function RoleList() {
               disabled={!allow}
               onClick={async () => {
                 if (!allow) return;
-                if (window.confirm("Are you sure you want to delete this role?")) {
+                if (await confirmDialog({ title: "Delete this role?", description: "A role that is still assigned to users cannot be deleted.", confirmLabel: "Delete role", destructive: true })) {
                   try {
                     await deleteRole(role.role_id).unwrap();
                     toast.success("Role deleted successfully");

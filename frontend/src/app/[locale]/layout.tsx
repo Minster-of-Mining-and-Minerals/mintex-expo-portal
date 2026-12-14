@@ -17,7 +17,6 @@ const fontScript = Noto_Sans_Ethiopic({
   display: "swap",
 });
 import ReduxProvider from "@/providers/ReduxProvider";
-import "react-toastify/dist/ReactToastify.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -38,7 +37,7 @@ type Props = {
 import { DASHBOARD_PRODUCT_NAME_EN } from "@/lib/organizationBranding";
 
 export const metadata: Metadata = {
-  title: DASHBOARD_PRODUCT_NAME_EN,
+  title: { default: DASHBOARD_PRODUCT_NAME_EN, template: `%s | ${DASHBOARD_PRODUCT_NAME_EN}` },
   description: DASHBOARD_PRODUCT_NAME_EN,
   icons: {
     icon: [

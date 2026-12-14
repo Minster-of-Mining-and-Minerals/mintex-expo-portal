@@ -7,19 +7,17 @@ import { useSearchParams } from "next/navigation";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
-import { ArrowLeftIcon, EyeIcon, EyeOffIcon } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/auth";
 import { login } from "@/actions/user";
-import { AuthBrandingTitle } from "@/components/layout/AuthBrandingTitle";
-import { useBranding } from "@/providers/BrandingProvider";
+import { AuthShell, PasswordToggle, authInputClass } from "@/components/layout/AuthShell";
 
 export default function ExternalLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
-  const { logoSrc } = useBranding();
-  const loginLogo = logoSrc || "/logo-mom.png";
 
   const { data: session, status, update } = useSession();
   const searchParams = useSearchParams();
@@ -40,9 +38,9 @@ export default function ExternalLogin() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(formData.email, formData.password, "formData");
-    const result = await login(formData.email as string, formData.password as string);
-    console.log(result, "result");
+    setAuthError("");
+    setSubmitting(true);
+    const result = await login(formData.email as string, formData.password as string).finally(() => setSubmitting(false));
     if (result?.error) {
       setAuthError(result.error);
     }
@@ -61,102 +59,57 @@ export default function ExternalLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-border overflow-hidden flex flex-col lg:flex-row">
+    <AuthShell title="Log in" description="Use the email and password for your account." onBack={() => router.push("/")}>
+      {authError && (
+        <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg bg-red-50 px-3.5 py-3 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{authError}</span>
+        </div>
+      )}
 
-        {/* Back Button */}
-        <Button
-          onClick={() => router.push("/")}
-          className="cursor-pointer shadow-none z-50 bg-transparent hover:bg-slate-100 p-2 top-4 left-4 absolute flex items-center gap-1"
-        >
-          <ArrowLeftIcon className="w-5 h-5 text-primary" />
-          <span className="text-sm text-primary font-medium">Back</span>
-        </Button>
+      <form onSubmit={onSubmit} className="space-y-5" suppressHydrationWarning>
+        <div className="space-y-2">
+          <Label htmlFor="login-email">Email</Label>
+          <Input
+            id="login-email"
+            type="text"
+            inputMode="email"
+            autoComplete="username"
+            placeholder="name@example.gov.et"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            className={authInputClass}
+          />
+        </div>
 
-        {/* Left Section */}
-        <div className="w-full bg-cover bg-center p-8 flex items-center justify-center">
-          <div className="backdrop-blur-md p-6 rounded-xl text-center">
-            <img
-              src={loginLogo}
-              alt="Organization Logo"
-              className="h-72 mx-auto mb-3 rounded-xl p-2"
+        <div className="space-y-2">
+          <Label htmlFor="login-password">Password</Label>
+          <div className="relative">
+            <Input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              className={`${authInputClass} pr-12`}
             />
+            <PasswordToggle shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />
+          </div>
+          <div className="flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="inline-flex min-h-9 items-center rounded text-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              Forgot password?
+            </Link>
           </div>
         </div>
 
-        {/* Right Section */}
-        <div className="w-full px-16 py-8 flex items-center justify-center">
-          <div className="w-full max-w-md">
-            <AuthBrandingTitle className="mb-6" />
-
-            {authError && (
-              <div className="rounded-md w-full text-center bg-red-50 border border-red-200 px-3 py-2 mb-4">
-                <div className="text-sm text-red-700">{authError}</div>
-              </div>
-            )}
-
-            <form onSubmit={onSubmit} className="space-y-4" suppressHydrationWarning>
-
-              {/* Email */}
-              <div>
-                <Label className="text-primary">Email</Label>
-                <Input
-                  placeholder="example.xx@gov.et"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  className="w-full h-14 mt-1 px-3 py-2 rounded-md text-sm border-amber-300 focus:ring-0 focus:outline-none focus:border-none"
-                />
-              </div>
-
-              {/* Password */}
-              <div>
-                <Label className="text-primary">Password</Label>
-                <div className="relative mt-1">
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    value={formData.password}
-                    onChange={(e) =>
-                      setFormData({ ...formData, password: e.target.value })
-                    }
-                    className="w-full h-14 px-3 py-2 pr-10 border rounded-md text-sm border-amber-300 focus:ring-0 focus:outline-none focus:border-none"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute top-1/2 right-3 -translate-y-1/2"
-                  >
-                    {showPassword ? (
-                      <EyeIcon className="h-5 w-5 text-primary" />
-                    ) : (
-                      <EyeOffIcon className="h-5 w-5 text-primary" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Forgot Password */}
-              <div className="w-full text-right">
-                <Link href="/forgot-password" className="text-sm text-primary hover:underline">
-                  Forgot Password?
-                </Link>
-              </div>
-
-              {/* Submit */}
-              <button
-                type="submit"
-                className="w-full bg-primary h-14 hover:bg-primary/90 text-xl text-white py-2 rounded-md shadow-md"
-              >
-                Log In
-              </button>
-            </form>
-
-          </div>
-        </div>
-      </div>
-    </div>
+        <Button type="submit" loading={submitting} className="h-12 w-full text-base font-semibold">
+          {submitting ? "Logging in…" : "Log in"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

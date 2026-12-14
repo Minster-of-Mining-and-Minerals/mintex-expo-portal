@@ -40,7 +40,7 @@ function EditionSection({ event, onOpen, flip }: { event: GalleryEvent; onOpen: 
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="mt-2 self-start rounded text-sm font-bold text-[#073A55] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+            className="-mx-2 mt-1 min-h-11 self-start rounded px-2 text-sm font-bold text-[#073A55] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
           >
             {expanded ? "Show less" : "Read more"}
           </button>
@@ -105,10 +105,9 @@ export default function GalleryPage() {
   return (
     <div className="min-h-screen bg-[#F5F7F9] font-sans text-slate-800">
       <PublicHeader />
-      <div className="public-nav-spacer" aria-hidden="true" />
 
       {/* Hero */}
-      <header className="bg-[radial-gradient(circle_at_80%_15%,rgba(232,196,104,0.22),transparent_42%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] pb-28 pt-14 text-white sm:pt-20">
+      <header className="bg-[radial-gradient(circle_at_80%_15%,rgba(232,196,104,0.22),transparent_42%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] pb-28 pt-[calc(var(--public-nav-h)+3rem)] text-white">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <p className="text-sm font-extrabold uppercase tracking-[0.08em] text-[#E8C468]">Gallery</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">

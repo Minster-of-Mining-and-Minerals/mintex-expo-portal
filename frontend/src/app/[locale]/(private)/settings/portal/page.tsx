@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -68,12 +69,10 @@ export default function PortalSettingsPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Portal settings</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Control public Mintex Expo portals available without login.
-        </p>
-      </div>
+      <PageHeader
+        title="Portal settings"
+        description="Control public Mintex Expo portals available without login."
+      />
 
       <Card>
         <CardHeader>

@@ -1,5 +1,9 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { EmptyState, RowsSkeleton } from "@/components/common/StateViews";
+import { PageHeader } from "@/components/common/PageHeader";
 import React, { useState } from "react";
 import {
   useGetAdminEventsQuery,
@@ -17,7 +21,6 @@ import {
   Smile,
   Meh,
   Frown,
-  Loader2,
   Layers,
 } from "lucide-react";
 
@@ -83,27 +86,16 @@ export default function FeedbackAndEvaluationsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-card text-slate-900 p-4 md:p-6 lg:p-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-primary font-medium mb-1">
-            <MessageSquare className="w-4 h-4" />
-            <span>Post-Event Intelligence</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-            Attendee Feedback & Evaluations
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Analyze attendee satisfaction scores, sentiments, and category ratings in real time.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <select
+    <div className="w-full space-y-6 text-slate-900">
+      <PageHeader
+        title="Attendee Feedback & Evaluations"
+        description="Analyze attendee satisfaction scores, sentiments, and category ratings in real time."
+        actions={
+          <>
+            <NativeSelect
+            aria-label="Event edition"
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
-            className="bg-card border border-input hover:border-slate-400 text-slate-900 text-sm rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-ring/50 transition"
           >
             {eventsLoading ? (
               <option>Loading events...</option>
@@ -114,9 +106,10 @@ export default function FeedbackAndEvaluationsPage() {
                 </option>
               ))
             )}
-          </select>
-        </div>
-      </div>
+          </NativeSelect>
+          </>
+        }
+      />
 
       {/* KPI & Dimensional Rating Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -211,21 +204,20 @@ export default function FeedbackAndEvaluationsPage() {
       <div className="bg-card border border-border rounded-xl p-4 flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input
+          <Input aria-label="Search feedback comments, attendee"
             type="text"
             placeholder="Search feedback comments, attendee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-card border border-input text-sm text-slate-900 rounded-lg pl-9 pr-4 py-2 outline-none focus:ring-1 focus:ring-ring/50"
+        className="pl-9"
           />
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
           <Filter className="w-4 h-4 text-slate-500" />
-          <select
+          <NativeSelect aria-label="Filter by star rating"
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
-            className="bg-card border border-input text-sm text-slate-900 rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-ring/50"
           >
             <option value="">All Star Ratings</option>
             <option value="5">5 Stars</option>
@@ -233,20 +225,19 @@ export default function FeedbackAndEvaluationsPage() {
             <option value="3">3 Stars</option>
             <option value="2">2 Stars</option>
             <option value="1">1 Star</option>
-          </select>
+          </NativeSelect>
         </div>
       </div>
 
       {/* Feedback Feed */}
       <div className="space-y-4">
         {feedbacksLoading ? (
-          <div className="bg-card border border-border rounded-xl p-12 text-center text-slate-500">
-            <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
-            Loading attendee evaluations...
+          <div className="rounded-xl border border-border bg-card">
+            <RowsSkeleton rows={4} />
           </div>
         ) : filteredFeedbacks.length === 0 ? (
-          <div className="bg-card border border-border rounded-xl p-12 text-center text-slate-500">
-            No feedback entries found matching your filter criteria.
+          <div className="rounded-xl border border-border bg-card">
+            <EmptyState icon={MessageSquare} title="No feedback entries found matching your filter criteria." />
           </div>
         ) : (
           filteredFeedbacks.map((fb: EventFeedbackItem) => (

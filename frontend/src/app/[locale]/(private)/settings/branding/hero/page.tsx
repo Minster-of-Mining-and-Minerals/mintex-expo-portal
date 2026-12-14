@@ -1,10 +1,11 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { PageHeader } from "@/components/common/PageHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowUp,
   ExternalLink,
   Loader2,
@@ -16,7 +17,6 @@ import {
   X,
 } from "lucide-react";
 
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -212,7 +212,7 @@ function SlidePreview({ draft, lang }: { draft: Draft; lang: Lang }) {
         />
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 sm:p-5">
           {badge && (
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-2.5 py-0.5 text-xs font-medium">
               <span className="h-1.5 w-1.5 rounded-full bg-golden-bright" aria-hidden="true" />
               {badge}
             </span>
@@ -225,10 +225,10 @@ function SlidePreview({ draft, lang }: { draft: Draft; lang: Lang }) {
           {(b1 || b2) && (
             <div className="flex flex-wrap gap-2 pt-1">
               {b1 && draft.primary_url && (
-                <span className="rounded-full bg-golden-bright px-3 py-1 text-[11px] font-bold text-[#052B40]">{b1}</span>
+                <span className="rounded-full bg-golden-bright px-3 py-1 text-xs font-bold text-[#052B40]">{b1}</span>
               )}
               {b2 && draft.secondary_url && (
-                <span className="rounded-full border border-white/70 px-3 py-1 text-[11px] font-bold">{b2}</span>
+                <span className="rounded-full border border-white/70 px-3 py-1 text-xs font-bold">{b2}</span>
               )}
             </div>
           )}
@@ -395,7 +395,7 @@ function LinkPicker({
 
   return (
     <div className="space-y-2">
-      <select
+      <NativeSelect
         id={id}
         value={selectValue}
         onChange={(e) => {
@@ -407,7 +407,7 @@ function LinkPicker({
             onChange(e.target.value);
           }
         }}
-        className="h-9 w-full rounded-md border border-input bg-card px-2 text-base text-foreground md:text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="w-full"
       >
         <option value="">No link (hide the button)</option>
         {SITE_PAGES.map((p) => (
@@ -416,7 +416,7 @@ function LinkPicker({
           </option>
         ))}
         <option value={CUSTOM_LINK}>Other link…</option>
-      </select>
+      </NativeSelect>
       {custom && (
         <Input
           aria-label="Link address"
@@ -622,22 +622,13 @@ export default function HeroSlidesPage() {
   return (
     <div className="w-full space-y-4">
       {/* Page header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-start gap-2">
-          <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0" aria-label="Back to Branding">
-            <Link href="/settings/branding">
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Home page hero</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              The slideshow at the top of the public home page. Each slide is an image or a video with its own text
-              and buttons.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+      <PageHeader
+        title="Home page hero"
+        description="The slideshow at the top of the public home page. Each slide is an image or a video with its own text and buttons."
+        backHref="/settings/branding"
+        backLabel="Back to Branding"
+        actions={
+          <>
           <Button asChild variant="outline">
             <a href="/" target="_blank" rel="noopener noreferrer">
               <ExternalLink /> View home page
@@ -648,8 +639,9 @@ export default function HeroSlidesPage() {
               <Plus /> Add slide
             </Button>
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {isError ? (
         <div className="rounded-xl border border-border bg-card">
@@ -804,19 +796,18 @@ export default function HeroSlidesPage() {
 
             <div className="flex flex-wrap items-center gap-3 border-t border-border bg-slate-50 px-4 py-3">
               <Label htmlFor="hero-interval">Change slide every</Label>
-              <select
+              <NativeSelect
                 id="hero-interval"
                 value={interval}
                 disabled={!canSave}
                 onChange={(e) => onInterval(Number(e.target.value))}
-                className="h-9 rounded-md border border-input bg-card px-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 {INTERVALS.map((n) => (
                   <option key={n} value={n}>
                     {n} seconds
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
               <span className="text-xs text-slate-500">Videos play to the end first.</span>
             </div>
           </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useState, useMemo } from "react";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
 import { EventTable } from "./EventTable";
@@ -57,7 +58,7 @@ export const EventManagement: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm("Are you sure you want to delete this event?")) {
+    if (await confirmDialog({ title: "Delete this event?", description: "The event is deactivated. Its records are kept.", confirmLabel: "Delete event", destructive: true })) {
       try {
         await deleteEvent(id).unwrap();
         toast.success("Event deleted successfully");

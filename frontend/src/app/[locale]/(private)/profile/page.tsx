@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -177,8 +178,12 @@ const ProfilePage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div role="status" aria-label="Loading" className="w-full space-y-6">
+        <Skeleton className="h-8 w-56" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl lg:col-span-2" />
+        </div>
       </div>
     );
   }
@@ -376,8 +381,10 @@ const ProfilePage = () => {
                 Please select an event to view its schedules.
               </div>
             ) : isParticipationsLoading ? (
-              <div className="flex justify-center py-6">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+              <div role="status" aria-label="Loading" className="space-y-3 py-2">
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
               </div>
             ) : (
               <TableLayout actions={[]} filters={[]} filterColumnsPerRow={1}>

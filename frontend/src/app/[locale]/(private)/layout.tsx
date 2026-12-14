@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/header";
 import { useSession } from "next-auth/react";
 import { performLogout } from "@/utils/logout";
 import Loading01 from "@/features/template/component/Loading/Loading01";
+import { ConfirmHost } from "@/components/common/confirm-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { canAccessPrivateRoute } from "@/lib/routeAccess";
 
@@ -70,6 +71,7 @@ export default function PrivateLayout({
         <Header showSidebarTrigger={showSidebar} />
         <div className="flex-1 p-3 sm:p-6">{children}</div>
       </SidebarInset>
+      <ConfirmHost />
     </SidebarProvider>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import { useState } from "react";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
@@ -36,7 +37,7 @@ export default function UsersGroupList({ sideActions, actions, users, groupId, i
 
     const handleRemove = async (userId: string) => {
         if (!groupId) return;
-        if (confirm("Are you sure you want to remove this user from the group?")) {
+        if (await confirmDialog({ title: "Remove this user from the group?", description: "They lose the permissions this group gives.", confirmLabel: "Remove user", destructive: true })) {
             try {
                 await removeUser({ permission_group_id: groupId, user_id: userId }).unwrap();
                 toast.success("User removed from group");

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import { useState } from "react";
 import { UserPlus, Eye, Trash2 } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
@@ -40,7 +41,7 @@ export function MobileApkRoleUserManagement({
     useRemoveUserFromMobileApkRoleMutation();
 
   const handleRemove = async (userId: string) => {
-    if (!confirm("Remove this user from the mobile APK role?")) return;
+    if (!(await confirmDialog({ title: "Remove this user from the mobile APK role?", description: "They lose the access this role gives in the mobile app.", confirmLabel: "Remove user", destructive: true }))) return;
     try {
       await removeUser({ code: roleCode, userId }).unwrap();
       toast.success("User removed from role");

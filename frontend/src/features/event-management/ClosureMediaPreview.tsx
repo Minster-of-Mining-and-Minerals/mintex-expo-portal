@@ -1,8 +1,9 @@
 "use client";
 
+import { AdminDialog } from "@/components/common/AdminDialog";
 import React, { useState } from "react";
 import { getFileUrl, getFileType } from "@/utils/fileUrl";
-import { ExternalLink, Eye, X } from "lucide-react";
+import { ExternalLink, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -74,28 +75,7 @@ export function ClosureMediaPreview({
       </div>
 
       {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={fileName}
-        >
-          <div
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-auto rounded-lg bg-white p-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="absolute top-2 right-2 rounded-full p-2 hover:bg-slate-200"
-              onClick={() => setOpen(false)}
-              aria-label="Close preview"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <h3 className="mb-4 pr-10 text-lg font-semibold">{fileName}</h3>
-
+        <AdminDialog size="lg" title={fileName} onClose={() => setOpen(false)}>
             {type === "image" && (
               <img
                 src={url}
@@ -119,8 +99,7 @@ export function ClosureMediaPreview({
                 Your browser does not support audio playback.
               </audio>
             )}
-          </div>
-        </div>
+        </AdminDialog>
       )}
     </>
   );

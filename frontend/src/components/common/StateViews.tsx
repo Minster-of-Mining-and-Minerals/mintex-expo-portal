@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, Inbox, RotateCcw, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 export interface EmptyStateProps {
@@ -70,6 +71,24 @@ export function ErrorState({
           {retrying ? "Retrying…" : "Retry"}
         </Button>
       )}
+    </div>
+  );
+}
+
+/** Loading placeholder shaped like the rows that will replace it. */
+export function RowsSkeleton({ rows = 5, className }: { rows?: number; className?: string }) {
+  return (
+    <div role="status" aria-label="Loading" className={cn("divide-y divide-border", className)}>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-4 px-4 py-4">
+          <Skeleton className="h-9 w-9 shrink-0 rounded-lg" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-4 w-2/5" />
+            <Skeleton className="h-3 w-3/5" />
+          </div>
+          <Skeleton className="hidden h-6 w-20 rounded-full sm:block" />
+        </div>
+      ))}
     </div>
   );
 }

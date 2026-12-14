@@ -1,5 +1,8 @@
 "use client";
 
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EmptyState, RowsSkeleton } from "@/components/common/StateViews";
+import { PageHeader } from "@/components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -154,13 +157,10 @@ export default function NotificationSettingsPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Configure how the system delivers email and SMS notifications. Changes
-          apply immediately without redeploying.
-        </p>
-      </div>
+      <PageHeader
+        title="Notifications"
+        description="Configure how the system delivers email and SMS notifications. Changes apply immediately without redeploying."
+      />
 
       <Card>
         <CardHeader>
@@ -335,40 +335,40 @@ export default function NotificationSettingsPage() {
           </CardHeader>
           <CardContent>
             {logsLoading ? (
-              <p className="text-muted-foreground text-sm">Loading logs…</p>
+              <RowsSkeleton rows={4} />
             ) : !logsData?.data?.length ? (
-              <p className="text-muted-foreground text-sm">No logs yet.</p>
+              <EmptyState title="No logs yet." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-sidebar text-left text-white text-[13px] font-semibold">
-                      <th className="px-3 py-2.5">Time</th>
-                      <th className="px-3 py-2.5">Channel</th>
-                      <th className="px-3 py-2.5">Recipient</th>
-                      <th className="px-3 py-2.5">Provider ID</th>
-                      <th className="px-3 py-2.5">Retries</th>
-                      <th className="px-3 py-2.5">Status</th>
-                      <th className="px-3 py-2.5">Error</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Time</TableHead>
+                      <TableHead>Channel</TableHead>
+                      <TableHead>Recipient</TableHead>
+                      <TableHead>Provider ID</TableHead>
+                      <TableHead>Retries</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Error</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {logsData.data.map((log) => (
-                      <tr key={log.log_id} className="border-b border-border bg-card even:bg-slate-50 hover:bg-slate-100 transition-colors">
-                        <td className="px-3 py-2 whitespace-nowrap">
+                      <TableRow key={log.log_id}>
+                        <TableCell className="whitespace-nowrap">
                           {new Date(log.created_at).toLocaleString()}
-                        </td>
-                        <td className="px-3 py-2">{log.channel}</td>
-                        <td className="px-3 py-2 max-w-[180px] truncate">
+                        </TableCell>
+                        <TableCell>{log.channel}</TableCell>
+                        <TableCell className="max-w-[180px] truncate">
                           {log.recipient}
-                        </td>
-                        <td className="px-3 py-2 max-w-[120px] truncate font-mono text-xs">
+                        </TableCell>
+                        <TableCell className="max-w-[120px] truncate font-mono text-xs">
                           {log.provider_message_id || "—"}
-                        </td>
-                        <td className="px-3 py-2 text-center">
+                        </TableCell>
+                        <TableCell className="text-center">
                           {log.retry_count ?? 0}
-                        </td>
-                        <td className="px-3 py-2">
+                        </TableCell>
+                        <TableCell>
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                             ["SENT", "SUBMITTED"].includes(log.status) ? "text-green-600 bg-green-100" :
                             ["FAILED", "REJECTED"].includes(log.status) ? "text-red-600 bg-red-100" :
@@ -377,14 +377,14 @@ export default function NotificationSettingsPage() {
                           }`}>
                             {log.status}
                           </span>
-                        </td>
-                        <td className="px-3 py-2 max-w-[200px] truncate text-destructive">
+                        </TableCell>
+                        <TableCell className="max-w-[200px] truncate text-destructive">
                           {log.error || "—"}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             )}
           </CardContent>

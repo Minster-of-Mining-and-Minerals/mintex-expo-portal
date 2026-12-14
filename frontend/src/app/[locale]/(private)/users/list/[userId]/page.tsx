@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -128,8 +130,12 @@ const UserViewPage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div role="status" aria-label="Loading" className="w-full space-y-6">
+        <Skeleton className="h-8 w-56" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl lg:col-span-2" />
+        </div>
       </div>
     );
   }
@@ -147,7 +153,7 @@ const UserViewPage = () => {
   }
 
   const handleDelete = async () => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
+    if (await confirmDialog({ title: `Delete ${user.full_name}?`, description: "The account is deactivated and they can no longer sign in.", confirmLabel: "Delete user", destructive: true })) {
       try {
         await deleteUser(userId).unwrap();
         toast.success("User deleted successfully");

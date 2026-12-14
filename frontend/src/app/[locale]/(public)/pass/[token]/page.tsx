@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { useGetDigitalPassQuery } from "@/redux/api/eventManagementApi";
 import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Printer, Calendar, MapPin, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
 
 export default function DigitalPassPublicPage() {
@@ -128,7 +127,7 @@ export default function DigitalPassPublicPage() {
 
         {/* Print / Save Actions */}
         <div className="p-4 bg-slate-50 border-t border-border flex items-center justify-between print:hidden">
-          <span className="text-[11px] text-neutral-500">Present this QR at any expo gate.</span>
+          <span className="text-xs text-neutral-500">Present this QR at any expo gate.</span>
           <Button
             onClick={() => window.print()}
             className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xs"

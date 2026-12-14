@@ -122,10 +122,9 @@ export default function SponsorPage() {
   return (
     <div className="relative min-h-screen bg-[#F4F6F8] font-sans">
       <PublicHeader />
-      <div className="public-nav-spacer" aria-hidden="true" />
 
       {/* Hero */}
-      <header className="bg-[radial-gradient(circle_at_80%_15%,rgba(232,196,104,0.22),transparent_42%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] px-4 pb-24 pt-14 text-white sm:px-6 sm:pt-20">
+      <header className="bg-[radial-gradient(circle_at_80%_15%,rgba(232,196,104,0.22),transparent_42%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] px-4 pb-24 pt-[calc(var(--public-nav-h)+3rem)] text-white sm:px-6">
         <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_420px]">
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#E8C468] sm:text-sm">

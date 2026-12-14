@@ -1,5 +1,9 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { EmptyState, RowsSkeleton } from "@/components/common/StateViews";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import React, { useState } from "react";
 import {
   useGetAdminEventsQuery,
@@ -15,7 +19,6 @@ import {
   Calendar,
   Briefcase,
   Star,
-  Loader2,
   ShieldCheck,
 } from "lucide-react";
 
@@ -48,27 +51,16 @@ export default function PostEventExecutiveReportsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-card text-slate-900 p-4 md:p-6 lg:p-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-primary font-medium mb-1">
-            <FileText className="w-4 h-4" />
-            <span>Executive Analytics & Archive</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-            Post-Event Executive Summary & Reports
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Consolidated operational, turnout, exhibition, B2B matchmaking, and satisfaction metrics.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <select
+    <div className="w-full space-y-6 text-slate-900">
+      <PageHeader
+        title="Post-Event Executive Summary & Reports"
+        description="Consolidated operational, turnout, exhibition, B2B matchmaking, and satisfaction metrics."
+        actions={
+          <>
+            <NativeSelect
+            aria-label="Event edition"
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
-            className="bg-card border border-input hover:border-slate-400 text-slate-900 text-sm rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-ring/50 transition"
           >
             {eventsLoading ? (
               <option>Loading events...</option>
@@ -79,27 +71,22 @@ export default function PostEventExecutiveReportsPage() {
                 </option>
               ))
             )}
-          </select>
-
-          <button
-            onClick={handleDownloadCsv}
-            disabled={!selectedEventId || reportLoading}
-            className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm px-4 py-2 rounded-lg shadow-lg transition disabled:opacity-50"
-          >
-            <Download className="w-4 h-4" />
-            <span>Export CSV Report</span>
-          </button>
-        </div>
-      </div>
+          </NativeSelect>
+            <Button onClick={handleDownloadCsv} disabled={!selectedEventId || reportLoading}>
+              <Download />
+              Export CSV Report
+            </Button>
+          </>
+        }
+      />
 
       {reportLoading ? (
-        <div className="bg-card border border-border rounded-xl p-16 text-center text-slate-500">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-primary" />
-          Generating consolidated executive post-event report...
+        <div className="rounded-xl border border-border bg-card">
+          <RowsSkeleton rows={6} />
         </div>
       ) : !report ? (
-        <div className="bg-card border border-border rounded-xl p-16 text-center text-slate-500">
-          Select an event edition to generate executive report.
+        <div className="rounded-xl border border-border bg-card">
+          <EmptyState icon={FileText} title="Select an event edition to generate executive report." />
         </div>
       ) : (
         <div className="space-y-6">

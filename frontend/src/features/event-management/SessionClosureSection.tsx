@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useState } from "react";
 import {
   useGetSessionClosureQuery,
@@ -241,9 +242,11 @@ export function SessionClosureSection({ scheduleId }: SessionClosureSectionProps
 
   const handleFinalize = async () => {
     if (
-      !window.confirm(
-        "Officially close this session? The parent event will remain open."
-      )
+      !(await confirmDialog({
+        title: "Officially close this session?",
+        description: "The parent event will remain open.",
+        confirmLabel: "Close session",
+      }))
     ) {
       return;
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import { useState } from "react";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { DataTable } from "@/features/template/component/tableList/DataTable";
@@ -92,7 +93,7 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
               variant="ghost"
               size="icon"
               onClick={async () => {
-                if (window.confirm("Are you sure you want to delete this permission group?")) {
+                if (await confirmDialog({ title: "Delete this permission group?", description: "Users in the group lose the permissions it gives.", confirmLabel: "Delete group", destructive: true })) {
                   try {
                     await deleteGroup(group.permission_group_id).unwrap();
                     toast.success("Permission group deleted successfully");

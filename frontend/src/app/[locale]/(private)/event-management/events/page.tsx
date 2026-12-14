@@ -219,13 +219,13 @@ export default function AdminEventsPage() {
           <div className="flex flex-wrap gap-1">
             <Badge
               variant="outline"
-              className={item.is_company_registration_open ? "border-emerald-300 text-emerald-700 bg-emerald-50 text-[10px]" : "border-slate-200 text-slate-500 text-[10px]"}
+              className={item.is_company_registration_open ? "border-emerald-300 text-emerald-700 bg-emerald-50 text-xs" : "border-slate-200 text-slate-500 text-xs"}
             >
               Exhibitors: {item.is_company_registration_open ? "OPEN" : "CLOSED"}
             </Badge>
             <Badge
               variant="outline"
-              className={item.is_sponsorship_open ? "border-amber-300 text-amber-700 bg-amber-50 text-[10px]" : "border-slate-200 text-slate-500 text-[10px]"}
+              className={item.is_sponsorship_open ? "border-amber-300 text-amber-700 bg-amber-50 text-xs" : "border-slate-200 text-slate-500 text-xs"}
             >
               Sponsors: {item.is_sponsorship_open ? "OPEN" : "CLOSED"}
             </Badge>

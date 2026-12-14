@@ -42,10 +42,9 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
   return (
     <div className="min-h-screen bg-[#F5F7F9] font-sans text-slate-800">
       <PublicHeader />
-      <div className="public-nav-spacer" aria-hidden="true" />
 
       {/* Hero */}
-      <header className="bg-[radial-gradient(circle_at_80%_15%,rgba(232,196,104,0.22),transparent_42%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] pb-28 pt-10 text-white sm:pt-14">
+      <header className="bg-[radial-gradient(circle_at_80%_15%,rgba(232,196,104,0.22),transparent_42%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] pb-28 pt-[calc(var(--public-nav-h)+2rem)] text-white">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <Link
             href="/gallery"

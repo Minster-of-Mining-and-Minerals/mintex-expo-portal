@@ -1,6 +1,7 @@
 "use strict";
 "use client";
 
+import { confirmDialog } from "@/components/common/confirm-dialog";
 import React, { useState, useEffect } from "react";
 import { KpiTile } from "@/components/common/KpiTile";
 import { TableLayout } from "@/features/template/component/tableList/TableLayout";
@@ -161,7 +162,7 @@ export default function AdminExhibitionPage() {
   };
 
   const handleReleaseSlot = async (slot: ExhibitionSlotItem) => {
-    if (confirm(`Release slot ${slot.slot_code}? It will become AVAILABLE again.`)) {
+    if (await confirmDialog({ title: `Release booth ${slot.slot_code}?`, description: "The company loses this booth and it becomes available again.", confirmLabel: "Release booth", destructive: true })) {
       try {
         await releaseSlot({
           slot_id: slot.id,
@@ -269,7 +270,7 @@ export default function AdminExhibitionPage() {
               <Building className="w-3.5 h-3.5 text-blue-600" />
               {alloc.company_name}
             </div>
-            <div className="text-slate-500 font-mono text-[10px]">
+            <div className="text-slate-500 font-mono text-xs">
               {alloc.registration?.applicant_email || "Allocated"}
             </div>
           </div>
@@ -466,22 +467,22 @@ export default function AdminExhibitionPage() {
                       <span className="font-mono font-bold text-sm block">
                         {slot.slot_code}
                       </span>
-                      <span className="text-[10px] text-slate-500 block">{slot.dimensions}</span>
+                      <span className="text-xs text-slate-500 block">{slot.dimensions}</span>
                     </div>
 
                     <div className="mt-2 pt-2 border-t border-slate-200/60">
                       {isAllocated ? (
-                        <span className="text-[11px] font-bold text-blue-700 block truncate" title={allocCompany}>
+                        <span className="text-xs font-bold text-blue-700 block truncate" title={allocCompany}>
                           {allocCompany}
                         </span>
                       ) : slot.status === "RESERVED" ? (
-                        <span className="text-[11px] font-bold text-amber-800 block truncate" title={heldFor ? `Held for ${heldFor}` : "Reserved"}>
+                        <span className="text-xs font-bold text-amber-800 block truncate" title={heldFor ? `Held for ${heldFor}` : "Reserved"}>
                           {heldFor ? `Held: ${heldFor}` : "Reserved"}
                         </span>
                       ) : !isAvailable ? (
-                        <span className="text-[10px] font-bold text-slate-500 uppercase">{slot.status}</span>
+                        <span className="text-xs font-bold text-slate-500 uppercase">{slot.status}</span>
                       ) : (
-                        <span className="text-[10px] font-bold text-emerald-700 uppercase">
+                        <span className="text-xs font-bold text-emerald-700 uppercase">
                           Available
                         </span>
                       )}
