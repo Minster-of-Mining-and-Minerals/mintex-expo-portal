@@ -86,7 +86,7 @@ export default function UsersGroupList({ sideActions, actions, users, groupId, i
             cell: ({ row }) => (
                 <div className="flex items-center gap-2">
                     <Button 
-                        onClick={() => router.push(`/users/list/${row.original.user_id}`)} 
+                        onClick={() => router.push(`/admin/users/list/${row.original.user_id}`)} 
                         variant="ghost" 
                         size="icon"
                         title="View Profile"

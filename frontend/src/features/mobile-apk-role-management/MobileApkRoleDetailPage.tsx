@@ -206,7 +206,7 @@ export function MobileApkRoleDetailPage({ roleCode }: MobileApkRoleDetailPagePro
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-4">
           <Link
-            href="/users/apk-roles"
+            href="/admin/users/apk-roles"
             className="text-muted-foreground hover:text-primary"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -254,7 +254,7 @@ export function MobileApkRoleDetailPage({ roleCode }: MobileApkRoleDetailPagePro
             <Button
               type="button"
               variant="outline"
-              onClick={() => router.push("/users/apk-roles")}
+              onClick={() => router.push("/admin/users/apk-roles")}
               disabled={isSaving}
             >
               Back to roles

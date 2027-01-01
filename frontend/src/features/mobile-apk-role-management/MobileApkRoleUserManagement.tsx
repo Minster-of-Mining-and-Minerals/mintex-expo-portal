@@ -93,7 +93,7 @@ export function MobileApkRoleUserManagement({
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => router.push(`/users/list/${row.original.user_id}`)}
+            onClick={() => router.push(`/admin/users/list/${row.original.user_id}`)}
             title="View profile"
           >
             <Eye className="h-4 w-4" />

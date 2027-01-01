@@ -10,6 +10,8 @@ import Loading01 from "@/features/template/component/Loading/Loading01";
 import { ConfirmHost } from "@/components/common/confirm-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { canAccessPrivateRoute } from "@/lib/routeAccess";
+import { adminPath } from "@/lib/adminRoutes";
+import { AdminNotFound } from "@/components/common/AdminNotFound";
 
 export default function PrivateLayout({
   children,
@@ -25,23 +27,17 @@ export default function PrivateLayout({
   const isChangePasswordPage = pathname.includes("/change-password");
 
   useEffect(() => {
+    // Session expired: sign in again, then come back to this page
     if (status === "unauthenticated") {
-      performLogout();
+      performLogout(`${adminPath("/login")}?callbackUrl=${encodeURIComponent(pathname)}`);
     }
-  }, [status]);
+  }, [status, pathname]);
 
   useEffect(() => {
     if (status === "authenticated" && isFirstLogin && !isChangePasswordPage) {
-      router.push("/change-password");
+      router.push(adminPath("/change-password"));
     }
   }, [status, isFirstLogin, isChangePasswordPage, router]);
-
-  useEffect(() => {
-    if (status !== "authenticated" || !isLoaded || isFirstLogin) return;
-    if (!canAccessPrivateRoute(pathname, permissions)) {
-      router.replace("/profile");
-    }
-  }, [status, isLoaded, isFirstLogin, pathname, permissions, router]);
 
   if (status === "loading" || status === "unauthenticated") {
     return <Loading01 />;
@@ -57,9 +53,8 @@ export default function PrivateLayout({
     return <Loading01 />;
   }
 
-  if (status === "authenticated" && isLoaded && !isFirstLogin && !canAccessPrivateRoute(pathname, permissions)) {
-    return <Loading01 />;
-  }
+  // No permission for this page: shown as "Page not found" (doesn't reveal which pages exist)
+  const denied = status === "authenticated" && isLoaded && !isFirstLogin && !canAccessPrivateRoute(pathname, permissions);
 
   const showSidebar =
     !isFirstLogin && isLoaded && permissions.length > 0;
@@ -69,7 +64,7 @@ export default function PrivateLayout({
       {showSidebar && <AppSidebar />}
       <SidebarInset className="min-h-screen min-w-0 bg-background text-foreground">
         <Header showSidebarTrigger={showSidebar} />
-        <div className="flex-1 p-3 sm:p-6">{children}</div>
+        <div className="flex-1 p-3 sm:p-6">{denied ? <AdminNotFound /> : children}</div>
       </SidebarInset>
       <ConfirmHost />
     </SidebarProvider>

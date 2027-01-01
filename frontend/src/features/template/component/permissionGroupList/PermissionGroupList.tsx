@@ -83,7 +83,7 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => router.push(`/users/permission-groups/${group.permission_group_id}`)}
+              onClick={() => router.push(`/admin/users/permission-groups/${group.permission_group_id}`)}
               title="Edit Group"
               className="text-primary hover:text-slate-900 hover:bg-slate-50"
             >
@@ -141,7 +141,7 @@ export default function PermissionGroupList({ structure_id, hideLayout = false, 
       label: "New Group",
       icon: <Plus className="h-4 w-4" />,
       variant: "default",
-      onClick: () => router.push("/users/permission-groups/new"),
+      onClick: () => router.push("/admin/users/permission-groups/new"),
     },
   ];
 

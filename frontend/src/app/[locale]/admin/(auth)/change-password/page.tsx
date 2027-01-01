@@ -1,4 +1,5 @@
 "use client";
+import { adminPath } from "@/lib/adminRoutes";
 
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -73,7 +74,7 @@ export default function ChangePasswordPage() {
       if (isFirstLogin) {
         await performLogout();
       } else {
-        await performLogout("/login");
+        await performLogout(adminPath("/login"));
       }
     } catch (error: any) {
       toast.error(error?.data?.message || "Failed to change password");
@@ -92,7 +93,7 @@ export default function ChangePasswordPage() {
       backTone={isFirstLogin ? "danger" : "default"}
       onBack={() => {
         if (isFirstLogin) performLogout();
-        else router.push("/profile");
+        else router.push(adminPath("/profile"));
       }}
     >
       {isFirstLogin && (

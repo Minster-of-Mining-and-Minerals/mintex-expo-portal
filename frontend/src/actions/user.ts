@@ -30,7 +30,7 @@ export const login = async (email: string, password: string) => {
 };
 
 export const logout = async () => {
-  await signOut({ redirectTo: "/login" });
+  await signOut({ redirectTo: "/admin/login" });
 };
 
 export const getSession = async () => {

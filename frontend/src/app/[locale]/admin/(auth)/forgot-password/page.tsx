@@ -1,4 +1,5 @@
 "use client";
+import { adminPath } from "@/lib/adminRoutes";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -99,7 +100,7 @@ export default function ForgotPasswordPage() {
         newPassword: values.newPassword
       }).unwrap();
       toast.success("Password reset successfully! Please login.");
-      router.push("/login");
+      router.push(adminPath("/login"));
     } catch (error: any) {
       toast.error(error?.data?.message || "Failed to reset password");
     }
@@ -122,7 +123,7 @@ export default function ForgotPasswordPage() {
     <AuthShell
       title={heading.title}
       description={heading.description}
-      onBack={() => (step === 1 ? router.push("/login") : setStep((prev) => (prev - 1) as any))}
+      onBack={() => (step === 1 ? router.push(adminPath("/login")) : setStep((prev) => (prev - 1) as any))}
     >
       {/* Step 1: Request OTP */}
       {step === 1 && (

@@ -193,7 +193,7 @@ const ProfilePage = () => {
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4">
         <XCircle className="h-16 w-16 text-red-500" />
         <h2 className="text-xl font-semibold text-primary">User Not Found</h2>
-        <Button variant="outline" onClick={() => router.push("/users/list")}>
+        <Button variant="outline" onClick={() => router.push("/admin/users/list")}>
           Back to Users List
         </Button>
       </div>

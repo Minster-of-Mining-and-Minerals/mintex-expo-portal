@@ -210,7 +210,7 @@ export default function BrandingSettingsPage() {
                   </CardDescription>
                 </div>
                 <Button asChild>
-                  <Link href="/settings/branding/hero">Manage hero slides</Link>
+                  <Link href="/admin/settings/branding/hero">Manage hero slides</Link>
                 </Button>
               </div>
             </CardHeader>

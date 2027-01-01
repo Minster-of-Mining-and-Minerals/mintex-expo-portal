@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { NAV_SECTIONS, type NavItem } from "@/navigation.config";
 import { useBreadcrumbTitle } from "@/providers/BreadcrumbProvider";
+import { ADMIN_BASE } from "@/lib/adminRoutes";
 
 type Crumb = { title: string; href?: string };
 
@@ -49,7 +50,19 @@ function findNavMatch(pathname: string): NavMatch | null {
  */
 export function HeaderBreadcrumb() {
   const pathname = usePathname();
-  const { dynamicBreadcrumb, dynamicTitles } = useBreadcrumbTitle();
+  const { dynamicBreadcrumb, dynamicTitles, pageNotFound } = useBreadcrumbTitle();
+
+  // A "Page not found" screen (unknown address, or no permission): show only that,
+  // so the trail doesn't name the page.
+  if (pageNotFound) {
+    return (
+      <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+        <span className="truncate text-sm font-semibold text-white" aria-current="page">
+          Page not found
+        </span>
+      </nav>
+    );
+  }
 
   const crumbs: Crumb[] = [];
   const match = findNavMatch(pathname);
@@ -62,8 +75,10 @@ export function HeaderBreadcrumb() {
     crumbs.push({ title: match.item.title, href: match.item.url });
   }
 
+  // Pages outside the menu: the /admin prefix itself is not shown as a crumb.
+  const base = baseUrl || (pathname === ADMIN_BASE || pathname.startsWith(`${ADMIN_BASE}/`) ? ADMIN_BASE : "");
   const rest = pathname
-    .slice(baseUrl.length)
+    .slice(base.length)
     .split("/")
     .filter(Boolean);
 
@@ -80,7 +95,7 @@ export function HeaderBreadcrumb() {
     }
     // Only the first segment of a page outside the menu is linked (e.g. "Events");
     // deeper intermediate segments may not be pages of their own.
-    const href = !match && index === 0 && !isLast ? `/${segment}` : undefined;
+    const href = !match && index === 0 && !isLast ? `${base}/${segment}` : undefined;
     crumbs.push({ title, href });
   });
 

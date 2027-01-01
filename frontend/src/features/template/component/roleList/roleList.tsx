@@ -122,7 +122,7 @@ export default function RoleList() {
               variant="ghost"
               size="icon"
               disabled={!allow}
-              onClick={() => router.push(`/users/roles/${role.role_id}`)}
+              onClick={() => router.push(`/admin/users/roles/${role.role_id}`)}
               title={allow ? "Edit Role" : "Only structure-scoped roles can be edited here"}
               className="text-primary hover:text-slate-900 hover:bg-slate-50"
             >

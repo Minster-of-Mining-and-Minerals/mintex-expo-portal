@@ -72,8 +72,7 @@ export interface SponsorshipPayment {
   notes?: string;
   verifier?: {
     user_id: string;
-    first_name?: string;
-    last_name?: string;
+    full_name?: string;
     email: string;
   };
   verified_at?: string;
@@ -107,8 +106,7 @@ export interface SponsorshipApplication {
   payments?: SponsorshipPayment[];
   reviewer?: {
     user_id: string;
-    first_name?: string;
-    last_name?: string;
+    full_name?: string;
     email: string;
   };
   reviewed_at?: string;

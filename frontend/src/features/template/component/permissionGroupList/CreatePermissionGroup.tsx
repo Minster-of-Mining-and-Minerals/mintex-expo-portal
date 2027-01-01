@@ -240,7 +240,7 @@ export default function CreatePermissionGroup({ groupId }: { groupId?: string })
         // If not, we'd need more complex logic to diff permissions.
 
         toast.success("Permission group updated successfully!");
-        router.push("/users/permission-groups");
+        router.push("/admin/users/permission-groups");
       } else {
         await createGroup({
           name: name.trim(),
@@ -250,7 +250,7 @@ export default function CreatePermissionGroup({ groupId }: { groupId?: string })
 
         toast.success("Permission group created successfully!");
         resetForm();
-        router.push("/users/permission-groups");
+        router.push("/admin/users/permission-groups");
       }
     } catch (error: any) {
       toast.error(

@@ -75,7 +75,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Overview",
     hideLabel: true,
     items: [
-      { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, anyPermissions: ["DASHBOARD:VIEW"] },
+      { title: "Dashboard", url: "/admin/dashboard", icon: LayoutDashboard, anyPermissions: ["DASHBOARD:VIEW"] },
     ],
   },
   {
@@ -86,9 +86,9 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#planning",
         icon: CalendarRange,
         children: [
-          { title: "Events", url: "/event-management/events", icon: CalendarDays, anyPermissions: ["EVENTS:READ", "EVENTS:VIEW"] },
-          { title: "Daily Programs", url: "/event-management/programs", icon: CalendarClock, anyPermissions: ["EVENTS:READ", "EVENT_PROGRAMS:VIEW"] },
-          { title: "Speakers & Participants", url: "/event-management/speakers", icon: Mic, anyPermissions: ["EVENTS:READ", "SPEAKERS:VIEW"] },
+          { title: "Events", url: "/admin/event-management/events", icon: CalendarDays, anyPermissions: ["EVENTS:READ", "EVENTS:VIEW"] },
+          { title: "Daily Programs", url: "/admin/event-management/programs", icon: CalendarClock, anyPermissions: ["EVENTS:READ", "EVENT_PROGRAMS:VIEW"] },
+          { title: "Speakers & Participants", url: "/admin/event-management/speakers", icon: Mic, anyPermissions: ["EVENTS:READ", "SPEAKERS:VIEW"] },
         ],
       },
       {
@@ -96,9 +96,9 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#exhibition",
         icon: Store,
         children: [
-          { title: "Booths", url: "/event-management/exhibition", icon: Building2, anyPermissions: ["EVENTS:READ", "EXHIBITION:VIEW"] },
-          { title: "Company Showcases", url: "/event-management/companies", icon: Store, anyPermissions: ["EVENTS:READ", "COMPANY_SHOWCASE:VIEW"] },
-          { title: "B2B Matchmaking", url: "/event-management/b2b", icon: Handshake, anyPermissions: ["EVENTS:READ", "B2B_MEETINGS:READ"] },
+          { title: "Booths", url: "/admin/event-management/exhibition", icon: Building2, anyPermissions: ["EVENTS:READ", "EXHIBITION:VIEW"] },
+          { title: "Company Showcases", url: "/admin/event-management/companies", icon: Store, anyPermissions: ["EVENTS:READ", "COMPANY_SHOWCASE:VIEW"] },
+          { title: "B2B Matchmaking", url: "/admin/event-management/b2b", icon: Handshake, anyPermissions: ["EVENTS:READ", "B2B_MEETINGS:READ"] },
         ],
       },
       {
@@ -106,9 +106,9 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#registration",
         icon: ClipboardPen,
         children: [
-          { title: "Forms", url: "/registrations/forms", icon: FileText, anyPermissions: ["REGISTRATION_FORMS:VIEW"] },
-          { title: "Cards", url: "/registrations/cards", icon: IdCard, anyPermissions: ["REGISTRATION_CARDS:VIEW"] },
-          { title: "Submissions", url: "/registrations/submissions", icon: Inbox, anyPermissions: ["REGISTRATIONS:VIEW"] },
+          { title: "Forms", url: "/admin/registrations/forms", icon: FileText, anyPermissions: ["REGISTRATION_FORMS:VIEW"] },
+          { title: "Cards", url: "/admin/registrations/cards", icon: IdCard, anyPermissions: ["REGISTRATION_CARDS:VIEW"] },
+          { title: "Submissions", url: "/admin/registrations/submissions", icon: Inbox, anyPermissions: ["REGISTRATIONS:VIEW"] },
         ],
       },
       {
@@ -116,9 +116,9 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#sponsorship",
         icon: Award,
         children: [
-          { title: "Levels", url: "/sponsorship/levels", icon: Layers, anyPermissions: ["SPONSORSHIP_LEVELS:VIEW"] },
-          { title: "Applications", url: "/sponsorship/applications", icon: ClipboardList, anyPermissions: ["SPONSORSHIP_APPLICATIONS:VIEW"] },
-          { title: "Fulfillment", url: "/event-management/sponsorship-fulfillment", icon: PackageCheck, anyPermissions: ["EVENTS:READ", "SPONSORSHIP:VIEW"] },
+          { title: "Levels", url: "/admin/sponsorship/levels", icon: Layers, anyPermissions: ["SPONSORSHIP_LEVELS:VIEW"] },
+          { title: "Applications", url: "/admin/sponsorship/applications", icon: ClipboardList, anyPermissions: ["SPONSORSHIP_APPLICATIONS:VIEW"] },
+          { title: "Fulfillment", url: "/admin/event-management/sponsorship-fulfillment", icon: PackageCheck, anyPermissions: ["EVENTS:READ", "SPONSORSHIP:VIEW"] },
         ],
       },
       {
@@ -126,10 +126,10 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#event-day",
         icon: Zap,
         children: [
-          { title: "Operations Center", url: "/event-management/operations", icon: Radio, anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"] },
+          { title: "Operations Center", url: "/admin/event-management/operations", icon: Radio, anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"] },
           {
             title: "Attendance & Check-In",
-            url: "/attendance",
+            url: "/admin/attendance",
             icon: QrCode,
             anyPermissions: ["EVENTS:READ", "ATTENDANCE:SCAN", "ATTENDANCE:CHECK_IN", "EVENT_PARTICIPANTS:READ"],
           },
@@ -140,9 +140,9 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#after-event",
         icon: LineChart,
         children: [
-          { title: "Analytics", url: "/event-management/analytics", icon: BarChart3, anyPermissions: ["EVENTS:READ", "EVENT_ANALYTICS:VIEW"] },
-          { title: "Feedback & Evaluations", url: "/event-management/feedback", icon: MessageSquare, anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"] },
-          { title: "Post-Event Reports", url: "/event-management/post-event-reports", icon: ClipboardCheck, anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"] },
+          { title: "Analytics", url: "/admin/event-management/analytics", icon: BarChart3, anyPermissions: ["EVENTS:READ", "EVENT_ANALYTICS:VIEW"] },
+          { title: "Feedback & Evaluations", url: "/admin/event-management/feedback", icon: MessageSquare, anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"] },
+          { title: "Post-Event Reports", url: "/admin/event-management/post-event-reports", icon: ClipboardCheck, anyPermissions: ["EVENTS:READ", "ATTENDANCE:ANALYTICS"] },
         ],
       },
     ],
@@ -155,10 +155,10 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#content",
         icon: LayoutTemplate,
         children: [
-          { title: "Home Page Hero", url: "/settings/branding/hero", icon: Images, anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] },
-          { title: "News Bar", url: "/website/announcements", icon: Megaphone, anyPermissions: ["NEWS_ANNOUNCEMENTS:READ"] },
-          { title: "Past Editions", url: "/website/past-editions", icon: History, anyPermissions: ["PAST_EDITIONS:READ"] },
-          { title: "FAQs", url: "/website/faqs", icon: CircleHelp, anyPermissions: ["FAQS:READ"] },
+          { title: "Home Page Hero", url: "/admin/settings/branding/hero", icon: Images, anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] },
+          { title: "News Bar", url: "/admin/website/announcements", icon: Megaphone, anyPermissions: ["NEWS_ANNOUNCEMENTS:READ"] },
+          { title: "Past Editions", url: "/admin/website/past-editions", icon: History, anyPermissions: ["PAST_EDITIONS:READ"] },
+          { title: "FAQs", url: "/admin/website/faqs", icon: CircleHelp, anyPermissions: ["FAQS:READ"] },
         ],
       },
       {
@@ -166,11 +166,11 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#inbox",
         icon: Inbox,
         children: [
-          { title: "Contact Messages", url: "/website/messages", icon: Mail, anyPermissions: ["CONTACT_MESSAGES:READ"], badge: "contactMessagesNew" },
-          { title: "Newsletter Subscribers", url: "/website/subscribers", icon: MailCheck, anyPermissions: ["NEWSLETTER_SUBSCRIBERS:READ"] },
+          { title: "Contact Messages", url: "/admin/website/messages", icon: Mail, anyPermissions: ["CONTACT_MESSAGES:READ"], badge: "contactMessagesNew" },
+          { title: "Newsletter Subscribers", url: "/admin/website/subscribers", icon: MailCheck, anyPermissions: ["NEWSLETTER_SUBSCRIBERS:READ"] },
         ],
       },
-      { title: "Branding", url: "/settings/branding", icon: Palette, anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] },
+      { title: "Branding", url: "/admin/settings/branding", icon: Palette, anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] },
       {
         title: "View website",
         url: "/",
@@ -197,16 +197,16 @@ export const NAV_SECTIONS: NavSection[] = [
         url: "#users-access",
         icon: Users,
         children: [
-          { title: "Users", url: "/users/list", icon: User2, allPermissions: ["USERS:READ"] },
-          { title: "Roles", url: "/users/roles", icon: Shield, allPermissions: ["ROLES:READ"] },
-          { title: "Permission Groups", url: "/users/permission-groups", icon: ShieldCheck, allPermissions: ["PERMISSION_GROUPS:READ"] },
-          { title: "Permissions", url: "/users/permissions", icon: Key, allPermissions: ["PERMISSIONS:READ"] },
-          { title: "Mobile App Roles", url: "/users/apk-roles", icon: Smartphone, allPermissions: ["MOBILE_APK_ROLES:READ"] },
+          { title: "Users", url: "/admin/users/list", icon: User2, allPermissions: ["USERS:READ"] },
+          { title: "Roles", url: "/admin/users/roles", icon: Shield, allPermissions: ["ROLES:READ"] },
+          { title: "Permission Groups", url: "/admin/users/permission-groups", icon: ShieldCheck, allPermissions: ["PERMISSION_GROUPS:READ"] },
+          { title: "Permissions", url: "/admin/users/permissions", icon: Key, allPermissions: ["PERMISSIONS:READ"] },
+          { title: "Mobile App Roles", url: "/admin/users/apk-roles", icon: Smartphone, allPermissions: ["MOBILE_APK_ROLES:READ"] },
         ],
       },
       {
         title: "Notifications",
-        url: "/settings/notifications",
+        url: "/admin/settings/notifications",
         icon: Bell,
         anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"],
       },

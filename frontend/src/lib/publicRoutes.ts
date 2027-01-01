@@ -6,9 +6,9 @@ import { routing } from "@/i18n/routing";
  */
 export const PUBLIC_EXACT_ROUTES = new Set([
   "/",
-  "/login",
-  "/forgot-password",
-  "/change-password",
+  "/admin/login",
+  "/admin/forgot-password",
+  "/admin/change-password",
 
   "/browse-events",
   

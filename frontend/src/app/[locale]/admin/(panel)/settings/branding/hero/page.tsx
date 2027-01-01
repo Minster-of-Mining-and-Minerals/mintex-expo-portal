@@ -42,8 +42,8 @@ import {
   toTitleSize,
 } from "@/features/public-portal/home/heroTitleSize";
 import { type PublicBranding, useGetPublicBrandingQuery } from "@/redux/api/brandingApi";
-import enMessages from "../../../../../../../messages/en.json";
-import amMessages from "../../../../../../../messages/am.json";
+import enMessages from "../../../../../../../../messages/en.json";
+import amMessages from "../../../../../../../../messages/am.json";
 import {
   type HeroSlide,
   type HeroSlideBody,
@@ -79,7 +79,7 @@ const SITE_PAGES = [
   { url: "/gallery", label: "Gallery" },
   { url: "/about", label: "About MINTEX" },
   { url: "/help", label: "Help & Contact" },
-  { url: "/login", label: "Check event (sign in)" },
+  { url: "/admin/login", label: "Check event (sign in)" },
 ];
 const CUSTOM_LINK = "__custom__";
 
@@ -164,7 +164,7 @@ function defaultSlideDraft(b: PublicBranding | undefined): Draft {
     texts,
     title_size: "LG",
     primary_url: "/browse-events",
-    secondary_url: "/login",
+    secondary_url: "/admin/login",
     is_active: true,
   };
 }
@@ -625,7 +625,7 @@ export default function HeroSlidesPage() {
       <PageHeader
         title="Home page hero"
         description="The slideshow at the top of the public home page. Each slide is an image or a video with its own text and buttons."
-        backHref="/settings/branding"
+        backHref="/admin/settings/branding"
         backLabel="Back to Branding"
         actions={
           <>

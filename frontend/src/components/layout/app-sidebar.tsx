@@ -98,7 +98,7 @@ export function AppSidebar() {
   // Kept from before: loads the profile into the shared cache for other screens.
   useGetProfileQuery();
 
-  const homeHref = authPermsLoaded ? getDefaultHomePath(authPerms) : "/profile";
+  const homeHref = authPermsLoaded ? getDefaultHomePath(authPerms) : "/admin/profile";
 
   // New contact messages, for the count beside "Contact Messages" (only for people who can read them).
   const canReadMessages = canAccessItem(

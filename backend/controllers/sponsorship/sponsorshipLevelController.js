@@ -61,7 +61,7 @@ exports.listLevels = async (req, res) => {
         {
           model: User,
           as: "creator",
-          attributes: ["user_id", "email", "first_name", "last_name"],
+          attributes: ["user_id", "email", "full_name"],
         },
       ],
       distinct: true,
@@ -131,12 +131,12 @@ exports.getLevelById = async (req, res) => {
         {
           model: User,
           as: "creator",
-          attributes: ["user_id", "email", "first_name", "last_name"],
+          attributes: ["user_id", "email", "full_name"],
         },
         {
           model: User,
           as: "updater",
-          attributes: ["user_id", "email", "first_name", "last_name"],
+          attributes: ["user_id", "email", "full_name"],
         },
       ],
     });

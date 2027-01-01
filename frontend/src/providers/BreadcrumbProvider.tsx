@@ -13,6 +13,9 @@ interface BreadcrumbContextType {
     dynamicTitles: Record<string, string>;
     setDynamicTitle: (id: string, title: string) => void;
     clearDynamicTitle: (id: string) => void;
+    /** True while a "Page not found" screen is shown; the breadcrumb then says so. */
+    pageNotFound: boolean;
+    setPageNotFound: (value: boolean) => void;
 }
 
 const BreadcrumbContext = createContext<BreadcrumbContextType | undefined>(undefined);
@@ -23,6 +26,7 @@ export const BreadcrumbProvider: React.FC<{ children: ReactNode }> = ({ children
         id: null,
     });
     const [dynamicTitles, setDynamicTitles] = useState<Record<string, string>>({});
+    const [pageNotFound, setPageNotFound] = useState(false);
 
     // Memoize functions to prevent infinite loops in useEffect dependencies
     const setDynamicTitle = useCallback((id: string, title: string) => {
@@ -54,6 +58,8 @@ export const BreadcrumbProvider: React.FC<{ children: ReactNode }> = ({ children
                 dynamicTitles,
                 setDynamicTitle,
                 clearDynamicTitle,
+                pageNotFound,
+                setPageNotFound,
             }}
         >
             {children}

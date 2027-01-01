@@ -6,7 +6,7 @@ import { signOut } from "next-auth/react";
  */
 let isLoggingOut = false;
 
-export const performLogout = async (callbackUrl: string = "/login") => {
+export const performLogout = async (callbackUrl: string = "/admin/login") => {
   if (isLoggingOut) return;
   isLoggingOut = true;
 

@@ -255,7 +255,7 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
         }).unwrap();
 
         toast.success("Role updated successfully!");
-        router.push("/users/roles");
+        router.push("/admin/users/roles");
       } else {
         await createRole({
           name: name.trim(),
@@ -265,7 +265,7 @@ export default function CreateRole({ roleId }: { roleId?: string }) {
 
         toast.success("Role created successfully!");
         resetForm();
-        router.push("/users/roles");
+        router.push("/admin/users/roles");
       }
     } catch (error: any) {
       toast.error(

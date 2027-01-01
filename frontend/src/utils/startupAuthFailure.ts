@@ -75,7 +75,7 @@ export async function handleStartupAuthFailure(
       return;
     }
 
-    await performLogout("/login");
+    await performLogout("/admin/login");
   } finally {
     isHandlingStartupAuthFailure = false;
   }

@@ -70,7 +70,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({
       header: "Session Topic",
       cell: ({ row }) => (
         <Link 
-          href={`/events/${eventId}/schedules/${row.original.schedule_id}`}
+          href={`/admin/events/${eventId}/schedules/${row.original.schedule_id}`}
           className="font-medium text-primary hover:underline"
         >
           {scheduleDisplayTitle(row.original)}

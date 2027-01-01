@@ -109,7 +109,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
           </div>
 
           <Button variant="link" className="h-auto p-0" asChild>
-            <Link href={`/events/${eventId}/schedules/${schedule.schedule_id}`}>
+            <Link href={`/admin/events/${eventId}/schedules/${schedule.schedule_id}`}>
               Open full schedule page
             </Link>
           </Button>

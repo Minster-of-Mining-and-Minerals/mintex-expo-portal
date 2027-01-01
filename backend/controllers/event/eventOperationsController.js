@@ -99,7 +99,7 @@ const getOperationsOverview = async (req, res) => {
     const recentAllocations = await CompanyExhibitionAllocation.findAll({
       include: [
         { model: ExhibitionSlot, as: "slot" },
-        { model: Registration, as: "companyRegistration" },
+        { model: Registration, as: "registration", attributes: ["id", "applicant_company"] },
       ],
       order: [["created_at", "DESC"]],
       limit: 5,
@@ -193,7 +193,7 @@ const getOperationsOverview = async (req, res) => {
           recentAllocations: recentAllocations.map((a) => ({
             id: a.id,
             slotCode: a.slot?.slot_code,
-            companyName: a.company_name || a.companyRegistration?.applicant_company,
+            companyName: a.company_name || a.registration?.applicant_company,
             allocatedAt: a.allocated_at,
           })),
         },
@@ -207,7 +207,7 @@ const getOperationsOverview = async (req, res) => {
             title: p.title,
             time: `${p.start_time} - ${p.end_time}`,
             room: p.room_hall,
-            speakers: (p.speakers || []).map((s) => s.full_name).join(", "),
+            speakers: (p.speakers || []).map((s) => s.name).filter(Boolean).join(", "),
           })),
         },
         b2b: {

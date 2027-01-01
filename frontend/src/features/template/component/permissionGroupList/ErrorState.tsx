@@ -16,7 +16,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({ message, onRetry }) => {
         <p className="text-red-600 text-lg mb-4">{message}</p>
         <div className="flex gap-3 justify-center">
           <Button
-            onClick={() => router.push("/users/permission-groups")}
+            onClick={() => router.push("/admin/users/permission-groups")}
             className="bg-primary hover:bg-primary/90"
           >
             Back to Permission Groups

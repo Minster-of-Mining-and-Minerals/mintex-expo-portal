@@ -46,7 +46,7 @@ export const EventTable: React.FC<EventTableProps> = ({
       header: "Event Title",
       cell: ({ row }) => (
         <Link 
-          href={`/events/${row.original.event_id}`}
+          href={`/admin/events/${row.original.event_id}`}
           className="font-medium text-primary hover:underline transition-all"
         >
           {row.getValue("title")}
@@ -108,7 +108,7 @@ export const EventTable: React.FC<EventTableProps> = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => router.push(`/events/${event.event_id}`)}>
+              <DropdownMenuItem onClick={() => router.push(`/admin/events/${event.event_id}`)}>
                 <Info className="mr-2 h-4 w-4" /> View Details
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onEdit(event)}>

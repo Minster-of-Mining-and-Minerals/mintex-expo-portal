@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { signIn } from "@/auth";
 import { login } from "@/actions/user";
 import { AuthShell, PasswordToggle, authInputClass } from "@/components/layout/AuthShell";
+import { adminPath, safeAdminCallback } from "@/lib/adminRoutes";
 
 export default function ExternalLogin() {
   const [showPassword, setShowPassword] = useState(false);
@@ -21,15 +22,14 @@ export default function ExternalLogin() {
 
   const { data: session, status, update } = useSession();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/profile";
+  // After login: the admin page they came from, otherwise /admin (dashboard, or profile without dashboard access)
+  const target = safeAdminCallback(searchParams.get("callbackUrl"));
 
   useEffect(() => {
     if (status === "authenticated") {
-      // Avoid redirecting to login or empty path; default post-login is profile
-      const target = (callbackUrl === "/login" || !callbackUrl) ? "/profile" : callbackUrl;
       router.replace(target as any);
     }
-  }, [status, callbackUrl, router]);
+  }, [status, target, router]);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -50,9 +50,8 @@ export default function ExternalLogin() {
       const isFirstLogin = newSession?.user?.is_first_logged_in;
 
       if (isFirstLogin) {
-        router.replace("/change-password");
+        router.replace(adminPath("/change-password"));
       } else {
-        const target = (callbackUrl === "/login" || !callbackUrl) ? "/profile" : callbackUrl;
         router.replace(target as any);
       }
     }
@@ -98,7 +97,7 @@ export default function ExternalLogin() {
           </div>
           <div className="flex justify-end">
             <Link
-              href="/forgot-password"
+              href={adminPath("/forgot-password")}
               className="inline-flex min-h-9 items-center rounded text-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               Forgot password?

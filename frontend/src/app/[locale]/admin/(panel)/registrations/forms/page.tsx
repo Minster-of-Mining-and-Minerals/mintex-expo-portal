@@ -254,7 +254,7 @@ export default function RegistrationFormsPage() {
                   <TableRow key={form.id}>
                     <TableCell>
                       <div className="font-bold text-slate-900 hover:text-primary transition">
-                        <Link href={`/registrations/forms/${form.id}/builder`}>
+                        <Link href={`/admin/registrations/forms/${form.id}/builder`}>
                           {form.title}
                         </Link>
                       </div>
@@ -312,7 +312,7 @@ export default function RegistrationFormsPage() {
                       <div className="flex items-center justify-end gap-2">
                         {/* Open Designer */}
                         <Link
-                          href={`/registrations/forms/${form.id}/builder`}
+                          href={`/admin/registrations/forms/${form.id}/builder`}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition bg-primary hover:bg-primary/90"
                           title="Open Form Designer"
                         >

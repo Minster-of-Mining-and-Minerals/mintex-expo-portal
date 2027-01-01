@@ -72,7 +72,7 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
       <div className="text-center py-12">
         <h2 className="text-2xl font-bold text-red-600">Error</h2>
         <p className="text-slate-500">Failed to load schedule details.</p>
-        <Button variant="link" onClick={() => router.push(`/events/${eventId}`)}>
+        <Button variant="link" onClick={() => router.push(`/admin/events/${eventId}`)}>
           Back to Event
         </Button>
       </div>
@@ -85,7 +85,7 @@ export default function ScheduleDetail({ eventId, scheduleId }: ScheduleDetailPr
       <div className="bg-white p-6 rounded-lg border shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Link href={`/events/${eventId}`} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+            <Link href={`/admin/events/${eventId}`} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
               <ChevronLeft className="h-6 w-6 text-slate-500" />
             </Link>
             <div className="p-3 bg-indigo-50 rounded-xl">

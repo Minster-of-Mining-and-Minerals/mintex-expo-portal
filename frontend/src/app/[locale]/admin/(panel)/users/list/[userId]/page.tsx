@@ -145,7 +145,7 @@ const UserViewPage = () => {
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4">
         <XCircle className="h-16 w-16 text-red-500" />
         <h2 className="text-xl font-semibold text-primary">User Not Found</h2>
-        <Button variant="outline" onClick={() => router.push("/users/list")}>
+        <Button variant="outline" onClick={() => router.push("/admin/users/list")}>
           Back to Users List
         </Button>
       </div>
@@ -157,7 +157,7 @@ const UserViewPage = () => {
       try {
         await deleteUser(userId).unwrap();
         toast.success("User deleted successfully");
-        router.push("/users/list");
+        router.push("/admin/users/list");
       } catch (error: any) {
         toast.error(error?.data?.message || "Failed to delete user");
       }
@@ -170,7 +170,7 @@ const UserViewPage = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <DetailHeader
           breadcrumbs={[
-            { title: "Users", link: "/users/list" },
+            { title: "Users", link: "/admin/users/list" },
             { title: user.full_name, link: "" },
           ]}
         />

@@ -465,7 +465,7 @@ const listCheckInLogs = async (req, res) => {
         {
           model: User,
           as: "scanner",
-          attributes: ["user_id", "first_name", "last_name", "email"],
+          attributes: ["user_id", "full_name", "email"],
         },
       ],
       limit,

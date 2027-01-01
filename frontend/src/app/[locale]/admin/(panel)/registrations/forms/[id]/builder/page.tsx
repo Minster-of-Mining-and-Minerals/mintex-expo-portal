@@ -381,7 +381,7 @@ function FormDesignerCanvas({
       <header className="bg-card border-b border-border px-6 py-3.5 flex items-center justify-between shrink-0 shadow-lg z-30 text-slate-900">
         <div className="flex items-center gap-4">
           <Link
-            href="/registrations/forms"
+            href="/admin/registrations/forms"
             className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition"
             title="Back to Forms"
           >

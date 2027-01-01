@@ -27,7 +27,7 @@ export const FooterActions: React.FC<FooterActionsProps> = ({
             type="button"
             variant="outline"
             className="min-w-[150px] text-primary text-base bg-slate-200 hover:bg-slate-300"
-            onClick={() => router.push("/users/permission-groups")}
+            onClick={() => router.push("/admin/users/permission-groups")}
             disabled={isLoading}
           >
             Cancel

@@ -25,7 +25,7 @@ export function MobileApkRoleManagementPage() {
       <MobileApkRoleList
         roles={roles}
         isLoading={rolesLoading}
-        onViewRole={(code) => router.push(`/users/apk-roles/${code}`)}
+        onViewRole={(code) => router.push(`/admin/users/apk-roles/${code}`)}
       />
     </div>
   );

@@ -92,7 +92,10 @@ exports.listApplications = async (req, res) => {
         {
           model: SponsorshipPayment,
           as: "payments",
-          attributes: ["id", "amount", "currency", "payment_method", "payment_status", "transaction_reference", "created_at"],
+          // Loaded in a second query: with a page limit, a joined one-to-many include makes
+          // Sequelize nest the main query, and the "$card.slug$" filter above can't see "card".
+          separate: true,
+          attributes: ["id", "registration_id", "amount", "currency", "payment_method", "payment_status", "transaction_reference", "created_at"],
         },
       ],
       distinct: true,
@@ -172,14 +175,14 @@ exports.getApplicationById = async (req, res) => {
             {
               model: User,
               as: "verifier",
-              attributes: ["user_id", "email", "first_name", "last_name"],
+              attributes: ["user_id", "email", "full_name"],
             },
           ],
         },
         {
           model: User,
           as: "reviewer",
-          attributes: ["user_id", "email", "first_name", "last_name"],
+          attributes: ["user_id", "email", "full_name"],
         },
       ],
     });

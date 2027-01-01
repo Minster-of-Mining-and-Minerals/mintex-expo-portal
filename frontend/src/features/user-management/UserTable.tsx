@@ -199,7 +199,7 @@ export default function UserTable({ sideActions }: UserTableProps) {
           return (
             <div className="flex items-center gap-1">
               <Button
-                onClick={() => router.push(`/users/list/${user.user_id}`)}
+                onClick={() => router.push(`/admin/users/list/${user.user_id}`)}
                 variant="ghost"
                 size="icon"
                 title="View user"
