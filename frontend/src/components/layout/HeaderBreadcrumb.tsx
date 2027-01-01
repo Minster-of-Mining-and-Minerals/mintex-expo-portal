@@ -22,7 +22,7 @@ function findNavMatch(pathname: string): NavMatch | null {
   const candidates: NavMatch[] = [];
   for (const section of NAV_SECTIONS) {
     for (const top of section.items) {
-      if (!top.children?.length) candidates.push({ section: section.label, item: top });
+      if (!top.children?.length && !top.external) candidates.push({ section: section.label, item: top });
       for (const child of top.children ?? []) {
         candidates.push({ section: section.label, group: top, item: child });
       }

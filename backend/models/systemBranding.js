@@ -78,6 +78,11 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      // Public contact details (Help & Contact page, footer). Empty = hidden.
+      contact_email: { type: DataTypes.TEXT, allowNull: true },
+      contact_phone: { type: DataTypes.TEXT, allowNull: true },
+      contact_address_en: { type: DataTypes.TEXT, allowNull: true },
+      contact_address_am: { type: DataTypes.TEXT, allowNull: true },
       updated_at: {
         type: DataTypes.DATE,
         allowNull: false,

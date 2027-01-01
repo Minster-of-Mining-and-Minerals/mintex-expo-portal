@@ -250,6 +250,9 @@ app.use("/api/attachments", attachmentRoute);
 app.use("/api/system-branding", systemBrandingRoutes);
 app.use("/api/notification-settings", notificationSettingsRoutes);
 app.use("/api/portal-settings", require("./routers/portal-settings/portalSettingsRoutes"));
+// Website: Help & Contact messages, newsletter subscribers
+app.use("/api/public", require("./routers/website/publicWebsiteRoutes"));
+app.use("/api/admin", require("./routers/website/adminWebsiteRoutes"));
 app.use("/api/admin", adminRoutes);
 
 // ================== Root Endpoint ==================

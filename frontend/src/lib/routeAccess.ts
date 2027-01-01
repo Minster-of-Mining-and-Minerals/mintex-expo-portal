@@ -36,14 +36,15 @@ const ROUTE_RULES: Array<{ prefix: string; required: RequiredAccess }> = [
   { prefix: "/schedules", required: { anyPermissions: ["EVENTS:READ", "EVENT_SCHEDULES:READ"] } },
   { prefix: "/attendance", required: { anyPermissions: ["EVENTS:READ", "EVENT_PARTICIPANTS:READ", "EVENT_ATTENDANCE:READ"] } },
 
+  { prefix: "/website/messages", required: { anyPermissions: ["CONTACT_MESSAGES:READ"] } },
+  { prefix: "/website/subscribers", required: { anyPermissions: ["NEWSLETTER_SUBSCRIBERS:READ"] } },
+  { prefix: "/website/announcements", required: { anyPermissions: ["NEWS_ANNOUNCEMENTS:READ"] } },
+  { prefix: "/website/past-editions", required: { anyPermissions: ["PAST_EDITIONS:READ"] } },
+  { prefix: "/website/faqs", required: { anyPermissions: ["FAQS:READ"] } },
   { prefix: "/settings/branding", required: { anyPermissions: ["SYSTEM_BRANDING:READ", "SYSTEM_BRANDING:UPDATE"] } },
   {
     prefix: "/settings/notifications",
     required: { anyPermissions: ["NOTIFICATION_SETTINGS:READ", "NOTIFICATION_SETTINGS:UPDATE"] },
-  },
-  {
-    prefix: "/settings/portal",
-    required: { anyPermissions: ["PORTAL_SETTINGS:READ", "PORTAL_SETTINGS:UPDATE"] },
   },
   {
     prefix: "/settings/attendance-permission-categories",

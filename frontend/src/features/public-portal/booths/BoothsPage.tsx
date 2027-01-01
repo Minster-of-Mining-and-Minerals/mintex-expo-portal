@@ -172,7 +172,7 @@ function BoothDetails({
         ) : (
           <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
             Booth selection opens soon.{" "}
-            <Link href="/contact" className="font-semibold text-[#073A55] underline underline-offset-2">
+            <Link href="/help" className="font-semibold text-[#073A55] underline underline-offset-2">
               Contact the expo team
             </Link>{" "}
             to ask about this booth.
@@ -543,7 +543,7 @@ export default function BoothsPage() {
                 Register as exhibitor
               </Link>
             )}
-            <Link href="/contact" className={pillGhostDark}>
+            <Link href="/help" className={pillGhostDark}>
               Talk to the expo team
             </Link>
           </div>

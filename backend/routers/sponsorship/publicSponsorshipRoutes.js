@@ -7,6 +7,7 @@ const controller = require("../../controllers/sponsorship/publicSponsorshipContr
 // Public endpoints - No authentication required
 router.get("/levels", controller.getPublicLevels);
 router.get("/levels/:identifier", controller.getPublicLevelBySlug);
+router.get("/sponsors", controller.getPublicSponsors);
 
 module.exports = router;
 

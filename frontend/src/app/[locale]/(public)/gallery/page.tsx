@@ -8,11 +8,21 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { GalleryPhoto } from "./GalleryPhoto";
 import { Lightbox } from "./Lightbox";
-import { editionLabel, editionsNewestFirst, totalPhotos, type GalleryEvent } from "./editions";
+import { usePastEditions, type GalleryEvent } from "./editions";
 
 const MOSAIC_SIZE = 5;
 
-function EditionSection({ event, onOpen, flip }: { event: GalleryEvent; onOpen: (i: number) => void; flip: boolean }) {
+function EditionSection({
+  event,
+  label,
+  onOpen,
+  flip,
+}: {
+  event: GalleryEvent;
+  label: string;
+  onOpen: (i: number) => void;
+  flip: boolean;
+}) {
   const [expanded, setExpanded] = useState(false);
   const shown = event.images.slice(0, MOSAIC_SIZE);
   const more = event.images.length - shown.length;
@@ -29,7 +39,7 @@ function EditionSection({ event, onOpen, flip }: { event: GalleryEvent; onOpen: 
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-5xl font-extrabold leading-none tracking-tight text-[#073A55] tabular-nums">{event.id}</span>
             <span className="rounded-full bg-[#FBF3DC] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.08em] text-[#8B6A0E]">
-              {editionLabel(event.id)}
+              {label}
             </span>
           </div>
           <h2 id={`edition-${event.id}-title`} className="mt-4 text-2xl font-extrabold text-[#052B40] sm:text-[28px]">
@@ -99,6 +109,7 @@ function EditionSection({ event, onOpen, flip }: { event: GalleryEvent; onOpen: 
 
 export default function GalleryPage() {
   const [viewer, setViewer] = useState<{ event: GalleryEvent; index: number } | null>(null);
+  const { editionsNewestFirst, editionLabel, totalPhotos, isLoading, isError, refetch } = usePastEditions();
   const years = editionsNewestFirst.map((e) => e.id);
   const span = years.length ? `${years[years.length - 1]}–${years[0]}` : "";
 
@@ -119,9 +130,9 @@ export default function GalleryPage() {
 
           <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4">
             {[
-              { k: "Editions", v: String(years.length) },
-              { k: "Photos", v: String(totalPhotos) },
-              { k: "Years", v: span },
+              { k: "Editions", v: isLoading ? "–" : String(years.length) },
+              { k: "Photos", v: isLoading ? "–" : String(totalPhotos) },
+              { k: "Years", v: isLoading ? "–" : span || "–" },
             ].map((s) => (
               <div key={s.k} className="border-l-2 border-[#E8C468] pl-4">
                 <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-white/60">{s.k}</dt>
@@ -133,32 +144,60 @@ export default function GalleryPage() {
       </header>
 
       <main className="relative mx-auto -mt-16 max-w-[1248px] px-4 pb-20 sm:px-6">
-        {/* Jump to edition */}
-        <nav
-          aria-label="Jump to an edition"
-          className="sticky top-[calc(var(--public-nav-h,72px)+12px)] z-20 mb-8 flex items-center gap-2 overflow-x-auto rounded-full border border-slate-200 bg-white/95 p-2 shadow-[0_10px_28px_rgba(3,30,45,0.08)] backdrop-blur"
-        >
-          <span className="hidden shrink-0 items-center gap-2 pl-3 pr-1 text-sm font-bold text-slate-500 sm:inline-flex">
-            <Images className="size-4" aria-hidden="true" />
-            Jump to
-          </span>
-          {editionsNewestFirst.map((e) => (
-            <a
-              key={e.id}
-              href={`#edition-${e.id}`}
-              className="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold text-[#073A55] transition hover:bg-[#FBF3DC] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+        {isLoading ? (
+          <div className="flex flex-col gap-8" aria-busy="true" aria-label="Loading editions">
+            {[0, 1].map((i) => (
+              <div key={i} className="h-[460px] animate-pulse rounded-[24px] bg-white shadow-[0_10px_28px_rgba(3,30,45,0.08)] motion-reduce:animate-none" />
+            ))}
+          </div>
+        ) : isError ? (
+          <div role="alert" className="flex flex-col items-start gap-4 rounded-[24px] border border-slate-200 bg-white p-8 shadow-[0_10px_28px_rgba(3,30,45,0.08)]">
+            <p className="text-lg font-extrabold text-[#052B40]">The gallery couldn&apos;t load</p>
+            <p className="text-slate-600">Check your connection and try again.</p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="inline-flex min-h-11 items-center rounded-full bg-[#052B40] px-6 font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
             >
-              {e.id}
-              <span className="ml-1.5 font-semibold text-slate-400">· {e.images.length}</span>
-            </a>
-          ))}
-        </nav>
+              Try again
+            </button>
+          </div>
+        ) : editionsNewestFirst.length === 0 ? (
+          <div className="rounded-[24px] border border-slate-200 bg-white p-8 text-center shadow-[0_10px_28px_rgba(3,30,45,0.08)]">
+            <Images className="mx-auto size-8 text-slate-400" aria-hidden="true" />
+            <p className="mt-3 text-lg font-extrabold text-[#052B40]">Photos are on their way</p>
+            <p className="mt-1 text-slate-600">Photos from past editions will appear here soon.</p>
+          </div>
+        ) : (
+          <>
+          {/* Jump to edition */}
+          <nav
+            aria-label="Jump to an edition"
+            className="sticky top-[calc(var(--public-nav-h,72px)+12px)] z-20 mb-8 flex items-center gap-2 overflow-x-auto rounded-full border border-slate-200 bg-white/95 p-2 shadow-[0_10px_28px_rgba(3,30,45,0.08)] backdrop-blur"
+          >
+            <span className="hidden shrink-0 items-center gap-2 pl-3 pr-1 text-sm font-bold text-slate-500 sm:inline-flex">
+              <Images className="size-4" aria-hidden="true" />
+              Jump to
+            </span>
+            {editionsNewestFirst.map((e) => (
+              <a
+                key={e.id}
+                href={`#edition-${e.id}`}
+                className="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold text-[#073A55] transition hover:bg-[#FBF3DC] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+              >
+                {e.id}
+                <span className="ml-1.5 font-semibold text-slate-400">· {e.images.length}</span>
+              </a>
+            ))}
+          </nav>
 
-        <div className="flex flex-col gap-8">
-          {editionsNewestFirst.map((event, i) => (
-            <EditionSection key={event.id} event={event} flip={i % 2 === 1} onOpen={(index) => setViewer({ event, index })} />
-          ))}
-        </div>
+          <div className="flex flex-col gap-8">
+            {editionsNewestFirst.map((event, i) => (
+              <EditionSection key={event.id} event={event} flip={i % 2 === 1} label={editionLabel(event.id)} onOpen={(index) => setViewer({ event, index })} />
+            ))}
+          </div>
+          </>
+        )}
 
         {/* CTA */}
         <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-[24px] bg-[radial-gradient(circle_at_85%_20%,rgba(232,196,104,0.25),transparent_45%),linear-gradient(135deg,#052B40_0%,#073A55_100%)] p-8 text-white sm:p-10 md:flex-row md:items-center">

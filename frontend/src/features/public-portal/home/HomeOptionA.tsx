@@ -11,21 +11,23 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
-  Briefcase,
-  ChevronLeft,
-  ChevronRight,
+  Building2,
+  CalendarDays,
   Handshake,
-  Pause,
-  Play,
+  ListChecks,
+  Mic,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { useBranding } from "@/providers/BrandingProvider";
 import { HERO_TITLE_CLASS, type HeroTitleSize, toTitleSize } from "./heroTitleSize";
 import { useGetPublicHeroSlidesQuery, type HeroSlide } from "@/redux/api/heroSlidesApi";
-import { PastRegistrationHomeLink } from "@/features/public-portal/PastRegistrationHomeLink";
 import { getFileUrl } from "@/utils/fileUrl";
+import { useGetPublicEventOverviewQuery } from "@/redux/api/eventManagementApi";
+import { eventVenueText, formatDay } from "@/features/public-portal/faq/faqContent";
+import { HeroCountdownCard, HeroTicker } from "./HeroEventBar";
 
 /** Fallback hero media when no slides are active. */
 const DEFAULT_HERO_IMAGE = "/mintex/hands.jpg";
@@ -129,22 +131,23 @@ export function HeroSlideshow() {
         titleSize: "LG",
         highlight,
         description,
-        primary: { label: t("actions.browseEvents"), href: "/browse-events" },
-        secondary: { label: t("actions.checkEvent"), href: "/login" },
+        primary: { label: t("actions.register"), href: "/register" },
+        secondary: { label: t("actions.sponsor"), href: "/sponsor" },
       },
     ];
   }, [data, locale, branding, t]);
 
   const intervalMs = Math.max(4, data?.data?.interval_seconds ?? 6) * 1000;
   const [index, setIndex] = useState(0);
-  const [userPaused, setUserPaused] = useState(false);
+  // No visible controls: the slideshow pauses while the pointer or keyboard focus is in the hero
+  const [hoverPaused, setHoverPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const count = slides.length;
   // Stays valid when the slide list shrinks (e.g. slides load and replace the fallback)
   const active = index < count ? index : 0;
   const current = slides[active];
-  const playing = count > 1 && !userPaused && !reducedMotion;
+  const playing = count > 1 && !hoverPaused && !reducedMotion;
 
   const go = useCallback((next: number) => setIndex(((next % count) + count) % count), [count]);
 
@@ -159,18 +162,24 @@ export function HeroSlideshow() {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (userPaused || reducedMotion) v.pause();
+    if (hoverPaused || reducedMotion) v.pause();
     else v.play().catch(() => undefined);
-  }, [userPaused, reducedMotion, active]);
+  }, [hoverPaused, reducedMotion, active]);
 
   const buttonBase =
     "inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2";
 
   return (
     <section
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocus={() => setHoverPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHoverPaused(false);
+      }}
       aria-roledescription="carousel"
       aria-label="Home page highlights"
-      className="relative flex min-h-[640px] items-end overflow-hidden bg-[#052B40] text-white md:min-h-[780px]"
+      className="relative flex min-h-[640px] flex-col overflow-hidden bg-[#052B40] pt-[var(--public-nav-h)] text-white md:min-h-[820px]"
     >
       {/* Media layers: images crossfade; only the active video is mounted */}
       {slides.map((s, k) =>
@@ -203,14 +212,14 @@ export function HeroSlideshow() {
         className="absolute inset-0 bg-[linear-gradient(0deg,rgba(5,43,64,0.96)_0%,rgba(5,43,64,0.72)_45%,rgba(5,43,64,0.30)_100%)]"
       />
 
-      {/* Slide text */}
-      <div
-        key={current.key}
-        aria-roledescription="slide"
-        aria-label={`${active + 1} of ${count}`}
-        className="relative mx-auto grid w-full max-w-[1280px] items-end gap-10 px-4 pb-32 pt-[calc(var(--public-nav-h)+4rem)] sm:px-6 md:grid-cols-2 md:gap-12 md:pb-36"
-      >
-        <div className="flex flex-col items-start gap-5">
+      {/* Slide text on the left; the countdown card stays put while slides change */}
+      <div className="relative mx-auto grid w-full max-w-[1280px] flex-1 content-end items-end gap-8 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 md:pb-14 md:pt-24">
+        <div
+          key={current.key}
+          aria-roledescription="slide"
+          aria-label={`${active + 1} of ${count}`}
+          className="flex flex-col items-start gap-5"
+        >
           {current.badge && (
             <span className="inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium">
               <span className="h-2.5 w-2.5 rounded-full bg-golden-bright" aria-hidden="true" />
@@ -226,12 +235,10 @@ export function HeroSlideshow() {
               </>
             )}
           </h1>
-        </div>
-        <div className="flex flex-col gap-6 md:pb-2">
           {current.description && (
-            <p className="text-base leading-relaxed text-white/90 sm:text-lg">{current.description}</p>
+            <p className="max-w-[560px] text-base leading-relaxed text-white/90 sm:text-lg">{current.description}</p>
           )}
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
             {current.primary && (
               <SmartLink
                 href={current.primary.href}
@@ -248,331 +255,161 @@ export function HeroSlideshow() {
                 {current.secondary.label}
               </SmartLink>
             )}
-            <PastRegistrationHomeLink />
           </div>
         </div>
+        <HeroCountdownCard />
       </div>
 
-      {/* Controls (only with more than one slide) */}
-      {count > 1 && (
-        <div className="absolute inset-x-0 bottom-8">
-          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-4 px-4 sm:px-6">
-            <div className="flex gap-2">
-              {slides.map((s, k) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => go(k)}
-                  aria-label={`Go to slide ${k + 1}`}
-                  aria-current={k === active ? "true" : undefined}
-                  className="flex h-6 w-10 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-bright sm:w-14"
-                >
-                  <span
-                    className={`block h-1 w-full rounded-full transition-colors ${
-                      k === active ? "bg-golden-bright" : "bg-white/35"
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
-            <span className="text-sm tabular-nums text-white/85">
-              {active + 1} / {count}
-            </span>
-            <div className="ml-auto flex gap-2">
-              <button
-                type="button"
-                onClick={() => setUserPaused((p) => !p)}
-                aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-bright"
-              >
-                {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => go(active - 1)}
-                aria-label="Previous slide"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-bright"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => go(active + 1)}
-                aria-label="Next slide"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-golden-bright text-[#052B40] transition-colors hover:bg-golden-bright/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Moving news bar along the bottom */}
+      <HeroTicker />
     </section>
   );
 }
 
-// ─── Intro band ──────────────────────────────────────────────────────────────
-export function IntroBand() {
+// ─── About + live numbers (design "I1") ──────────────────────────────────────
+// Intro text on the left, live counts from the published event as icon tiles on the
+// right (GET /public/event-portal/overview), over a soft photo that fades to white
+// behind the text. Zero counts are left out; with no counts the tiles are hidden.
+const ABOUT_IMAGE = "/mintex/about-highlands.jpg";
+
+/** Grid shape per number of tiles; the first tile is the tall navy one when it fits. */
+const TILE_GRID: Record<number, { grid: string; tall: boolean }> = {
+  1: { grid: "lg:grid-cols-1", tall: false },
+  2: { grid: "lg:grid-cols-2", tall: false },
+  3: { grid: "lg:grid-cols-2", tall: true },
+  4: { grid: "lg:grid-cols-2", tall: false },
+  5: { grid: "lg:grid-cols-3", tall: true },
+  6: { grid: "lg:grid-cols-3", tall: false },
+};
+
+export function AboutSection() {
+  const locale = useLocale();
+  const { data } = useGetPublicEventOverviewQuery();
+  const overview = data?.data;
+  const stats = overview?.stats;
+
+  const items: { value: number; label: string; Icon: LucideIcon }[] = stats
+    ? [
+        { value: stats.totalDays, label: "Event days", Icon: CalendarDays },
+        { value: stats.totalPrograms, label: "Sessions", Icon: ListChecks },
+        { value: stats.totalSpeakers, label: "Speakers", Icon: Mic },
+        { value: stats.totalExhibitors, label: "Exhibitors", Icon: Building2 },
+        { value: stats.totalSponsors ?? 0, label: "Sponsors", Icon: Handshake },
+        { value: stats.totalRegistered ?? 0, label: "Registered participants", Icon: Users },
+      ].filter((s) => Number(s.value) > 0)
+    : [];
+  const shape = TILE_GRID[items.length];
+  const fmt = new Intl.NumberFormat(locale === "am" ? "am-ET" : "en-US");
+
   return (
-    <section className="bg-white px-4 py-20 sm:px-6 md:py-24">
-      <div className="mx-auto grid max-w-[1280px] gap-10 md:grid-cols-2 md:gap-12">
-        <h2 className="text-4xl font-bold leading-[1.05] text-[#052B40] sm:text-5xl">
-          From the ground to global markets
-        </h2>
-        <div className="flex flex-col gap-5 text-lg leading-relaxed text-slate-700">
-          <p>
-            MINTEX Ethiopia is the country&apos;s foremost platform for the mining and minerals sector —
-            connecting global investors, technology providers, and government stakeholders to drive
-            sustainable development of Ethiopia&apos;s rich mineral resources.
-          </p>
-          <Link
-            href="/about"
-            className="inline-flex min-h-11 items-center gap-2 self-start border-b-2 border-golden-deep font-bold text-primary hover:text-primary/80"
-          >
-            Discover MINTEX <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Tagline band ────────────────────────────────────────────────────────────
-const TAGLINES = [
-  "Where investors meet Ethiopia’s mineral wealth",
-  "Where industry leaders share what’s next",
-  "Where partnerships become projects",
-];
-
-export function TaglineBand() {
-  return (
-    <section className="border-y border-border bg-slate-50 px-4 py-16 sm:px-6">
-      <ol className="mx-auto grid max-w-[1280px] gap-8 md:grid-cols-3">
-        {TAGLINES.map((line, i) => (
-          <li key={line} className="flex items-baseline gap-4">
-            <span className="text-sm font-bold tabular-nums text-golden-deep">0{i + 1}</span>
-            <span className="text-2xl font-semibold leading-snug text-[#052B40]">{line}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-// ─── Numbers band ────────────────────────────────────────────────────────────
-const STATS = [
-  { value: "500+", label: "Exhibitors" },
-  { value: "10,000+", label: "Visitors" },
-  { value: "200+", label: "Executives" },
-  { value: "50+", label: "Sponsors" },
-  { value: "100+", label: "Companies" },
-  { value: "$2B+", label: "Transaction volume" },
-];
-
-export function NumbersBand() {
-  return (
-    <section className="relative overflow-hidden bg-[#052B40] px-4 py-20 text-white sm:px-6 md:py-24">
+    <section aria-labelledby="about-title" className="relative overflow-hidden bg-white">
+      {/* Photo, faded to white on the left (top on phones) so the text stays crisp */}
+      <div aria-hidden="true" className="absolute inset-0 bg-cover bg-[center_55%]" style={{ backgroundImage: `url(${ABOUT_IMAGE})` }} />
       <div
         aria-hidden="true"
-        className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(232,196,104,0.9)_1px,transparent_1.5px)] [background-size:18px_18px]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,#fff_0%,rgba(255,255,255,0.92)_45%,rgba(255,255,255,0.6)_100%)] lg:bg-[linear-gradient(90deg,#fff_0%,rgba(255,255,255,0.96)_38%,rgba(255,255,255,0.55)_70%,rgba(255,255,255,0.25)_100%)]"
       />
-      <div className="relative mx-auto flex max-w-[1280px] flex-col gap-12">
-        <h2 className="max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">
-          MINTEX in numbers: the people and partnerships behind Ethiopia&apos;s mining sector
-        </h2>
-        <dl className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
-          {STATS.map((s) => (
-            <div key={s.label} className="flex flex-col border-t-2 border-golden-bright pt-4">
-              <dt className="order-2 text-white/80">{s.label}</dt>
-              <dd className="text-3xl font-bold tabular-nums sm:text-4xl">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  );
-}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-white to-transparent" />
 
-// ─── Pillars (why attend) ────────────────────────────────────────────────────
-const PILLARS = [
-  {
-    Icon: Handshake,
-    tag: "01 · Network",
-    title: "Network & Connect",
-    detail: "Meet key stakeholders, investors, and partners from across the global mining industry in one venue.",
-  },
-  {
-    Icon: Users,
-    tag: "02 · Learn",
-    title: "Industry Leaders",
-    detail: "Hear from world-class speakers and panelists bringing cutting-edge insights on mining technologies.",
-  },
-  {
-    Icon: Briefcase,
-    tag: "03 · Invest",
-    title: "Business Opportunities",
-    detail: "Discover investment opportunities, forge new partnerships, and explore Ethiopia's vast mineral wealth.",
-  },
-];
-
-export function PillarsSection() {
-  return (
-    <section className="bg-white px-4 py-20 sm:px-6 md:py-24">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="text-sm font-semibold text-golden-deep">Why attend</span>
-            <h2 className="mt-2 text-3xl font-bold text-[#052B40] sm:text-4xl">Three reasons to be in the room</h2>
-          </div>
-          <Link
-            href="/about"
-            className="inline-flex min-h-11 items-center border-b-2 border-golden-deep font-bold text-primary hover:text-primary/80"
-          >
-            Why attend MINTEX →
-          </Link>
-        </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {PILLARS.map(({ Icon, tag, title, detail }) => (
-            <div key={title} className="flex flex-col gap-3.5 rounded-xl border border-border bg-slate-50 p-7">
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-bold text-golden-deep">{tag}</span>
-                <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
-              </div>
-              <h3 className="text-xl font-semibold text-[#052B40]">{title}</h3>
-              <p className="leading-relaxed text-slate-600">{detail}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Participate (who MINTEX is for) ─────────────────────────────────────────
-const AUDIENCES = [
-  { title: "Visitors", text: "Book your pass and plan the sessions you want to attend.", cta: "Register", href: "/register" },
-  { title: "Exhibitors", text: "Reserve exhibition space and present your company to the sector.", cta: "Choose a booth", href: "/floor-plan" },
-  { title: "Sponsors", text: "Choose a sponsorship package and put your brand in front of the industry.", cta: "Sponsorship packages", href: "/sponsor" },
-  { title: "Speakers", text: "Meet the keynote speakers, panelists, and moderators.", cta: "View speakers", href: "/speakers" },
-];
-
-export function ParticipateSection() {
-  return (
-    <section className="bg-slate-50 px-4 py-20 sm:px-6 md:py-24">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
-        <div>
-          <span className="text-sm font-semibold text-golden-deep">Participate</span>
-          <h2 className="mt-2 text-3xl font-bold text-[#052B40] sm:text-4xl">Your place at MINTEX</h2>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {AUDIENCES.map((a) => (
+      <div className="relative mx-auto max-w-[1280px] px-4 pt-20 sm:px-6 md:pt-24">
+        <div className={`grid gap-10 ${items.length ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16" : ""}`}>
+          <div className="flex flex-col gap-6">
+            <h2 id="about-title" className="text-4xl font-bold leading-[1.05] text-[#052B40] sm:text-5xl">
+              From the ground to global markets
+            </h2>
+            <p className="max-w-[600px] text-lg leading-relaxed text-slate-700">
+              MINTEX Ethiopia is the country&apos;s foremost platform for the mining and minerals sector,
+              connecting global investors, technology providers and government stakeholders to drive
+              sustainable development of Ethiopia&apos;s rich mineral resources.
+            </p>
             <Link
-              key={a.title}
-              href={a.href}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-white p-7 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              href="/about"
+              className="inline-flex min-h-11 items-center gap-2 self-start border-b-2 border-golden-deep font-bold text-primary hover:text-primary/80"
             >
-              <span className="text-xl font-bold text-[#052B40]">{a.title}</span>
-              <span className="leading-relaxed text-slate-600">{a.text}</span>
-              <span className="mt-auto pt-2 font-bold text-primary">{a.cta} →</span>
+              Discover MINTEX <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Feature bands ───────────────────────────────────────────────────────────
-const FEATURES = [
-  {
-    eyebrow: "Exhibition",
-    title: "Find your booth before you arrive",
-    text: "See every booth, who is exhibiting where, and which booths are still free.",
-    cta: "See the booths",
-    href: "/floor-plan",
-    img: "/mintex/mining-trucks.jpg",
-    alt: "Mining haul trucks being loaded at a quarry face",
-    imgPosition: "object-center",
-  },
-  {
-    eyebrow: "Previous editions",
-    title: "Explore previous events",
-    text: "See the sessions, speakers, and highlights from earlier MINTEX editions.",
-    cta: "Browse events",
-    href: "/browse-events",
-    img: "/mintex/hands.jpg",
-    alt: "Hands holding gold nuggets",
-    imgPosition: "object-[70%_center]",
-  },
-];
-
-export function FeatureBands() {
-  return (
-    <section className="bg-white px-4 py-20 sm:px-6 md:py-24">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-16">
-        {FEATURES.map((f, i) => (
-          <div key={f.title} className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
-            <div className={`flex flex-col gap-4 ${i % 2 === 1 ? "md:order-2" : ""}`}>
-              <span className="text-[13px] font-bold text-golden-deep">{f.eyebrow}</span>
-              <h3 className="text-3xl font-bold leading-tight text-[#052B40] sm:text-4xl">{f.title}</h3>
-              <p className="text-lg leading-relaxed text-slate-600">{f.text}</p>
-              <Link
-                href={f.href}
-                className="inline-flex h-12 items-center self-start rounded-md bg-primary px-6 font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {f.cta}
-              </Link>
-            </div>
-            <div className="h-64 overflow-hidden rounded-xl sm:h-80">
-              <img src={f.img} alt={f.alt} loading="lazy" className={`h-full w-full object-cover ${f.imgPosition}`} />
-            </div>
           </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
-// ─── Partners ────────────────────────────────────────────────────────────────
-const PARTNERS = [
-  { tier: "Platinum", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Platinum+1" },
-  { tier: "Platinum", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Platinum+2" },
-  { tier: "Gold", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Gold+1" },
-  { tier: "Gold", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Gold+2" },
-  { tier: "Silver", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Silver+1" },
-  { tier: "Silver", logo: "https://placehold.co/200x100/FFFFFF/2F4858?text=Silver+2" },
-];
-
-export function PartnersGrid() {
-  return (
-    <section className="border-t border-border bg-slate-50 px-4 py-16 sm:px-6">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl font-bold text-[#052B40] sm:text-3xl">Partners &amp; sponsors</h2>
-          <Link href="/sponsor" className="inline-flex min-h-11 items-center font-bold text-primary hover:text-primary/80">
-            Become a sponsor →
-          </Link>
+          {items.length > 0 && shape && (
+            <dl className={`grid grid-cols-2 content-start gap-3 ${shape.grid}`}>
+              {items.map(({ value, label, Icon }, i) => {
+                const lead = i === 0;
+                const tall = lead && shape.tall;
+                return (
+                  <div
+                    key={label}
+                    className={`flex flex-col gap-3.5 rounded-2xl p-5 ${
+                      lead
+                        ? `col-span-2 justify-between bg-[#052B40] text-white lg:col-span-1 ${tall ? "lg:row-span-2" : ""}`
+                        : "bg-white/80 shadow-[0_10px_30px_-18px_rgba(5,43,64,0.45)] backdrop-blur-md"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-11 items-center justify-center rounded-xl ${
+                        lead ? "bg-golden-bright/15 text-golden-bright" : "bg-amber-50 text-golden-deep"
+                      }`}
+                    >
+                      <Icon className="size-[22px]" />
+                    </span>
+                    <div className="flex flex-col gap-1.5">
+                      <dt className={`order-2 text-sm font-medium ${lead ? "text-white/80" : "text-slate-600"}`}>{label}</dt>
+                      <dd
+                        className={`font-extrabold leading-none tabular-nums ${
+                          lead ? `text-golden-bright ${tall ? "text-5xl lg:text-7xl" : "text-5xl"}` : "text-4xl text-[#052B40]"
+                        }`}
+                      >
+                        {fmt.format(value)}
+                      </dd>
+                    </div>
+                  </div>
+                );
+              })}
+            </dl>
+          )}
         </div>
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {PARTNERS.map((p, i) => (
-            <li
-              key={i}
-              className="flex h-24 flex-col items-center justify-center gap-1 rounded-lg border border-border bg-white p-3"
-            >
-              <img src={p.logo} alt={`${p.tier} partner logo`} loading="lazy" className="h-12 w-full object-contain" />
-              <span className="text-xs font-medium text-slate-500">{p.tier}</span>
-            </li>
-          ))}
-        </ul>
+
+        {items.length > 0 ? (
+          <p className="mt-16 flex items-center gap-2 border-t border-slate-200/80 py-6 text-[13px] font-semibold text-slate-600 md:mt-20">
+            <span aria-hidden="true" className="size-2 rounded-full bg-green-600 shadow-[0_0_0_4px_rgba(22,163,74,0.15)]" />
+            Live figures{overview?.event?.title ? ` for ${overview.event.title}` : ""}
+          </p>
+        ) : (
+          <div className="pb-20 md:pb-24" />
+        )}
       </div>
     </section>
   );
 }
 
 // ─── Closing band ────────────────────────────────────────────────────────────
+// Current band (hands photo, wording, buttons) framed by gold corner brackets over faint
+// gold contour lines, with the event dates and venue under the buttons (design K6).
+const CORNER = "pointer-events-none absolute size-9 border-golden-bright sm:size-11";
+
+/** "1–9 January 2027" (same month), "28 January – 2 February 2027", or one day. */
+function eventDateRange(start?: string | null, end?: string | null, locale = "en") {
+  if (!start) return null;
+  const s = start.slice(0, 10);
+  const e = (end || start).slice(0, 10);
+  const full = formatDay(e, locale, { day: "numeric", month: "long", year: "numeric" });
+  if (!full) return null;
+  if (s === e) return full;
+  const sameMonth = s.slice(0, 7) === e.slice(0, 7);
+  const first = formatDay(s, locale, sameMonth ? { day: "numeric" } : { day: "numeric", month: "long" });
+  return sameMonth ? `${first}–${full}` : `${first} – ${full}`;
+}
+
 export function ClosingBand() {
+  const locale = useLocale();
+  const { data } = useGetPublicEventOverviewQuery();
+  const event = data?.data?.event;
+  const when = eventDateRange(event?.start_date, event?.end_date, locale);
+  const where = eventVenueText(event?.venue, event?.location);
+  const details = [when, where].filter(Boolean).join(" · ");
+
   return (
-    <section className="relative overflow-hidden bg-[#052B40] px-4 py-24 text-white sm:px-6 md:py-28">
+    <section aria-labelledby="closing-title" className="relative overflow-hidden bg-[#052B40] px-4 py-20 text-white sm:px-6 md:py-24">
       <img
         src="/mintex/hands.jpg"
         alt=""
@@ -580,24 +417,46 @@ export function ClosingBand() {
         className="absolute inset-0 h-full w-full object-cover object-[70%_center]"
       />
       <div aria-hidden="true" className="absolute inset-0 bg-[#052B40]/85" />
-      <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
-        <h2 className="text-4xl font-bold leading-tight sm:text-5xl">Be part of MINTEX Ethiopia</h2>
-        <p className="text-lg text-white/90">
-          Register as a visitor, exhibit, or sponsor and meet the people shaping Ethiopia&apos;s mining sector.
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link
-            href="/register"
-            className="inline-flex h-12 items-center justify-center rounded-md bg-golden-bright px-8 font-bold text-[#052B40] transition-colors hover:bg-golden-bright/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            Register now
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex h-12 items-center justify-center rounded-md border-2 border-white/75 px-8 font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-bright"
-          >
-            Contact us
-          </Link>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 460"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 size-full fill-none stroke-golden-bright/[0.14] [stroke-width:1.1]"
+      >
+        {Array.from({ length: 12 }, (_, k) => (
+          <path key={k} d={`M-40 ${60 + k * 34} C 260 ${20 + k * 34}, 420 ${140 + k * 30}, 720 ${90 + k * 34} S 1180 ${10 + k * 36}, 1480 ${80 + k * 32}`} />
+        ))}
+      </svg>
+
+      <div className="relative mx-auto max-w-[900px] px-5 py-12 sm:px-10 sm:py-16">
+        <span aria-hidden="true" className={`${CORNER} left-0 top-0 rounded-tl-[14px] border-l-2 border-t-2`} />
+        <span aria-hidden="true" className={`${CORNER} right-0 top-0 rounded-tr-[14px] border-r-2 border-t-2`} />
+        <span aria-hidden="true" className={`${CORNER} bottom-0 left-0 rounded-bl-[14px] border-b-2 border-l-2`} />
+        <span aria-hidden="true" className={`${CORNER} bottom-0 right-0 rounded-br-[14px] border-b-2 border-r-2`} />
+
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
+          <h2 id="closing-title" className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            Be part of MINTEX Ethiopia
+          </h2>
+          <p className="text-lg leading-relaxed text-white/90">
+            Register as a visitor, exhibit, or sponsor and meet the people shaping Ethiopia&apos;s mining sector.
+          </p>
+          <div className="mt-1 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/register"
+              className="group inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-golden-bright px-[26px] font-extrabold text-[#052B40] transition-colors hover:bg-[#F0D07D] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#052B40]"
+            >
+              Register now
+              <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/help"
+              className="inline-flex h-[52px] items-center justify-center rounded-full border-2 border-white/70 px-6 font-extrabold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-golden-bright focus-visible:ring-offset-2 focus-visible:ring-offset-[#052B40]"
+            >
+              Contact us
+            </Link>
+          </div>
+          {details && <p className="text-[15px] text-white/75">{details}</p>}
         </div>
       </div>
     </section>

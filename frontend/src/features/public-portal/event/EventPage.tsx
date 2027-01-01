@@ -684,7 +684,7 @@ export default function EventPage() {
               )}
               <p className="text-center text-[15px] text-slate-600">
                 Interested in speaking at MINTEX?{" "}
-                <Link href="/contact" className="font-bold text-[#073A55] hover:underline">
+                <Link href="/help" className="font-bold text-[#073A55] hover:underline">
                   Contact the programme team
                 </Link>
               </p>

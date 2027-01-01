@@ -60,6 +60,11 @@ const getPublicEventOverview = async (req, res) => {
     const programCount = await EventProgram.count({
       where: { event_id: event.event_id, publication_status: "PUBLISHED" },
     });
+    // Approved registrations (all cards) and approved sponsors, for the home page numbers.
+    const registeredCount = await Registration.count({ where: { status: "APPROVED" } });
+    const sponsorCount = await Registration.count({
+      where: { status: "APPROVED", sponsorship_level_id: { [Op.ne]: null } },
+    });
 
     // Construct countdown info
     let targetDateTime = null;
@@ -119,6 +124,8 @@ const getPublicEventOverview = async (req, res) => {
         totalSpeakers: speakerCount,
         totalExhibitors: exhibitorCount,
         totalPrograms: programCount,
+        totalRegistered: registeredCount,
+        totalSponsors: sponsorCount,
       },
     };
 

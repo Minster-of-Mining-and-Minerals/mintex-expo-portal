@@ -44,6 +44,10 @@ export default function BrandingSettingsPage() {
   const [heroBadgeAm, setHeroBadgeAm] = useState("");
   const [heroDescriptionEn, setHeroDescriptionEn] = useState("");
   const [heroDescriptionAm, setHeroDescriptionAm] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [contactAddressEn, setContactAddressEn] = useState("");
+  const [contactAddressAm, setContactAddressAm] = useState("");
 
   useEffect(() => {
     if (!b) return;
@@ -59,6 +63,10 @@ export default function BrandingSettingsPage() {
     setHeroBadgeAm(b.hero_badge_am ?? "");
     setHeroDescriptionEn(b.hero_description_en ?? "");
     setHeroDescriptionAm(b.hero_description_am ?? "");
+    setContactEmail(b.contact_email ?? "");
+    setContactPhone(b.contact_phone ?? "");
+    setContactAddressEn(b.contact_address_en ?? "");
+    setContactAddressAm(b.contact_address_am ?? "");
   }, [b]);
 
   if (permLoading || isLoading) {
@@ -95,10 +103,15 @@ export default function BrandingSettingsPage() {
         hero_badge_am: heroBadgeAm || null,
         hero_description_en: heroDescriptionEn || null,
         hero_description_am: heroDescriptionAm || null,
+        contact_email: contactEmail.trim() || null,
+        contact_phone: contactPhone.trim() || null,
+        contact_address_en: contactAddressEn.trim() || null,
+        contact_address_am: contactAddressAm.trim() || null,
       }).unwrap();
       toast.success("Branding saved");
-    } catch {
-      toast.error("Failed to save branding");
+    } catch (err) {
+      const message = (err as { data?: { message?: string } })?.data?.message;
+      toast.error(message || "Failed to save branding");
     }
   };
 
@@ -291,6 +304,67 @@ export default function BrandingSettingsPage() {
                     />
                   </div>
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="gap-0 overflow-hidden py-0 shadow-sm">
+            <CardHeader className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
+              <CardTitle className="text-base sm:text-lg">Public contact details</CardTitle>
+              <CardDescription className="text-pretty">
+                Shown on the Help &amp; Contact page and in the site footer. Leave a
+                field empty to hide it. New contact form messages are also emailed
+                to this address.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-2 lg:gap-6">
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="contact-email">Email address</Label>
+                <Input
+                  id="contact-email"
+                  type="email"
+                  autoComplete="off"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  disabled={disabledFields}
+                  placeholder="info@example.gov.et"
+                  className="w-full min-w-0"
+                />
+              </div>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="contact-phone">Phone number</Label>
+                <Input
+                  id="contact-phone"
+                  type="tel"
+                  autoComplete="off"
+                  value={contactPhone}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                  disabled={disabledFields}
+                  placeholder="+251 …"
+                  className="w-full min-w-0"
+                />
+              </div>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="contact-address-en">Office address (English)</Label>
+                <Textarea
+                  id="contact-address-en"
+                  value={contactAddressEn}
+                  onChange={(e) => setContactAddressEn(e.target.value)}
+                  disabled={disabledFields}
+                  rows={3}
+                  className="w-full min-w-0 resize-y"
+                />
+              </div>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="contact-address-am">Office address (Amharic)</Label>
+                <Textarea
+                  id="contact-address-am"
+                  lang="am"
+                  value={contactAddressAm}
+                  onChange={(e) => setContactAddressAm(e.target.value)}
+                  disabled={disabledFields}
+                  rows={3}
+                  className="w-full min-w-0 resize-y"
+                />
               </div>
             </CardContent>
           </Card>

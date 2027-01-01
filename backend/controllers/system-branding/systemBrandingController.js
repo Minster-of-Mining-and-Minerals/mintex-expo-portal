@@ -6,6 +6,8 @@ const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 
 const MAX_TEXT = 12000;
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function sanitizeText(value) {
   if (value === undefined) return undefined;
   if (value === null) return null;
@@ -43,6 +45,10 @@ function formatBrandingPayload(row) {
     hero_badge_am: row?.hero_badge_am ?? null,
     hero_description_en: row?.hero_description_en ?? null,
     hero_description_am: row?.hero_description_am ?? null,
+    contact_email: row?.contact_email ?? null,
+    contact_phone: row?.contact_phone ?? null,
+    contact_address_en: row?.contact_address_en ?? null,
+    contact_address_am: row?.contact_address_am ?? null,
     updated_at: row?.updated_at || null,
   };
 }
@@ -102,6 +108,15 @@ const updateBranding = async (req, res) => {
       });
     }
 
+    if (body.contact_email != null && String(body.contact_email).trim() !== "") {
+      if (!EMAIL_RE.test(String(body.contact_email).trim())) {
+        return res.status(400).json({
+          success: false,
+          message: "contact_email must be a valid email address",
+        });
+      }
+    }
+
     let row = await SystemBranding.findByPk(BRANDING_ROW_ID);
     if (!row) {
       row = await SystemBranding.create({
@@ -154,6 +169,10 @@ const updateBranding = async (req, res) => {
       "hero_badge_am",
       "hero_description_en",
       "hero_description_am",
+      "contact_email",
+      "contact_phone",
+      "contact_address_en",
+      "contact_address_am",
     ];
     for (const key of textKeys) {
       if (body[key] !== undefined) {

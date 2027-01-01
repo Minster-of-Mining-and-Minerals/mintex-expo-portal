@@ -7,10 +7,9 @@ import PublicHeader from "@/components/layout/public-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { galleryEvents } from "../data";
 import { GalleryPhoto } from "../GalleryPhoto";
 import { Lightbox } from "../Lightbox";
-import { editionLabel, editionsNewestFirst } from "../editions";
+import { usePastEditions } from "../editions";
 
 /**
  * Lead photo is 2×2, the rest 1×1; the photos in the last row are widened so the
@@ -30,9 +29,34 @@ function spanFor(i: number, n: number) {
 
 export default function GalleryDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const event = galleryEvents.find((e) => e.id === id);
+  const { editionsNewestFirst, editionLabel, isLoading, isError, refetch } = usePastEditions();
+  const event = editionsNewestFirst.find((e) => e.id === id);
   const [open, setOpen] = useState<number | null>(null);
 
+  if (isLoading || isError) {
+    return (
+      <div className="min-h-screen bg-[#F5F7F9] font-sans text-slate-800">
+        <PublicHeader />
+        <main className="mx-auto max-w-[1248px] px-4 pb-20 pt-[calc(var(--public-nav-h)+3rem)] sm:px-6">
+          {isLoading ? (
+            <div aria-busy="true" aria-label="Loading photos" className="h-[420px] animate-pulse rounded-[24px] bg-white motion-reduce:animate-none" />
+          ) : (
+            <div role="alert" className="flex flex-col items-start gap-4 rounded-[24px] border border-slate-200 bg-white p-8">
+              <p className="text-lg font-extrabold text-[#052B40]">These photos couldn&apos;t load</p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="inline-flex min-h-11 items-center rounded-full bg-[#052B40] px-6 font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
   if (!event) notFound();
 
   const pos = editionsNewestFirst.findIndex((e) => e.id === event.id);
@@ -81,7 +105,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
                   href={`/gallery/${e.id}`}
                   className="group flex items-center gap-3 rounded-[14px] p-2 transition hover:bg-[#FBF3DC] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E8C468]/50"
                 >
-                  <GalleryPhoto src={e.images[0]} alt="" className="size-12 shrink-0 rounded-[10px]" />
+                  <GalleryPhoto src={e.images[0] ?? ""} alt="" className="size-12 shrink-0 rounded-[10px]" />
                   <span className="min-w-0">
                     <span className="block font-extrabold text-[#052B40]">{e.id}</span>
                     <span className="block text-xs font-semibold text-slate-500">

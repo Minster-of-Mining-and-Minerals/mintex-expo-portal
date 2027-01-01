@@ -277,6 +277,10 @@ export interface PublicEventOverview {
     totalSpeakers: number;
     totalExhibitors: number;
     totalPrograms: number;
+    /** Approved registrations across all cards (added Dec 2026; may be missing on older APIs). */
+    totalRegistered?: number;
+    /** Approved sponsors. */
+    totalSponsors?: number;
   };
 }
 

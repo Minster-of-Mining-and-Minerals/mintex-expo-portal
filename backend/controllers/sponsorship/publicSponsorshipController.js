@@ -4,6 +4,7 @@ const {
   SponsorshipLevel,
   SponsorshipBenefit,
   Registration,
+  CompanyExhibitionProfile,
 } = require("../../models");
 const { Op } = require("sequelize");
 
@@ -208,3 +209,79 @@ exports.getPublicLevelBySlug = async (req, res) => {
   }
 };
 
+
+/**
+ * GET /api/public/sponsorship/sponsors
+ * Approved sponsors for the public site, grouped by sponsorship level.
+ * Only company-level data is exposed (name, logo, website) — never the applicant's
+ * personal name, email or phone. Applications without a company name are left out.
+ */
+exports.getPublicSponsors = async (req, res) => {
+  try {
+    const rows = await Registration.findAll({
+      where: { status: "APPROVED", sponsorship_level_id: { [Op.ne]: null } },
+      attributes: ["id", "applicant_company", "sponsorship_level_id", "reviewed_at", "submitted_at"],
+      include: [
+        {
+          model: SponsorshipLevel,
+          as: "sponsorshipLevel",
+          attributes: ["id", "name", "slug", "badge_text", "color_scheme", "display_order", "amount"],
+          required: true,
+        },
+        {
+          model: CompanyExhibitionProfile,
+          as: "exhibitionProfile",
+          attributes: ["company_name", "slug", "logo_url", "website", "publication_status"],
+          required: false,
+        },
+      ],
+      order: [["submitted_at", "ASC"]],
+    });
+
+    const tiers = new Map();
+    for (const r of rows) {
+      const profile = r.exhibitionProfile;
+      const name = (profile?.company_name || r.applicant_company || "").trim();
+      if (!name) continue;
+      const level = r.sponsorshipLevel;
+      if (!tiers.has(level.id)) {
+        tiers.set(level.id, {
+          level: {
+            id: level.id,
+            name: level.name,
+            slug: level.slug,
+            badge_text: level.badge_text,
+            color_scheme: level.color_scheme,
+            display_order: level.display_order,
+            amount: level.amount,
+          },
+          sponsors: [],
+        });
+      }
+      const approvedProfile = profile && profile.publication_status === "APPROVED";
+      tiers.get(level.id).sponsors.push({
+        id: r.id,
+        name,
+        logo_url: approvedProfile ? profile.logo_url || null : null,
+        website: approvedProfile ? profile.website || null : null,
+        exhibitor_slug: approvedProfile ? profile.slug || null : null,
+      });
+    }
+
+    const data = [...tiers.values()].sort(
+      (a, b) =>
+        (a.level.display_order ?? 0) - (b.level.display_order ?? 0) ||
+        Number(b.level.amount || 0) - Number(a.level.amount || 0)
+    );
+    data.forEach((t) => delete t.level.amount);
+
+    return res.status(200).json({
+      success: true,
+      data,
+      total: data.reduce((n, t) => n + t.sponsors.length, 0),
+    });
+  } catch (error) {
+    console.error("getPublicSponsors error:", error);
+    return res.status(500).json({ success: false, message: "Could not load sponsors" });
+  }
+};

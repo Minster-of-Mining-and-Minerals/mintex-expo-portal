@@ -175,6 +175,88 @@ html:has([data-public-nav]) {
   scroll-padding-top: calc(var(--public-nav-h) + 16px);
 }
 
+/* Home hero news ticker: two copies of the list scroll by half their width, then repeat.
+ * Pauses on hover, keyboard focus or the pause button. Reduced motion: a static list
+ * that scrolls sideways by hand, with no pause button. */
+@keyframes hero-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.hero-ticker-track {
+  animation: hero-ticker 40s linear infinite;
+}
+.hero-ticker:hover .hero-ticker-track,
+.hero-ticker:focus-within .hero-ticker-track,
+.hero-ticker[data-paused] .hero-ticker-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-ticker {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hero-ticker-track {
+    animation: none;
+  }
+  .hero-ticker-track > [aria-hidden="true"] {
+    display: none;
+  }
+  .hero-ticker-toggle {
+    display: none;
+  }
+}
+
+/* Home exhibitor plaques (design M4W): the list is rendered twice and scrolls by half its
+ * width, then repeats. Pauses on hover or keyboard focus. Reduced motion: one static,
+ * centred, wrapping set of plaques. */
+.exhibitor-plaques-track {
+  animation: hero-ticker 46s linear infinite;
+}
+.sponsor-ribbons-track {
+  animation: hero-ticker 60s linear infinite;
+}
+.sponsor-ribbons:hover .sponsor-ribbons-track,
+.sponsor-ribbons:focus-within .sponsor-ribbons-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sponsor-ribbons {
+    mask-image: none;
+  }
+  .sponsor-ribbons-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 18px;
+    padding: 0 24px;
+  }
+  .sponsor-ribbons-track > [aria-hidden="true"] {
+    display: none;
+  }
+}
+.exhibitor-plaques:hover .exhibitor-plaques-track,
+.exhibitor-plaques:focus-within .exhibitor-plaques-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .exhibitor-plaques {
+    mask-image: none;
+  }
+  .exhibitor-plaques-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 20px;
+    padding: 0 24px;
+  }
+  .exhibitor-plaques-track > [aria-hidden="true"] {
+    display: none;
+  }
+}
+
 /* global.css */
 .ql-editor {
   min-height: 300px;

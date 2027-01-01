@@ -16,6 +16,11 @@ export type PublicBranding = {
   hero_badge_am: string | null;
   hero_description_en: string | null;
   hero_description_am: string | null;
+  /** Public contact details (Help & Contact page, footer). Null = hidden. */
+  contact_email: string | null;
+  contact_phone: string | null;
+  contact_address_en: string | null;
+  contact_address_am: string | null;
   updated_at: string | null;
 };
 
@@ -32,6 +37,10 @@ export type UpdateBrandingBody = {
   hero_badge_am?: string | null;
   hero_description_en?: string | null;
   hero_description_am?: string | null;
+  contact_email?: string | null;
+  contact_phone?: string | null;
+  contact_address_en?: string | null;
+  contact_address_am?: string | null;
 };
 
 export const brandingApi = baseApi.injectEndpoints({

@@ -4,16 +4,19 @@ import PublicHeader from "@/components/layout/public-header";
 import { BrandedArea } from "@/providers/BrandingProvider";
 import {
   ClosingBand,
-  FeatureBands,
   HeroSlideshow,
-  IntroBand,
-  NumbersBand,
-  ParticipateSection,
-  PartnersGrid,
-  PillarsSection,
+  AboutSection,
   SiteFooter,
-  TaglineBand,
 } from "@/features/public-portal/home/HomeOptionA";
+import {
+  ExhibitorPlaques,
+  ExperienceSection,
+  FeaturedSpeakers,
+  PreviousEditions,
+  SponsorRibbons,
+  HomeFaqs,
+  TakePartSection,
+} from "@/features/public-portal/home/HomeSections";
 
 /**
  * Public home page — design "Option A · FMF-inspired, Statement".
@@ -28,14 +31,16 @@ export default function Home() {
       <BrandedArea>
         <PublicHeader />
         <main>
+          {/* Dates and countdown now live in the hero's info bar. Order: why → take part (cards + steps) → what happens → who you'll hear → who exhibits → past editions → partners */}
           <HeroSlideshow />
-          <IntroBand />
-          <TaglineBand />
-          <NumbersBand />
-          <PillarsSection />
-          <ParticipateSection />
-          <FeatureBands />
-          <PartnersGrid />
+          <AboutSection />
+          <TakePartSection />
+          <ExperienceSection />
+          <FeaturedSpeakers />
+          <ExhibitorPlaques />
+          <PreviousEditions />
+          <SponsorRibbons />
+          <HomeFaqs />
           <ClosingBand />
         </main>
         <SiteFooter />

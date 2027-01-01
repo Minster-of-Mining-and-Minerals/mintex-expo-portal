@@ -23,6 +23,8 @@
     "seed:registration-forms:undo": "node scripts/seedRegistrationForms.js --undo",
     "seed:sponsorship-levels": "node scripts/seedSponsorshipLevels.js",
     "seed:sponsorship-levels:undo": "node scripts/seedSponsorshipLevels.js --undo",
+    "seed:news-announcements": "node scripts/seedNewsAnnouncements.js",
+    "seed:news-announcements:undo": "node scripts/seedNewsAnnouncements.js --undo",
     "seed:attendance-users": "node scripts/seedUsersFromAttendanceCsv.js --dataset=central --dry-run",
     "seed:attendance-users:verbose": "node scripts/seedUsersFromAttendanceCsv.js --dataset=central --dry-run --verbose",
     "seed:attendance-users:central": "node scripts/seedUsersFromAttendanceCsv.js --dataset=central --dry-run",

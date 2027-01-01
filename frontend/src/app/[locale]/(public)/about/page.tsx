@@ -36,7 +36,7 @@ const EDITIONS = [
     name: "Inaugural edition",
     when: "1st edition",
     text: "Set out to position Ethiopia as a prominent hub for mining and technology in Africa, with innovations across the mining value chain. It also saw the debut of the EthiopianMinerals.apk gemstone trading platform.",
-    facts: ["270+ local and international companies", "Gemstone trading platform launched"],
+    facts: ["Local and international companies", "Gemstone trading platform launched"],
   },
   {
     name: "Second edition",
@@ -58,16 +58,7 @@ const EDITIONS = [
   },
 ];
 
-const STATS = [
-  { value: "500+", label: "Exhibitors" },
-  { value: "20,000+", label: "Visitors" },
-  { value: "1,500+", label: "Executives" },
-  { value: "50+", label: "Sponsors" },
-  { value: "270+", label: "Companies at the first edition" },
-  { value: "$50M+", label: "Transaction volume" },
-  { value: "10M+", label: "Media reach" },
-  { value: String(EDITIONS.length), label: "Editions so far" },
-];
+
 
 const fmtRange = (start?: string, end?: string) => {
   if (!start) return "";
@@ -128,6 +119,17 @@ export default function AboutPage() {
   }, [activeIdx, timeline.length]);
 
   const eventDates = fmtRange(event?.start_date, event?.end_date);
+
+  const st = overview?.stats;
+  const stats = [
+    { value: timeline.length, label: "Editions so far" },
+    { value: st?.totalDays ?? 0, label: "Event days this year" },
+    { value: st?.totalPrograms ?? 0, label: "Sessions" },
+    { value: st?.totalSpeakers ?? 0, label: "Speakers" },
+    { value: st?.totalExhibitors ?? 0, label: "Exhibitors" },
+    { value: st?.totalSponsors ?? 0, label: "Sponsors" },
+    { value: st?.totalRegistered ?? 0, label: "Registered participants" },
+  ].filter((x) => x.value > 0);
 
   return (
     <div className="relative min-h-screen bg-[#F4F6F8] font-sans">
@@ -359,32 +361,36 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Numbers */}
-        <section aria-labelledby="about-numbers" className="mx-auto max-w-[1248px] px-4 pt-20 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <Eyebrow>By the numbers</Eyebrow>
-              <h2 id="about-numbers" className="mt-2 text-3xl font-extrabold tracking-tight text-[#052B40] sm:text-4xl">
-                MINTEX at a glance
-              </h2>
-            </div>
-            <span className="text-sm text-slate-500">Across all editions so far</span>
-          </div>
-          <dl className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {STATS.map((s, i) => (
-              <div
-                key={s.label}
-                className={cn(
-                  "flex flex-col-reverse gap-1.5 rounded-[18px] p-5 sm:p-6",
-                  i === 0 ? "bg-[#E8C468]" : "border border-slate-200 bg-white"
-                )}
-              >
-                <dt className={cn("text-sm font-semibold", i === 0 ? "text-[#3B3320]" : "text-slate-500")}>{s.label}</dt>
-                <dd className="text-3xl font-extrabold leading-none tracking-tight text-[#052B40] sm:text-4xl">{s.value}</dd>
+        {/* Numbers: editions to date + live counts for this year's event (zeros hidden) */}
+        {stats.length > 0 && (
+          <section aria-labelledby="about-numbers" className="mx-auto max-w-[1248px] px-4 pt-20 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <Eyebrow>By the numbers</Eyebrow>
+                <h2 id="about-numbers" className="mt-2 text-3xl font-extrabold tracking-tight text-[#052B40] sm:text-4xl">
+                  MINTEX at a glance
+                </h2>
               </div>
-            ))}
-          </dl>
-        </section>
+              {event?.title && <span className="text-sm text-slate-500">Live figures for {event.title}</span>}
+            </div>
+            <dl className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {stats.map((s, i) => (
+                <div
+                  key={s.label}
+                  className={cn(
+                    "flex flex-col-reverse gap-1.5 rounded-[18px] p-5 sm:p-6",
+                    i === 0 ? "bg-[#E8C468]" : "border border-slate-200 bg-white"
+                  )}
+                >
+                  <dt className={cn("text-sm font-semibold", i === 0 ? "text-[#3B3320]" : "text-slate-500")}>{s.label}</dt>
+                  <dd className="text-3xl font-extrabold leading-none tracking-tight text-[#052B40] tabular-nums sm:text-4xl">
+                    {s.value.toLocaleString("en-US")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
 
         {/* Organiser */}
         <section aria-labelledby="about-org" className="mx-auto max-w-[1248px] px-4 pt-20 sm:px-6">

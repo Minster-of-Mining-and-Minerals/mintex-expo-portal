@@ -3,62 +3,15 @@
     "badge": "Official Mintex Expo Platform",
     "heading": {
       "line1": "Mintex Expo",
-      "line2": "Event Management System"
+      "line2": "Ethiopia's mining and minerals expo"
     },
-    "description": "A comprehensive digital platform for the Mintex Expo program to manage events, monitor implementation progress, and evaluate performance outcomes. Enhancing efficiency, ensuring alignment with organizational goals, and fostering data-driven decision making.",
+    "description": "Meet investors, mining companies, technology providers and government at Ethiopia's leading platform for the mining and minerals sector.",
     "actions": {
       "checkEvent": "Check Event",
       "browseEvents": "Browse Events & Sessions",
       "trackComplaint": "Track Complaint",
-      "pastRegistration": "Past Event Registration"
-    }
-  },
-  "PastEventRegistration": {
-    "title": "Mintex Expo Past Event Registration",
-    "subtitle": "Register a completed Mintex Expo session from the past. Select an existing event, provide session details, and upload photos or videos.",
-    "disabled": "This registration portal is currently closed. Please check back later or contact your administrator.",
-    "backHome": "Back to home",
-    "submit": "Register past session",
-    "submitting": "Submitting...",
-    "success": "Past session submitted successfully",
-    "successTitle": "Submission received",
-    "successDescription": "Thank you. Your session has been submitted and will appear on browse-events after an administrator reviews and publishes it.",
-    "viewSessions": "Browse sessions",
-    "registerAnother": "Register another session",
-    "fields": {
-      "event": "Event",
-      "topic": "Session topic",
-      "presenter": "Presenter",
-      "sessionDate": "Session date (Monday only)",
-      "startTime": "Start time",
-      "endTime": "End time",
-      "submitterName": "Submitter name",
-      "attachments": "Photos or videos",
-      "referenceDocuments": "Reference documents (optional)"
-    },
-    "placeholders": {
-      "event": "Select an event",
-      "topic": "Enter the session topic",
-      "presenter": "Enter presenter name",
-      "submitterName": "Your full name"
-    },
-    "hints": {
-      "mondayOnly": "Only Mondays can be registered for Mintex Expo sessions.",
-      "attachments": "Upload at least one image or video (max 100 MB each).",
-      "sessionTimeWindow": "Session times use Ethiopian time and must be between 7:30 AM and 3:00 PM. Default duration is 1 hour 30 minutes.",
-      "referenceDocuments": "Optional: PDF, PowerPoint, Word, or Excel files (max 100 MB each)."
-    },
-    "errors": {
-      "eventRequired": "Please select an event.",
-      "topicRequired": "Session topic is required.",
-      "presenterRequired": "Presenter is required.",
-      "dateRequired": "Session date is required.",
-      "mondayOnly": "Session date must be a Monday.",
-      "timeRequired": "Start and end times are required.",
-      "submitterRequired": "Submitter name is required.",
-      "filesRequired": "At least one image or video is required.",
-      "loadEvents": "Could not load events.",
-      "submitFailed": "Could not register the past session."
+      "register": "Register now",
+      "sponsor": "Become a sponsor"
     }
   },
   "PublicEvents": {

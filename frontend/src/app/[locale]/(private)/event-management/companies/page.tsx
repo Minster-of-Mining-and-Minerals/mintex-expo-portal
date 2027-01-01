@@ -52,6 +52,8 @@ import {
   Clock,
 } from "lucide-react";
 import { toast } from "sonner";
+import { toFileSrc } from "@/utils/fileUrl";
+import { CompanyLogoUpload } from "@/features/event-management/CompanyLogoUpload";
 
 export default function AdminCompanyShowcasePage() {
   const [selectedEventId, setSelectedEventId] = useState<string>("");
@@ -108,7 +110,18 @@ export default function AdminCompanyShowcasePage() {
   const profiles = profilesResp?.data || [];
   const totalPages = profilesResp?.meta?.totalPages || 1;
 
-  const [updateProfile] = useUpdateCompanyProfileMutation();
+  const [updateProfile, { isLoading: isSavingLogo }] = useUpdateCompanyProfileMutation();
+
+  const handleLogoChange = async (logo_url: string) => {
+    if (!selectedProfile) return;
+    try {
+      await updateProfile({ id: selectedProfile.id, data: { logo_url } }).unwrap();
+      setSelectedProfile({ ...selectedProfile, logo_url });
+      toast.success(logo_url ? "Logo updated" : "Logo removed");
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Could not save the logo. Try again.");
+    }
+  };
   const [addProduct, { isLoading: isAddingProduct }] = useAddCompanyProductMutation();
   const [addActivity, { isLoading: isAddingActivity }] = useAddCompanyActivityMutation();
 
@@ -172,7 +185,7 @@ export default function AdminCompanyShowcasePage() {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-slate-100 border flex items-center justify-center font-bold text-slate-700 overflow-hidden flex-shrink-0">
               {item.logo_url ? (
-                <img src={item.logo_url} alt={item.company_name} className="w-full h-full object-contain" />
+                <img src={toFileSrc(item.logo_url)} alt={item.company_name} className="w-full h-full object-contain p-0.5" />
               ) : (
                 item.company_name.substring(0, 2).toUpperCase()
               )}
@@ -543,6 +556,12 @@ export default function AdminCompanyShowcasePage() {
 
               {/* TAB 3: OVERVIEW & BOOTH INFO */}
               <TabsContent value="overview" className="space-y-4">
+                <CompanyLogoUpload
+                  value={selectedProfile.logo_url}
+                  companyName={selectedProfile.company_name}
+                  onChange={handleLogoChange}
+                  saving={isSavingLogo}
+                />
                 <div className="bg-slate-50 p-4 rounded-xl border space-y-3">
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div>
